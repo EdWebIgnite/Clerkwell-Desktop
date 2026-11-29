@@ -13,6 +13,7 @@ public sealed partial class CompanySwitch : ObservableObject
     private readonly AppServices services;
     private readonly Action changed;
     private readonly CompanySettings companies;
+    private readonly bool starting;
 
     public CompanySwitch(AppServices services, Action changed)
     {
@@ -21,7 +22,10 @@ public sealed partial class CompanySwitch : ObservableObject
         companies = services.Settings.Companies;
         Choices = [new Choice<string?>("All companies", null), .. companies.Companies.Select(c => new Choice<string?>(c.Name, c.Id))];
         var saved = services.Settings.BillingCompany;
+        // The page is still being made, and refreshes itself once it is.
+        starting = true;
         Picked = Choices.FirstOrDefault(c => c.Value == saved) ?? Choices[0];
+        starting = false;
     }
 
     public IReadOnlyList<Choice<string?>> Choices { get; }
@@ -36,6 +40,8 @@ public sealed partial class CompanySwitch : ObservableObject
 
     partial void OnPickedChanged(Choice<string?> value)
     {
+        if (starting)
+            return;
         services.Settings.BillingCompany = value?.Value;
         changed();
     }
