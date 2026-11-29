@@ -1,14 +1,15 @@
 <!--
   Light palette "Clerkwell", the light look a new install starts with. Same names as Palette.axaml.
-  Built on the Nord palette (nordtheme.com): Snow Storm greys for the page and panels (#ECEFF4, #E5E9F0, #D8DEE9),
-  Polar Night for the words (#2E3440, #4C566A), Frost blues for buttons and links (#5E81AC, deepened to #4C6E99 so
-  white words on it read well), and Aurora's muted colours for meaning: red for a problem, green for done, and one
-  colour per area of the app for its icons. Soft and cool, no mint or duck egg page.
+  Warm, with blue doing the work: warm ivory and sand for the page and panels (#FAF6F0, #F3ECE1, lines #E5DACA),
+  warm charcoal for the words (#2D2A26), and denim blue (#2B5C8A) for buttons, links and what is picked. The accents
+  come from the Coolors palette 264653, 2A9D8F, E9C46A, F4A261, E76F51 (charcoal blue, sea green, saffron, sandy
+  orange, burnt sienna), deepened where they carry words or icons on a light page: one colour per area of the app,
+  burnt sienna for a problem, a sea green for done, sandy orange for a flag.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <SolidColorBrush x:Key="Canvas" Color="#F3F5F9" />
-  <SolidColorBrush x:Key="Surface" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="Canvas" Color="#FAF6F0" />
+  <SolidColorBrush x:Key="Surface" Color="#FFFDFA" />
   <!-- Behind a page of a PDF or a picture: white, as on paper, in every look. -->
   <SolidColorBrush x:Key="Paper" Color="#FFFFFF" />
   <!-- Writing on paper (the mail editor): the paper stays white in every palette, so its ink does too. -->
@@ -18,48 +19,48 @@
   <SolidColorBrush x:Key="PaperShade" Color="#F4F5F5" />
   <SolidColorBrush x:Key="PaperLink" Color="#1A5FB4" />
   <SolidColorBrush x:Key="PaperSelection" Color="#B9D3F5" />
-  <SolidColorBrush x:Key="Surface2" Color="#E8EDF4" />
-  <SolidColorBrush x:Key="TableHead" Color="#E5E9F0" />
-  <SolidColorBrush x:Key="Line" Color="#D8DEE9" />
-  <SolidColorBrush x:Key="Line2" Color="#C3CCDA" />
-  <SolidColorBrush x:Key="Text" Color="#2E3440" />
+  <SolidColorBrush x:Key="Surface2" Color="#F3ECE1" />
+  <SolidColorBrush x:Key="TableHead" Color="#EFE7DA" />
+  <SolidColorBrush x:Key="Line" Color="#E5DACA" />
+  <SolidColorBrush x:Key="Line2" Color="#D2C3AE" />
+  <SolidColorBrush x:Key="Text" Color="#2D2A26" />
   <!-- Text a step softer than Text, for long lists such as the mail list; the same as Text in the light looks. -->
-  <SolidColorBrush x:Key="SoftText" Color="#2E3440" />
+  <SolidColorBrush x:Key="SoftText" Color="#2D2A26" />
   <!-- Selected text in boxes: a soft highlight the text stays readable on. -->
-  <SolidColorBrush x:Key="Selection" Color="#CFDCEC" />
-  <SolidColorBrush x:Key="OnSelection" Color="#2E3440" />
+  <SolidColorBrush x:Key="Selection" Color="#D6E4F0" />
+  <SolidColorBrush x:Key="OnSelection" Color="#2D2A26" />
   <!-- A picked tab or filter shown as a pill, as Asana marks the picked tab on Home. -->
-  <SolidColorBrush x:Key="Picked" Color="#D3E0F0" />
-  <SolidColorBrush x:Key="OnPicked" Color="#2E3440" />
+  <SolidColorBrush x:Key="Picked" Color="#DCE8F3" />
+  <SolidColorBrush x:Key="OnPicked" Color="#2D2A26" />
   <!-- Where something dragged will land: the line, the ring and the card's outline, blue as in Asana. -->
-  <SolidColorBrush x:Key="DropMark" Color="#5E81AC" />
-  <SolidColorBrush x:Key="Ink" Color="#242933" />
-  <SolidColorBrush x:Key="Muted" Color="#5C677D" />
+  <SolidColorBrush x:Key="DropMark" Color="#2B6CB0" />
+  <SolidColorBrush x:Key="Ink" Color="#211E1B" />
+  <SolidColorBrush x:Key="Muted" Color="#6E665C" />
 
   <!-- Sidebar: a soft black, not pure black and not grey, with white text. -->
   <!-- The see-through panels beside the dock: what is under them shows through. -->
-  <SolidColorBrush x:Key="Nav" Color="#2E3440" />
-  <SolidColorBrush x:Key="NavHover" Color="#3B4252" />
-  <SolidColorBrush x:Key="NavSelected" Color="#434C5E" />
-  <SolidColorBrush x:Key="NavText" Color="#ECEFF4" />
-  <SolidColorBrush x:Key="NavMuted" Color="#A7B1C2" />
+  <SolidColorBrush x:Key="Nav" Color="#264653" />
+  <SolidColorBrush x:Key="NavHover" Color="#2F5563" />
+  <SolidColorBrush x:Key="NavSelected" Color="#3A6473" />
+  <SolidColorBrush x:Key="NavText" Color="#FFFDFA" />
+  <SolidColorBrush x:Key="NavMuted" Color="#B7C7CC" />
   <!-- Dims the page behind the Ctrl+K search box. -->
-  <SolidColorBrush x:Key="Scrim" Color="#662E3440" />
+  <SolidColorBrush x:Key="Scrim" Color="#66264653" />
 
-  <SolidColorBrush x:Key="Primary" Color="#4C6E99" />
-  <SolidColorBrush x:Key="PrimaryHover" Color="#3F5F88" />
+  <SolidColorBrush x:Key="Primary" Color="#2B5C8A" />
+  <SolidColorBrush x:Key="PrimaryHover" Color="#234C73" />
   <SolidColorBrush x:Key="OnPrimary" Color="#FFFFFF" />
 
-  <SolidColorBrush x:Key="Attention" Color="#A9505A" />
-  <SolidColorBrush x:Key="AttentionSoft" Color="#F7E7E9" />
-  <SolidColorBrush x:Key="AttentionLine" Color="#EBC6CA" />
-  <SolidColorBrush x:Key="InvoiceTint" Color="#4C6E99" />
-  <SolidColorBrush x:Key="InvoiceSoft" Color="#E3ECF6" />
-  <SolidColorBrush x:Key="QuoteTint" Color="#8B6A87" />
-  <SolidColorBrush x:Key="QuoteSoft" Color="#F1EAF0" />
-  <SolidColorBrush x:Key="Ok" Color="#5C824A" />
-  <SolidColorBrush x:Key="OkSoft" Color="#EBF2E6" />
-  <SolidColorBrush x:Key="OkLine" Color="#CFE0C4" />
+  <SolidColorBrush x:Key="Attention" Color="#B5452F" />
+  <SolidColorBrush x:Key="AttentionSoft" Color="#FBEAE4" />
+  <SolidColorBrush x:Key="AttentionLine" Color="#F2CBBE" />
+  <SolidColorBrush x:Key="InvoiceTint" Color="#2B5C8A" />
+  <SolidColorBrush x:Key="InvoiceSoft" Color="#E3ECF5" />
+  <SolidColorBrush x:Key="QuoteTint" Color="#9A6B1F" />
+  <SolidColorBrush x:Key="QuoteSoft" Color="#F8EED9" />
+  <SolidColorBrush x:Key="Ok" Color="#3D7A5E" />
+  <SolidColorBrush x:Key="OkSoft" Color="#E6F2EC" />
+  <SolidColorBrush x:Key="OkLine" Color="#C3E0D1" />
 
   <!-- Mail categories and the Important mark: dots and flags only, never backgrounds. The person picks these, red and green too, as macOS offers them. -->
   <SolidColorBrush x:Key="CategoryRed" Color="#FF3B30" />
@@ -78,7 +79,7 @@
   <SolidColorBrush x:Key="CategoryBrown" Color="#A2845E" />
   <SolidColorBrush x:Key="CategoryGrey" Color="#8E8E93" />
   <SolidColorBrush x:Key="CategoryGraphite" Color="#545458" />
-  <SolidColorBrush x:Key="Important" Color="#C9733F" />
+  <SolidColorBrush x:Key="Important" Color="#D9822B" />
 
   <!-- Project squares: Asana's 16 project colours, the same in light and dark, with a near-black picture on top.
        Red and green appear here only as a project's own colour; they still mean problem and done everywhere else. -->
@@ -102,13 +103,13 @@
 
   <!-- Depth: cards sit just above the page; cards you can click rise a little more under the mouse. -->
   <!-- Two layers: a tight edge and a soft spread, so cards sit on the page rather than float. -->
-  <BoxShadows x:Key="CardShadow">0 1 2 0 #142E3440, 0 4 14 0 #0F2E3440</BoxShadows>
-  <BoxShadows x:Key="CardShadowRaised">0 2 4 0 #142E3440, 0 10 24 0 #242E3440</BoxShadows>
+  <BoxShadows x:Key="CardShadow">0 1 2 0 #143A2E22, 0 4 14 0 #0F3A2E22</BoxShadows>
+  <BoxShadows x:Key="CardShadowRaised">0 2 4 0 #143A2E22, 0 10 24 0 #243A2E22</BoxShadows>
   <!-- Under things that float over the page: the Ctrl+K box, a note in the corner, the address suggestions. -->
-  <BoxShadows x:Key="OverlayShadow">0 12 32 0 #402E3440</BoxShadows>
-  <BoxShadows x:Key="PopupShadow">0 6 18 0 #332E3440</BoxShadows>
+  <BoxShadows x:Key="OverlayShadow">0 12 32 0 #403A2E22</BoxShadows>
+  <BoxShadows x:Key="PopupShadow">0 6 18 0 #333A2E22</BoxShadows>
   <!-- Under a table heading pinned at the top while its rows scroll. -->
-  <BoxShadows x:Key="HeadShadow">0 3 8 0 #242E3440</BoxShadows>
+  <BoxShadows x:Key="HeadShadow">0 3 8 0 #243A2E22</BoxShadows>
 
   <!-- Mark-up pens, drawn on client screenshots. Red marks what needs fixing. -->
   <Color x:Key="MarkRed">#E03131</Color>
@@ -119,17 +120,17 @@
   <Color x:Key="MarkOnYellow">#000000</Color>
 
   <!-- Fluent accent follows the primary colour, so focus rings and selections match. -->
-  <Color x:Key="SystemAccentColor">#4C6E99</Color>
+  <Color x:Key="SystemAccentColor">#2B5C8A</Color>
 
   <!-- Notes in the window corner (new mail): white card with a soft black strip, like the sidebar. -->
-  <SolidColorBrush x:Key="NotificationCardInformationBackgroundBrush" Color="#4C6E99" />
-  <SolidColorBrush x:Key="NotificationCardBackgroundBrush" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="NotificationCardForegroundBrush" Color="#242933" />
+  <SolidColorBrush x:Key="NotificationCardInformationBackgroundBrush" Color="#2B5C8A" />
+  <SolidColorBrush x:Key="NotificationCardBackgroundBrush" Color="#FFFDFA" />
+  <SolidColorBrush x:Key="NotificationCardForegroundBrush" Color="#211E1B" />
 
-  <!-- One colour per area of the app, for its tab's icon and the icons in its ribbon (Nord's Frost and Aurora, deepened to read on a light page). -->
-  <SolidColorBrush x:Key="AreaMail" Color="#4C6E99" />
-  <SolidColorBrush x:Key="AreaPlanner" Color="#3E8A8A" />
-  <SolidColorBrush x:Key="AreaAccounts" Color="#B07F25" />
-  <SolidColorBrush x:Key="AreaComputer" Color="#8B6A87" />
-  <SolidColorBrush x:Key="AreaTools" Color="#4C566A" />
+  <!-- One colour per area of the app, for its tab's icon and the icons in its ribbon: Mail denim, Planner sea green, Accounts saffron, Computer sandy orange, Tools charcoal blue. -->
+  <SolidColorBrush x:Key="AreaMail" Color="#2B5C8A" />
+  <SolidColorBrush x:Key="AreaPlanner" Color="#22817A" />
+  <SolidColorBrush x:Key="AreaAccounts" Color="#B8862A" />
+  <SolidColorBrush x:Key="AreaComputer" Color="#C26A2E" />
+  <SolidColorBrush x:Key="AreaTools" Color="#264653" />
 </ResourceDictionary>
