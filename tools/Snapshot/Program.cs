@@ -5601,15 +5601,26 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     Save("calendar-sized");
     calendarPage.KeepMonthHeight(null);
     vm.CloseTab(sizedCalendar);
-    var plannerPage = WeekPage();
-    plannerPage.KeepDayHeight(170);
-    Dispatcher.UIThread.RunJobs();
-    Check("Planner's days take the height they were dragged to, and keep it", plannerPage.DayHeight == 170
-        && services.Settings.CalendarSizes.PlannerDayHeight == 170);
-    Save("planner-sized");
-    plannerPage.KeepDayHeight(null);
-    Check("Double-clicking the handle fits the days to what's on them again", double.IsNaN(plannerPage.DayHeight)
-        && services.Settings.CalendarSizes.PlannerDayHeight is null);
+    {
+        // The week from today, with hours: two meetings at the same time sit side by side, outlined as a clash, and
+        // a task can be added on a day from its +.
+        var plannerPage = WeekPage();
+        var weekToday = DateOnly.FromDateTime(DateTime.Today);
+        services.Store.SaveEvent(new Clerkwell.Core.Calendar.CalendarEvent { Id = "week-a", Title = "Call with the bank", Date = weekToday, Start = new TimeOnly(9, 30), End = new TimeOnly(10, 30) });
+        services.Store.SaveEvent(new Clerkwell.Core.Calendar.CalendarEvent { Id = "week-b", Title = "School run", Date = weekToday, Start = new TimeOnly(10, 0), End = new TimeOnly(10, 45) });
+        plannerPage.Refresh();
+        Dispatcher.UIThread.RunJobs();
+        Check("The week starts today", plannerPage.Days[0].Date == weekToday && plannerPage.WeekTitle.StartsWith("Today to ", StringComparison.Ordinal));
+        var clash = plannerPage.Days[0].Timed.Where(t => t.Item.Title is "Call with the bank" or "School run").ToList();
+        Check("Two meetings at once sit side by side and are marked as a clash", clash.Count == 2 && clash.All(t => t.Overlaps && t.Lanes >= 2) && clash.Select(t => t.Lane).Distinct().Count() == 2);
+        Save("week-hours");
+        plannerPage.Days[2].StartAddingCommand.Execute(null);
+        plannerPage.Days[2].NewTask = "Ring the florist";
+        plannerPage.Days[2].AddCommand.Execute(null);
+        Check("A task added on a day is due that day", store.ListTasks().Any(t => t.Title == "Ring the florist" && t.Due == weekToday.AddDays(2)));
+        services.Store.DeleteEvent("week-a");
+        services.Store.DeleteEvent("week-b");
+    }
     MonthAgain();
     window.Width = 1280;
     window.Height = 860;
