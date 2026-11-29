@@ -3,12 +3,11 @@ using Clerkwell.Core.Projects;
 
 namespace Clerkwell.Desktop.ViewModels;
 
-// The sidebar's Projects group: My tasks, each running project by name, and the templates, each opening that
-// part of the Projects page. The entry for what the page shows is the one marked.
+// The sidebar's Projects group: each running project by name, and the templates, each opening that part of the
+// Projects page. My tasks are My day, a Planner page of their own (Page.Home). The entry for what the page shows is the one marked.
 public partial class MainViewModel
 {
     private readonly SectionLink plannerSection = new("planner", "Planner", "Planner");
-    private readonly ProjectLink myTasksLink = new(ProjectLinkKind.MyTasks, null, "My tasks", "Check");
     private readonly ProjectLink templatesLink = new(ProjectLinkKind.Templates, null, "Templates", "Tiles");
     private readonly Dictionary<string, ProjectLink> projectLinks = [];
     private ProjectsViewModel? watchedProjects;
@@ -29,7 +28,7 @@ public partial class MainViewModel
         }
         foreach (var gone in projectLinks.Keys.Except(running.Select(p => p.Id)).ToList())
             projectLinks.Remove(gone);
-        Sidebar.ShowLinks(Page.Projects, [myTasksLink], [.. links, templatesLink]);
+        Sidebar.ShowLinks(Page.Projects, [], [.. links, templatesLink]);
         OnPropertyChanged(nameof(SelectedNav));
     }
 
@@ -82,7 +81,6 @@ public partial class MainViewModel
             return null;
         var link = showing switch
         {
-            ProjectsViewModel.ShowingMine => myTasksLink,
             ProjectsViewModel.ShowingTemplates => templatesLink,
             _ => projectLinks.GetValueOrDefault(showing),
         };
@@ -98,7 +96,7 @@ public partial class MainViewModel
         switch (link.Kind)
         {
             case ProjectLinkKind.MyTasks:
-                projects.ShowMine();
+                Selected = this[Page.Home];
                 break;
             case ProjectLinkKind.Templates:
                 projects.ShowTemplates();

@@ -269,7 +269,7 @@ public partial class MainViewModel : ViewModelBase
             new Module(Page.Computer, "Computer", () => new AreaViewModel(services, AppArea.Computer), "Folder") { IsArea = true },
             new Module(Page.Tools, "Tools", () => new AreaViewModel(services, AppArea.Tools), "Tools") { IsArea = true },
             plannerSection,
-            new Module(Page.Home, "Home", () => new PlannerHomeViewModel(services), "Home") { InPlanner = true },
+            new Module(Page.Home, "My day", () => new ProjectsViewModel(services, myDay: true), "Home", fullBleed: true) { InPlanner = true },
             new Module(Page.Inbox, "Inbox", () => new InboxViewModel(services), "Inbox") { InPlanner = true },
             new NavGroup("my-pages", "MY PAGES") { Icon = "Panels" },
             new Module(Page.MyPages, "All my pages", () => new MyPagesViewModel(services), "Tiles"),
@@ -485,11 +485,7 @@ public partial class MainViewModel : ViewModelBase
             projects.OpenProject(id);
             projects.MessagesViewCommand.Execute(null);
         };
-        go.MyTasksAction = () =>
-        {
-            Selected = this[Page.Projects];
-            PageOf<ProjectsViewModel>(Page.Projects).ShowMine();
-        };
+        go.MyTasksAction = () => Selected = this[Page.Home];
         // Create project opens the template gallery, with a blank project as its first choice, as in Asana.
         go.NewProjectAction = () =>
         {
@@ -839,8 +835,6 @@ public partial class MainViewModel : ViewModelBase
         // A note typed into a widget on Overview.
         foreach (var overview in Built<OverviewViewModel>(Page.Overview))
             overview.Board?.Keep();
-        foreach (var home in Built<PlannerHomeViewModel>(Page.Home))
-            home.KeepNotepad();
         foreach (var diary in Built<DiaryViewModel>(Page.Diary))
             diary.Keep();
         string? problem = null;
