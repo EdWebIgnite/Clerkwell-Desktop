@@ -165,7 +165,7 @@ public sealed class XeroCorrectionsTests
     {
         var xero = new FakeXero { AmountPaid = 400m };
         var e = await Assert.ThrowsAsync<XeroException>(() => Make(xero).RecordPaymentAsync(Approved(), 450m, new DateOnly(2026, 11, 5), "bank1", Cancel));
-        Assert.Contains("only " + Money.Rand(50m), e.Message, StringComparison.Ordinal);
+        Assert.Contains("only " + Money.Show(50m), e.Message, StringComparison.Ordinal);
         Assert.Empty(xero.Puts);
     }
 

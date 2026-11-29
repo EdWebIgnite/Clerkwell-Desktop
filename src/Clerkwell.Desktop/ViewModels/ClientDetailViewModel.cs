@@ -383,7 +383,7 @@ public partial class ClientDetailViewModel : ViewModelBase
                 Tasks.Add(new ClientTaskViewModel(task, this));
             foreach (var ev in summary.UpcomingEvents)
                 Events.Add(new ClientEventViewModel(ev));
-            Owed = summary.Owed == 0 ? "" : $"{Money.Rand(summary.Owed)} invoiced and not yet marked paid";
+            Owed = summary.Owed == 0 ? "" : $"{Money.Show(summary.Owed)} invoiced and not yet marked paid";
             LoadMoney(summary.Documents);
         }
         else

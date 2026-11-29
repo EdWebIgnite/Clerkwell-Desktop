@@ -166,7 +166,7 @@ public partial class MoneyViewModel
                     billPdf = null;
                     await services.XeroBills.RunAsync();
                     RefreshBills();
-                    BillsRead = done.Problem ?? $"Bill from {bill.Supplier} for {Money.Rand(bill.Total!.Value)} is a draft in Xero. Approve it there.";
+                    BillsRead = done.Problem ?? $"Bill from {bill.Supplier} for {Money.Show(bill.Total!.Value)} is a draft in Xero. Approve it there.";
                     break;
             }
         }
@@ -209,7 +209,7 @@ public partial class MoneyViewModel
         billPdf = null;
         billPdfName = null;
         RefreshOwnBills();
-        BillsRead = $"Bill from {bill.Supplier} for {Money.Rand(bill.Total)} kept. Mark it paid when you've paid it.";
+        BillsRead = $"Bill from {bill.Supplier} for {Money.Show(bill.Total)} kept. Mark it paid when you've paid it.";
     }
 
     private void SayBill(string text, bool problem)

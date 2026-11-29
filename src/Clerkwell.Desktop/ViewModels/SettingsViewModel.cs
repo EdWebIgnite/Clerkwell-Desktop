@@ -277,6 +277,7 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
         var documents = services.Settings.Documents;
         InvoiceDueDays = documents.InvoiceDueDays.ToString();
         QuoteExpiryDays = documents.QuoteExpiryDays.ToString();
+        CurrencyChoice = Currencies.Of(documents.Currency);
         LoadFields();
         ClientId = services.Settings.Xero.ClientId ?? "";
         UpdateXeroStatus();
@@ -586,6 +587,12 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
     [ObservableProperty]
     public partial string DefaultsMessage { get; set; } = "";
 
+    /// <summary>The currencies to pick from for new documents and how amounts are shown.</summary>
+    public IReadOnlyList<CurrencyInfo> CurrencyChoices => Currencies.All;
+
+    [ObservableProperty]
+    public partial CurrencyInfo CurrencyChoice { get; set; } = Currencies.Of(null);
+
     [ObservableProperty]
     public partial string ClientId { get; set; }
 
@@ -607,8 +614,9 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
             DefaultsMessage = "Use whole days between 0 and 365.";
             return;
         }
-        services.Settings.Documents = services.Settings.Documents with { InvoiceDueDays = due, QuoteExpiryDays = expiry };
-        DefaultsMessage = "Saved. New documents will use these.";
+        services.Settings.Documents = services.Settings.Documents with { InvoiceDueDays = due, QuoteExpiryDays = expiry, Currency = CurrencyChoice.Code };
+        Money.Currency = CurrencyChoice.Code;
+        DefaultsMessage = "Saved. New documents will use these, and amounts show in " + CurrencyChoice.Name + ".";
     }
 
     private bool CanConnect() => !IsConnecting;
@@ -780,6 +788,6 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
 public sealed record PriceRow(PriceEntry Entry)
 {
     public string Name => Entry.Name;
-    public string Summary => (Entry.Lines.Count == 1 ? "1 line, " : $"{Entry.Lines.Count} lines, ") + Money.Rand(Entry.Total);
+    public string Summary => (Entry.Lines.Count == 1 ? "1 line, " : $"{Entry.Lines.Count} lines, ") + Money.Show(Entry.Total);
     public string LinesText => string.Join(" · ", Entry.Lines.Select(l => l.Description));
 }

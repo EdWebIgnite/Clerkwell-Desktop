@@ -76,7 +76,7 @@ public sealed class AssistantDocuments(LocalStore store, TimeProvider? clock = n
         });
         var problems = DocumentValidator.Validate(document);
         return new Prepared(stored.Id, kind.Trim().ToLowerInvariant(), document.Customer.Name, document.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "",
-            document.DueOrExpiryDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "", Money.Rand(document.Total ?? 0), problems,
+            document.DueOrExpiryDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "", Money.Show(document.Total ?? 0), problems,
             "Saved in Clerkwell under To approve for Eddie to check. Nothing has gone to Xero, and it is not sent to the customer."
             + (problems.Count > 0 ? " It still needs: " + string.Join(" ", problems) : ""));
     }
@@ -152,7 +152,7 @@ public sealed class AssistantDocuments(LocalStore store, TimeProvider? clock = n
 
         var problems = DocumentValidator.Validate(saved.Document);
         return new Prepared(saved.Id, Word(saved), saved.Document.Customer.Name, saved.Document.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "",
-            saved.Document.DueOrExpiryDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "", Money.Rand(saved.Document.Total ?? 0), problems,
+            saved.Document.DueOrExpiryDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "", Money.Show(saved.Document.Total ?? 0), problems,
             (xeroDraft
                 ? $"Changed in Clerkwell. Xero still has the old copy of draft {saved.Xero.Number}: it waits under To approve for Eddie to check, then he clicks Update draft in Xero (or Discard changes to keep Xero's). It is not sent to the customer."
                 : "Changed in Clerkwell. It waits under To approve for Eddie to check, marked as changed. Nothing has gone to Xero, and it is not sent to the customer.")
@@ -222,11 +222,11 @@ public sealed class AssistantDocuments(LocalStore store, TimeProvider? clock = n
             .Where(s => wanted.Length == 0 || Clerkwell.Core.Clients.ClientDirectory.Key(s.Document.Customer.Name).Contains(wanted, StringComparison.Ordinal))
             .Take(Math.Clamp(limit <= 0 ? 20 : limit, 1, 100))
             .Select(s => new Listed(s.Id, s.Document.Kind.ToString().ToLowerInvariant(), OwnInvoicing.NumberOf(s), s.Document.Customer.Name, s.Document.Reference,
-                s.Document.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "", Money.Rand(s.Document.Total ?? 0), StatusText(s),
+                s.Document.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "", Money.Show(s.Document.Total ?? 0), StatusText(s),
                 s.Document.Lines.Select(l => (string.IsNullOrWhiteSpace(l.Product) ? "" : l.Product + ": ")
-                    + (l.IsPriced ? $"{l.Description}: {l.Quantity:0.##} x {Money.Rand(l.UnitPrice ?? 0)}" : l.Description)).ToList(),
+                    + (l.IsPriced ? $"{l.Description}: {l.Quantity:0.##} x {Money.Show(l.UnitPrice ?? 0)}" : l.Description)).ToList(),
                 Approvals.AssistantMayChange(s), s.Document.Notes,
-                s.Document.DocumentDiscountPercent is { } percent ? $"{percent:0.##}%" : s.Document.DocumentDiscountAmount is { } amount ? Money.Rand(amount) : null,
+                s.Document.DocumentDiscountPercent is { } percent ? $"{percent:0.##}%" : s.Document.DocumentDiscountAmount is { } amount ? Money.Show(amount) : null,
                 DocumentFields.Value(s.Document, DocumentFields.Project) is { Length: > 0 } project ? project : null))
             .ToList();
     }

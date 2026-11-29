@@ -14,7 +14,7 @@ public sealed record DocumentRow(StoredDocument Stored, DateOnly Today)
     public bool CanDelete => Approvals.CanDelete(Stored);
     public bool HasNumber => OwnInvoicing.NumberOf(Stored) is { Length: > 0 };
     public string Date => Stored.Document.Date?.ToString("d MMM yyyy") ?? "";
-    public string Total => Money.Rand(Stored.Document.Total ?? 0);
+    public string Total => Money.Show(Stored.Document.Total ?? 0);
 
     /// <summary>The quiet second line: reference, and when it was paid or is due.</summary>
     public string Detail => DocumentHeadline.Detail(Stored, Today);
@@ -32,7 +32,7 @@ public sealed record DocumentRow(StoredDocument Stored, DateOnly Today)
     public bool IsOverdue => Receivables.IsOverdue(Stored, Today);
 
     /// <summary>What's still owed, for part-paid invoices.</summary>
-    public string? Owing => Stored.Xero.AmountPaid > 0 && Receivables.Outstanding(Stored) > 0 ? Money.Rand(Receivables.Outstanding(Stored)) + " still owed" : null;
+    public string? Owing => Stored.Xero.AmountPaid > 0 && Receivables.Outstanding(Stored) > 0 ? Money.Show(Receivables.Outstanding(Stored)) + " still owed" : null;
 
     public bool IsInXero => Stored.Status is DocumentStatus.InXero or DocumentStatus.Issued;
 }

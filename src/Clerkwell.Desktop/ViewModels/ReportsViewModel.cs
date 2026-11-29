@@ -78,9 +78,9 @@ public partial class ReportsViewModel : ViewModelBase, IRefreshable
         var received = Ledger.Sum(taxYear, EntryKind.Received);
         var expenses = Ledger.Sum(taxYear, EntryKind.Expense);
         TaxYearTitle = $"Tax year so far, 1 March {taxStart.Year} to today";
-        TaxYearReceived = Money.Rand(received);
-        TaxYearExpenses = Money.Rand(expenses);
-        TaxYearLeftOver = Money.Rand(received - expenses);
+        TaxYearReceived = Money.Show(received);
+        TaxYearExpenses = Money.Show(expenses);
+        TaxYearLeftOver = Money.Show(received - expenses);
         TaxYearShort = received < expenses;
         TaxYearChange = Trends.AgainstLastTaxYear(entries, Today) ?? "";
 
@@ -102,9 +102,9 @@ public partial class ReportsViewModel : ViewModelBase, IRefreshable
 public sealed class MonthRowViewModel(MonthTotals totals, double receivedBar, double expensesBar)
 {
     public string Month => totals.First.ToString("MMM yyyy");
-    public string Received => Money.Rand(totals.Received);
-    public string Expenses => Money.Rand(totals.Expenses);
-    public string LeftOver => Money.Rand(totals.LeftOver);
+    public string Received => Money.Show(totals.Received);
+    public string Expenses => Money.Show(totals.Expenses);
+    public string LeftOver => Money.Show(totals.LeftOver);
     public bool IsShort => totals.LeftOver < 0;
     public double ReceivedBar => receivedBar;
     public double ExpensesBar => expensesBar;
@@ -114,7 +114,7 @@ public sealed class MonthRowViewModel(MonthTotals totals, double receivedBar, do
 public sealed class TotalRowViewModel(NamedTotal total, double share)
 {
     public string Name => total.Name;
-    public string Amount => Money.Rand(total.Amount);
+    public string Amount => Money.Show(total.Amount);
     public double Share => share;
 }
 
@@ -122,7 +122,7 @@ public sealed class TotalRowViewModel(NamedTotal total, double share)
 public sealed partial class ClientShareRowViewModel(ClientShare share, Client? client, AppServices services)
 {
     public string Name => share.Name;
-    public string Amount => Money.Rand(share.Amount);
+    public string Amount => Money.Show(share.Amount);
     public string Percent => share.Percent;
     public double Share => share.OfBiggest;
     public bool CanOpen => client is not null;

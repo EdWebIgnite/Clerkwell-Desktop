@@ -569,7 +569,7 @@ public static class ProjectRules
         var document = stored.Document;
         var kind = document.Kind == Clerkwell.Core.Documents.DocumentKind.Quote ? "Quote" : "Invoice";
         var name = document.Number is { Length: > 0 } number ? $"{kind} {number}" : $"Draft {kind.ToLowerInvariant()}";
-        var total = document.Total is { } amount ? ", " + Clerkwell.Core.Documents.Money.Rand(amount) : "";
+        var total = document.Total is { } amount ? ", " + Clerkwell.Core.Documents.Money.Show(amount) : "";
         return $"{name}, {document.Customer.Name}{total}";
     }
 

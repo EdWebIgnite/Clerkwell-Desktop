@@ -163,7 +163,7 @@ public partial class RenewalsViewModel : ViewModelBase, IRefreshable, IHoldsWork
     {
         var next = services.Store.MarkRenewed(renewal, Today);
         Message = $"{renewal.Name} now renews on {next.RenewsOn:d MMM yyyy}."
-                  + (renewal.Cost is > 0 ? $" {Money.Rand(renewal.Cost.Value)} was added to this month's expenses." : "");
+                  + (renewal.Cost is > 0 ? $" {Money.Show(renewal.Cost.Value)} was added to this month's expenses." : "");
         Refresh();
     }
 
@@ -209,8 +209,8 @@ public partial class RenewalRowViewModel(Renewal renewal, RenewalState state, Re
 
     public string Amounts => string.Join("  ·  ", new[]
     {
-        renewal.Cost is { } cost ? $"Costs {Money.Rand(cost)}" : null,
-        renewal.Price is { } price ? $"Charge {Money.Rand(price)}" : null,
+        renewal.Cost is { } cost ? $"Costs {Money.Show(cost)}" : null,
+        renewal.Price is { } price ? $"Charge {Money.Show(price)}" : null,
     }.Where(s => s is not null));
 
     [ObservableProperty] public partial bool ConfirmingRemove { get; set; }

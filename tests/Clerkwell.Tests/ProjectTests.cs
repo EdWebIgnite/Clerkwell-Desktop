@@ -546,7 +546,7 @@ public sealed class ProjectTaskPageTests
 
         Assert.Equal(["i", "q"], ProjectRules.DocumentsFor(karoo, docs).Select(d => d.Id));
         Assert.Equal(["x", "i", "q"], ProjectRules.DocumentsFor(null, docs).Select(d => d.Id));
-        Assert.Equal("Invoice INV-0107, karoo  coffee roasters, " + Clerkwell.Core.Documents.Money.Rand(2725m), ProjectRules.DocumentLabel(docs[1]));
+        Assert.Equal("Invoice INV-0107, karoo  coffee roasters, " + Clerkwell.Core.Documents.Money.Show(2725m), ProjectRules.DocumentLabel(docs[1]));
         Assert.Equal("Draft invoice, Fynbos Physio", ProjectRules.DocumentLabel(docs[2]));
     }
 }

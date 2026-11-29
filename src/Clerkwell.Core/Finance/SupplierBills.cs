@@ -64,9 +64,9 @@ public static class SupplierBills
         var owed = bills.Where(IsOwed).ToList();
         if (owed.Count == 0)
             return "No bills to pay.";
-        var line = $"{Money.Rand(Owed(owed))} owed on {owed.Count} {(owed.Count == 1 ? "bill" : "bills")}";
+        var line = $"{Money.Show(Owed(owed))} owed on {owed.Count} {(owed.Count == 1 ? "bill" : "bills")}";
         var late = Money.Cents(owed.Where(b => IsOverdue(b, today)).Sum(b => b.Total));
-        return late > 0 ? $"{line}, {Money.Rand(late)} overdue." : line + ".";
+        return late > 0 ? $"{line}, {Money.Show(late)} overdue." : line + ".";
     }
 
     /// <summary>
