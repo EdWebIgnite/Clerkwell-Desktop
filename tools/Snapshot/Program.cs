@@ -6116,6 +6116,16 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     Dispatcher.UIThread.RunJobs();
     Check("Ctrl+F1 folds the ribbon away", !demoVm.DrawerPart.ShowsRibbon && demoServices.Settings.Appearance.RibbonFolded);
     demoVm.DrawerPart.ToggleRibbonCommand.Execute(null);
+    {
+        // The first-run card, as a new person sees it on real data.
+        vm.FirstRunPart.Show();
+        Dispatcher.UIThread.RunJobs();
+        Save("first-run");
+        Check("The first-run card asks who you are and who you work for", window.GetVisualDescendants().OfType<FirstRunView>().Any(v => v.IsEffectivelyVisible));
+        vm.FirstRunPart.SkipCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Check("Skip closes it", !window.GetVisualDescendants().OfType<FirstRunView>().Any());
+    }
     SaveDemo(Page.Mail, "demo-mail");
     SaveDemo(Page.Invoices, "demo-invoices");
     SaveDemo(Page.Quotes, "demo-quotes");

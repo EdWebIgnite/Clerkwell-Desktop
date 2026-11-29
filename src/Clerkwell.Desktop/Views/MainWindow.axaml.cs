@@ -45,6 +45,14 @@ public partial class MainWindow : Window
         wired = main;
         WirePopOuts(main);
         WireSplit(main);
+        // The first-run card is made when it shows and let go when it closes.
+        void FirstRun() => FirstRunHost.Content = main.FirstRunPart.Showing ? new FirstRunView { DataContext = main.FirstRunPart } : null;
+        main.FirstRunPart.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainFirstRunPart.Showing))
+                FirstRun();
+        };
+        FirstRun();
         main.WindowIsActive = () => IsActive && WindowState != WindowState.Minimized;
         main.FlashTaskbar = Flash;
         main.PropertyChanged += (_, args) =>
