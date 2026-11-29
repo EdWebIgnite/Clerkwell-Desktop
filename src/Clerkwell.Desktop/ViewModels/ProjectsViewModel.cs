@@ -1518,6 +1518,9 @@ public sealed partial class TaskRow : ObservableObject
     public string CompanyColour => page.CompanyOf(Task.CompanyId)?.Colour ?? "grey";
     public bool HasCompany => page.CompanyOf(Task.CompanyId) is not null;
 
+    /// <summary>The dots for who it's for and its company, or null so a row without them builds nothing.</summary>
+    public WhoMarks? Who => WhoMarks.For(page.PrincipalOf(Task.For), page.CompanyOf(Task.CompanyId));
+
     /// <summary>Tags or a repeat to show under the name in the list, where priority has a column of its own.</summary>
     public bool HasListMarks => Task.Tags.Count > 0 || Task.Repeat != TaskRepeat.None;
     public bool Repeats => Task.Repeat != TaskRepeat.None;
@@ -1560,7 +1563,7 @@ public sealed partial class TaskRow : ObservableObject
         OnPropertyChanged(nameof(IsLow));
         OnPropertyChanged(nameof(Tags));
         OnPropertyChanged(nameof(HasMarks));
-        foreach (var name in new[] { nameof(ForName), nameof(ForColour), nameof(HasFor), nameof(CompanyName), nameof(CompanyColour), nameof(HasCompany) })
+        foreach (var name in new[] { nameof(ForName), nameof(ForColour), nameof(HasFor), nameof(CompanyName), nameof(CompanyColour), nameof(HasCompany), nameof(Who) })
             OnPropertyChanged(name);
         OnPropertyChanged(nameof(HasListMarks));
         OnPropertyChanged(nameof(PriorityText));
@@ -1690,3 +1693,11 @@ public sealed partial class AddTaskRow(SectionRow section, ProjectsViewModel pag
 
 /// <summary>The views of an open project: the list, the board, its files, the overview, the timeline, the calendar and its messages.</summary>
 public enum ProjectTab { List, Board, Files, Overview, Timeline, Calendar, Messages }
+
+/// <summary>Who a task is for and its company, as two coloured dots with names; made only for a row that has either.</summary>
+public sealed record WhoMarks(string ForName, string ForColour, bool HasFor, string CompanyName, string CompanyColour, bool HasCompany)
+{
+    public static WhoMarks? For(Principal? person, Clerkwell.Core.People.Company? company) =>
+        person is null && company is null ? null
+        : new(person?.Name ?? "", person?.Colour ?? "grey", person is not null, company?.Name ?? "", company?.Colour ?? "grey", company is not null);
+}

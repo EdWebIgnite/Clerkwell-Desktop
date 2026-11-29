@@ -134,6 +134,8 @@ public sealed partial class TodoRow : ObservableObject
     public string CompanyColour => page.CompanyOf(Todo.CompanyId)?.Colour ?? "grey";
     public bool HasCompany => page.CompanyOf(Todo.CompanyId) is not null;
 
+    public WhoMarks? Who => WhoMarks.For(page.PrincipalOf(Todo.For), page.CompanyOf(Todo.CompanyId));
+
     public string DueText => Todo.Due is { } due ? ProjectRules.DueLabel(due, DateOnly.FromDateTime(DateTime.Today)) : "Due date";
     public bool HasDue => Todo.Due is not null;
     public bool IsLate => Todo.Due is { } due && !Done && due < DateOnly.FromDateTime(DateTime.Today);

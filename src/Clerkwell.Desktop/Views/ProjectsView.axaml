@@ -626,14 +626,7 @@
                       <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                       <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding About}" />
-                        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasFor}">
-                          <c:CategoryDot Colour="{Binding ForColour}" Size="8" VerticalAlignment="Center" />
-                          <TextBlock Text="{Binding ForName}" FontSize="{DynamicResource Text11}" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasCompany}">
-                          <c:CategoryDot Colour="{Binding CompanyColour}" Size="8" VerticalAlignment="Center" />
-                          <TextBlock Text="{Binding CompanyName}" FontSize="{DynamicResource Text11}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
-                        </StackPanel>
+                        <ContentControl Content="{Binding Who}" />
                       </StackPanel>
                     </StackPanel>
                     <Button Grid.Column="2" Classes="cell" Classes.empty="{Binding !HasDue}" Classes.late="{Binding IsLate}" Content="{Binding DueText}"
@@ -2063,6 +2056,17 @@
     </Border>
   </c:PanelGrid>
 
+  <UserControl.DataTemplates>
+    <!-- Who a task is for and its company: a dot in each colour with the name. Only made for a row that has either. -->
+    <DataTemplate DataType="vm:WhoMarks">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <c:CategoryDot Colour="{Binding ForColour}" Size="8" VerticalAlignment="Center" IsVisible="{Binding HasFor}" />
+        <TextBlock Text="{Binding ForName}" FontSize="{DynamicResource Text11}" VerticalAlignment="Center" IsVisible="{Binding HasFor}" ToolTip.Tip="Who it's for" />
+        <c:CategoryDot Colour="{Binding CompanyColour}" Size="8" VerticalAlignment="Center" Margin="4,0,0,0" IsVisible="{Binding HasCompany}" />
+        <TextBlock Text="{Binding CompanyName}" FontSize="{DynamicResource Text11}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" IsVisible="{Binding HasCompany}" ToolTip.Tip="Its company" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
   <UserControl.Resources>
     <!-- A message or reply on the Messages tab: who, when, the words, a like and, for my own, delete. -->
     <DataTemplate x:Key="MessageLine" x:DataType="vm:MessageRow">
@@ -2091,14 +2095,7 @@
     <!-- Priority (when not Normal) and tags, on a list row or a card. -->
     <DataTemplate x:Key="TaskMarks" x:DataType="vm:TaskRow">
       <StackPanel Orientation="Horizontal" Spacing="4">
-        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasFor}" ToolTip.Tip="Who it's for">
-          <c:CategoryDot Colour="{Binding ForColour}" Size="8" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding ForName}" FontSize="{DynamicResource Text11}" VerticalAlignment="Center" />
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasCompany}" ToolTip.Tip="Its company" Margin="4,0,0,0">
-          <c:CategoryDot Colour="{Binding CompanyColour}" Size="8" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding CompanyName}" FontSize="{DynamicResource Text11}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
-        </StackPanel>
+        <ContentControl Content="{Binding Who}" />
         <Border Classes="pill strong" IsVisible="{Binding IsHigh}" ToolTip.Tip="High priority">
           <TextBlock Text="High" FontSize="{DynamicResource Text11}" />
         </Border>
@@ -2123,14 +2120,7 @@
     <!-- Under a task's name in the list: how often it comes back and its tags; priority has its own column. -->
     <DataTemplate x:Key="ListMarks" x:DataType="vm:TaskRow">
       <StackPanel Orientation="Horizontal" Spacing="4">
-        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasFor}" ToolTip.Tip="Who it's for">
-          <c:CategoryDot Colour="{Binding ForColour}" Size="8" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding ForName}" FontSize="{DynamicResource Text11}" VerticalAlignment="Center" />
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasCompany}" ToolTip.Tip="Its company" Margin="4,0,0,0">
-          <c:CategoryDot Colour="{Binding CompanyColour}" Size="8" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding CompanyName}" FontSize="{DynamicResource Text11}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
-        </StackPanel>
+        <ContentControl Content="{Binding Who}" />
         <Border Classes="pill" IsVisible="{Binding Repeats}" ToolTip.Tip="Comes back once it's ticked off">
           <TextBlock Text="{Binding RepeatLabel}" FontSize="{DynamicResource Text11}" Foreground="{DynamicResource Muted}" />
         </Border>
