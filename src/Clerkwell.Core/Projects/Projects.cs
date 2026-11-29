@@ -308,6 +308,13 @@ public sealed record ProjectTask : ITracked
     /// <summary>Which company it belongs to, by <see cref="Clerkwell.Core.People.Company"/> id.</summary>
     public string? CompanyId { get; init; }
 
+    /// <summary>Marked urgent in the priority matrix, whatever its date (<see cref="Matrix"/>).</summary>
+    public bool Urgent { get; init; }
+
+    /// <summary>Who it waits on outside (a reply, a receipt, a signature), as typed, and the day they were asked (<see cref="Waiting"/>).</summary>
+    public string? WaitingFor { get; init; }
+    public DateOnly? WaitingSince { get; init; }
+
     public DateOnly? Start { get; init; }
     public DateOnly? Due { get; init; }
     public bool Done { get; init; }

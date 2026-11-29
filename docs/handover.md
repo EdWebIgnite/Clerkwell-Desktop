@@ -59,7 +59,9 @@ dotnet run --project tools/Measure --no-build
 - First run: a card asks your name, who you work for, the time zones and your hours; Settings, Diaries and hours opens it again.
 - Speed: Measure fills the Planner with 400 tasks and 60 meetings and holds opening My day, each Calendar view and a move to 1.5 s (`plannerMilliseconds`); it found the week at 51 MB, now 31.5 MB. Step 4 is done.
 - Step 5: people I work for and companies, on every task, with dots, filters and Settings.
-- Next: step 6, the priority matrix and waiting on.
+- Step 6: the priority matrix and waiting on, with chases.
+- The light look is built on Nord, each area's icons have its colour, and the ribbon has depth.
+- Next: step 7, two weeks ahead, recurring routines, my day.
 - The menu is a ribbon as in Word: tabs Mail, Planner, Accounts (was Business), Computer, Tools, with the top bar's buttons on the same row and the tab's pages beneath; the hover drawers are gone.
 - Next from Eddie's list: assistant actions to confirm or decline in the app with Undo (step 17).
 - The side tray's own UI is still in `MainWindow.axaml` and its code-behind (the `Nav` and `PlannerNav` lists, Ctrl+B folding it, the pane chips), never shown now. Take it out in a cleanup PR.

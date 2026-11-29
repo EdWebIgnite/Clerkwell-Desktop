@@ -22,7 +22,7 @@ How it is hosted (built in step 4): Microsoft's own small wrapper (`Microsoft.We
 3. ~~Planner review as a new person~~ Done: [planner-review.md](planner-review.md), with what step 4 should do.
 4. ~~Planner smoothing~~ Done: My day, one kind of task, Undo after every change, one add box, the week from today with hours, drag between days, plain words and routine templates, first run, kept quick with 400 tasks.
 5. ~~Planner: people I work for, person and company on every task~~ Done: Settings, People and companies; For and Company on every task, in the add box (@Sam, #company), the task panel, a dot on each row, and filters on My day and in projects.
-6. Planner: priority matrix view and waiting on.
+6. ~~Planner: priority matrix view and waiting on~~ Done: Matrix as a project view and on My day, drag between boxes to change priority; Waiting for on a task, Waiting on others on My day with a chase after 3 days. Meeting requests get the same matrix in step 11.
 7. Planner: two weeks ahead, recurring routines, my day.
 8. Two companies in billing and money, each with its own Xero organisation, numbering, branding, mailbox, currency and VAT.
 9. Sweeps and alerts.
