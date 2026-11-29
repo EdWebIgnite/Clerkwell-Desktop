@@ -18,7 +18,7 @@ public sealed class AreaTabsTests
         app.Services.Settings.Appearance = app.Services.Settings.Appearance with { Menu = MenuKind.Sidebar };
         var main = new MainViewModel(app.Services);
 
-        Assert.Equal(["Mail", "Business", "Planner", "Computer", "Tools"], main.AreaTabs.Select(t => t.Title));
+        Assert.Equal(["Mail", "Planner", "Accounts", "Computer", "Tools"], main.AreaTabs.Select(t => t.Title));
         Assert.Equal([Page.Overview, Page.Mail, Page.Billing, Page.Files, Page.Notes, Page.Settings], OnSidebar(main));
         Assert.Contains(main.Sidebar.OnMenus(), item => item is SectionLink);
         Assert.Empty(main.Sidebar.OnMenus().OfType<ToolLink>());
@@ -140,7 +140,7 @@ public sealed class AreaTabsTests
         Assert.DoesNotContain(Page.Contacts, OnSidebar(main));
 
         main.Selected = main[Page.Business];
-        Assert.Equal("3 of these are pinned to the menu.", ((AreaViewModel)main.Current.Page).Summary);
+        Assert.Equal("2 of these are pinned to the menu.", ((AreaViewModel)main.Current.Page).Summary); // Overview is under Planner now
     });
 
     [Fact]

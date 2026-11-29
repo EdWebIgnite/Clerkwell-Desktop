@@ -5,11 +5,10 @@
              x:Class="Clerkwell.Desktop.Views.MenuBarView"
              x:DataType="vm:MainViewModel">
   <UserControl.Styles>
+    <!-- Sits at the right end of the tabs' row, as Word's search and share sit by its tabs. -->
     <Style Selector="Border.menubar">
-      <Setter Property="Background" Value="{DynamicResource Surface}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
-      <Setter Property="BorderThickness" Value="0,0,0,1" />
-      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0,0,0,4" />
     </Style>
     <Style Selector="Button.barbutton">
       <Setter Property="Background" Value="{DynamicResource Surface2}" />
@@ -35,8 +34,7 @@
   </UserControl.Styles>
   <Border Classes="menubar">
     <DockPanel>
-      <TextBlock DockPanel.Dock="Left" Text="Clerkwell" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Ink}" VerticalAlignment="Center" Margin="0,0,14,0" />
-      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
         <!-- Background work, e.g. checking mail -->
         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Work.IsWorking}" VerticalAlignment="Center" Margin="0,0,6,0">
           <c:Spinner Size="12" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
@@ -116,7 +114,6 @@
           <c:Icon Data="{StaticResource Icon.More}" Size="15" VerticalAlignment="Center" />
         </Button>
       </StackPanel>
-      <TextBlock Classes="muted" Text="{Binding Current.Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
     </DockPanel>
   </Border>
 </UserControl>

@@ -18,6 +18,7 @@
     <KeyBinding Gesture="F5" Command="{Binding RefreshPageCommand}" />
     <KeyBinding Gesture="F1" Command="{Binding ToggleShortcutsCommand}" />
     <KeyBinding Gesture="Ctrl+M" Command="{Binding MenuPart.ToggleMenuCommand}" />
+    <KeyBinding Gesture="Ctrl+F1" Command="{Binding DrawerPart.ToggleRibbonCommand}" />
     <KeyBinding Gesture="Ctrl+T" Command="{Binding NewTabCommand}" />
     <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseThisTabCommand}" />
     <KeyBinding Gesture="Ctrl+Tab" Command="{Binding NextTabCommand}" CommandParameter="1" />
@@ -383,17 +384,44 @@
     <DockPanel Grid.Column="1">
       <!-- Without the sidebar: a bar along the top (Views/MenuBarView), and the dock along the bottom (Views/DockView).
            Both are made only while their menu is the one picked (MainWindow.Menu.cs). -->
-      <!-- The areas of the app, as tabs across the top: Mail, Business, Planner, Computer, Tools -->
+      <!-- As Word has it: the tabs across the top (Mail, Planner, Accounts, Computer, Tools) with search, chat,
+           the bell and Settings at the right end of the same row (Views/MenuBarView), and under them the ribbon: the
+           pages and tools of the tab whose page is on screen, the page marked (MainDrawerPart). Ctrl+F1 folds it. -->
       <Border DockPanel.Dock="Top" Classes="areabar" IsVisible="{Binding MenuPart.HasTopTabs}">
-        <Panel>
-          <c:AreaBar x:Name="Areas" Tabs="{Binding AreaTabs}" HorizontalAlignment="Left" />
-          <!-- A tab's drawer of pages, opened by resting the pointer on the tab (MainWindow.Drawer.cs). Empty until it opens.
-               Not light-dismissed: that lays a layer over the whole window, which takes the pointer off the tab the moment
-               the drawer opens, so it shut and opened again. A click elsewhere, Esc or leaving the window closes it instead. -->
-          <Popup x:Name="Drawer" PlacementTarget="{Binding #Areas}" Placement="BottomEdgeAlignedLeft" IsLightDismissEnabled="False" ShouldUseOverlayLayer="True" />
-        </Panel>
+        <DockPanel>
+          <ContentControl x:Name="MenuBarHost" DockPanel.Dock="Right" VerticalAlignment="Center" />
+          <c:AreaBar x:Name="Areas" Tabs="{Binding AreaTabs}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+        </DockPanel>
       </Border>
-      <ContentControl x:Name="MenuBarHost" DockPanel.Dock="Top" />
+      <Border DockPanel.Dock="Top" Classes="ribbon" IsVisible="{Binding MenuPart.HasTopTabs}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="ribbonfold" Command="{Binding DrawerPart.ToggleRibbonCommand}" VerticalAlignment="Top"
+                  ToolTip.Tip="Fold the ribbon away, or bring it back (Ctrl+F1)">
+            <Panel>
+              <c:Icon Data="{StaticResource Icon.ChevronUp}" Size="12" IsVisible="{Binding !DrawerPart.RibbonFolded}" />
+              <c:Icon Data="{StaticResource Icon.ChevronDown}" Size="12" IsVisible="{Binding DrawerPart.RibbonFolded}" />
+            </Panel>
+          </Button>
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding DrawerPart.ShowsRibbon}">
+            <ItemsControl x:Name="Ribbon" ItemsSource="{Binding DrawerPart.RibbonItems}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DrawerItem">
+                  <Button Classes="ribbonitem" Classes.on="{Binding IsCurrent}" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Title}"
+                          PointerPressed="RibbonPressed">
+                    <StackPanel Spacing="4">
+                      <c:Icon Data="{Binding Icon, Converter={x:Static c:IconConverter.Instance}}" Size="18" HorizontalAlignment="Center" />
+                      <TextBlock Classes="ribbonname" Text="{Binding Title}" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
       <ContentControl x:Name="DockHost" DockPanel.Dock="Bottom" ZIndex="5" />
       <Border DockPanel.Dock="Top" Classes="tabstrip" IsVisible="{Binding ShowTabs}">
         <DockPanel>
@@ -493,7 +521,7 @@
           </Border>
           <!-- Billing is several pages in one: its tabs (Quotes, Invoices, Money, Recurring) sit above whichever is on
                screen, lined up with the page's own left edge. -->
-          <Border DockPanel.Dock="Top" Padding="22,16,36,0" IsVisible="{Binding ShowBillingTabs}">
+          <Border DockPanel.Dock="Top" Padding="22,16,36,0" IsVisible="{Binding ShowBillingStrip}">
             <c:AreaBar Tabs="{Binding BillingTabs}" HorizontalAlignment="Left" />
           </Border>
           <Panel>

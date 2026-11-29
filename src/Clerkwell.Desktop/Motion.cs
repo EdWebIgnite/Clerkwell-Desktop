@@ -55,6 +55,9 @@ public sealed record AppearanceSettings
     /// <summary>Where the way round sits: the tabs across the top (the start), the dock, or both.</summary>
     public Clerkwell.Core.Layout.MenuPlaces Places { get; init; } = Clerkwell.Core.Layout.MenuPlaces.Top;
 
+    /// <summary>The ribbon under the tabs is folded away (Ctrl+F1).</summary>
+    public bool RibbonFolded { get; init; }
+
     /// <summary>The pages on the dock, by name, in order; null until the person changes them (<see cref="Clerkwell.Core.Layout.DockPages"/>).</summary>
     public IReadOnlyList<string>? Dock { get; init; }
 

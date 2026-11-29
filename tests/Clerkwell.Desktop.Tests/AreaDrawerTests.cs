@@ -12,8 +12,8 @@ public sealed class AreaDrawerTests
         var main = new MainViewModel(app.Services);
         string[] Titles(AppArea area) => [.. main.DrawerPart.For(area).Select(i => i.Title)];
 
-        Assert.Equal(["Overview", "Clients", "Quotes", "Invoices", "Money", "Recurring", "All my pages", "Contacts", "Studio"], Titles(AppArea.Business));
-        Assert.Equal(["My day", "Inbox", "Projects", "Calendar", "Time", "Templates"], Titles(AppArea.Planner));
+        Assert.Equal(["Clients", "Quotes", "Invoices", "Money", "Recurring", "Contacts", "Studio"], Titles(AppArea.Business));
+        Assert.Equal(["Overview", "My day", "Inbox", "Projects", "Calendar", "Time", "Templates", "My pages"], Titles(AppArea.Planner));
         Assert.Equal(["Mail", "Contacts"], Titles(AppArea.Mail));
         Assert.Contains("Calculator", Titles(AppArea.Computer));
         Assert.Contains("Mark-up", Titles(AppArea.Tools));

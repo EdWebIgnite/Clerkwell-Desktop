@@ -25,6 +25,6 @@ public partial class MenuBarView : UserControl
         if (sender is not Flyout flyout || DataContext is not MainViewModel main || TopLevel.GetTopLevel(this) is not MainWindow window)
             return;
         var items = main.MyPagesItems().Select(i => new DrawerItem(i.Title, i.Icon, () => i.OpenCommand.Execute(null), flyout.Hide, i.PopOut)).ToList();
-        flyout.Content = window.DrawerCard(items, hover: false);
+        flyout.Content = window.DrawerCard(items);
     }
 }

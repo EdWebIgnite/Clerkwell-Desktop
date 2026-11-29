@@ -168,9 +168,44 @@
   <!-- The areas across the top of the window: a row of tabs, the open one filled -->
   <Style Selector="Border.areabar">
     <Setter Property="Background" Value="{DynamicResource Surface}" />
+    <Setter Property="Padding" Value="16,6,12,0" />
+  </Style>
+  <!-- The ribbon under the tabs, as Word's: each page or tool an icon over its name; the page on screen marked. -->
+  <Style Selector="Border.ribbon">
+    <Setter Property="Background" Value="{DynamicResource Surface}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
-    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="Padding" Value="12,4,12,6" />
+  </Style>
+  <Style Selector="Button.ribbonitem">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="MinWidth" Value="64" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.ribbonitem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource TableHead}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+  </Style>
+  <Style Selector="Button.ribbonitem.on /template/ ContentPresenter, Button.ribbonitem.on:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Picked}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnPicked}" />
+  </Style>
+  <Style Selector="TextBlock.ribbonname">
+    <Setter Property="FontSize" Value="{DynamicResource Text11}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="MaxWidth" Value="90" />
+  </Style>
+  <Style Selector="Button.ribbonfold">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+    <Setter Property="Padding" Value="6" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
   </Style>
   <Style Selector="c|AreaBar">
     <Setter Property="Foreground" Value="{DynamicResource Muted}" />

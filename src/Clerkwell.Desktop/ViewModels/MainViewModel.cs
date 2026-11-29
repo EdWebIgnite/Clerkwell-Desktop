@@ -13,7 +13,7 @@ public partial class MainViewModel : ViewModelBase
     public MainDockBarPart DockBarPart { get; }
     public MainMenuPart MenuPart { get; }
 
-    /// <summary>The drawers under the tabs across the top.</summary>
+    /// <summary>The ribbon under the tabs across the top, as Word has one.</summary>
     public MainDrawerPart DrawerPart { get; }
 
     /// <summary>A page nobody has looked at for this long is let go, and built again when next opened.</summary>
@@ -250,6 +250,11 @@ public partial class MainViewModel : ViewModelBase
         DockBarPart = new(services, this);
         MenuPart = new(services, this);
         DrawerPart = new(this, services);
+        DrawerPart.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainDrawerPart.ShowsRibbon))
+                OnPropertyChanged(nameof(ShowBillingStrip));
+        };
         services.CatchUp();
         Updates.BeforeRestart = () =>
         {
@@ -269,7 +274,7 @@ public partial class MainViewModel : ViewModelBase
             new Module(Page.Mail, "Mail", () => new MailViewModel(services), "Mail", fullBleed: true),
             // The pages behind the tabs across the top: everything in an area as tiles. The tabs open them; they
             // aren't on the sidebar themselves, which is the shortlist of what the person pinned.
-            new Module(Page.Business, "Business", () => new AreaViewModel(services, AppArea.Business), "Overview") { IsArea = true },
+            new Module(Page.Business, "Accounts", () => new AreaViewModel(services, AppArea.Business), "Money") { IsArea = true },
             new Module(Page.Computer, "Computer", () => new AreaViewModel(services, AppArea.Computer), "Folder") { IsArea = true },
             new Module(Page.Tools, "Tools", () => new AreaViewModel(services, AppArea.Tools), "Tools") { IsArea = true },
             plannerSection,
@@ -340,7 +345,7 @@ public partial class MainViewModel : ViewModelBase
         Sidebar = new SidebarViewModel(services.Settings, [.. nav.Where(item => item is not Module { IsArea: true } and not Module { Under: not null })], ToolCatalogue.OffToStart, Keep) { EditAsked = () => MenuPart.EditMenuCommand.Execute(null) };
         services.Go.IsOnMenusAsked = Sidebar.IsOnMenus;
         services.Go.ShowOnMenusAction = Sidebar.ShowOnMenus;
-        AreaTabs = [.. Enum.GetValues<AppArea>().Select(area => new AreaTab(area, a => GoTo(ToolCatalogue.AreaPage(a)), a => OpenInWindow(this[ToolCatalogue.AreaPage(a)])))];
+        AreaTabs = [.. ToolCatalogue.TabOrder.Select(area => new AreaTab(area, a => GoTo(ToolCatalogue.AreaPage(a)), a => OpenInWindow(this[ToolCatalogue.AreaPage(a)])))];
         BillingTabs = [.. BillingTabPages.Select(page => new PageTab(this[page], module => Selected = module, OpenInWindow))];
         Sidebar.LayoutChanged += MenuPart.MenusChanged;
         services.Go.EditMenuAction = () => MenuPart.EditMenuCommand.Execute(null);
@@ -874,7 +879,7 @@ public partial class MainViewModel : ViewModelBase
 
     // The sidebar picks a module; the copy of it used last goes on screen.
     /// <summary>
-    /// The tabs across the top of the window: Mail, Business, Planner, Computer, Tools. Mail opens Mail and Planner its
+    /// The tabs across the top of the window: Mail, Planner, Accounts, Computer, Tools. Mail opens Mail and Planner its
     /// Home; the others open their area's page of tiles. The tab of the area the page on screen belongs to is lit.
     /// </summary>
     public IReadOnlyList<AreaTab> AreaTabs { get; private set; } = [];
@@ -884,6 +889,7 @@ public partial class MainViewModel : ViewModelBase
         var area = on is null ? null : ToolCatalogue.AreaOf(on.Key, on.InPlanner);
         foreach (var tab in AreaTabs)
             tab.IsOn = tab.Area == area;
+        DrawerPart.Follow(area, on?.Key);
     }
 
     /// <summary>
@@ -894,6 +900,9 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>One of Billing's pages is on screen, so its tabs show above it.</summary>
     public bool ShowBillingTabs => Selected?.Under == Page.Billing;
+
+    /// <summary>The billing pages' own row of tabs: not while the ribbon shows them already.</summary>
+    public bool ShowBillingStrip => ShowBillingTabs && !(MenuPart.HasTopTabs && DrawerPart.ShowsRibbon);
 
     private static readonly Page[] BillingTabPages = [Page.Clients, Page.Quotes, Page.Invoices, Page.Money, Page.Retainers];
 
@@ -919,6 +928,7 @@ public partial class MainViewModel : ViewModelBase
         foreach (var tab in BillingTabs)
             tab.IsOn = tab.Module == value;
         OnPropertyChanged(nameof(ShowBillingTabs));
+        OnPropertyChanged(nameof(ShowBillingStrip));
         ShowArea(value);
         if (Current?.Module != value)
             Current = TabFor(value) ?? LastUsed(value);

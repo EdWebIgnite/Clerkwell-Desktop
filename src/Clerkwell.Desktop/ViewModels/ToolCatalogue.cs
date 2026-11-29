@@ -1,6 +1,10 @@
 namespace Clerkwell.Desktop.ViewModels;
 
 /// <summary>The areas of the app, as the tabs across the top of the window.</summary>
+/// <summary>
+/// The areas of the app, a tab each across the top. Business is shown as Accounts; the names here are the ones
+/// saved, so they stay. The tabs' order is <see cref="ToolCatalogue.TabOrder"/>.
+/// </summary>
 public enum AppArea
 {
     Mail,
@@ -42,9 +46,9 @@ public static class ToolCatalogue
     [
         new("Mail", "Mail", AppArea.Mail, "Mail", "Every mailbox in one place.", Page: Page.Mail, Starts: true),
 
-        new("Overview", "Overview", AppArea.Business, Day, "What needs you today: money in, what's owed and what's late.", Page: Page.Overview, Starts: true),
+        new("Overview", "Overview", AppArea.Planner, Day, "What needs you today: diary problems, receipts to get in and decisions waiting.", Page: Page.Overview, Starts: true),
         new("Planner", "Planner", AppArea.Planner, "Planner", "Projects, tasks, your calendar, diary and time.", Section: "planner", Starts: true),
-        new("All my pages", "Tiles", AppArea.Business, Day, "Pages you put together yourself from widgets.", Page: Page.MyPages),
+        new("All my pages", "Tiles", AppArea.Planner, Day, "Pages you put together yourself from widgets.", Page: Page.MyPages),
         new("Contacts", "Contacts", AppArea.Business, Clients, "The people you deal with, linked to their clients.", Page: Page.Contacts),
         new("Clients and billing", "Clients", AppArea.Business, Clients, "Clients, their quotes and invoices, money and what recurs, on tabs.",
             Page: Page.Billing, Starts: true),
@@ -70,10 +74,13 @@ public static class ToolCatalogue
         new("Colours", "Palette", AppArea.Tools, Brand, "Pick a colour from the screen and get its codes, shades and what goes with it.", ToolKind.Colours),
     ];
 
+    /// <summary>The tabs across the top, in order: Mail, Planner, Accounts, Computer, Tools.</summary>
+    public static readonly IReadOnlyList<AppArea> TabOrder = [AppArea.Mail, AppArea.Planner, AppArea.Business, AppArea.Computer, AppArea.Tools];
+
     public static string AreaTitle(AppArea area) => area switch
     {
         AppArea.Mail => "Mail",
-        AppArea.Business => "Business",
+        AppArea.Business => "Accounts",
         AppArea.Planner => "Planner",
         AppArea.Computer => "Computer",
         _ => "Tools",
@@ -82,7 +89,7 @@ public static class ToolCatalogue
     public static string AreaIcon(AppArea area) => area switch
     {
         AppArea.Mail => "Mail",
-        AppArea.Business => "Overview",
+        AppArea.Business => "Money",
         AppArea.Planner => "Planner",
         AppArea.Computer => "Folder",
         _ => "Tools",
