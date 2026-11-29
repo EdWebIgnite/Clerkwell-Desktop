@@ -50,5 +50,6 @@ dotnet run --project tools/Measure --no-build
 - Dusk: a dark look with muted pastels, in Settings, Light and dark.
 - Drawers: no light-dismiss (it shut the drawer the moment it opened); `DrawerHoverTests` moves the mouse as a person would.
 - Files: tabs along the top, as in File Explorer.
-- Next from Eddie's list: Mark-up (the empty space above the picture, and a colour wheel with recent colours, hex and a pastel option in place of the three pens), and assistant actions to confirm or decline in the app with Undo (step 17).
+- Mark-up: no gap above the picture; any pen colour from a wheel, with recent colours, hex and pastels.
+- Next from Eddie's list: assistant actions to confirm or decline in the app with Undo (step 17).
 - The side tray's own UI is still in `MainWindow.axaml` and its code-behind (the `Nav` and `PlannerNav` lists, Ctrl+B folding it, the pane chips), never shown now. Take it out in a cleanup PR.

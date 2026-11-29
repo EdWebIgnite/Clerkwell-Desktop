@@ -5,6 +5,24 @@
              xmlns:clients="using:Clerkwell.Core.Clients"
              x:Class="Clerkwell.Desktop.Views.MarkupView"
              x:DataType="vm:MarkupViewModel">
+  <UserControl.Styles>
+    <!-- A small round button around a colour dot; the one in use has a ring. -->
+    <Style Selector="Button.pendot">
+      <Setter Property="Padding" Value="2" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.pendot.on">
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="Button.pendot:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    </Style>
+  </UserControl.Styles>
   <StackPanel Spacing="18">
     <DockPanel>
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
@@ -83,7 +101,9 @@
     </Panel>
 
     <Grid ColumnDefinitions="*,18,300" IsVisible="{Binding ShowsPicture}">
-      <Border Grid.Column="0" Classes="card" Padding="8" Height="620">
+      <!-- As tall as the column beside it, at least 620, from the top: a fixed height in a taller row sat in the
+           middle of it, leaving a gap above the picture. -->
+      <Border Grid.Column="0" Classes="card" Padding="8" MinHeight="620" VerticalAlignment="Stretch">
         <Panel>
           <c:MarkupCanvas x:Name="Canvas" Image="{Binding Image}" Marks="{Binding Marks}" Tool="{Binding Tool}" Pen="{Binding Pen}" />
           <!-- The Text tool: words typed where the picture was clicked. Enter keeps them, Esc drops them. -->
@@ -109,16 +129,29 @@
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
-            <ListBox ItemsSource="{Binding Pens}" SelectedItem="{Binding ChosenPen}">
-              <ListBox.ItemsPanel>
-                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
-              </ListBox.ItemsPanel>
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:PenChoice">
-                  <Border Width="26" Height="26" CornerRadius="13" Background="{Binding Brush}" ToolTip.Tip="{Binding Label}" />
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
+            <!-- The pen's colour: the one in use, the recent ones as small dots, and the wheel for any other
+                 (with a hex box and a pastel switch), made when it opens (MarkupView.axaml.cs). -->
+            <TextBlock Classes="label" Text="COLOUR" Margin="0,4,0,0" />
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
+              <Border Width="26" Height="26" CornerRadius="13" Background="{Binding PenBrush}" BorderBrush="{DynamicResource Line2}" BorderThickness="1"
+                      ToolTip.Tip="{Binding PenHex, StringFormat='In use: {0}'}" />
+              <Border Width="1" Height="20" Background="{DynamicResource Line}" Margin="2,0" VerticalAlignment="Center" />
+              <ItemsControl ItemsSource="{Binding Recent}" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PenChoice">
+                    <Button Classes="pendot" Classes.on="{Binding IsOn}" Command="{Binding PickCommand}" ToolTip.Tip="{Binding Label}">
+                      <Border Width="16" Height="16" CornerRadius="8" Background="{Binding Brush}" />
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button x:Name="WheelButton" Classes="pendot" Click="OpenWheel" ToolTip.Tip="Any colour: the wheel, a hex code, or pastels" VerticalAlignment="Center">
+                <c:ColourWheel Width="18" Height="18" IsHitTestVisible="False" />
+              </Button>
+            </WrapPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Classes="quiet" Content="Undo" Command="{Binding UndoCommand}" />
               <Button Classes="link" Content="Clear all" Command="{Binding ClearMarksCommand}" />
