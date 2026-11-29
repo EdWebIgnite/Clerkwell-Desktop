@@ -20,3 +20,4 @@ Things done in Clerkwell that may be worth carrying back to Webignite. Each line
 | A ribbon under the tabs, as Word's, in place of hover drawers | `MainDrawerPart.RibbonItems`, `MainWindow.axaml` | Clerkwell renamed Business to Accounts for the PA job; Webignite would keep Business. |
 | An add box that reads the day, time, person, project and priority from the line | `Core/Projects/TaskTyping.cs` | Works the same for Webignite's to-dos and project tasks. |
 | Week from today with hours, clashes side by side | `Core/Calendar/DayHours.cs`, `Controls/HoursColumn.cs`, `PlannerView` | Planner review: the old Week stacked meetings in a list, so overlaps looked fine. |
+| Share, Messages and Inbox hidden until signed in to sync | `ProjectsViewModel.CanShare`, `MainDrawerPart` | Webignite has a partner, so it may want them always. |
