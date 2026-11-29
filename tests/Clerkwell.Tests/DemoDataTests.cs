@@ -1,3 +1,4 @@
+using Clerkwell.Core.Calendar;
 using Clerkwell.Core.Demo;
 using Clerkwell.Core.Documents;
 using Clerkwell.Core.Finance;
@@ -47,18 +48,17 @@ public sealed class DemoDataTests
     }
 
     [Fact]
-    public void The_diary_has_a_clash_a_call_with_no_link_and_meetings_with_no_time_to_travel()
+    public void The_diary_has_a_clash_a_call_with_no_link_a_meeting_with_nobody_and_no_time_to_travel()
     {
-        var events = Demo.Events;
-        var samToday = events.Where(e => e.Date == Today && e.Notes!.StartsWith(DemoData.CalendarNote("Sam"), StringComparison.Ordinal) && e.Start is not null)
-            .OrderBy(e => e.Start).ToList();
+        var flags = Diaries.Check(Demo.Events, DemoData.DiarySetup, Today, Today.AddDays(14));
+        var kinds = flags.Select(f => f.Kind).ToList();
 
-        Assert.True(samToday[1].Start < samToday[0].End, "Sam's first two meetings today overlap.");
-        Assert.Contains(events, e => e.Location == "Online" && e.JoinLink is null);
-        var alexDay2 = events.Where(e => e.Date == Today.AddDays(2) && e.Notes!.StartsWith(DemoData.CalendarNote("Alex"), StringComparison.Ordinal)).OrderBy(e => e.Start).ToList();
-        Assert.Equal(alexDay2[0].End, alexDay2[1].Start);
-        Assert.NotEqual(alexDay2[0].Location, alexDay2[1].Location);
-        Assert.All(DemoData.Calendars, c => Assert.Contains(events, e => e.Notes!.StartsWith(DemoData.CalendarNote(c), StringComparison.Ordinal)));
+        Assert.Contains(flags, f => f.Kind == DiaryFlagKind.Clash && f.Date == Today && f.Events.All(e => e.Calendar == "sam"));
+        Assert.Contains(DiaryFlagKind.NoJoinLink, kinds);
+        Assert.Contains(DiaryFlagKind.NoOneInvited, kinds);
+        Assert.Contains(DiaryFlagKind.NoTravelTime, kinds);
+        Assert.All(DemoData.Calendars, c => Assert.Contains(Demo.Events, e => e.Calendar == c.Key));
+        Assert.DoesNotContain(flags, f => f.Events.Any(e => e.Calendar == "family"));
     }
 
     [Fact]

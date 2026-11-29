@@ -40,6 +40,13 @@ public sealed record XeroSettings
 /// </summary>
 public sealed class AppSettings(LocalStore store)
 {
+    /// <summary>The diaries looked after, the two time zones and the working window (<see cref="Clerkwell.Core.Calendar.DiarySettings"/>).</summary>
+    public Clerkwell.Core.Calendar.DiarySettings Diaries
+    {
+        get => store.GetSetting<Clerkwell.Core.Calendar.DiarySettings>("diaries") ?? new Clerkwell.Core.Calendar.DiarySettings();
+        set => store.SetSetting("diaries", value);
+    }
+
     public DocumentSettings Documents
     {
         get => store.GetSetting<DocumentSettings>("documents") ?? new DocumentSettings();

@@ -19,6 +19,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
     {
         this.services = services;
         Approvals = new ApprovalsViewModel(services);
+        DiaryPart = new OverviewDiaryPart(services, () => { });
         services.RepliesChanged += Refresh;
         // The person's own widgets are only built when there are some, so a plain Overview starts as light as before.
         if (services.Settings.OverviewBoard is { Widgets.Count: > 0 })
@@ -42,6 +43,27 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
     private Clerkwell.Core.Layout.OverviewParts Parts => services.Settings.OverviewParts;
 
     public bool ShowFigures => Parts.Figures;
+
+    /// <summary>The diaries on this page: the days ahead, and adding or changing an appointment.</summary>
+    public OverviewDiaryPart DiaryPart { get; }
+
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    public partial Clerkwell.Core.Overview.HeadlineCard DiaryCard { get; private set; } = new("0", "", false);
+
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    public partial Clerkwell.Core.Overview.HeadlineCard ReceiptsCard { get; private set; } = new("0", "", false);
+
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    public partial Clerkwell.Core.Overview.HeadlineCard DecisionsCard { get; private set; } = new("0", "", false);
+
+    [RelayCommand]
+    private void OpenCalendar() => services.Go.To(Page.Calendar);
+
+    [RelayCommand]
+    private void OpenMoney() => services.Go.To(Page.Money);
+
+    [RelayCommand]
+    private void OpenMail() => services.Go.To(Page.Mail);
     public bool ShowNeedsYou => Parts.NeedsYou && HasSummary;
     public bool ShowToday => Parts.Today;
     public bool FiguresOn => Parts.Figures;
@@ -188,6 +210,14 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
         Board?.Refresh();
         Approvals.Refresh();
         var today = DateOnly.FromDateTime(DateTime.Today);
+        // The assistant's headline cards: the diaries, receipts still to get in, and what waits on a decision.
+        DiaryPart.Refresh();
+        DiaryCard = Clerkwell.Core.Overview.AssistantCards.Diary(DiaryPart.Flags, OverviewDiaryPart.DaysChecked);
+        ReceiptsCard = Clerkwell.Core.Overview.AssistantCards.Receipts(
+            services.Store.ListEntries(today.AddDays(-Clerkwell.Core.Overview.AssistantCards.ReceiptDays), today), DateTimeOffset.Now);
+        DecisionsCard = Clerkwell.Core.Overview.AssistantCards.DecisionKeyword(services.Settings.MailCategories) is { } decision
+            ? Clerkwell.Core.Overview.AssistantCards.Decisions(Summaries.Inbox(services, 300), decision)
+            : new Clerkwell.Core.Overview.HeadlineCard("0", "Add a mail group for decisions (Mail, Categories) to count them here.", false);
         services.Store.RaiseAutomaticTasks(services.Settings.Tasks, today);
         var tasks = services.Store.ListTasks();
         var documents = services.Documents.List();
