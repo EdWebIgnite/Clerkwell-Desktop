@@ -232,7 +232,7 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
     {
         services.Store.DeleteEntry(entry.Id);
         Refresh();
-        services.OfferUndo($"Removed {Money.Rand(entry.Amount)}{(entry.Party is { } p ? " " + (entry.Kind == EntryKind.Received ? "from " : "to ") + p : "")}", () =>
+        services.OfferUndo($"Removed {Money.Show(entry.Amount)}{(entry.Party is { } p ? " " + (entry.Kind == EntryKind.Received ? "from " : "to ") + p : "")}", () =>
         {
             services.Store.SaveEntry(entry);
             Refresh();
@@ -279,9 +279,9 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
 
         MissingReceipts = Receipts.MissingLine(entries);
         var totals = Ledger.Months(entries, Month, 1)[0];
-        Received = Money.Rand(totals.Received);
-        Expenses = Money.Rand(totals.Expenses);
-        LeftOver = Money.Rand(totals.LeftOver);
+        Received = Money.Show(totals.Received);
+        Expenses = Money.Show(totals.Expenses);
+        LeftOver = Money.Show(totals.LeftOver);
         IsShort = totals.LeftOver < 0;
 
         var recurring = services.Store.ListRecurring();
@@ -291,7 +291,7 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
         var monthly = RecurringExpenses.MonthlyTotal(recurring, Today);
         RecurringSummary = recurring.Count == 0
             ? "Set up anything you pay every month once, and it is added to your expenses on its day."
-            : $"{Money.Rand(monthly)} a month. Each one is added to your expenses on its day.";
+            : $"{Money.Show(monthly)} a month. Each one is added to your expenses on its day.";
 
         ClientNames = ClientPicker.Names(services.Clients.List());
         OnPropertyChanged(nameof(ClientNames));
@@ -315,7 +315,7 @@ public partial class EntryRowViewModel(MoneyEntry entry, MoneyViewModel owner) :
     public string Detail => string.Join("  ·  ", new[] { entry.Category, entry.Note, entry.RecurringKey is null ? null : "Monthly" }
         .Where(s => !string.IsNullOrWhiteSpace(s)));
     public bool HasDetail => Detail.Length > 0;
-    public string Amount => Money.Rand(entry.Amount);
+    public string Amount => Money.Show(entry.Amount);
 
     public bool HasReceipt => entry.Receipt is not null;
     public bool NeedsReceipt => Receipts.IsMissing(entry);
@@ -341,7 +341,7 @@ public partial class RecurringRowViewModel(RecurringExpense recurring, MoneyView
     public string Detail => recurring.Paused
         ? "Paused"
         : $"On the {Wording.DayOfMonth(recurring.DayOfMonth)} of the month" + (recurring.Category is { } c ? $"  ·  {c}" : "");
-    public string Amount => Money.Rand(recurring.Amount);
+    public string Amount => Money.Show(recurring.Amount);
     public string PauseLabel => recurring.Paused ? "Resume" : "Pause";
     public bool IsPaused => recurring.Paused;
 

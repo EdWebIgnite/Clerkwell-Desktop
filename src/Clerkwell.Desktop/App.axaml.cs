@@ -37,6 +37,8 @@ public partial class App : Application
                 Services = DataPaths.IsDemo() ? AppServices.ForDemo(LocalStore.OpenDefault()) : new AppServices(LocalStore.OpenDefault());
                 DemoLoader.LoadIfEmpty(Services, DateOnly.FromDateTime(DateTime.Today));
             }
+            // Amounts show in the currency picked in Settings, Quotes and invoices.
+            Clerkwell.Core.Documents.Money.Currency = Services.Settings.Documents.Currency;
             // Cards the person coloured are painted as they come on screen, and a right-click on a card colours it.
             Controls.TileColours.Watch();
             var main = new MainViewModel(Services);

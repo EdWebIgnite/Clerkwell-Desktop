@@ -129,7 +129,7 @@ public static class MenuFigures
     // Whole rands, as there is little room: "R 6 825".
     private static string Whole(decimal amount)
     {
-        var rand = Money.Rand(Math.Round(amount, 0, MidpointRounding.AwayFromZero));
+        var rand = Money.Show(Math.Round(amount, 0, MidpointRounding.AwayFromZero));
         var cents = rand.LastIndexOf('.');
         return cents < 0 ? rand : rand[..cents];
     }

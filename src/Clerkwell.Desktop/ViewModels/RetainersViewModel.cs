@@ -114,7 +114,7 @@ public partial class RetainersViewModel : ViewModelBase, IRefreshable, IHoldsWor
         var running = retainers.Count(r => !r.Paused);
         Summary = retainers.Count == 0
             ? "Set up a client who pays the same every month, and the invoice is drafted on its day for you to check and send."
-            : $"{Money.Rand(RetainerSchedule.MonthlyTotal(retainers, Today))} a month from {running} running retainer{(running == 1 ? "" : "s")}. Invoices are drafted on their day and wait under Invoices.";
+            : $"{Money.Show(RetainerSchedule.MonthlyTotal(retainers, Today))} a month from {running} running retainer{(running == 1 ? "" : "s")}. Invoices are drafted on their day and wait under Invoices.";
         OnPropertyChanged(nameof(IsEmpty));
     }
 }
@@ -123,7 +123,7 @@ public partial class RetainerRowViewModel(Retainer retainer, DateOnly? next, Ret
 {
     public string Client => retainer.ClientName;
     public string Title => retainer.Title;
-    public string Amount => Money.Rand(retainer.MonthlyAmount);
+    public string Amount => Money.Show(retainer.MonthlyAmount);
     public bool IsPaused => retainer.Paused;
     public string Schedule => retainer.Paused
         ? "Paused"
@@ -240,7 +240,7 @@ public partial class RetainerEditorViewModel : ViewModelBase
         if (StartChoices is null)
             return;
         var retainer = Build();
-        Total = $"{Money.Rand(retainer.MonthlyAmount)} a month";
+        Total = $"{Money.Show(retainer.MonthlyAmount)} a month";
         var next = RetainerSchedule.NextDate(retainer, draftsMade, Today);
         Preview = next is { } date && RetainerSchedule.Check(retainer).Count == 0
             ? $"Next draft dated {date:d MMM yyyy}, reference \"{RetainerSchedule.InvoiceFor(retainer, date, documentSettings).Reference}\"."

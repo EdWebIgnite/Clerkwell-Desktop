@@ -197,19 +197,19 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
         var overdueTasks = tasks.Count(t => TaskGroups.Of(t, today) == TaskGroup.Overdue);
         OverdueText = overdueTasks switch { 0 => "", 1 => "1 overdue to-do", _ => $"{overdueTasks} overdue to-dos" };
 
-        Owed = Money.Rand(Receivables.Owed(documents));
-        Overdue = Money.Rand(Receivables.Overdue(documents, today));
-        QuotesOut = Money.Rand(Receivables.QuotesOut(documents, today));
+        Owed = Money.Show(Receivables.Owed(documents));
+        Overdue = Money.Show(Receivables.Overdue(documents, today));
+        QuotesOut = Money.Show(Receivables.QuotesOut(documents, today));
         OwedLine = OverviewCards.Owed(documents);
         OverdueLine = OverviewCards.Overdue(documents, today);
         QuotesLine = OverviewCards.QuotesOut(documents, today);
         var bills = services.XeroBills.State;
         BillsLine = bills.Read is null ? ""
-            : Bills.DueWithin(bills.Open, today, 7) is > 0 and var soon ? $"You owe {Money.Rand(soon)} in bills due this week. " + Bills.Summary(bills.Open, today)
+            : Bills.DueWithin(bills.Open, today, 7) is > 0 and var soon ? $"You owe {Money.Show(soon)} in bills due this week. " + Bills.Summary(bills.Open, today)
             : Bills.Summary(bills.Open, today);
 
         var entries = services.Store.ListEntries(Dates.MonthStart(today).AddMonths(-5), today);
-        CameIn = Money.Rand(Trends.ReceivedThisMonth(entries, today));
+        CameIn = Money.Show(Trends.ReceivedThisMonth(entries, today));
         CameInLine = Trends.AgainstLastMonth(entries, today) ?? "Add money received under Money to see it here.";
         CameInTrend = Trends.ReceivedByMonth(entries, today).Select(m => (double)m).ToList();
         PaymentsText = services.Payments.LastRun is { } checkedAt

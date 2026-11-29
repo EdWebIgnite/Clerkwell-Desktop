@@ -183,8 +183,8 @@ public partial class DocumentEditorViewModel
             Created = DateTimeOffset.Now,
         });
         ShowXero(recorded.Settled?.As == Settlement.Paid
-            ? $"{Money.Rand(amount!.Value)} recorded. {recorded.Own!.Number} is paid."
-            : $"{Money.Rand(amount!.Value)} recorded. {Money.Rand(OwnInvoicing.Due(recorded))} is still owed.", problem: false);
+            ? $"{Money.Show(amount!.Value)} recorded. {recorded.Own!.Number} is paid."
+            : $"{Money.Show(amount!.Value)} recorded. {Money.Show(OwnInvoicing.Due(recorded))} is still owed.", problem: false);
         AfterOwnChange();
     }
 

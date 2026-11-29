@@ -114,7 +114,7 @@ public static partial class OwnInvoicing
     public static string? Check(StoredDocument s, decimal? amount, DateOnly? date, DateOnly today) =>
         amount is null ? "Type the amount paid, like 500 or 1 250.50."
         : amount <= 0 ? "Type an amount above R 0."
-        : amount > Due(s) ? $"That's more than the {Money.Rand(Due(s))} still owed."
+        : amount > Due(s) ? $"That's more than the {Money.Show(Due(s))} still owed."
         : date is null ? "Pick the day it was paid."
         : date > today ? "The day it was paid can't be in the future."
         : null;
@@ -178,7 +178,7 @@ public static partial class OwnInvoicing
     /// <summary>Why a credit can't be made as typed, or null when it can. No amount means all that's still owed.</summary>
     public static string? CheckCredit(StoredDocument s, decimal? amount) =>
         amount is <= 0 ? "Type an amount above R 0, or leave it empty to credit all that's owed."
-        : amount > Due(s) ? $"That's more than the {Money.Rand(Due(s))} still owed."
+        : amount > Due(s) ? $"That's more than the {Money.Show(Due(s))} still owed."
         : null;
 
     /// <summary>

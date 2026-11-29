@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:notes="using:Clerkwell.Core.Notes"
+             xmlns:docs="using:Clerkwell.Core.Documents"
              xmlns:tools="using:Clerkwell.Core.Tools"
              xmlns:c="using:Clerkwell.Desktop.Controls"
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
@@ -1152,12 +1153,16 @@
             <TextBlock Classes="label" Text="Quotes expire after (days)" />
             <TextBox Text="{Binding QuoteExpiryDays}" Width="120" HorizontalAlignment="Left" />
           </StackPanel>
+          <StackPanel>
+            <TextBlock Classes="label" Text="Currency" />
+            <ComboBox ItemsSource="{Binding CurrencyChoices}" SelectedItem="{Binding CurrencyChoice}" Width="180" DisplayMemberBinding="{Binding Name, DataType=docs:CurrencyInfo}" />
+          </StackPanel>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="12">
           <Button Classes="quiet" Content="Save" Command="{Binding SaveDefaultsCommand}" />
           <TextBlock Classes="muted" Text="{Binding DefaultsMessage}" VerticalAlignment="Center" />
         </StackPanel>
-        <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="Currency is ZAR and there is no VAT, as Clerkwell is not VAT registered." />
+        <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="There is no VAT on documents yet: each company gets its own VAT, currency and details later." />
       </StackPanel>
     </Border>
 

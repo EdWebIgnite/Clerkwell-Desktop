@@ -930,7 +930,7 @@ Check("A saved client's details show as a short list to read, not a form",
     !vm.Clients.Detail!.EditingDetails && vm.Clients.Detail.Facts.Any(f => f.Label == "Phone") && vm.Clients.Detail.HasShownNotes);
 Save("client");
 Check("A client's page opens on their money: what they owe, what they paid and were invoiced this tax year",
-    vm.Clients.Detail!.ShowMoney && vm.Clients.Detail.OwesText == Clerkwell.Core.Documents.Money.Rand(0) && vm.Clients.Detail.PaidThisYearText == Clerkwell.Core.Documents.Money.Rand(7250m)
+    vm.Clients.Detail!.ShowMoney && vm.Clients.Detail.OwesText == Clerkwell.Core.Documents.Money.Show(0) && vm.Clients.Detail.PaidThisYearText == Clerkwell.Core.Documents.Money.Show(7250m)
     && vm.Clients.Detail.TaxYearText.StartsWith("Since 1 ", StringComparison.Ordinal));
 SaveLooks("client");
 {
@@ -1462,11 +1462,11 @@ Open(Page.Money);
     Hope("Bosveld Builders", "Second phase of the site", "14500", 1, "50");
     Hope("A referral from Pieter", "Logo and stationery", "9000", 2, "25");
     Hope("Fynbos Physio", "Hosting for the year", "1800", 0, "100");
-    Check("Each month adds up what is likely and what is possible", hoped.Months.Count == 3 && hoped.Likely == Clerkwell.Core.Documents.Money.Rand(32300m) && hoped.Possible == Clerkwell.Core.Documents.Money.Rand(53300m)
+    Check("Each month adds up what is likely and what is possible", hoped.Months.Count == 3 && hoped.Likely == Clerkwell.Core.Documents.Money.Show(32300m) && hoped.Possible == Clerkwell.Core.Documents.Money.Show(53300m)
         && hoped.Months[1].Rows.Count == 2 && hoped.Months[1].Rows[0].Sure == "Likely, 75%");
     hoped.Months[0].Rows[0].MarkCameInCommand.Execute(null);
     Check("Ticking a line off moves it to Ticked off and out of the totals", hoped.Months.Count == 2 && hoped.Settled.Count == 1 && hoped.Settled[0].CameIn
-        && hoped.Possible == Clerkwell.Core.Documents.Money.Rand(51500m) && hoped.CameIn == Clerkwell.Core.Documents.Money.Rand(1800m));
+        && hoped.Possible == Clerkwell.Core.Documents.Money.Show(51500m) && hoped.CameIn == Clerkwell.Core.Documents.Money.Show(1800m));
     hoped.Months[1].Rows[0].ChangeCommand.Execute(null);
     Check("Change loads a line back into the form", hoped.IsChanging && hoped.Amount == "9000" && hoped.PercentLabel == "Long shot");
     hoped.CancelChangeCommand.Execute(null);
@@ -6058,7 +6058,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         Dispatcher.UIThread.RunJobs();
         var paidBill = store.GetSupplierBill(keptBill!.Id);
         Check("Marking it paid adds the expense to the month, linked to the bill, and nothing is owed",
-            paidBill is { Paid: not null } && ownBillsPage.ExpenseRows.Any(r => r.Party == "xneelo (Pty) Ltd" && r.Amount == Clerkwell.Core.Documents.Money.Rand(1899m))
+            paidBill is { Paid: not null } && ownBillsPage.ExpenseRows.Any(r => r.Party == "xneelo (Pty) Ltd" && r.Amount == Clerkwell.Core.Documents.Money.Show(1899m))
             && ownBillsPage.BillsSummary == "No bills to pay." && !ownBillsPage.OwnBillRows.Single().IsOwed);
         if (paidBill?.PaidEntryId is { } paidEntry)
             store.DeleteEntry(paidEntry);

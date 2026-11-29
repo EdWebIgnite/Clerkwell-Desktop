@@ -64,14 +64,14 @@ public static class DocumentSheets
         var discount = doc.Discount();
         if (discount != 0)
         {
-            totals.Add(new("Subtotal", Money.Rand(doc.Subtotal ?? doc.LinesTotal())));
-            totals.Add(new(doc.DocumentDiscountPercent is { } percent ? $"Discount ({percent.ToString("0.##", CultureInfo.InvariantCulture)}%)" : "Discount", Money.Rand(-discount)));
+            totals.Add(new("Subtotal", Money.Show(doc.Subtotal ?? doc.LinesTotal())));
+            totals.Add(new(doc.DocumentDiscountPercent is { } percent ? $"Discount ({percent.ToString("0.##", CultureInfo.InvariantCulture)}%)" : "Discount", Money.Show(-discount)));
         }
-        totals.Add(new("Total", Money.Rand(total), Strong: quote || paid == 0));
+        totals.Add(new("Total", Money.Show(total), Strong: quote || paid == 0));
         if (!quote && paid != 0)
         {
-            totals.Add(new("Paid", Money.Rand(-paid)));
-            totals.Add(new("Amount due", Money.Rand(due), Strong: true));
+            totals.Add(new("Paid", Money.Show(-paid)));
+            totals.Add(new("Amount due", Money.Show(due), Strong: true));
         }
 
         return new DocumentSheet
@@ -127,7 +127,7 @@ public static class DocumentSheets
             return new SheetRow(words, null, null, null);
         var discount = line.DiscountPercent is { } percent && percent != 0 ? $"\nLess {percent.ToString("0.##", CultureInfo.InvariantCulture)}%" : "";
         return new SheetRow(words + discount, line.Quantity!.Value.ToString("0.##", CultureInfo.InvariantCulture),
-            line.UnitPrice is { } price ? Money.Rand(price) : null, Money.Rand(line.Amount()));
+            line.UnitPrice is { } price ? Money.Show(price) : null, Money.Show(line.Amount()));
     }
 
     private static string Day(DateOnly date) => date.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);

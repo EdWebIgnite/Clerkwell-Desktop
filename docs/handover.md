@@ -38,7 +38,7 @@ dotnet run --project tools/Measure --no-build
 
 ## Still open
 
-- Money is still shown as Rand on the older screens, the demo's GBP quotes and invoices included. Per-company currency comes with two companies (step 8), unless Eddie wants a simple currency setting sooner.
+- Amounts show in the currency picked in Settings, Quotes and invoices (GBP by default, `Money.Show`). Per-company currency comes with two companies (step 8).
 - The first release on the Clerkwell repo (0.2.1) was built from Webignite's code before the rename, so it is named Webignite. Clerkwell's updater ignores it; Eddie can delete it under Releases.
 - Dependabot came across with the copy and opened package PRs on Clerkwell. Leave them until step 1 is merged, then let them rebase.
 - Clerkwell needs its own Xero app (Client ID typed in Settings, never in the repo).

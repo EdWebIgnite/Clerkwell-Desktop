@@ -78,7 +78,7 @@ public partial class MoneyViewModel
         if (SupplierBills.Pay(bill, Today, DateTimeOffset.UtcNow) is not { } paid)
             return;
         services.Store.SavePaidBill(paid.Bill, paid.Expense);
-        services.ShowNote?.Invoke($"Paid {bill.Supplier}", $"{Money.Rand(bill.Total)} is in this month's expenses.", null);
+        services.ShowNote?.Invoke($"Paid {bill.Supplier}", $"{Money.Show(bill.Total)} is in this month's expenses.", null);
         Refresh();
     }
 
@@ -133,7 +133,7 @@ public sealed partial class OwnBillRowViewModel(SupplierBill bill, DateOnly toda
         bill.Paid is { } paid ? "Paid " + paid.ToString("d MMM", System.Globalization.CultureInfo.CurrentCulture)
             : bill.Due is { } due ? "Due " + due.ToString("d MMM", System.Globalization.CultureInfo.CurrentCulture) : null,
     }.Where(s => !string.IsNullOrEmpty(s)));
-    public string Amount => Money.Rand(bill.Total);
+    public string Amount => Money.Show(bill.Total);
     public bool IsOverdue => SupplierBills.IsOverdue(bill, today);
     public bool IsOwed => SupplierBills.IsOwed(bill);
     public bool HasFile => bill.Receipt is not null;
@@ -157,7 +157,7 @@ public sealed partial class BillRowViewModel(XeroBill bill, DateOnly today) : Vi
         bill.Number ?? bill.Reference,
         Bills.AwaitingApproval(bill) ? "Draft, approve it in Xero" : bill.Due is { } due ? "Due " + due.ToString("d MMM", System.Globalization.CultureInfo.CurrentCulture) : null,
     }.Where(s => !string.IsNullOrEmpty(s)));
-    public string Amount => Money.Rand(Bills.AwaitingApproval(bill) ? bill.Total : bill.AmountDue);
+    public string Amount => Money.Show(Bills.AwaitingApproval(bill) ? bill.Total : bill.AmountDue);
     public bool IsOverdue => Bills.IsOverdue(bill, today);
 
     [RelayCommand]

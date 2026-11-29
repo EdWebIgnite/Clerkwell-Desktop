@@ -331,10 +331,10 @@ public partial class DocumentEditorViewModel : ViewModelBase
         var doc = Build();
         if (DateValue is null && doc.Date is not null)
             ShowDates(doc);
-        Subtotal = Money.Rand(doc.Subtotal ?? 0);
-        DiscountShown = doc.Discount() is > 0 and var off ? "− " + Money.Rand(off) : "";
+        Subtotal = Money.Show(doc.Subtotal ?? 0);
+        DiscountShown = doc.Discount() is > 0 and var off ? "− " + Money.Show(off) : "";
         DiscountLabel = DocumentDiscount.Label(doc);
-        Total = Money.Rand(doc.Total ?? 0);
+        Total = Money.Show(doc.Total ?? 0);
         DateText = doc.Date?.ToString("d MMM yyyy") ?? "";
         DueText = doc.DueOrExpiryDate?.ToString("d MMM yyyy") ?? "";
         if (!SaveState.StartsWith("Saved ", StringComparison.Ordinal))

@@ -57,10 +57,10 @@ public sealed class MenuRulesTests
         Assert.Equal(6825.40m, owed);
 
         var figures = MenuFigures.For(documents, today);
-        // Whole rands, spaced as every amount in the app is (Money.Rand).
-        Assert.Equal(new MenuFigure(Money.Rand(6825m)[..^3] + " owed", Late: true), figures["Invoices"]);
+        // Whole rands, spaced as every amount in the app is (Money.Show).
+        Assert.Equal(new MenuFigure(Money.Show(6825m)[..^3] + " owed", Late: true), figures["Invoices"]);
         Assert.False(MenuFigures.For([documents[1]], today)["Invoices"].Late);
-        Assert.Equal(Money.Rand(4100m)[..^3] + " owed", MenuFigures.For([documents[1]], today)["Invoices"].Text);
+        Assert.Equal(Money.Show(4100m)[..^3] + " owed", MenuFigures.For([documents[1]], today)["Invoices"].Text);
         Assert.False(figures.ContainsKey("Quotes"));
     }
 
@@ -74,7 +74,7 @@ public sealed class MenuRulesTests
         var quotesOut = Receivables.QuotesOut(documents, today);
         Assert.Equal(quotesOut > 0, figures.ContainsKey("Quotes"));
         if (quotesOut > 0)
-            Assert.Equal(Money.Rand(17700m)[..^3] + " out", figures["Quotes"].Text);
+            Assert.Equal(Money.Show(17700m)[..^3] + " out", figures["Quotes"].Text);
         var waiting = Approvals.Waiting(documents).Count;
         Assert.Equal(waiting > 0, figures.ContainsKey("Overview"));
         if (waiting > 0)
@@ -132,7 +132,7 @@ public sealed class MenuRulesTests
     {
         var today = Samples.Today;
         Assert.False(MenuFigures.For(new MenuFacts { Today = today }).ContainsKey("Money"));
-        Assert.Equal(Money.Rand(10050m)[..^3] + " in", MenuFigures.For(new MenuFacts { Today = today, ReceivedThisMonth = 10049.60m })["Money"].Text);
+        Assert.Equal(Money.Show(10050m)[..^3] + " in", MenuFigures.For(new MenuFacts { Today = today, ReceivedThisMonth = 10049.60m })["Money"].Text);
 
         var building = Clerkwell.Core.Clients.Onboarding.Start(new Clerkwell.Core.Clients.Client { Id = "a", Name = "Bosveld Builders" }, today);
         var settled = new Clerkwell.Core.Clients.Client { Id = "b", Name = "Fynbos Physio" };

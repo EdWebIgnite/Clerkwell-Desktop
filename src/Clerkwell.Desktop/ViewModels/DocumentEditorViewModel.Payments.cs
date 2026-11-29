@@ -28,8 +28,8 @@ public partial class DocumentEditorViewModel
     public bool CanRecordPayment => stored is not null && (InvoicePayments.CanRecord(stored) || OwnInvoicing.CanRecord(stored)) && !XeroBusy && !RecordingPayment;
 
     public string PaymentHint => stored is null ? ""
-        : IsIssued ? $"{Money.Rand(OwnInvoicing.Due(stored))} is still owed. It's recorded here against this invoice."
-        : $"{Money.Rand(InvoicePayments.Due(stored))} is still owed. It's recorded in Xero against this invoice.";
+        : IsIssued ? $"{Money.Show(OwnInvoicing.Due(stored))} is still owed. It's recorded here against this invoice."
+        : $"{Money.Show(InvoicePayments.Due(stored))} is still owed. It's recorded in Xero against this invoice.";
 
     public string PaymentTitle => IsIssued ? "Record a payment" : "Record a payment in Xero";
 
@@ -86,8 +86,8 @@ public partial class DocumentEditorViewModel
         {
             stored = await corrections.RecordPaymentAsync(stored!, amount!.Value, day!.Value, account.Id);
             return stored.Settled?.As == Settlement.Paid
-                ? $"{Money.Rand(amount.Value)} recorded into {account.Name}. {stored.Xero.Number} is paid."
-                : $"{Money.Rand(amount.Value)} recorded into {account.Name}. {Money.Rand(InvoicePayments.Due(stored))} is still owed.";
+                ? $"{Money.Show(amount.Value)} recorded into {account.Name}. {stored.Xero.Number} is paid."
+                : $"{Money.Show(amount.Value)} recorded into {account.Name}. {Money.Show(InvoicePayments.Due(stored))} is still owed.";
         });
     }
 }
