@@ -21,6 +21,9 @@ public enum AgendaKind
 /// <summary>One thing on a day: an event, a task, or a date from a quote or invoice.</summary>
 public sealed record AgendaItem(DateOnly Date, AgendaKind Kind, string Title, TimeOnly? Time, string SourceId, bool Done = false)
 {
+    /// <summary>When an event ends, for the week's hours; null for anything without an end.</summary>
+    public TimeOnly? End { get; init; }
+
     /// <summary>Timed items first in time order, then all-day items.</summary>
     public (int, TimeOnly, AgendaKind) SortKey => (Time is null ? 1 : 0, Time ?? TimeOnly.MinValue, Kind);
 }
@@ -36,7 +39,7 @@ public static class Agenda
         bool InRange(DateOnly date) => date >= from && date <= to;
 
         foreach (var e in events.Where(e => InRange(e.Date)))
-            items.Add(new AgendaItem(e.Date, AgendaKind.Event, e.Title, e.Start, e.Id));
+            items.Add(new AgendaItem(e.Date, AgendaKind.Event, e.Title, e.Start, e.Id) { End = e.End });
 
         foreach (var t in tasks.Where(t => t.Due is { } due && InRange(due)))
             items.Add(new AgendaItem(t.Due!.Value, AgendaKind.Task, t.Title, null, t.Id, t.Done));

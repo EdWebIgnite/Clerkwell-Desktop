@@ -26,42 +26,10 @@ public sealed partial class ProjectMyTodosPart(AppServices services, ProjectsVie
     [RelayCommand(CanExecute = nameof(CanAddTodo))]
     private void AddTodo()
     {
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        var team = services.Team();
-        var people = new[] { team.Me, team.Partner }.OfType<Teammate>().Select(p => (p.Id, p.Name)).ToList();
-        var projects = services.Projects.Projects().Select(p => (p.Id, p.Name)).ToList();
-        var typed = TaskTyping.Read(NewTodo, today, people, projects);
-        if (typed.Title.Length == 0)
-        {
-            MyMessage = "Say what the task is, as well as when.";
-            return;
-        }
-        MyMessage = "";
-        if (typed.ProjectId is { } projectId)
-        {
-            var (saved, problems) = services.Projects.AddTask(new ProjectTask
-            {
-                Id = ProjectRules.NewId(), ProjectId = projectId, Title = typed.Title, Due = typed.Due, DueTime = typed.DueTime,
-                AssignedTo = typed.AssignedTo, Priority = typed.Priority, Tags = typed.Tags,
-            }, first: true);
-            if (saved is null)
-            {
-                MyMessage = string.Join(" ", problems);
-                return;
-            }
-            services.OfferUndo(Added(saved.Title, typed.Due, today, services.Projects.Get(projectId)?.Name), () => services.Projects.DeleteTask(saved.Id));
-        }
-        else
-        {
-            var todo = new TaskItem { Id = TaskItem.NewId(), Title = TaskTyping.TitleWithoutProject(typed), Due = typed.Due, Created = DateTimeOffset.UtcNow };
-            services.Store.SaveTask(todo);
-            services.OfferUndo(Added(todo.Title, typed.Due, today, null), () =>
-            {
-                services.Store.DeleteTask(todo.Id);
-                page.ShowMyTasks();
-            });
-        }
-        NewTodo = "";
+        var (added, problem) = TypedTasks.Add(services, NewTodo, null, page.ShowMyTasks);
+        MyMessage = problem ?? "";
+        if (added)
+            NewTodo = "";
         page.ShowMyTasks();
     }
 

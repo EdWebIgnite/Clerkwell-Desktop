@@ -1,46 +1,35 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Clerkwell.Core.Layout;
 using Clerkwell.Desktop.ViewModels;
 
 namespace Clerkwell.Desktop.Views;
 
 public partial class PlannerView : UserControl
 {
-    private double? startHeight;
-    private Point startPoint;
-
     public PlannerView() => InitializeComponent();
 
-    private PlannerViewModel? Planner => DataContext as PlannerViewModel;
-
-    // The handle under the week: drag to set how tall the days are, saved on letting go.
-    private void GripPressed(object? sender, PointerPressedEventArgs e)
+    // A day's add line: Enter adds the task on that day, Esc or leaving it empty closes it.
+    private void AddKey(object? sender, KeyEventArgs e)
     {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.ClickCount > 1)
+        if ((sender as Control)?.DataContext is not PlannerDayViewModel day)
             return;
-        startHeight = DayRow.Bounds.Height;
-        startPoint = e.GetPosition(this);
-        e.Pointer.Capture(sender as IInputElement);
-        e.Handled = true;
+        if (e.Key == Key.Enter)
+        {
+            day.AddCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            day.NewTask = "";
+            day.IsAdding = false;
+            e.Handled = true;
+        }
     }
 
-    private void GripMoved(object? sender, PointerEventArgs e)
+    private void AddLost(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        if (startHeight is not { } start || Planner is not { } planner)
-            return;
-        planner.DayHeight = CalendarSizing.PlannerDay(start + e.GetPosition(this).Y - startPoint.Y);
+        if ((sender as Control)?.DataContext is PlannerDayViewModel { NewTask.Length: 0 } day)
+            day.IsAdding = false;
     }
-
-    private void GripReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        if (startHeight is null || Planner is not { } planner)
-            return;
-        startHeight = null;
-        e.Pointer.Capture(null);
-        planner.KeepDayHeight(planner.DayHeight);
-    }
-
-    private void GripReset(object? sender, TappedEventArgs e) => Planner?.KeepDayHeight(null);
 }

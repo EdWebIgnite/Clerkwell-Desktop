@@ -5,51 +5,101 @@
              x:Class="Clerkwell.Desktop.Views.PlannerView"
              x:DataType="vm:PlannerViewModel"
              x:Name="Root">
-  <StackPanel Spacing="18">
-    <!-- Shown inside Calendar, whose header has the week's dates and the arrows. -->
-    <ItemsControl x:Name="DayRow" ItemsSource="{Binding Days}">
-      <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate>
-      </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="vm:PlannerDayViewModel">
-          <Border Classes="card" Classes.today="{Binding IsToday}" Padding="10" Margin="0,0,8,0" VerticalAlignment="Stretch" ClipToBounds="True"
-                  Height="{Binding #Root.((vm:PlannerViewModel)DataContext).DayHeight}"
-                  MinHeight="{Binding #Root.((vm:PlannerViewModel)DataContext).DayMinHeight}">
-            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <StackPanel Spacing="8">
-              <TextBlock Classes="h2" FontSize="14" Text="{Binding Name}" />
-              <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="Free" IsVisible="{Binding IsFree}" />
-              <ItemsControl ItemsSource="{Binding Items}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:AgendaItemViewModel">
-                    <c:AgendaChip Padding="6,4">
-                      <StackPanel>
-                        <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" Text="{Binding Time}" IsVisible="{Binding HasTime}" />
+  <StackPanel Spacing="12">
+    <!-- Shown inside Calendar, whose header has the dates and the arrows. The week starts today. Each day: its
+         name and a + to add a task on it, what has no time, then its hours, with meetings placed by time; two at once
+         sit side by side, outlined as a problem. The hours down the left line up with every day's. -->
+    <TextBlock Classes="problem" FontSize="{DynamicResource Text12}" Text="{Binding Message}" TextWrapping="Wrap"
+               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <Grid ColumnDefinitions="52,*" RowDefinitions="Auto,Auto">
+      <ItemsControl Grid.Column="1" ItemsSource="{Binding Days}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PlannerDayViewModel">
+            <Border Classes="weekday" Classes.today="{Binding IsToday}" Margin="0,0,6,6" Padding="8,6">
+              <StackPanel Spacing="6">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Classes="quiet dayadd" Command="{Binding StartAddingCommand}" ToolTip.Tip="{Binding AddHint}" Padding="4">
+                    <c:Icon Data="{StaticResource Icon.Plus}" Size="12" />
+                  </Button>
+                  <TextBlock Classes="h2" FontSize="{DynamicResource Text13}" Text="{Binding Name}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBox Text="{Binding NewTask}" IsVisible="{Binding IsAdding}" PlaceholderText="Task, then Enter" FontSize="{DynamicResource Text12}"
+                         KeyDown="AddKey" LostFocus="AddLost" ToolTip.Tip="{Binding AddHint}" />
+                <ItemsControl ItemsSource="{Binding AllDay}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AgendaItemViewModel">
+                      <c:AgendaChip Padding="6,3" Margin="0,0,0,3">
                         <TextBlock Text="{Binding Title}" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" />
-                      </StackPanel>
-                    </c:AgendaChip>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-            </ScrollViewer>
-          </Border>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
-    <!-- Drag to make the days taller or shorter; double-click to fit what's on them again. -->
-    <Border Classes="sizegrip" Margin="0,-12,8,0" PointerPressed="GripPressed" PointerMoved="GripMoved" PointerReleased="GripReleased"
-            DoubleTapped="GripReset" ToolTip.Tip="Drag to make the days taller or shorter. Double-click to fit what's on them.">
-      <Border Classes="sizegripline" />
-    </Border>
+                      </c:AgendaChip>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <ItemsControl Grid.Row="1" Grid.Column="0" ItemsSource="{Binding HourLabels}" Margin="0,-7,6,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" Text="{Binding}" Height="44" HorizontalAlignment="Right" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Days}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PlannerDayViewModel">
+            <Border Classes="weekhours" Classes.today="{Binding IsToday}" Margin="0,0,6,0">
+              <Panel>
+                <c:HourLines FirstHour="{Binding FirstHour}" LastHour="{Binding LastHour}" HourHeight="{Binding HourHeight}" Line="{DynamicResource Line}" />
+                <ItemsControl ItemsSource="{Binding Timed}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <c:HoursColumn FirstHour="{Binding $parent[ItemsControl;1].((vm:PlannerDayViewModel)DataContext).FirstHour}"
+                                     LastHour="{Binding $parent[ItemsControl;1].((vm:PlannerDayViewModel)DataContext).LastHour}" HourHeight="44" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.Styles>
+                    <Style Selector="ContentPresenter" x:DataType="vm:TimedItem">
+                      <Setter Property="c:HoursColumn.Start" Value="{Binding StartMinutes}" />
+                      <Setter Property="c:HoursColumn.End" Value="{Binding EndMinutes}" />
+                      <Setter Property="c:HoursColumn.Lane" Value="{Binding Lane}" />
+                      <Setter Property="c:HoursColumn.Lanes" Value="{Binding Lanes}" />
+                    </Style>
+                  </ItemsControl.Styles>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TimedItem">
+                      <Panel ToolTip.Tip="{Binding Tip}" ClipToBounds="True">
+                        <c:AgendaChip DataContext="{Binding Item}" Padding="5,2">
+                          <TextBlock FontSize="{DynamicResource Text12}" TextWrapping="Wrap">
+                            <Run Text="{Binding Time}" FontSize="{DynamicResource Text11}" Foreground="{DynamicResource Muted}" />
+                            <Run Text="{Binding Title}" />
+                          </TextBlock>
+                        </c:AgendaChip>
+                        <!-- Two things at once: outlined in the problem colour. -->
+                        <Border BorderThickness="2" CornerRadius="5" BorderBrush="{DynamicResource Attention}" IsVisible="{Binding Overlaps}" />
+                      </Panel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Panel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Grid>
 
     <Border Classes="card" IsVisible="{Binding HasUnplanned}">
       <StackPanel Spacing="10">
         <TextBlock Classes="h2" Text="Tasks without a day" />
-        <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="Give each one a day this week so it shows up above and on the calendar." />
-        <TextBlock Classes="problem" FontSize="{DynamicResource Text12}" Text="{Binding Message}" TextWrapping="Wrap"
-                   IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="Give each one a day so it shows up above and on the calendar." />
         <ItemsControl ItemsSource="{Binding Unplanned}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:UnplannedTaskViewModel">

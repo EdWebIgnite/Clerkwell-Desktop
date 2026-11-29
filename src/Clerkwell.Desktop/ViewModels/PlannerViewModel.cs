@@ -7,33 +7,39 @@ using Clerkwell.Core;
 
 namespace Clerkwell.Desktop.ViewModels;
 
-/// <summary>A week at a glance: what's on each day, and the undated to-dos waiting for a slot.</summary>
+/// <summary>
+/// A week at a glance, from today: each day's hours with its meetings placed by time, so two at once sit side by
+/// side and are marked, what has no time above them, a line to add a task on that day, and the undated tasks
+/// waiting for a slot.
+/// </summary>
 public partial class PlannerViewModel : ViewModelBase, IRefreshable
 {
     private readonly AppServices services;
     private DateOnly weekStart;
 
-    /// <summary>How tall each day is, as dragged; NaN fits what's on the day (at least <see cref="DayMinHeight"/>).</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(DayMinHeight))]
-    public partial double DayHeight { get; set; }
-
-    /// <summary>Days fitting their content start a sensible height; dragged ones take exactly the height given.</summary>
-    public double DayMinHeight => double.IsNaN(DayHeight) ? 260 : Clerkwell.Core.Layout.CalendarSizing.LeastPlannerDay;
-
-    /// <summary>Keeps the days' height as dragged, or null to fit what's on them again.</summary>
-    public void KeepDayHeight(double? height)
-    {
-        DayHeight = height is { } h ? Clerkwell.Core.Layout.CalendarSizing.PlannerDay(h) : double.NaN;
-        services.Settings.CalendarSizes = services.Settings.CalendarSizes with { PlannerDayHeight = height is null ? null : DayHeight };
-    }
-
     public PlannerViewModel(AppServices services)
     {
         this.services = services;
-        DayHeight = services.Settings.CalendarSizes.PlannerDayHeight ?? double.NaN;
-        weekStart = Dates.WeekStart(Today);
+        weekStart = Today;
         Refresh();
+    }
+
+    /// <summary>How tall an hour is in the week's hours.</summary>
+    public const double HourHeight = 44;
+
+    [ObservableProperty] public partial int FirstHour { get; private set; } = 8;
+    [ObservableProperty] public partial int LastHour { get; private set; } = 18;
+
+    /// <summary>The hours down the left, "08:00" and so on.</summary>
+    public ObservableCollection<string> HourLabels { get; } = [];
+
+    /// <summary>Adds what was typed on a day as a task due that day, unless the line names another.</summary>
+    internal void AddOn(PlannerDayViewModel day)
+    {
+        var (added, problem) = TypedTasks.Add(services, day.NewTask, day.Date, Refresh);
+        Message = problem ?? "";
+        if (added)
+            Refresh();
     }
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
@@ -67,9 +73,11 @@ public partial class PlannerViewModel : ViewModelBase, IRefreshable
     [RelayCommand]
     private void ThisWeek()
     {
-        weekStart = Dates.WeekStart(Today);
+        weekStart = Today;
         Refresh();
     }
+
+
 
     public void Plan(TaskItem task, DateOnly day)
     {
@@ -84,12 +92,19 @@ public partial class PlannerViewModel : ViewModelBase, IRefreshable
         var items = Agenda.Build(weekStart, end, services.Store.ListEvents(weekStart, end), tasks, services.Documents.List(),
             services.Projects.Agenda(weekStart, end, services.Me().Id)).ToLookup(i => i.Date);
 
-        WeekTitle = weekStart.Month == end.Month
-            ? $"{weekStart.Day} to {end:d MMMM yyyy}"
-            : $"{weekStart:d MMM} to {end:d MMM yyyy}";
+        WeekTitle = weekStart == Today
+            ? $"Today to {end:ddd d MMM}"
+            : weekStart.Month == end.Month
+                ? $"{weekStart.Day} to {end:d MMMM yyyy}"
+                : $"{weekStart:d MMM} to {end:d MMM yyyy}";
+        var timed = items.SelectMany(g => g).Where(i => i.Time is not null).ToList();
+        (FirstHour, LastHour) = DayHours.Shown(timed.Select(i => (i.Time!.Value, DayHours.EndOf(i.Time.Value, i.End))));
+        HourLabels.Clear();
+        for (var hour = FirstHour; hour < LastHour; hour++)
+            HourLabels.Add($"{hour:00}:00");
         Days.Clear();
         for (var day = weekStart; day <= end; day = day.AddDays(1))
-            Days.Add(new PlannerDayViewModel(day, day == Today, items[day].Select(i => new AgendaItemViewModel(i)).ToList()));
+            Days.Add(new PlannerDayViewModel(day, day == Today, [.. items[day]], this));
 
         var dayChoices = Days.Where(d => d.Date >= Today).Select(d => new DueChoice(d.Name, _ => d.Date)).ToList();
         Unplanned.Clear();
@@ -109,13 +124,57 @@ public partial class PlannerViewModel : ViewModelBase, IRefreshable
     }
 }
 
-public sealed class PlannerDayViewModel(DateOnly date, bool isToday, IReadOnlyList<AgendaItemViewModel> items)
+/// <summary>One day in the week: what has no time, what does (placed in its hours), and a line to add a task on it.</summary>
+public sealed partial class PlannerDayViewModel : ObservableObject
 {
-    public DateOnly Date { get; } = date;
+    private readonly PlannerViewModel week;
+
+    public PlannerDayViewModel(DateOnly date, bool isToday, IReadOnlyList<AgendaItem> items, PlannerViewModel week)
+    {
+        this.week = week;
+        Date = date;
+        IsToday = isToday;
+        Items = [.. items.Select(i => new AgendaItemViewModel(i))];
+        AllDay = [.. Items.Where(i => !i.HasTime)];
+        var timed = items.Where(i => i.Time is not null).ToList();
+        var places = DayHours.Place([.. timed.Select(i => (i.Time!.Value, i.End))]);
+        Timed = [.. timed.Select((item, n) => new TimedItem(new AgendaItemViewModel(item), places[n]))];
+    }
+
+    public DateOnly Date { get; }
     public string Name => Date.ToString("ddd d");
-    public bool IsToday { get; } = isToday;
-    public IReadOnlyList<AgendaItemViewModel> Items { get; } = items;
+    public bool IsToday { get; }
+    public IReadOnlyList<AgendaItemViewModel> Items { get; }
+    public IReadOnlyList<AgendaItemViewModel> AllDay { get; }
+    public IReadOnlyList<TimedItem> Timed { get; }
     public bool IsFree => Items.Count == 0;
+    public int FirstHour => week.FirstHour;
+    public int LastHour => week.LastHour;
+    public double HourHeight => PlannerViewModel.HourHeight;
+
+    /// <summary>The add line on the day, open once its + is clicked.</summary>
+    [ObservableProperty] public partial bool IsAdding { get; set; }
+    [ObservableProperty] public partial string NewTask { get; set; } = "";
+
+    public string AddHint => $"Add on {Date:ddd d}, e.g. Call the school at 3pm";
+
+    [RelayCommand]
+    private void StartAdding() => IsAdding = true;
+
+    [RelayCommand]
+    private void Add() => week.AddOn(this);
+}
+
+/// <summary>A timed item in a day's hours, with where it goes and whether it clashes.</summary>
+public sealed class TimedItem(AgendaItemViewModel item, HourPlace place)
+{
+    public AgendaItemViewModel Item { get; } = item;
+    public double StartMinutes => place.Start.ToTimeSpan().TotalMinutes;
+    public double EndMinutes => place.End.ToTimeSpan().TotalMinutes;
+    public int Lane => place.Lane;
+    public int Lanes => place.Lanes;
+    public bool Overlaps => place.Overlaps;
+    public string Tip => Overlaps ? $"{Item.Time} {Item.Title}. Overlaps something else." : $"{Item.Time} {Item.Title}";
 }
 
 /// <summary>A to-do, or a task given to me in a project, with no day yet: pick one to plan it.</summary>

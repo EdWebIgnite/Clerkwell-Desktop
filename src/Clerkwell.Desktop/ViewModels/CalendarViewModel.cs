@@ -98,7 +98,7 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
     }
 
     public string Title => IsWeek ? Week?.WeekTitle ?? "" : MonthTitle;
-    public string TodayLabel => IsWeek ? "This week" : "Today";
+    public string TodayLabel => "Today";
 
     partial void OnIsWeekChanged(bool value)
     {
