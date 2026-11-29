@@ -27,6 +27,10 @@ public static class TaskUndo
                 : $"{title} has no due date";
         if (changed is ["AssignedTo"])
             return after.AssignedTo is null ? $"{title} is given to nobody" : $"{title} is given to {personName?.Invoke(after.AssignedTo) ?? "someone"}";
+        if (changed is ["For"])
+            return after.For is null ? $"{title} is for nobody in particular" : $"{title} is for {personName?.Invoke(after.For) ?? "someone"}";
+        if (changed is ["CompanyId"])
+            return $"Changed {title}'s company";
         if (changed is ["Priority"])
             return $"{title} is {after.Priority.ToString().ToLowerInvariant()} priority";
         if (changed is ["HeadingId"])
@@ -56,6 +60,8 @@ public static class TaskUndo
         new("DueTime", (a, b) => a.DueTime == b.DueTime, (t, from) => t with { DueTime = from.DueTime }),
         new("Start", (a, b) => a.Start == b.Start, (t, from) => t with { Start = from.Start }),
         new("AssignedTo", (a, b) => a.AssignedTo == b.AssignedTo, (t, from) => t with { AssignedTo = from.AssignedTo }),
+        new("For", (a, b) => a.For == b.For, (t, from) => t with { For = from.For }),
+        new("CompanyId", (a, b) => a.CompanyId == b.CompanyId, (t, from) => t with { CompanyId = from.CompanyId }),
         new("HeadingId", (a, b) => a.HeadingId == b.HeadingId, (t, from) => t with { HeadingId = from.HeadingId }),
         new("Priority", (a, b) => a.Priority == b.Priority, (t, from) => t with { Priority = from.Priority }),
         new("Tags", (a, b) => a.Tags.SequenceEqual(b.Tags), (t, from) => t with { Tags = from.Tags }),

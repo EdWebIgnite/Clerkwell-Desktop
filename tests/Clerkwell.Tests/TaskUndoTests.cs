@@ -48,4 +48,12 @@ public sealed class TaskUndoTests
 
         Assert.Equal(Today.AddDays(7), TaskUndo.PutBack(movedAgain, Train, moved).Due);
     }
+
+    [Fact]
+    public void Who_it_is_for_and_the_company_can_be_undone()
+    {
+        Assert.True(TaskUndo.Worth(Train, Train with { For = "sam" }));
+        Assert.Equal("Book the train is for Sam", TaskUndo.Describe(Train, Train with { For = "sam" }, Today, _ => "Sam"));
+        Assert.Null(TaskUndo.PutBack(Train with { CompanyId = "homes" }, Train, Train with { CompanyId = "homes" }).CompanyId);
+    }
 }

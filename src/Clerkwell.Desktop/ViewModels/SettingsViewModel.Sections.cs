@@ -10,6 +10,7 @@ public partial class SettingsViewModel
     public static IReadOnlyList<Section> Sections { get; } =
     [
         new("diaries", "Diaries and hours"),
+        new("people", "People and companies"),
         new("xero", "Xero"),
         new("backups", "Backups"),
         new("look", "Look and feel"),
@@ -29,7 +30,7 @@ public partial class SettingsViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowXero), nameof(ShowBackups), nameof(ShowLook), nameof(ShowMail), nameof(ShowFiles), nameof(ShowScreenshots), nameof(ShowNotes), nameof(ShowShortcuts), nameof(ShowReminders), nameof(ShowOrganisation), nameof(ShowAccount),
-        nameof(ShowAssistants), nameof(ShowEmails), nameof(ShowDocuments), nameof(ShowDemo), nameof(ShowHelp), nameof(ShowDiaries), nameof(DiariesSummary))]
+        nameof(ShowAssistants), nameof(ShowEmails), nameof(ShowDocuments), nameof(ShowDemo), nameof(ShowHelp), nameof(ShowDiaries), nameof(DiariesSummary), nameof(ShowPeople))]
     public partial Section Current { get; set; } = Sections[0];
 
     /// <summary>Opens a section by its key, e.g. from a "Connect Xero in Settings first" note.</summary>
@@ -120,6 +121,7 @@ public partial class SettingsViewModel
     public bool ShowDocuments => Current.Key == "documents";
     public bool ShowDemo => Current.Key == "demo";
     public bool ShowDiaries => Current.Key == "diaries";
+    public bool ShowPeople => Current.Key == "people";
 
     /// <summary>"Sam, Alex and Family. Your hours today: 11:00 to 15:00 UK (13:00 to 17:00 SAST)."</summary>
     public string DiariesSummary

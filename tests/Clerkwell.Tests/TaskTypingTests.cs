@@ -71,4 +71,17 @@ public sealed class TaskTypingTests
         var plain = Read("Send the 3 quotes to Alex");
         Assert.Equal(("Send the 3 quotes to Alex", (DateOnly?)null), (plain.Title, plain.Due));
     }
+
+    [Fact]
+    public void At_a_person_you_work_for_is_who_it_is_for_and_hash_a_company_with_no_project_is_its_company()
+    {
+        (string, string)[] principals = [("sam", "Sam"), ("alex", "Alex"), ("family", "Family")];
+        (string, string)[] companies = [("studio", "Mercer Studio Ltd"), ("homes", "Thornbury Homes Ltd")];
+
+        var task = TaskTyping.Read("Book the train Friday @Sam #Thornbury", Today, People, Projects, principals, companies);
+
+        Assert.Equal(("Book the train", "sam", "homes", (string?)null, (string?)null), (task.Title, task.For, task.CompanyId, task.AssignedTo, task.ProjectId));
+        var both = TaskTyping.Read("Pay the deposit @Alex @me #Family", Today, People, Projects, principals, companies);
+        Assert.Equal(("alex", "me", "fam"), (both.For, both.AssignedTo, both.ProjectId));
+    }
 }

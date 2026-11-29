@@ -47,6 +47,13 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("diaries", value);
     }
 
+    /// <summary>The companies the assistant works for (<see cref="Clerkwell.Core.People.CompanySettings"/>).</summary>
+    public Clerkwell.Core.People.CompanySettings Companies
+    {
+        get => store.GetSetting<Clerkwell.Core.People.CompanySettings>("companies") ?? new Clerkwell.Core.People.CompanySettings();
+        set => store.SetSetting("companies", value);
+    }
+
     /// <summary>The first-run card was answered or skipped, so it doesn't come back.</summary>
     public bool FirstRunDone
     {

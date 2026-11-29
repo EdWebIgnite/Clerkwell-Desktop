@@ -166,6 +166,8 @@ public sealed partial class TaskDetail : ObservableObject
         this.services = services;
         Task = task;
         People = page.People;
+        ForChoices = page.ForChoices;
+        CompanyChoices = page.CompanyChoices;
         Clients = page.ClientChoices;
         Reload();
     }
@@ -173,6 +175,8 @@ public sealed partial class TaskDetail : ObservableObject
     public ProjectTask Task { get; private set; }
 
     public IReadOnlyList<Choice<string?>> People { get; }
+    public IReadOnlyList<Choice<string?>> ForChoices { get; }
+    public IReadOnlyList<Choice<string?>> CompanyChoices { get; }
     public IReadOnlyList<Choice<Client?>> Clients { get; }
     public IReadOnlyList<Choice<string?>> Headings { get; private set; } = [];
     public IReadOnlyList<Choice<StoredDocument?>> Documents { get; private set; } = [];
@@ -202,6 +206,10 @@ public sealed partial class TaskDetail : ObservableObject
     public string ProjectName => page.OpenProjectName;
 
     [ObservableProperty] public partial Choice<string?>? AssignedTo { get; set; }
+
+    /// <summary>Who it is done for, and its company.</summary>
+    [ObservableProperty] public partial Choice<string?>? For { get; set; }
+    [ObservableProperty] public partial Choice<string?>? Company { get; set; }
     [ObservableProperty] public partial DateTime? Start { get; set; }
     [ObservableProperty] public partial DateTime? Due { get; set; }
     [ObservableProperty] public partial Choice<string?>? Heading { get; private set; }
@@ -337,6 +345,8 @@ public sealed partial class TaskDetail : ObservableObject
         Description = ProjectRules.Description(Task);
         DescriptionRevision = 0;
         AssignedTo = People.FirstOrDefault(p => p.Value == Task.AssignedTo) ?? People.FirstOrDefault();
+        For = ForChoices.FirstOrDefault(p => p.Value == Task.For) ?? ForChoices.FirstOrDefault();
+        Company = CompanyChoices.FirstOrDefault(c => c.Value == Task.CompanyId) ?? CompanyChoices.FirstOrDefault();
         Start = Task.Start?.ToDateTime(TimeOnly.MinValue);
         Due = Task.Due?.ToDateTime(TimeOnly.MinValue);
         Priority = ProjectsViewModel.Priorities.First(p => p.Value == Task.Priority);
@@ -531,6 +541,8 @@ public sealed partial class TaskDetail : ObservableObject
         OnPropertyChanged(nameof(HasAssignee));
         Change(t => t with { AssignedTo = value?.Value });
     }
+    partial void OnForChanged(Choice<string?>? value) => Change(t => t with { For = value?.Value });
+    partial void OnCompanyChanged(Choice<string?>? value) => Change(t => t with { CompanyId = value?.Value });
     partial void OnStartChanged(DateTime? value) => Change(t => t with { Start = value is { } d ? DateOnly.FromDateTime(d) : null });
     partial void OnDueChanged(DateTime? value)
     {

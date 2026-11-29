@@ -44,6 +44,16 @@ public static class DemoData
     public const string Studio = "Mercer Studio Ltd";
     public const string Homes = "Northfield Homes Ltd";
     public const string Family = "Family";
+    public const string StudioId = "studio";
+    public const string HomesId = "homes";
+
+    /// <summary>The people the assistant works for: Sam, Alex, and the family for family tasks.</summary>
+    public static IReadOnlyList<Principal> People { get; } =
+        [new("sam", "Sam", "blue"), new("alex", "Alex", "green"), new("family", Family, "pink", Family: true)];
+
+    /// <summary>The two companies, each in its own colour.</summary>
+    public static Clerkwell.Core.People.CompanySettings Companies { get; } =
+        new() { Companies = [new(StudioId, Studio, "purple"), new(HomesId, Homes, "orange")] };
 
     /// <summary>The three diaries looked after: Sam's, Alex's and the family's.</summary>
     public static IReadOnlyList<DiaryCalendar> Calendars { get; } =
@@ -304,6 +314,7 @@ public static class DemoData
     private static List<ProjectTask> Tasks(DateOnly today)
     {
         var list = new List<ProjectTask>();
+        // Each task is for one of the people the assistant works for, and belongs to a company (none for the family).
         void Add(string project, string title, int? due, string tag, TaskPriority priority = TaskPriority.Normal, bool done = false) =>
             list.Add(new ProjectTask
             {
@@ -311,7 +322,8 @@ public static class DemoData
                 ProjectId = project,
                 Title = title,
                 Due = due is null ? null : today.AddDays(due.Value),
-                Tags = [tag],
+                For = tag == Studio ? "sam" : tag == Homes ? "alex" : "family",
+                CompanyId = tag == Studio ? StudioId : tag == Homes ? HomesId : null,
                 Priority = priority,
                 Done = done,
                 Order = list.Count,
@@ -337,6 +349,7 @@ public static class DemoData
     private static List<TaskItem> Todos(DateOnly today, DateTimeOffset now) =>
     [
         new() { Id = "demo-todo-1", Title = "Morning sweep: mail, diary, card spends", Due = today, Created = now },
+        new() { Id = "demo-todo-3", Title = "Renew Alex's railcard", Due = today.AddDays(4), For = "alex", Created = now },
         new() { Id = "demo-todo-2", Title = "Weekly agenda for Monday's Zoom", Due = today.AddDays(2), Created = now },
     ];
 

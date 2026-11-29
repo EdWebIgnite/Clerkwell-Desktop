@@ -43,4 +43,15 @@ public sealed class FirstRunTests
         Assert.Null(diaries);
         Assert.StartsWith(says, problem, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Each_diary_is_one_of_the_people_you_work_for_keeping_a_colour_already_picked()
+    {
+        var (_, diaries, _) = FirstRun.Read(Filled, new DiarySettings());
+
+        var people = FirstRun.People(diaries!, [new Clerkwell.Core.Projects.Principal("sam", "Sam", "teal")]);
+
+        Assert.Equal([("sam", "teal"), ("alex", "green"), ("family", "pink")], people.Select(p => (p.Id, p.Colour)));
+        Assert.True(people[2].Family);
+    }
 }

@@ -76,6 +76,15 @@ public static class FirstRun
         }, null);
     }
 
+    /// <summary>
+    /// The people you work for, one per diary, sharing its key and colour, so a diary's meetings and a person's tasks
+    /// line up. Someone already set up keeps their own colour.
+    /// </summary>
+    public static IReadOnlyList<Projects.Principal> People(DiarySettings diaries, IReadOnlyList<Projects.Principal> before) =>
+        [.. diaries.Calendars.Select(c => before.FirstOrDefault(p => p.Id == c.Key) is { } kept
+            ? kept with { Name = c.Name, Family = c.Family }
+            : new Projects.Principal(c.Key, c.Name, c.Colour, c.Family))];
+
     private static string KeyOf(string name)
     {
         var key = new string([.. name.ToLowerInvariant().Where(char.IsLetterOrDigit)]);

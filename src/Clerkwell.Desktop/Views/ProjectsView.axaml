@@ -601,6 +601,12 @@
               </ItemsControl>
             </StackPanel>
           </Border>
+          <!-- Who it's for and the company, to see one person's or one company's tasks. -->
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasWhoFilters}">
+            <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="Show" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding ForFilters}" SelectedItem="{Binding FilterFor}" MinWidth="150" ToolTip.Tip="Only the tasks for one person" />
+            <ComboBox ItemsSource="{Binding CompanyFilters}" SelectedItem="{Binding FilterCompany}" MinWidth="170" ToolTip.Tip="Only the tasks for one company" />
+          </StackPanel>
           <DockPanel>
             <Button DockPanel.Dock="Right" Classes="primary" Content="Add" Command="{Binding MyTodosPart.AddTodoCommand}" Margin="8,0,0,0" />
             <TextBox Text="{Binding MyTodosPart.NewTodo}" PlaceholderText="Add a task, e.g. Call the school Friday at 3pm #Family, then Enter" KeyDown="TodoKey"
@@ -618,7 +624,17 @@
                     <CheckBox Classes="tick" IsChecked="{Binding Done}" VerticalAlignment="Center" ToolTip.Tip="Mark complete" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,6">
                       <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding About}" />
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding About}" />
+                        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasFor}">
+                          <c:CategoryDot Colour="{Binding ForColour}" Size="8" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding ForName}" FontSize="{DynamicResource Text11}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasCompany}">
+                          <c:CategoryDot Colour="{Binding CompanyColour}" Size="8" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding CompanyName}" FontSize="{DynamicResource Text11}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </StackPanel>
                     </StackPanel>
                     <Button Grid.Column="2" Classes="cell" Classes.empty="{Binding !HasDue}" Classes.late="{Binding IsLate}" Content="{Binding DueText}"
                             Click="TodoDueClicked" MinWidth="90" VerticalAlignment="Center" ToolTip.Tip="When it's due" />
@@ -836,6 +852,10 @@
                       <TextBlock Classes="label" Text="Tag" />
                       <ComboBox x:Name="TagFilterBox" ItemsSource="{Binding TagFilters}" SelectedItem="{Binding FilterTag, Mode=OneWay}"
                                 SelectionChanged="TagFilterPicked" HorizontalAlignment="Stretch" />
+                      <TextBlock Classes="label" Text="For" IsVisible="{Binding HasWhoFilters}" />
+                      <ComboBox ItemsSource="{Binding ForFilters}" SelectedItem="{Binding FilterFor}" HorizontalAlignment="Stretch" IsVisible="{Binding HasWhoFilters}" />
+                      <TextBlock Classes="label" Text="Company" IsVisible="{Binding HasWhoFilters}" />
+                      <ComboBox ItemsSource="{Binding CompanyFilters}" SelectedItem="{Binding FilterCompany}" HorizontalAlignment="Stretch" IsVisible="{Binding HasWhoFilters}" />
                       <Button Classes="link" Content="Show all" Command="{Binding ClearFilterCommand}" IsVisible="{Binding HasFilter}" />
                     </StackPanel>
                   </Flyout>
@@ -1717,14 +1737,19 @@
             <TextBlock Classes="problem" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" TextWrapping="Wrap" />
 
             <!-- The fields, as Asana's: name on the left, value on the right -->
-            <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10" Classes="fields">
+            <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10" Classes="fields">
               <TextBlock Classes="field" Text="Assignee" />
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                 <c:Monogram Text="{Binding AssignedTo.Label, FallbackValue=''}" Size="24" IsVisible="{Binding HasAssignee}" VerticalAlignment="Center" />
                 <ComboBox ItemsSource="{Binding People}" SelectedItem="{Binding AssignedTo}" MinWidth="180" />
               </StackPanel>
-              <TextBlock Grid.Row="1" Classes="field" Text="Due date" />
-              <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,16,*">
+              <TextBlock Grid.Row="1" Classes="field" Text="For" />
+              <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <ComboBox ItemsSource="{Binding ForChoices}" SelectedItem="{Binding For}" MinWidth="150" ToolTip.Tip="Who it's done for: one of the people you work for, or the family" />
+                <ComboBox ItemsSource="{Binding CompanyChoices}" SelectedItem="{Binding Company}" MinWidth="150" ToolTip.Tip="Which company it belongs to" />
+              </StackPanel>
+              <TextBlock Grid.Row="2" Classes="field" Text="Due date" />
+              <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,16,*">
                 <c:DateBox SelectedDate="{Binding Start}" PlaceholderText="Start" HorizontalAlignment="Stretch" ToolTip.Tip="When work on it starts (optional)" />
                 <TextBlock Grid.Column="1" Text="–" Classes="muted" VerticalAlignment="Center" HorizontalAlignment="Center" />
                 <!-- The due date's pop-up also holds its time and how it repeats, so all of "when" is set in one place. -->
@@ -1755,18 +1780,18 @@
                   </StackPanel>
                 </c:DateBox>
               </Grid>
-              <TextBlock Grid.Row="2" Classes="field" Text="Projects" />
-              <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,8,*">
+              <TextBlock Grid.Row="3" Classes="field" Text="Projects" />
+              <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,8,*">
                 <Border Classes="projectchip" ToolTip.Tip="{Binding ProjectName}">
                   <TextBlock Text="{Binding ProjectName}" TextTrimming="CharacterEllipsis" />
                 </Border>
                 <ComboBox Grid.Column="2" x:Name="HeadingBox" ItemsSource="{Binding Headings}" SelectedItem="{Binding Heading, Mode=OneWay}"
                           SelectionChanged="HeadingPicked" HorizontalAlignment="Stretch" ToolTip.Tip="Its heading in the project" />
               </Grid>
-              <TextBlock Grid.Row="3" Classes="field" Text="Priority" />
-              <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding Priorities}" SelectedItem="{Binding Priority}" MinWidth="140" HorizontalAlignment="Left" />
-              <TextBlock Grid.Row="4" Classes="field" Text="Tags" VerticalAlignment="Top" Margin="0,8,0,0" />
-              <StackPanel Grid.Row="4" Grid.Column="1" Spacing="6">
+              <TextBlock Grid.Row="4" Classes="field" Text="Priority" />
+              <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{Binding Priorities}" SelectedItem="{Binding Priority}" MinWidth="140" HorizontalAlignment="Left" />
+              <TextBlock Grid.Row="5" Classes="field" Text="Tags" VerticalAlignment="Top" Margin="0,8,0,0" />
+              <StackPanel Grid.Row="5" Grid.Column="1" Spacing="6">
                 <TextBox Text="{Binding TagsText}" PlaceholderText="e.g. Hosting, SEO" />
                 <ItemsControl ItemsSource="{Binding OtherTags}" IsVisible="{Binding HasOtherTags}">
                   <ItemsControl.ItemsPanel>
@@ -1780,12 +1805,12 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </StackPanel>
-              <TextBlock Grid.Row="5" Classes="field" Text="Repeats" />
-              <ComboBox Grid.Row="5" Grid.Column="1" ItemsSource="{Binding Repeats}" SelectedItem="{Binding Repeat}" MinWidth="180" HorizontalAlignment="Left"
+              <TextBlock Grid.Row="6" Classes="field" Text="Repeats" />
+              <ComboBox Grid.Row="6" Grid.Column="1" ItemsSource="{Binding Repeats}" SelectedItem="{Binding Repeat}" MinWidth="180" HorizontalAlignment="Left"
                         ToolTip.Tip="Ticking it off makes the next one" />
               <!-- Dependencies, as Asana's: the tasks it's waiting on, and the ones it holds up -->
-              <TextBlock Grid.Row="6" Classes="field" Text="Waiting on" VerticalAlignment="Top" Margin="0,7,0,0" />
-              <StackPanel Grid.Row="6" Grid.Column="1" Spacing="4">
+              <TextBlock Grid.Row="7" Classes="field" Text="Waiting on" VerticalAlignment="Top" Margin="0,7,0,0" />
+              <StackPanel Grid.Row="7" Grid.Column="1" Spacing="4">
                 <ItemsControl ItemsSource="{Binding WaitingOn}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:DependencyRow">
@@ -2066,6 +2091,14 @@
     <!-- Priority (when not Normal) and tags, on a list row or a card. -->
     <DataTemplate x:Key="TaskMarks" x:DataType="vm:TaskRow">
       <StackPanel Orientation="Horizontal" Spacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasFor}" ToolTip.Tip="Who it's for">
+          <c:CategoryDot Colour="{Binding ForColour}" Size="8" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding ForName}" FontSize="{DynamicResource Text11}" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasCompany}" ToolTip.Tip="Its company" Margin="4,0,0,0">
+          <c:CategoryDot Colour="{Binding CompanyColour}" Size="8" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding CompanyName}" FontSize="{DynamicResource Text11}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
+        </StackPanel>
         <Border Classes="pill strong" IsVisible="{Binding IsHigh}" ToolTip.Tip="High priority">
           <TextBlock Text="High" FontSize="{DynamicResource Text11}" />
         </Border>
@@ -2090,6 +2123,14 @@
     <!-- Under a task's name in the list: how often it comes back and its tags; priority has its own column. -->
     <DataTemplate x:Key="ListMarks" x:DataType="vm:TaskRow">
       <StackPanel Orientation="Horizontal" Spacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasFor}" ToolTip.Tip="Who it's for">
+          <c:CategoryDot Colour="{Binding ForColour}" Size="8" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding ForName}" FontSize="{DynamicResource Text11}" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasCompany}" ToolTip.Tip="Its company" Margin="4,0,0,0">
+          <c:CategoryDot Colour="{Binding CompanyColour}" Size="8" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding CompanyName}" FontSize="{DynamicResource Text11}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
+        </StackPanel>
         <Border Classes="pill" IsVisible="{Binding Repeats}" ToolTip.Tip="Comes back once it's ticked off">
           <TextBlock Text="{Binding RepeatLabel}" FontSize="{DynamicResource Text11}" Foreground="{DynamicResource Muted}" />
         </Border>

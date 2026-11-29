@@ -6134,6 +6134,23 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     SaveDemo(Page.Calendar, "demo-calendar");
     SaveDemo(Page.Home, "demo-planner-home");
     {
+        // Step 5: every task is for someone and belongs to a company, each a dot in its colour; My day can show one person's.
+        var myDayPage = (ProjectsViewModel)demoVm[Page.Home].Main.Page;
+        Check("Demo tasks are for Sam, Alex or the family, with their companies",
+            demoServices.Projects.EveryTask().Where(t => t.ProjectId != "demo-proj-harbour").All(t => t.For is "sam" or "alex" or "family")
+            && demoServices.Projects.EveryTask().Any(t => t.CompanyId == "homes"));
+        myDayPage.FilterFor = myDayPage.ForFilters.Single(f => f.Label == "Alex");
+        for (var i = 0; i < 4; i++)
+            Dispatcher.UIThread.RunJobs();
+        Check("My day can show just Alex's tasks", myDayPage.MyRows.OfType<TaskRow>().Any() && myDayPage.MyRows.OfType<TaskRow>().All(r => r.ForName == "Alex"));
+        SaveDemo(Page.Home, "demo-my-day-alex");
+        myDayPage.FilterFor = myDayPage.ForFilters[0];
+        demoVm.GoTo(Page.Settings);
+        Dispatcher.UIThread.RunJobs();
+        ((SettingsViewModel)demoVm[Page.Settings].Main.Page).Open("people");
+        SaveDemo(Page.Settings, "demo-settings-people");
+    }
+    {
         // On a big screen My day and Overview stay in a centred column: the add box's button sits beside the box,
         // not across the screen from it.
         demoWindow.Width = 2560;
