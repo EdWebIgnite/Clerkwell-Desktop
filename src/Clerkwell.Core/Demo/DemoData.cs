@@ -315,7 +315,6 @@ public static class DemoData
 
         Add("demo-proj-studio", "Book Sam's train to London", 1, Studio, TaskPriority.High);
         Add("demo-proj-studio", "Find a time for the Plot 6 snagging walk-round", 2, Studio);
-        Add("demo-proj-studio", "Chase Ashby and Cole for INV-0409", 0, Studio, TaskPriority.High);
         Add("demo-proj-studio", "Send receipts to Hannah", 3, Studio);
         Add("demo-proj-studio", "Friday reconcile", (5 - (int)today.DayOfWeek + 7) % 7, Studio);
         Add("demo-proj-homes", "Get Alex's decision on the kitchen supplier", 3, Homes, TaskPriority.High);

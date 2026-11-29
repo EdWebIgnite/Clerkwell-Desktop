@@ -133,7 +133,7 @@ public sealed partial class PlannerHomeViewModel
         People.Clear();
         foreach (var person in new[] { team.Me!, team.Partner! })
         {
-            var (open, late) = PlannerHome.Load(projects, all, person.Id, Today);
+            var (open, late) = PlannerHome.Load(projects, all, person.Id, Today, person.Id == team.Me!.Id);
             People.Add(new HomePersonLine(person.Name, person.Id == team.Me!.Id, open, late, services));
         }
         string NameOf(string id) => team.NameOf(id);

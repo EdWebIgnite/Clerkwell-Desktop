@@ -221,7 +221,7 @@
              what's open and the order are remembered for every client. -->
         <Border x:Name="SectionsCard" Grid.Column="2" Classes="card" Padding="0" VerticalAlignment="Top">
           <c:FoldList Sections="{Binding Sections}">
-            <c:FoldSection Key="todo" Title="To-do and coming up" Icon="{StaticResource Icon.Todo}" Summary="{Binding TodoSummary}" Attention="{Binding TodoAttention}">
+            <c:FoldSection Key="todo" Title="Tasks and coming up" Icon="{StaticResource Icon.Todo}" Summary="{Binding TodoSummary}" Attention="{Binding TodoAttention}">
               <StackPanel Spacing="10">
                               <ItemsControl ItemsSource="{Binding Tasks}">
                                 <ItemsControl.ItemTemplate>

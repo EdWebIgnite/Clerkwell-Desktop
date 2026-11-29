@@ -177,7 +177,7 @@ public sealed partial class PlannerHomeViewModel : ViewModelBase, IRefreshable, 
         {
             HomeTab.Overdue => "Nothing overdue. Well done.",
             HomeTab.Completed => "Tasks you finish in the next while show here.",
-            _ => "Nothing coming up. Tasks given to you and your to-dos show here, soonest first.",
+            _ => "Nothing coming up. Your tasks show here, soonest first. Add one on My tasks or in a project.",
         };
         OnPropertyChanged(nameof(HasNoTasks));
     }

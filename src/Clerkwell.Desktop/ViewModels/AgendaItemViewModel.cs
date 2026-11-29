@@ -19,8 +19,8 @@ public sealed class AgendaItemViewModel(AgendaItem item, Action<AgendaItemViewMo
     public string KindLabel => Item.Kind switch
     {
         AgendaKind.Event => "Event",
-        AgendaKind.Task => "To-do",
-        AgendaKind.ProjectTask => "Project task",
+        AgendaKind.Task => "Task",
+        AgendaKind.ProjectTask => "Task",
         AgendaKind.QuoteExpires => "Quote",
         AgendaKind.Renewal => "Renewal",
         AgendaKind.Retainer => "Retainer",

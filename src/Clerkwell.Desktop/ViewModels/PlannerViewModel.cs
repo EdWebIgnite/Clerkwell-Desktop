@@ -94,7 +94,7 @@ public partial class PlannerViewModel : ViewModelBase, IRefreshable
         var dayChoices = Days.Where(d => d.Date >= Today).Select(d => new DueChoice(d.Name, _ => d.Date)).ToList();
         Unplanned.Clear();
         foreach (var task in TaskGroups.Sort(tasks.Where(t => !t.Done && t.Due is null)))
-            Unplanned.Add(new UnplannedTaskViewModel(task.Title, "To-do", dayChoices, day => Plan(task, day)));
+            Unplanned.Add(new UnplannedTaskViewModel(task.Title, "No project", dayChoices, day => Plan(task, day)));
         // Tasks given to me in projects with no due date, as My tasks has them.
         var names = services.Projects.Projects().ToDictionary(p => p.Id, p => p.Name);
         foreach (var task in services.Projects.Mine(services.Me().Id).Where(t => t.Due is null).OrderBy(t => t.Title, StringComparer.CurrentCultureIgnoreCase))

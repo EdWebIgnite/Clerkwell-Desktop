@@ -113,7 +113,7 @@ public sealed partial class TodoRow : ObservableObject
     public string Title => Todo.Title;
 
     /// <summary>The line under its name: "To-do", with the client it's about.</summary>
-    public string About => string.IsNullOrWhiteSpace(Todo.Customer) ? "To-do" : $"To-do · {Todo.Customer}";
+    public string About => string.IsNullOrWhiteSpace(Todo.Customer) ? "No project" : $"No project · {Todo.Customer}";
     public bool IsAutomatic => Todo.Source == TaskSource.Auto;
 
     public string DueText => Todo.Due is { } due ? ProjectRules.DueLabel(due, DateOnly.FromDateTime(DateTime.Today)) : "Due date";

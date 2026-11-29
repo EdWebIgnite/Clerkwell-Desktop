@@ -610,7 +610,7 @@ public sealed class MyTaskTests
         new() { Id = id, ProjectId = project, Title = id, AssignedTo = who, Due = due, Done = done, Priority = priority };
 
     [Fact]
-    public void My_tasks_are_open_tasks_given_to_me_in_live_projects()
+    public void My_tasks_are_open_tasks_given_to_me_or_nobody_in_live_projects()
     {
         var projects = new[]
         {
@@ -620,7 +620,7 @@ public sealed class MyTaskTests
         };
         var tasks = new[] { Task("mine"), Task("theirs", who: "partner"), Task("ticked", done: true), Task("old", "done"), Task("lost", "gone"), Task("nobody", who: null) };
 
-        Assert.Equal(["mine"], ProjectRules.Mine(tasks, projects, "me").Select(t => t.Id));
+        Assert.Equal(["mine", "nobody"], ProjectRules.Mine(tasks, projects, "me").Select(t => t.Id));
     }
 
     [Fact]

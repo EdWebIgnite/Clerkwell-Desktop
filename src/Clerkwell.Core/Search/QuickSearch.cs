@@ -37,7 +37,7 @@ public sealed record SearchHit(HitKind Kind, string Title, string Detail, int Sc
         HitKind.Quote => "Quote",
         HitKind.Invoice => "Invoice",
         HitKind.Mail => "Mail",
-        HitKind.Todo => "To-do",
+        HitKind.Todo => "Task",
         HitKind.Note => "Note",
         HitKind.Login => "Site login",
         HitKind.File => "File",

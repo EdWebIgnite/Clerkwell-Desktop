@@ -277,8 +277,8 @@ public partial class DiaryEntryViewModel : ViewModelBase
     public string KindLabel => Item.Kind switch
     {
         AgendaKind.Event => "",
-        AgendaKind.Task => "To-do",
-        AgendaKind.ProjectTask => "Project task",
+        AgendaKind.Task => "Task",
+        AgendaKind.ProjectTask => "Task",
         AgendaKind.QuoteExpires => "Quote",
         AgendaKind.InvoiceDue => "Invoice",
         AgendaKind.Renewal => "Renewal",

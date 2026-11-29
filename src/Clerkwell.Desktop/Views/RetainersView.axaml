@@ -22,7 +22,7 @@
           <TextBlock Classes="h1" Text="Recurring" />
           <TextBlock Classes="muted" Text="{Binding Summary}" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" IsVisible="{Binding IsRetainers}" />
           <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" IsVisible="{Binding IsRenewals}"
-                     Text="A to-do appears before each renewal. If the client pays for it, the renewal invoice is drafted at the same time for you to check." />
+                     Text="A task appears before each renewal. If the client pays for it, the renewal invoice is drafted at the same time for you to check." />
         </StackPanel>
       </DockPanel>
 

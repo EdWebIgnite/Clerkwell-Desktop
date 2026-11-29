@@ -101,7 +101,7 @@ public sealed class ListHintTests
 
         var quotes = DocumentHeadline.Hint(DocumentKind.Quote, [Quote(Today.AddDays(10))], Today);
         Assert.Equal("New quote", quotes?.ActionText);
-        Assert.Contains("To-do", quotes?.Text);
+        Assert.Contains("tasks", quotes?.Text);
     }
 
     [Fact]
