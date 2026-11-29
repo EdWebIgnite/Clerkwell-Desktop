@@ -272,7 +272,6 @@ public sealed partial class SummaryLineViewModel(SummaryLine line, AppServices s
         SummaryTarget.Renewals => "Renewals",
         SummaryTarget.Money => "Money",
         SummaryTarget.Clients => line.Client is null ? "Clients" : "Open client",
-        SummaryTarget.SiteCheck => "Site check",
         _ => "Settings",
     };
 

@@ -22,21 +22,13 @@ Directory.CreateDirectory(output);
 var data = Directory.CreateTempSubdirectory("webignite-snapshot-").FullName;
 var snapshotKey = RandomNumberGenerator.GetBytes(32);
 var store = new LocalStore(Path.Combine(data, "snapshot.db"), new Vault(snapshotKey));
-// The DNS tool never reaches the network here: what it shows is handed to it below.
-var noDns = new Webignite.Services.DnsClient(
-    (_, _, _) => Task.FromException<byte[]>(new HttpRequestException("Couldn't look that up. Check the internet connection.")),
-    (_, _, _) => Task.FromException<byte[]>(new System.Net.Sockets.SocketException()));
-// Nor does the site crawler: its client answers every address with "no such server".
-var noWeb = new Webignite.Services.SiteCrawler(new HttpClient(new NoWeb()));
 // WebView2 is Windows only, so the web tools get a stand-in browser here, or none at all to see what they say then.
 var browserThere = false;
 StandInBrowser? standInBrowser = null;
-StandInReader? standInReader = null;
 var services = new AppServices(store)
 {
-    TokenStore = new MemoryTokenStore(), VaultKeySource = () => snapshotKey, Dns = noDns, Crawler = noWeb,
+    TokenStore = new MemoryTokenStore(), VaultKeySource = () => snapshotKey,
     NewBrowser = () => browserThere ? standInBrowser = new StandInBrowser() : null,
-    NewPageReader = () => browserThere ? standInReader = new StandInReader() : null,
 };
 services.Settings.Backups = new Webignite.Core.Backups.BackupSettings { Folder = Path.Combine(data, "OneDrive", "Webignite backups") };
 // Client folders as on Eddie's PC (C:\Projects), with a few files in them, for Files and the client pages.
@@ -2513,87 +2505,6 @@ var qrWindow = window.ShowTool(ToolKind.Qr, services);
 qrWindow.Tools.Qr.QrInput = "karoocoffee.co.za/menu";
 SaveWindow(qrWindow, "tools-qr");
 qrWindow.Close();
-var helpersWindow = window.ShowTool(ToolKind.WebHelpers, services);
-var helpers = helpersWindow.Tools;
-Check("Web helpers opens on filler text, three paragraphs starting the usual way",
-    helpers.WebHelpers.IsLorem && helpers.WebHelpers.LoremText.StartsWith("Lorem ipsum dolor sit amet", StringComparison.Ordinal) && helpers.WebHelpers.LoremText.Split("\n\n").Length == 3);
-SaveWindow(helpersWindow, "tools-web-lorem");
-helpers.WebHelpers.ShowHelperCommand.Execute(WebHelper.Placeholder);
-Check("A placeholder picture is drawn at the size asked for",
-    helpers.WebHelpers.PlaceholderLabel == "1200 × 630" && helpers.WebHelpers.PlaceholderPng() is { Length: > 100 } placeholderPng
-    && new Avalonia.Media.Imaging.Bitmap(new MemoryStream(placeholderPng)).PixelSize == new Avalonia.PixelSize(1200, 630));
-SaveWindow(helpersWindow, "tools-web-placeholder");
-helpers.WebHelpers.ShowHelperCommand.Execute(WebHelper.Units);
-Check("px and rem answers as it's typed", helpers.WebHelpers.UnitSum == "24px = 1.5rem");
-SaveWindow(helpersWindow, "tools-web-units");
-helpers.WebHelpers.ShowHelperCommand.Execute(WebHelper.Minify);
-helpers.WebHelpers.MinifyInput = "/* The header */\n.site-header {\n    color: #333;\n    margin: 0 auto;\n}\n\n.site-header a:hover {\n    text-decoration: underline;\n}\n";
-Check("Minify makes a stylesheet smaller", helpers.WebHelpers.MinifyOutput == ".site-header{color:#333;margin:0 auto}.site-header a:hover{text-decoration:underline}");
-SaveWindow(helpersWindow, "tools-web-minify");
-helpers.WebHelpers.ShowHelperCommand.Execute(WebHelper.Json);
-helpers.WebHelpers.JsonInput = "{\"name\":\"Karoo Coffee\",\"open\":true,\"tags\":[\"coffee\",\"bakery\"]}";
-Check("JSON is laid out", helpers.WebHelpers.JsonOutput.StartsWith("{\n  \"name\": \"Karoo Coffee\"", StringComparison.Ordinal) && !helpers.WebHelpers.HasJsonProblem);
-SaveWindow(helpersWindow, "tools-web-json");
-helpers.WebHelpers.JsonInput = "{\"name\": oops}";
-Check("Broken JSON says so and shows nothing to copy", helpers.WebHelpers.HasJsonProblem && !helpers.WebHelpers.HasJsonOutput);
-helpers.WebHelpers.ShowHelperCommand.Execute(WebHelper.Cases);
-helpers.WebHelpers.CaseInput = "Karoo Coffee: Our Menu & Prices";
-Check("A heading becomes a slug", helpers.WebHelpers.Cases.First().Text == "karoo-coffee-our-menu-prices" && helpers.WebHelpers.Cases.Count == 9);
-SaveWindow(helpersWindow, "tools-web-cases");
-helpers.WebHelpers.ShowHelperCommand.Execute(WebHelper.Utm);
-helpers.WebHelpers.UtmAddress = "karoocoffee.co.za/specials";
-Check("A campaign link asks for its source", helpers.WebHelpers.HasUtmProblem && !helpers.WebHelpers.HasUtmLink);
-helpers.WebHelpers.UtmSource = "newsletter";
-helpers.WebHelpers.UtmMedium = "email";
-helpers.WebHelpers.UtmCampaign = "spring-sale";
-Check("A campaign link is built as it's typed",
-    helpers.WebHelpers.UtmLink == "https://karoocoffee.co.za/specials?utm_source=newsletter&utm_medium=email&utm_campaign=spring-sale");
-SaveWindow(helpersWindow, "tools-web-utm");
-helpersWindow.Close();
-var dnsWindow = window.ShowTool(ToolKind.Dns, services);
-var dns = dnsWindow.Tools;
-dns.Dns.LookUpDnsCommand.Execute(null);
-Check("A lookup with nothing typed asks for a domain", dns.Dns.DnsProblem && dns.Dns.DnsNote.StartsWith("Type a domain", StringComparison.Ordinal));
-dns.Dns.DnsName = "karoocoffee.co.za";
-dns.Dns.DnsTypeChoice = Webignite.Core.Web.DnsType.MX;
-Wait(dns.Dns.LookUpDnsCommand.ExecuteAsync(null), "The lookup finished");
-Check("With no internet a lookup says so and the tool carries on", dns.Dns.DnsProblem && dns.Dns.DnsNote.StartsWith("Couldn't look that up", StringComparison.Ordinal) && !dns.Dns.DnsBusy);
-dns.Dns.ShowDnsAnswer("karoocoffee.co.za", new Webignite.Core.Web.DnsAnswer(
-    [new("karoocoffee.co.za", Webignite.Core.Web.DnsType.MX, 7200, "10 mail.karoocoffee.co.za"), new("karoocoffee.co.za", Webignite.Core.Web.DnsType.MX, 7200, "20 mail2.karoocoffee.co.za")], 0, false));
-Check("A lookup lists its records with how long each is kept", dns.Dns.DnsRows.Count == 2 && dns.Dns.DnsRows[0].Kept == "kept 2 hours" && dns.Dns.DnsNote.Length == 0);
-SaveWindow(dnsWindow, "tools-dns-lookup");
-dns.Dns.ShowDnsAnswer("nothere.karoocoffee.co.za", new Webignite.Core.Web.DnsAnswer([], 3, false));
-Check("A name that doesn't exist says so", dns.Dns.DnsProblem && !dns.Dns.HasDnsRows && dns.Dns.DnsNote.Contains("doesn't exist", StringComparison.Ordinal));
-dns.Dns.ShowDnsPartCommand.Execute(DnsPart.Spread);
-dns.Dns.DnsName = "www.karoocoffee.co.za";
-dns.Dns.DnsTypeChoice = Webignite.Core.Web.DnsType.A;
-dns.Dns.ShowSpread(
-[
-    new("ns1.host-h.net", true, ["41.203.18.99"]),
-    new("ns2.dns-h.com", true, ["41.203.18.99"]),
-    new("Cloudflare (1.1.1.1)", false, ["41.203.18.99"]),
-    new("Google (8.8.8.8)", false, ["41.203.18.10"]),
-    new("Quad9 (9.9.9.9)", false, ["41.203.18.99"]),
-    new("OpenDNS", false, ["41.203.18.10"]),
-    new("AdGuard", false, [], "No answer."),
-], 3600);
-Check("The spread check says who is behind and how long it can take",
-    dns.Dns.SpreadVerdict.StartsWith("Still spreading: 2 of 4 resolvers", StringComparison.Ordinal) && dns.Dns.SpreadVerdict.Contains("1 hour", StringComparison.Ordinal)
-    && dns.Dns.SpreadRows.Count(r => r.Behind) == 2 && dns.Dns.SpreadRows.Count(r => r.State == "Up to date") == 2);
-SaveWindow(dnsWindow, "tools-dns-spread");
-dns.Dns.ShowDnsPartCommand.Execute(DnsPart.Mail);
-dns.Dns.MailDomain = "karoocoffee.co.za";
-dns.Dns.ShowMailNow(Webignite.Core.Web.MailRecords.Now(["v=spf1 include:spf.host-h.net ~all"], [], hasMail: true));
-dns.Dns.SpfSenders.First(s => s.Name == "xneelo").IsOn = true;
-dns.Dns.SpfSenders.First(s => s.Name == "Mailchimp").IsOn = true;
-dns.Dns.SpfWebServer = true;
-dns.Dns.DmarcReports = "dmarc@karoocoffee.co.za";
-dns.Dns.DkimSelector = "default";
-Check("The SPF record follows the ticks", dns.Dns.SpfRecord.Value == "v=spf1 mx a include:spf.host-h.net include:servers.mcsv.net ~all");
-Check("The DMARC record starts by watching, with where reports go", dns.Dns.DmarcRecord.Value == "v=DMARC1; p=none; rua=mailto:dmarc@karoocoffee.co.za");
-Check("What the domain has now is shown, with what's missing marked", dns.Dns.MailNow.Count == 2 && dns.Dns.MailNow[1].Problem && dns.Dns.DkimHost == "default._domainkey");
-SaveWindow(dnsWindow, "tools-dns-mail");
-dnsWindow.Close();
 // Page to PDF or picture, first on a PC with no browser to draw with, then with the stand-in.
 var noBrowserWindow = window.ShowTool(ToolKind.PageCapture, services);
 Check("Without a browser the page tool says why and offers nothing to save",
@@ -2845,13 +2756,6 @@ screenTextWindow.Tools.ScreenText.ScreenTextRead = "Karoo Coffee Roasters" + Env
 Check("What was read is shown to check and copy from", screenTextWindow.Tools.ScreenText.HasScreenText);
 SaveWindow(screenTextWindow, "tools-screen-text");
 screenTextWindow.Close();
-var rulerWindow = window.ShowTool(ToolKind.Ruler, services);
-rulerWindow.Tools.Ruler.AddMeasurement("480 × 270 px (320 × 180 at 100%)");
-rulerWindow.Tools.Ruler.AddMeasurement("24 × 1080 px");
-Check("The ruler's window lists what was measured, newest first, and names its shortcut",
-    rulerWindow.Tools.Ruler.Measurements[0] == "24 × 1080 px" && rulerWindow.Tools.Ruler.HasMeasurements && rulerWindow.Tools.Ruler.RulerHint.StartsWith("Ctrl+Alt+M", StringComparison.Ordinal));
-SaveWindow(rulerWindow, "tools-ruler");
-rulerWindow.Close();
 var passwordWindow = window.ShowTool(ToolKind.Passwords, services);
 Check("The password generator makes a word password by default, like RedVelvetLantern47$",
     passwordWindow.Tools.Passwords.UseWords && System.Text.RegularExpressions.Regex.IsMatch(passwordWindow.Tools.Passwords.Password, "^([A-Z][a-z]+){3}[0-9]{2}[!@#$%&*?]$"));
@@ -3507,158 +3411,6 @@ Save("invoice-sum");
     services.Settings.Appearance = was;
     Dispatcher.UIThread.RunJobs();
 }
-Open(Page.Crawler);
-{
-    var crawler = (CrawlerViewModel)vm[Page.Crawler].Main.Page;
-    Check("The crawler waits for a website before it can start", !crawler.StartCommand.CanExecute(null));
-    crawler.Address = "karoocoffee.co.za";
-    Wait(crawler.StartCommand.ExecuteAsync(null), "The crawl finished");
-    Check("With no internet the crawl says the site didn't answer, and is ready to go again",
-        crawler.MessageIsProblem && crawler.Message.StartsWith("The site didn't answer", StringComparison.Ordinal) && !crawler.IsCrawling && crawler.StartCommand.CanExecute(null));
-    // For a site built by JavaScript, with no browser to read it with and then with the stand-in.
-    crawler.RunScripts = true;
-    browserThere = false;
-    Wait(crawler.StartCommand.ExecuteAsync(null), "The crawl was tried without a browser");
-    Check("Without a browser a JavaScript crawl says what it needs and doesn't start",
-        crawler.MessageIsProblem && crawler.Message.Contains("WebView2", StringComparison.Ordinal) && !crawler.IsCrawling && crawler.StartCommand.CanExecute(null));
-    browserThere = true;
-    Wait(crawler.StartCommand.ExecuteAsync(null), "The crawl with a browser finished");
-    Check("A JavaScript crawl starts a browser for itself and shuts it down when it ends", standInReader is { Started: true, Disposed: true } && !crawler.IsCrawling);
-    crawler.RunScripts = false;
-    static Webignite.Core.Web.CrawledPage Found(string path, Webignite.Core.Web.PageFacts? facts = null, int status = 200, string? to = null, string? on = "/") => new()
-    {
-        Url = new Uri("https://karoocoffee.co.za" + path), Status = status, Facts = facts,
-        RedirectedTo = to is null ? null : new Uri("https://karoocoffee.co.za" + to), FoundOn = on is null ? null : new Uri("https://karoocoffee.co.za" + on),
-    };
-    var good = new Webignite.Core.Web.PageFacts { Title = "Karoo Coffee Roasters", Description = "Fresh roasts and rusks, baked daily in Graaff-Reinet.", Headings = ["Karoo Coffee"], Images = ["/cup.jpg"] };
-    var pages = new[]
-    {
-        Found("/", good, on: null),
-        Found("/menu", good with { Title = "Menu, prices and opening hours for the Karoo Coffee Roasters café in Graaff-Reinet", Description = "" , ImagesWithoutAlt = ["/a.jpg", "/b.jpg", "/c.jpg"] }),
-        Found("/about", good with { Title = "About us" }),
-        Found("/specials-2024", status: 404, on: "/menu"),
-        Found("/shop", status: 301, to: "/menu"),
-        Found("/contact", good with { Title = "Karoo Coffee Roasters", Headings = [] }),
-        Found("/thanks", good with { Title = "Thank you", NoIndex = true }),
-    };
-    var gone = new Webignite.Core.Web.CheckedLink(new Uri("https://karoocoffee.co.za/specials-2024"), 404, null);
-    var dead = new Webignite.Core.Web.CheckedLink(new Uri("https://oldsupplier.example/"), 0, "there is no such server");
-    var same = Webignite.Core.Web.SiteCrawl.SameTitles(pages);
-    var rows = pages.Select(p =>
-    {
-        IReadOnlyList<Webignite.Core.Web.CheckedLink> broken = p.Url.AbsolutePath == "/menu" ? [gone, dead] : [];
-        var problems = Webignite.Core.Web.SiteCrawl.Problems(p, broken).ToList();
-        if (same.Contains(p.Url))
-            problems.Add("Another page has the same title.");
-        return new Webignite.Core.Web.CrawlRow(p, problems, broken);
-    }).ToList();
-    crawler.ShowResult(new Webignite.Services.CrawlResult(rows, false, false));
-    Check("The crawl opens on the pages with something to fix, and counts them",
-        crawler.ShowsToFix && crawler.Rows.Count == 6 && crawler.Summary == "7 pages, 6 with something to fix, 2 broken links.");
-    Save("crawler");
-    crawler.ShowOnlyCommand.Execute(CrawlFilter.BrokenLinks);
-    Check("Broken links shows only the page that has them", crawler.Rows.Count == 1 && crawler.Rows[0].Path == "/menu");
-    crawler.ShowOnlyCommand.Execute(CrawlFilter.All);
-    Check("Every page shows them all, the good one included", crawler.Rows.Count == 7 && crawler.Rows[2].IsFine);
-    Check("The spreadsheet has a line for each page under its headings", crawler.Csv.Split("\r\n").Length == 10 && crawler.CsvName.StartsWith("karoocoffee.co.za crawl ", StringComparison.Ordinal));
-    crawler.ShowOnlyCommand.Execute(CrawlFilter.ToFix);
-}
-Open(Page.SiteCheck);
-services.Settings.SpeedHistory = new Dictionary<string, IReadOnlyList<Webignite.Core.Web.SpeedRun>>
-{
-    ["karoocoffee.co.za"] = [new(DateOnly.FromDateTime(DateTime.Today.AddDays(-29)), 38, "7.9 s")],
-};
-vm.SiteCheck.Show("karoocoffee.co.za", Webignite.Core.Web.DomainReport.Build(new Webignite.Core.Web.DomainLookup
-{
-    Domain = "karoocoffee.co.za",
-    Today = DateOnly.FromDateTime(DateTime.Today),
-    Addresses = ["41.203.18.10"],
-    NameServers = ["ns1.host-h.net", "ns2.dns-h.com"],
-    MailServers = ["10 karoocoffee-co-za.mail.host-h.net"],
-    Txt = ["v=spf1 include:spf.host-h.net ~all"],
-    CertificateExpires = DateTimeOffset.Now.AddDays(9),
-    CertificateIssuer = "Let's Encrypt",
-    Dkim = new Dictionary<string, IReadOnlyList<string>> { ["default"] = ["v=DKIM1; k=rsa; p=MIIBIjANBg"], ["google"] = [] },
-    RdapJson = $$"""{"events":[{"eventAction":"expiration","eventDate":"{{DateTime.Today.AddDays(200):yyyy-MM-dd}}T00:00:00Z"}],"entities":[{"roles":["registrar"],"vcardArray":["vcard",[["fn",{},"text","xneelo (Pty) Ltd"]]]}]}""",
-}), "https://karoocoffee.co.za/", Webignite.Core.Web.SpeedReport.Parse("""
-    {"lighthouseResult":{"categories":{"performance":{"score":0.47}},"audits":{
-      "largest-contentful-paint":{"displayValue":"5.8 s","numericValue":5800},
-      "first-contentful-paint":{"displayValue":"1.6 s","numericValue":1600},
-      "total-blocking-time":{"displayValue":"280 ms","numericValue":280},
-      "cumulative-layout-shift":{"displayValue":"0.04","numericValue":0.04},
-      "speed-index":{"displayValue":"3.9 s","numericValue":3900},
-      "modern-image-formats":{"title":"Serve images in modern formats","details":{"type":"opportunity","overallSavingsMs":2400}},
-      "offscreen-images":{"title":"Defer offscreen images","details":{"type":"opportunity","overallSavingsMs":1100}},
-      "render-blocking-resources":{"title":"Eliminate render-blocking resources","details":{"type":"opportunity","overallSavingsMs":620}}}}}
-    """));
-Save("site-check");
-// Watched sites, with made-up visits.
-{
-    var now = DateTimeOffset.Now;
-    var day = DateOnly.FromDateTime(DateTime.Today);
-    var watch = services.Settings.Uptime with { Extra = ["webignite.co.za", "fynbosphysio.co.za", "karoocoffee.co.za"] };
-    var sites = new Dictionary<string, Webignite.Core.Web.WatchedSite>();
-    void Visit(string domain, params Webignite.Core.Web.UptimePing[] pings)
-    {
-        Webignite.Core.Web.WatchedSite? site = new() { Domain = domain, Days = [new(day.AddDays(-3), 96, 96), new(day.AddDays(-2), 96, 95), new(day.AddDays(-1), 96, 96)] };
-        foreach (var ping in pings)
-            site = Webignite.Core.Web.Uptime.Record(site, domain, ping, day).Site;
-        sites[domain] = site!;
-    }
-    Visit("bosveldbuilders.co.za", new Webignite.Core.Web.UptimePing(now, true, 200, 380, now.AddDays(71)));
-    Visit("webignite.co.za", new Webignite.Core.Web.UptimePing(now, true, 200, 290, now.AddDays(44)));
-    Visit("fynbosphysio.co.za", new Webignite.Core.Web.UptimePing(now.AddMinutes(-30), false, 503, 900, now.AddDays(40), "The site answered with a server error (503)."),
-        new(now.AddMinutes(-15), false, null, 20000, null, "The site took longer than 20 seconds to answer."));
-    Visit("karoocoffee.co.za", new Webignite.Core.Web.UptimePing(now, true, 200, 6100, now.AddDays(9)));
-    services.Settings.Uptime = watch with { Sites = sites };
-    vm.SiteCheck.RefreshWatched();
-    window.Height = 1500;
-    Save("site-watch");
-    window.Height = 860;
-}
-
-// Is a domain free? What the page shows for a name tried with the usual endings.
-{
-    Open(Page.SiteCheck);
-    vm.SiteCheck.WantedName = "Karoo Coffee";
-    foreach (var check in new Webignite.Core.Web.DomainCheck[]
-    {
-        new("karoocoffee.co.za", Webignite.Core.Web.DomainState.Taken, "Somebody has it: it has name servers. Its registry doesn't publish who or until when."),
-        new("karoocoffee.com", Webignite.Core.Web.DomainState.Taken, "Registered through GoDaddy.com, LLC until 14 March 2027 (122 days left)."),
-        new("karoocoffee.africa", Webignite.Core.Web.DomainState.Free, "The registry has no such name, so it can be registered."),
-        new("karoocoffee.org.za", Webignite.Core.Web.DomainState.LooksFree, "DNS has never heard of it, so it is almost certainly free. The registrar confirms when you order."),
-    })
-        vm.SiteCheck.FreeResults.Add(check);
-    vm.SiteCheck.FreeMessage = "2 of these are free.";
-    vm.SiteCheck.Refreshed();
-    Dispatcher.UIThread.RunJobs();
-    Check("A name is tried with .co.za first, then .com and the rest",
-        Webignite.Core.Web.DomainAvailability.Names("Karoo Coffee").Take(2).SequenceEqual(["karoocoffee.co.za", "karoocoffee.com"]) && vm.SiteCheck.HasFreeResults);
-    Save("site-domain-free");
-    vm.SiteCheck.FreeResults.Clear();
-    vm.SiteCheck.WantedName = vm.SiteCheck.FreeMessage = "";
-    vm.SiteCheck.Refreshed();
-}
-
-// The speed test out of Google's shared allowance: the reason, and where to put a free key of your own.
-{
-    Open(Page.SiteCheck);
-    vm.SiteCheck.SpeedTitle = "https://www.webignite.co.za/";
-    vm.SiteCheck.SpeedMessage = "Google only allows a few tests without a key, shared between everyone, and they are used up. Add a free key of your own below and it will work every time.";
-    vm.SiteCheck.SpeedMessageProblem = true;
-    vm.SiteCheck.AsksForSpeedKey = true;
-    Dispatcher.UIThread.RunJobs();
-    Check("Out of Google's allowance, the speed test asks for a key and offers where to get one",
-        vm.SiteCheck.AsksForSpeedKey && !vm.SiteCheck.HasSpeedKey && vm.SiteCheck.SpeedKeyLink == "Use my own Google key");
-    Save("site-speed-key");
-    vm.SiteCheck.SpeedKeyTyped = " AIzaExample ";
-    vm.SiteCheck.AsksForSpeedKey = false;
-    services.Settings.SpeedKey = vm.SiteCheck.SpeedKeyTyped;
-    Check("A saved key is kept trimmed", services.Settings.SpeedKey == "AIzaExample");
-    services.Settings.SpeedKey = "";
-    vm.SiteCheck.SpeedTitle = vm.SiteCheck.SpeedMessage = "";
-    vm.SiteCheck.SpeedMessageProblem = false;
-}
 
 // Mark-up: a made-up client home page with notes on it
 {
@@ -3745,29 +3497,6 @@ Save("site-check");
     dropStop.Show();
     dropStop.Canvas.Stop();
     Check("Esc stops the colour picker without a colour", dropStop.Picked.IsCompletedSuccessfully && dropStop.Picked.Result is null);
-
-    // The ruler over the same frozen screen: pointing measures the stretch under the pointer, dragging a box.
-    var ruler = new RulerWindow(frozen, screenArea, 1);
-    ruler.Show();
-    ruler.Canvas.Hover(new Point(370, 668));
-    Dispatcher.UIThread.RunJobs();
-    Check("Pointing measures across and down from the pointer", ruler.Canvas.Now is { Width: > 0, Height: > 0 });
-    using (var rulerFrame = ruler.CaptureRenderedFrame())
-    using (var rulerFile = File.Create(Path.Combine(output, "ruler-pointing.png")))
-        rulerFrame?.Save(rulerFile, new PngBitmapEncoderOptions());
-    ruler.Canvas.Press(new Point(100, 100));
-    ruler.Canvas.Hover(new Point(300, 220));
-    Dispatcher.UIThread.RunJobs();
-    Check("Dragging measures the box dragged", ruler.Canvas.Now == new Webignite.Core.Tools.Measured(201, 121));
-    using (var rulerFrame = ruler.CaptureRenderedFrame())
-    using (var rulerFile = File.Create(Path.Combine(output, "ruler-box.png")))
-        rulerFrame?.Save(rulerFile, new PngBitmapEncoderOptions());
-    ruler.Canvas.Release(new Point(300, 220));
-    Check("Letting go keeps the size", ruler.Kept.IsCompletedSuccessfully && ruler.Kept.Result == new Webignite.Core.Tools.Measured(201, 121));
-    var rulerStop = new RulerWindow(frozen, screenArea, 1);
-    rulerStop.Show();
-    rulerStop.Canvas.Stop();
-    Check("Esc stops the ruler without a size", rulerStop.Kept.IsCompletedSuccessfully && rulerStop.Kept.Result is null);
 
     var grabbed = ScreenGrabWindow.Crop(frozen, picker.Picked.Result!.Value);
     frozen.Dispose();
@@ -5713,11 +5442,11 @@ SaveLooks("planner-home");
         // Any card in the app can be coloured the same way, by a right-click on its heading.
         {
             Webignite.Desktop.Controls.TileColours.Watch();
-            Open(Page.SiteCheck);
+            Open(Page.Reports);
             Dispatcher.UIThread.RunJobs();
             Avalonia.Controls.Border Card(string heading) => window.GetVisualDescendants().OfType<Avalonia.Controls.Border>()
                 .First(b => b.Classes.Contains("card") && b.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().Any(t => t.Classes.Contains("h2") && t.Text == heading));
-            var free = Card("Is a domain free?");
+            var free = Card("Month by month");
             var before = free.Background;
             Avalonia.Controls.ResourceNodeExtensions.TryFindResource(window, "Surface", window.ActualThemeVariant, out var surfaceBrushNow);
             var surfaceNow = ((Avalonia.Media.ISolidColorBrush)surfaceBrushNow!).Color;
@@ -5736,9 +5465,9 @@ SaveLooks("planner-home");
             // Left and come back to: the page is built again and the card is painted as it comes on screen.
             var name = Webignite.Desktop.Controls.TileColours.Key(free);
             Open(Page.Overview);
-            Open(Page.SiteCheck);
+            Open(Page.Reports);
             Dispatcher.UIThread.RunJobs();
-            var again = Card("Is a domain free?");
+            var again = Card("Month by month");
             Check("The card is known by the same name each time its page is opened, and is painted again",
                 Webignite.Desktop.Controls.TileColours.Key(again) == name && again.Background is Avalonia.Media.LinearGradientBrush
                 && window.GetVisualDescendants().OfType<Avalonia.Controls.Border>().Count(b => b.Classes.Contains("card") && b.Background is Avalonia.Media.LinearGradientBrush) == 1);
@@ -6452,23 +6181,6 @@ sealed class StandInSpelling : Webignite.Core.Writing.ISpelling
     public void Ignore(string word) => Add(word);
 }
 
-/// <summary>A page reader with no browser behind it: it notes that it was started and shut down.</summary>
-sealed class StandInReader : Webignite.Desktop.Web.IPageReader
-{
-    public bool Started { get; private set; }
-    public bool Disposed { get; private set; }
-
-    public Task StartAsync()
-    {
-        Started = true;
-        return Task.CompletedTask;
-    }
-
-    public Task<string?> ReadAsync(Uri address, CancellationToken cancel) => Task.FromResult<string?>(null);
-
-    public void Dispose() => Disposed = true;
-}
-
 /// <summary>A browser that opens nothing: it says a page opened, hands back a small picture, and notes what it was asked.</summary>
 sealed class StandInBrowser : Webignite.Desktop.Web.IWebEngine
 {
@@ -6559,11 +6271,4 @@ sealed class StandInVideo(SkiaSharp.SKBitmap picture) : IVideoTools
         Trimmed = (start, end);
         File.Copy(path, output, overwrite: true);
     }
-}
-
-/// <summary>A web with nothing on it: every request fails as it would with no internet.</summary>
-sealed class NoWeb : HttpMessageHandler
-{
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-        Task.FromException<HttpResponseMessage>(new HttpRequestException(HttpRequestError.NameResolutionError));
 }

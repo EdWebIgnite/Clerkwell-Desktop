@@ -101,7 +101,7 @@ public sealed partial class StudioViewModel : ViewModelBase, IRefreshable, IDisp
         var stars = Demo
             ? StudioDemo.Stars(today)
             : StudioMap.Build(services.Clients.List(), services.Projects.Projects(), services.Projects.EveryTask(), services.Documents.List(),
-                services.Settings.Uptime, services.Store.ListRenewals(), today, hidden);
+                services.Store.ListRenewals(), today, hidden);
         var places = services.Settings.StudioPlaces;
         Stars = StudioMap.WithPlaces(StudioMap.Layout(stars), places);
         HasMoved = !Presenting && stars.Any(star => star.ParentId is null && places.ContainsKey(star.Id));
@@ -205,9 +205,6 @@ public sealed partial class StudioViewModel : ViewModelBase, IRefreshable, IDisp
                 break;
             case StarKind.Project:
                 services.Go.Project(star.Id["project:".Length..]);
-                break;
-            case StarKind.Site:
-                services.Go.SiteCheck(star.Name);
                 break;
         }
     }

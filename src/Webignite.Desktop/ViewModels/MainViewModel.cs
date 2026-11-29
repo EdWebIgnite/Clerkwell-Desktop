@@ -127,23 +127,6 @@ public partial class MainViewModel : ViewModelBase
             page.Refresh();
     }
 
-    /// <summary>Shows a note for each site that went down, came back, or has a certificate about to run out.</summary>
-    private async Task CheckSitesAsync()
-    {
-        AnnounceSites(await services.SiteWatch.RunAsync());
-        foreach (var page in Built<SiteCheckViewModel>(Page.SiteCheck))
-            page.RefreshWatched();
-    }
-
-    private void AnnounceSites(IReadOnlyList<Webignite.Core.Web.UptimeAlert> alerts)
-    {
-        foreach (var alert in alerts.Take(3))
-            services.Notify(alert.Title, alert.Text, () => Selected = this[Page.SiteCheck]);
-        if (alerts.Count > 3)
-            services.ShowNote?.Invoke($"{alerts.Count - 3} more sites changed", "Open Site check to see them.", () => Selected = this[Page.SiteCheck]);
-        if (alerts.Any(a => a.Problem) && WindowIsActive?.Invoke() != true)
-            FlashTaskbar?.Invoke();
-    }
     private bool checkingMail;
     private bool checkAgain;
     private readonly Module mailModule;
@@ -308,18 +291,13 @@ public partial class MainViewModel : ViewModelBase
             ToolCatalogue.Link(ToolKind.Snippets),
             ToolCatalogue.Link(ToolKind.ScreenText),
             new NavGroup("web-tools", "WEB TOOLS") { Icon = "SiteCheck" },
-            new Module(Page.SiteCheck, "Site check", () => BuildSiteCheck(services), "SiteCheck"),
-            new Module(Page.Crawler, "Site crawler", () => new CrawlerViewModel(services), "Crawler"),
             new Module(Page.Markup, "Mark-up", () => new MarkupViewModel(services), "Markup"),
             ToolCatalogue.Link(ToolKind.Images),
             ToolCatalogue.Link(ToolKind.Logos),
             ToolCatalogue.Link(ToolKind.Social),
             ToolCatalogue.Link(ToolKind.Qr),
-            ToolCatalogue.Link(ToolKind.WebHelpers),
-            ToolCatalogue.Link(ToolKind.Dns),
             ToolCatalogue.Link(ToolKind.Browser),
             ToolCatalogue.Link(ToolKind.PageCapture),
-            ToolCatalogue.Link(ToolKind.Ruler),
             new NavGroup("end", ""),
             new Module(Page.Settings, "Settings", () => new SettingsViewModel(services), "Settings", readingWidth: true),
         ];
@@ -374,7 +352,6 @@ public partial class MainViewModel : ViewModelBase
         {
             CheckMail = CheckMailAsync,
             CheckPayments = () => CheckPaymentsAsync(),
-            CheckSites = CheckSitesAsync,
             CheckXeroClients = CheckXeroClientsAsync,
             CheckXeroDocuments = CheckXeroDocumentsAsync,
             CheckXeroBills = CheckXeroBillsAsync,
@@ -479,14 +456,6 @@ public partial class MainViewModel : ViewModelBase
         {
             Selected = this[Page.Projects];
             PageOf<ProjectsViewModel>(Page.Projects).OpenTaskById(id);
-        };
-        go.SiteCheckAction = address =>
-        {
-            Selected = this[Page.SiteCheck];
-            var check = PageOf<SiteCheckViewModel>(Page.SiteCheck);
-            check.Address = address;
-            if (check.CheckDomainCommand.CanExecute(null))
-                check.CheckDomainCommand.ExecuteAsync(null).Forget("Checking a site from the browser", tell: true);
         };
         go.OpenDiaryAction = day =>
         {
@@ -624,13 +593,6 @@ public partial class MainViewModel : ViewModelBase
         return page;
     }
 
-    private SiteCheckViewModel BuildSiteCheck(AppServices services)
-    {
-        var page = new SiteCheckViewModel(services) { Announce = AnnounceSites };
-        page.RefreshWatched();
-        return page;
-    }
-
     /// <summary>
     /// Every open copy of every page: each module's own, plus any opened again alongside it. The tabs show these.
     /// </summary>
@@ -752,7 +714,6 @@ public partial class MainViewModel : ViewModelBase
     public NotesViewModel Notes => PageOf<NotesViewModel>(Page.Notes);
     public MailViewModel Mail => PageOf<MailViewModel>(Page.Mail);
     public ApprovalsViewModel Approvals => Overview.Approvals;
-    public SiteCheckViewModel SiteCheck => PageOf<SiteCheckViewModel>(Page.SiteCheck);
     public MarkupViewModel Markup => PageOf<MarkupViewModel>(Page.Markup);
     public TimeViewModel Time => PageOf<TimeViewModel>(Page.Time);
     public IReadOnlyList<Module> Modules { get; }

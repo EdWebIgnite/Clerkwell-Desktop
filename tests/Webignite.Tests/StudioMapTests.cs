@@ -25,11 +25,11 @@ public sealed class StudioMapTests
     };
 
     private static IReadOnlyList<Star> Build(IEnumerable<Client> clients, IEnumerable<Project>? projects = null, IEnumerable<ProjectTask>? tasks = null,
-        IEnumerable<StoredDocument>? documents = null, UptimeSettings? uptime = null, IEnumerable<Renewal>? renewals = null, IReadOnlyCollection<string>? hidden = null) =>
-        StudioMap.Build(clients, projects ?? [], tasks ?? [], documents ?? [], uptime ?? new UptimeSettings(), renewals ?? [], Today, hidden);
+        IEnumerable<StoredDocument>? documents = null, IEnumerable<Renewal>? renewals = null, IReadOnlyCollection<string>? hidden = null) =>
+        StudioMap.Build(clients, projects ?? [], tasks ?? [], documents ?? [], renewals ?? [], Today, hidden);
 
     [Fact]
-    public void Every_client_is_a_dot_with_its_projects_sites_and_renewals_around_it()
+    public void Every_client_is_a_dot_with_its_projects_and_renewals_around_it()
     {
         var bosveld = NewClient("c1", "Bosveld Builders", "https://bosveld.co.za");
         var stars = Build([bosveld, NewClient("c2", "Fynbos Physio")],
@@ -40,10 +40,10 @@ public sealed class StudioMapTests
         Assert.Equal(["Bosveld Builders", "Fynbos Physio"], stars.Where(s => s.ParentId is null).Select(s => s.Name));
         var around = stars.Where(s => s.ParentId == "c1").ToList();
         // A finished project is left off.
-        Assert.Equal([StarKind.Project, StarKind.Site, StarKind.Domain], around.Select(s => s.Kind));
+        Assert.Equal([StarKind.Project, StarKind.Domain], around.Select(s => s.Kind));
         Assert.Equal("1 task open", around[0].Detail);
-        Assert.Equal("Renews 1 Mar 2027", around[2].Detail);
-        Assert.Equal("1 project, 1 website, 1 renewal", stars[0].Detail);
+        Assert.Equal("Renews 1 Mar 2027", around[1].Detail);
+        Assert.Equal("1 project, 1 renewal", stars[0].Detail);
         Assert.Equal(StarState.Busy, stars[0].State);
         Assert.Equal("Nothing on the go", stars.Single(s => s.Id == "c2").Detail);
     }
@@ -62,19 +62,6 @@ public sealed class StudioMapTests
         Assert.Equal(13.5, stars.Single(s => s.Id == "c1").Weight);
         Assert.Equal(1, stars.Single(s => s.Id == "c2").Weight);
         Assert.Equal($"{Money.Rand(12500m)} invoiced this year", stars.Single(s => s.Id == "c1").Detail);
-    }
-
-    [Fact]
-    public void A_site_that_is_down_marks_its_client_as_a_problem()
-    {
-        var uptime = new UptimeSettings
-        {
-            Sites = new Dictionary<string, WatchedSite> { ["bosveld.co.za"] = new() { Domain = "bosveld.co.za", DownSince = DateTimeOffset.UtcNow } },
-        };
-        var stars = Build([NewClient("c1", "Bosveld Builders", "https://bosveld.co.za")], uptime: uptime);
-
-        Assert.Equal(StarState.Problem, stars.Single(s => s.Kind == StarKind.Site).State);
-        Assert.Equal(StarState.Problem, stars.Single(s => s.Id == "c1").State);
     }
 
     [Fact]

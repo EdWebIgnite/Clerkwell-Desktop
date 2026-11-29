@@ -17,7 +17,6 @@ public partial class SettingsViewModel
 
     [ObservableProperty] public partial string RecordShortcut { get; private set; } = "";
     [ObservableProperty] public partial string ColourShortcut { get; private set; } = "";
-    [ObservableProperty] public partial string RulerShortcut { get; private set; } = "";
     [ObservableProperty] public partial string SnippetShortcut { get; private set; } = "";
     [ObservableProperty] public partial string TextShortcut { get; private set; } = "";
 
@@ -98,7 +97,6 @@ public partial class SettingsViewModel
             case GlobalShortcut.Recording: RecordShortcut = shown; break;
             case GlobalShortcut.QuickNote: QuickNoteShortcut = shown; break;
             case GlobalShortcut.ColourPicker: ColourShortcut = shown; break;
-            case GlobalShortcut.Ruler: RulerShortcut = shown; break;
             case GlobalShortcut.Snippets: SnippetShortcut = shown; break;
             case GlobalShortcut.ScreenText: TextShortcut = shown; break;
             default: throw new ArgumentOutOfRangeException(nameof(which), which, null);

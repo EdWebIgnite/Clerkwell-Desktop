@@ -33,7 +33,6 @@ public sealed class AppServices : IDisposable
         XeroClients = new XeroClientWatch(store, () => XeroApi);
         XeroDocuments = new XeroDocumentWatch(store, () => XeroApi);
         XeroBills = new XeroBillWatch(store, () => XeroApi);
-        SiteWatch = new UptimeWatch(store.ListClients, () => Settings.Uptime, s => Settings.Uptime = s);
     }
 
     /// <summary>Reads payments from Xero every half hour.</summary>
@@ -48,31 +47,12 @@ public sealed class AppServices : IDisposable
     /// <summary>The bills in Xero still to approve or pay, read every few hours.</summary>
     public XeroBillWatch XeroBills { get; }
 
-    /// <summary>Visits watched websites every 15 minutes.</summary>
-    public UptimeWatch SiteWatch { get; }
-
-    /// <summary>Domain, certificate and speed checks for the Site check page.</summary>
-    public SiteChecker SiteChecker { get; init; } = SiteChecker.Default;
-
-    /// <summary>Walks a website for the Site crawler page.</summary>
-    public SiteCrawler Crawler { get; init; } = SiteCrawler.Default;
-
     /// <summary>
     /// A browser for a web tool's window, or null where there is none (anything but Windows). Each call makes a new
     /// one; the tool that asked disposes it when its window closes. Nothing of it exists until a tool asks.
     /// </summary>
     public Func<Web.IWebEngine?> NewBrowser { get; init; } = () =>
         OperatingSystem.IsWindows() ? new Web.WebView2Engine(Path.Combine(Webignite.Data.DataPaths.Root(), "browser")) : null;
-
-    /// <summary>
-    /// A browser nobody sees, for reading pages that scripts build, or null where there is none. Each call makes
-    /// a new one; whoever asked disposes it when the job is done.
-    /// </summary>
-    public Func<Web.IPageReader?> NewPageReader { get; init; } = () =>
-        OperatingSystem.IsWindows() ? new Web.WebView2Reader(Path.Combine(Webignite.Data.DataPaths.Root(), "browser")) : null;
-
-    /// <summary>DNS lookups for the DNS records tool.</summary>
-    public DnsClient Dns { get; init; } = DnsClient.Default;
 
     public LocalStore Store { get; }
 

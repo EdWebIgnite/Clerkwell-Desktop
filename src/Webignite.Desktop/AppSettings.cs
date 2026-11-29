@@ -212,14 +212,6 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("backups", value);
     }
 
-    /// <summary>Earlier speed tests per domain, for "up from 38" and client reports.</summary>
-    public IReadOnlyDictionary<string, IReadOnlyList<SpeedRun>> SpeedHistory
-    {
-        get => store.GetSetting<Dictionary<string, List<SpeedRun>>>("speed-history")?
-            .ToDictionary(h => h.Key, h => (IReadOnlyList<SpeedRun>)h.Value) ?? [];
-        set => store.SetSetting("speed-history", value.ToDictionary(h => h.Key, h => h.Value.ToList()));
-    }
-
     /// <summary>
     /// The colours the person gave to cards around the app, by the name each card is known under
     /// (<see cref="Controls.TileColours"/>). Widgets on their own pages keep theirs with the page.
@@ -249,20 +241,6 @@ public sealed class AppSettings(LocalStore store)
     {
         get => store.GetSetting<List<string>>("studio-hidden") ?? [];
         set => store.SetSetting("studio-hidden", value.ToList());
-    }
-
-    /// <summary>The person's own Google key for PageSpeed tests (free from Google); empty to test without one.</summary>
-    public string SpeedKey
-    {
-        get => store.GetSetting<string>("speed-key") ?? "";
-        set => store.SetSetting("speed-key", value.Trim());
-    }
-
-    /// <summary>Which websites are watched for being down or an expiring certificate, and what was found.</summary>
-    public UptimeSettings Uptime
-    {
-        get => store.GetSetting<UptimeSettings>("uptime") ?? new UptimeSettings();
-        set => store.SetSetting("uptime", value);
     }
 
     /// <summary>Light or dark, which dark look, and how much the app moves.</summary>

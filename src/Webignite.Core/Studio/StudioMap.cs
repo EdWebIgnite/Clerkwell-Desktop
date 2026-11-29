@@ -40,7 +40,7 @@ public static class StudioMap
     /// books but aren't clients, such as a payment provider.
     /// </summary>
     public static IReadOnlyList<Star> Build(IEnumerable<Client> clients, IEnumerable<Project> projects, IEnumerable<ProjectTask> tasks,
-        IEnumerable<StoredDocument> documents, UptimeSettings uptime, IEnumerable<Renewal> renewals, DateOnly today,
+        IEnumerable<StoredDocument> documents, IEnumerable<Renewal> renewals, DateOnly today,
         IReadOnlyCollection<string>? hidden = null, string studioName = "Our own work")
     {
         var everyone = clients.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
@@ -57,7 +57,6 @@ public static class StudioMap
         // Quotes still out: written or sent, with no answer yet.
         var quotes = papers.Where(d => d.Document.Kind == DocumentKind.Quote && d.Settled?.As is null)
             .OrderBy(d => d.Document.Date).ToLookup(d => ClientDirectory.Key(d.Document.Customer.Name));
-        var watched = Uptime.Domains(all, uptime);
         var due = renewals.ToList();
 
         var stars = new List<Star>();
@@ -67,12 +66,6 @@ public static class StudioMap
             var mine = new List<Star>();
             foreach (var project in live.Where(p => p.ClientId == client.Id))
                 mine.Add(ProjectStar(project, client.Id, open.GetValueOrDefault(project.Id)));
-            foreach (var site in watched.Where(w => w.Client is { } owner && ClientDirectory.Key(owner) == key))
-            {
-                var down = uptime.Sites.GetValueOrDefault(site.Domain)?.DownSince is not null;
-                mine.Add(new Star("site:" + site.Domain, StarKind.Site, site.Domain, client.Id, 1,
-                    down ? StarState.Problem : StarState.Quiet, down ? "Website is down" : "Website is up"));
-            }
             foreach (var renewal in due.Where(r => r.ClientName is { } owner && ClientDirectory.Key(owner) == key))
             {
                 mine.Add(new Star("renewal:" + renewal.Id, StarKind.Domain, renewal.Name, client.Id, 1,
