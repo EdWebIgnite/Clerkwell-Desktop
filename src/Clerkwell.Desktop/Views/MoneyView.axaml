@@ -498,4 +498,13 @@
 
     </StackPanel>
   </StackPanel>
+  <UserControl.DataTemplates>
+      <!-- Which company a quote, invoice, bill or entry is from, made only while a billing page shows every company. -->
+      <DataTemplate DataType="vm:CompanyBadge">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <c:CategoryDot Colour="{Binding Colour}" Size="7" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Name}" FontSize="{DynamicResource Text11}" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </DataTemplate>
+  </UserControl.DataTemplates>
 </UserControl>
