@@ -279,6 +279,11 @@ public partial class ComposeViewModel : ViewModelBase
     /// <summary>Sends the mail now. When the server says no, the editor comes back with the reason.</summary>
     internal async Task Deliver(OutgoingMail mail)
     {
+        if (services.IsDemo)
+        {
+            owner.SendingPart.Reopen(this, "Not sent: this is demo data, so nothing leaves the PC.");
+            return;
+        }
         IsWorking = true;
         Say("Sending…", false);
         var told = false;

@@ -20,6 +20,16 @@ public sealed class AppServices : IDisposable
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(60) };
     private XeroSession? xero;
 
+    /// <summary>
+    /// Services over the demo's own data folder. Secrets and the Xero sign-in are kept in memory only, so nothing
+    /// saved on this PC for the real data (mailbox passwords, Xero, the backup password) is ever read.
+    /// </summary>
+    public static AppServices ForDemo(LocalStore store) =>
+        new(store) { IsDemo = true, Secrets = new MemorySecretStore(), TokenStore = new MemoryTokenStore() };
+
+    /// <summary>Running on demo data: nothing connects to anything real, and a banner says so.</summary>
+    public bool IsDemo { get; init; }
+
     public AppServices(LocalStore store)
     {
         Store = store;
@@ -113,7 +123,7 @@ public sealed class AppServices : IDisposable
     private SyncService? sync;
 
     /// <summary>Signed in to a sync server on this PC; looked at without making the account client when there's none set up.</summary>
-    public bool MaySync => (account is not null || Store.GetSetting<AccountSettings>("account") is { ServerAddress.Length: > 0 }) && Account.IsSignedIn;
+    public bool MaySync => !IsDemo && (account is not null || Store.GetSetting<AccountSettings>("account") is { ServerAddress.Length: > 0 }) && Account.IsSignedIn;
 
     /// <summary>Set by the main window: tells the pages that are open which parts changed, e.g. projects after a sync.</summary>
     public Action<IReadOnlyList<string>>? AreasChanged { get; set; }
@@ -415,6 +425,8 @@ public sealed class AppServices : IDisposable
     /// <summary>Backs up, saying what happened, so "Backed up." is only shown when a backup was made.</summary>
     public async Task<BackupOutcome> TryBackUpAsync(bool now = false)
     {
+        if (IsDemo)
+            return new(false, Skipped: "Demo data isn't backed up.");
         if (backingUp)
             return new(false, Skipped: "A backup is already running. It finishes in a moment.");
         if (Secrets.Read(BackupPasswordName) is not { Length: > 0 } password)
@@ -560,7 +572,7 @@ public sealed class AppServices : IDisposable
 
     /// <summary>Xero's accounting API for the connected organisation, or null when Xero isn't connected.</summary>
     public Clerkwell.Xero.XeroApi? XeroApi =>
-        Xero is { HasSavedSignIn: true } session && Settings.Xero.TenantId is { Length: > 0 } tenant ? new Clerkwell.Xero.XeroApi(session, XeroHttp, tenant) : null;
+        !IsDemo && Xero is { HasSavedSignIn: true } session && Settings.Xero.TenantId is { Length: > 0 } tenant ? new Clerkwell.Xero.XeroApi(session, XeroHttp, tenant) : null;
 
     /// <summary>Creates Xero drafts, saving each step to this PC as it goes.</summary>
     public Clerkwell.Xero.XeroDrafts? XeroDrafts =>

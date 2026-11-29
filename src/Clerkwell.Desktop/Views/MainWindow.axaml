@@ -429,6 +429,15 @@
           </ListBox>
         </DockPanel>
       </Border>
+      <!-- Demo data: always said, so nobody takes the invented companies for real ones. -->
+      <Border DockPanel.Dock="Top" IsVisible="{Binding IsDemo}" Background="{DynamicResource InvoiceSoft}"
+              BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="28,8">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="link" Content="Back to my own data" Command="{Binding OpenDemoSettingsCommand}" VerticalAlignment="Center" Margin="24,0,0,0" />
+          <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"
+                     Text="Demo data. The people and companies here are invented, nothing connects to Xero or mail, and nothing is sent." />
+        </DockPanel>
+      </Border>
       <!-- The setup guide: which step, what to do, Back and Next. The real page is beneath it, so nothing is set up twice. -->
       <Border DockPanel.Dock="Top" IsVisible="{Binding WelcomePart.ShowingGuide}" Background="{DynamicResource InvoiceSoft}"
               BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="28,14">

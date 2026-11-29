@@ -1235,6 +1235,15 @@
       </StackPanel>
     </Border>
 
+    <Border Classes="card" IsVisible="{Binding ShowDemo}">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="h2" Text="Demo data" />
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Demo.State}" />
+        <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap"
+                   Text="Clerkwell closes and opens again to switch. Anything you have open is saved first." />
+        <Button Classes="quiet" Content="{Binding Demo.SwitchText}" Command="{Binding Demo.SwitchCommand}" HorizontalAlignment="Left" />
+      </StackPanel>
+    </Border>
     <Border Classes="card" IsVisible="{Binding ShowHelp}">
       <StackPanel Spacing="12">
         <TextBlock Classes="h2" Text="If something goes wrong" />

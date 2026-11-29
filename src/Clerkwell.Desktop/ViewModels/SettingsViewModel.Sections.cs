@@ -22,12 +22,13 @@ public partial class SettingsViewModel
         new("assistants", "Claude and ChatGPT"),
         new("emails", "Email wording"),
         new("documents", "Quotes and invoices"),
+        new("demo", "Demo data"),
         new("help", "If something goes wrong"),
     ];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowXero), nameof(ShowBackups), nameof(ShowLook), nameof(ShowMail), nameof(ShowFiles), nameof(ShowScreenshots), nameof(ShowNotes), nameof(ShowShortcuts), nameof(ShowReminders), nameof(ShowOrganisation), nameof(ShowAccount),
-        nameof(ShowAssistants), nameof(ShowEmails), nameof(ShowDocuments), nameof(ShowHelp))]
+        nameof(ShowAssistants), nameof(ShowEmails), nameof(ShowDocuments), nameof(ShowDemo), nameof(ShowHelp))]
     public partial Section Current { get; set; } = Sections[0];
 
     /// <summary>Opens a section by its key, e.g. from a "Connect Xero in Settings first" note.</summary>
@@ -116,5 +117,6 @@ public partial class SettingsViewModel
     public bool ShowAssistants => Current.Key == "assistants";
     public bool ShowEmails => Current.Key == "emails";
     public bool ShowDocuments => Current.Key == "documents";
+    public bool ShowDemo => Current.Key == "demo";
     public bool ShowHelp => Current.Key == "help";
 }

@@ -33,7 +33,9 @@ public partial class App : Application
             if (Services is null)
             {
                 ApplyRestoredBackup();
-                Services = new AppServices(LocalStore.OpenDefault());
+                // Demo data has a folder of its own and never reads what is saved for the real data.
+                Services = DataPaths.IsDemo() ? AppServices.ForDemo(LocalStore.OpenDefault()) : new AppServices(LocalStore.OpenDefault());
+                DemoLoader.LoadIfEmpty(Services, DateOnly.FromDateTime(DateTime.Today));
             }
             // Cards the person coloured are painted as they come on screen, and a right-click on a card colours it.
             Controls.TileColours.Watch();

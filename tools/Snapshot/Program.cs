@@ -6067,6 +6067,49 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     services.Settings.Documents = services.Settings.Documents with { MakeInClerkwell = false };
 }
 
+// Demo data: a store of its own, loaded with the invented companies, and the app opened on it with the banner.
+{
+    var demoFolder = Directory.CreateTempSubdirectory("clerkwell-snapshot-demo-").FullName;
+    var wasDataDir = Environment.GetEnvironmentVariable(Clerkwell.Data.DataPaths.EnvironmentVariable);
+    Environment.SetEnvironmentVariable(Clerkwell.Data.DataPaths.EnvironmentVariable, demoFolder); // receipts land here
+    var demoKey = RandomNumberGenerator.GetBytes(32);
+    var demoStore = new LocalStore(Path.Combine(demoFolder, "demo.db"), new Vault(demoKey));
+    var demoServices = AppServices.ForDemo(demoStore);
+    demoServices.Settings.Appearance = new AppearanceSettings { Motion = Motion.Off, Menu = Clerkwell.Core.Layout.MenuKind.Sidebar };
+    var demoToday = DateOnly.FromDateTime(DateTime.Today);
+    Check("The demo loads into its empty folder", DemoLoader.LoadIfEmpty(demoServices, demoToday));
+    Check("And only once", !DemoLoader.LoadIfEmpty(demoServices, demoToday));
+    var demoVm = new MainViewModel(demoServices);
+    var demoWindow = new MainWindow { DataContext = demoVm, Width = 1280, Height = 860 };
+    demoWindow.Show();
+    void SaveDemo(Page page, string name)
+    {
+        demoVm.GoTo(page);
+        for (var i = 0; i < 4; i++)
+            Dispatcher.UIThread.RunJobs();
+        using var frame = demoWindow.CaptureRenderedFrame();
+        using var file = File.Create(Path.Combine(output, name + ".png"));
+        frame?.Save(file, new PngBitmapEncoderOptions());
+        Console.WriteLine("Saved " + name);
+    }
+    Check("The demo says so across the top", demoVm.IsDemo && !vm.IsDemo);
+    SaveDemo(Page.Overview, "demo-overview");
+    SaveDemo(Page.Mail, "demo-mail");
+    SaveDemo(Page.Invoices, "demo-invoices");
+    SaveDemo(Page.Quotes, "demo-quotes");
+    SaveDemo(Page.Money, "demo-money");
+    SaveDemo(Page.Approvals, "demo-to-approve");
+    SaveDemo(Page.Calendar, "demo-calendar");
+    SaveDemo(Page.Home, "demo-planner-home");
+    SaveDemo(Page.Projects, "demo-projects");
+    demoVm.GoTo(Page.Settings);
+    Dispatcher.UIThread.RunJobs();
+    ((SettingsViewModel)demoVm[Page.Settings].Main.Page).Open("demo");
+    SaveDemo(Page.Settings, "demo-settings");
+    demoWindow.Close();
+    Environment.SetEnvironmentVariable(Clerkwell.Data.DataPaths.EnvironmentVariable, wasDataDir);
+}
+
 Check("The new-mail check finished", mailCheck.IsCompletedSuccessfully);
 if (failures.Count > 0)
 {
