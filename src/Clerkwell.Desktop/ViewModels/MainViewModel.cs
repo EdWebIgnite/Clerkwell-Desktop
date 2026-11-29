@@ -148,12 +148,20 @@ public partial class MainViewModel : ViewModelBase
 
     private bool watchingMail;
 
+    /// <summary>Running on demo data: the banner across the top says so.</summary>
+    public bool IsDemo => services.IsDemo;
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void OpenDemoSettings() => services.Go.Settings("demo");
+
     /// <summary>
     /// Has the mail server say when mail lands (IMAP IDLE), so it shows within seconds; the check every few minutes
     /// stays. Started by the app itself, not by tests or the screenshot tool, which have no real mail server.
     /// </summary>
     public void WatchMail()
     {
+        if (services.IsDemo)
+            return;
         watchingMail = true;
         services.MailWatch.NewMail = _ => Avalonia.Threading.Dispatcher.UIThread.Post(() => CheckMailAsync().Forget("Checking mail"));
         services.MailWatch.Keep(services.Store.ListMailAccounts());
@@ -162,6 +170,9 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Fetches new mail, updates the unread count and announces mail that just arrived.</summary>
     public async Task CheckMailAsync()
     {
+        // The demo's mail is already in the store, and its mailboxes are made up.
+        if (services.IsDemo)
+            return;
         if (checkingMail)
         {
             // Mail the server says has landed while a check runs is fetched straight after it, not minutes later.

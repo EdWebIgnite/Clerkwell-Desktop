@@ -18,7 +18,7 @@ How it is hosted (built in step 4): Microsoft's own small wrapper (`Microsoft.We
 ## Order
 
 1. ~~Copy, rename and trim~~ Done: Clerkwell is its own app; Site check, Site crawler, DNS records, Web helpers and Screen ruler are off.
-2. Demo data and banner: two companies, three calendars, mail, quotes and invoices, card spends, a trip and a voice note, in a data folder of their own, never connected to anything real.
+2. ~~Demo data and banner~~ Done: Settings, Demo data. Two companies, three calendars, mail, quotes and invoices, card spends, in a folder of their own, off everything real. The trip and the voice note join the demo with steps 15 and 13.
 3. Planner review as a new person (`docs/planner-review.md`).
 4. Planner smoothing: fewer places, one way to do each thing, quick add, drag and drop, Undo, empty states, first run.
 5. Planner: people I work for, person and company on every task.

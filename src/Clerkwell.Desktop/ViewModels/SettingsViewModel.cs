@@ -20,6 +20,7 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
     public SettingsFileTagsViewModel FileTags { get; }
     public SettingsPicturesViewModel Pictures { get; }
     public SettingsSpellingViewModel Spelling { get; }
+    public SettingsDemoViewModel Demo { get; }
     public SettingsMailBrandViewModel MailBrand { get; }
     public SettingsChatGptViewModel ChatGpt { get; }
     public SettingsAccountViewModel Account { get; }
@@ -32,6 +33,7 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
         FileTags = new(services);
         Pictures = new(services);
         Spelling = new(services);
+        Demo = new(services);
         MailBrand = new(services);
         ChatGpt = new(services);
         Account = new(services);

@@ -32,10 +32,11 @@ dotnet run --project tools/Measure --no-build
 ## Done
 
 - Step 1 (copy, rename and trim): Webignite's `main` at `4d620d7` copied in; everything renamed to Clerkwell (projects, namespaces, data folder, `CLERKWELL_DATA_DIR`, update feed, release pack `ClerkwellDesktop`, connector `clerkwell`, icon); Site check, Site crawler, DNS records, Web helpers and Screen ruler taken off with what only they used; no built-in sync server and no sign-in screen at start; the sync server image workflow removed.
+- Step 2 (demo data and banner): Settings, Demo data switches and restarts; the demo has its own folder (`Demo` inside the real one), keeps secrets in memory and stays off Xero, sync, backups, mail and sending; `DemoData` in Core, `DemoLoader` in Desktop. The connector also opens the demo while it is switched on, so Claude and ChatGPT can be shown working on it.
 
 ## Still open
 
-- Money is still shown as Rand on the older screens. Per-company currency (GBP for the demo companies) comes with demo data (step 2) and two companies (step 8).
+- Money is still shown as Rand on the older screens, the demo's GBP quotes and invoices included. Per-company currency comes with two companies (step 8), unless Eddie wants a simple currency setting sooner.
 - The first release on the Clerkwell repo (0.2.1) was built from Webignite's code before the rename, so it is named Webignite. Clerkwell's updater ignores it; Eddie can delete it under Releases.
 - Dependabot came across with the copy and opened package PRs on Clerkwell. Leave them until step 1 is merged, then let them rebase.
 - Clerkwell needs its own Xero app (Client ID typed in Settings, never in the repo).

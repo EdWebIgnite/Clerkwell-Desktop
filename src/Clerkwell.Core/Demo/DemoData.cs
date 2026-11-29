@@ -1,0 +1,346 @@
+using Clerkwell.Core.Calendar;
+using Clerkwell.Core.Clients;
+using Clerkwell.Core.Documents;
+using Clerkwell.Core.Finance;
+using Clerkwell.Core.Projects;
+using Clerkwell.Core.Renewals;
+using Clerkwell.Core.Tasks;
+using Clerkwell.Core.Xero;
+
+namespace Clerkwell.Core.Demo;
+
+/// <summary>A mail in the demo inbox: who sent it, what it says, and the triage group it belongs to.</summary>
+public sealed record DemoMail(string Id, string FromName, string FromAddress, string Subject, string Body, DateTimeOffset Received, string Group, bool Seen = false, bool Flagged = false);
+
+/// <summary>A card spend, with whether a receipt is in and which company's card paid for it.</summary>
+public sealed record DemoSpend(MoneyEntry Entry, string Card, bool HasReceipt);
+
+/// <summary>Everything the demo puts in an empty data folder.</summary>
+public sealed record DemoSet
+{
+    public IReadOnlyList<Client> Clients { get; init; } = [];
+    public IReadOnlyList<Person> Contacts { get; init; } = [];
+    public IReadOnlyList<StoredDocument> Documents { get; init; } = [];
+    public IReadOnlyList<MoneyEntry> Received { get; init; } = [];
+    public IReadOnlyList<DemoSpend> Spends { get; init; } = [];
+    public IReadOnlyList<CalendarEvent> Events { get; init; } = [];
+    public IReadOnlyList<DemoMail> Mail { get; init; } = [];
+    public IReadOnlyList<Project> Projects { get; init; } = [];
+    public IReadOnlyList<ProjectTask> Tasks { get; init; } = [];
+    public IReadOnlyList<TaskItem> Todos { get; init; } = [];
+    public IReadOnlyList<Renewal> Renewals { get; init; } = [];
+}
+
+/// <summary>
+/// The demo: two invented business owners, Sam and Alex Mercer, their two companies, and a fortnight of work for
+/// their assistant. Every name, address and number is made up; addresses use the reserved .example ending, so
+/// nothing here can reach anyone. It is built around the day it is loaded, so it always looks current.
+/// </summary>
+public static class DemoData
+{
+    public const string Currency = "GBP";
+    public const string Sam = "Sam Mercer";
+    public const string Alex = "Alex Mercer";
+    public const string Studio = "Mercer Studio Ltd";
+    public const string Homes = "Northfield Homes Ltd";
+    public const string Family = "Family";
+
+    /// <summary>The three calendars read in: Sam's, Alex's and the family's.</summary>
+    public static IReadOnlyList<string> Calendars { get; } = ["Sam", "Alex", Family];
+
+    /// <summary>The triage groups the demo mail falls into, as mail categories (keyword, name, colour).</summary>
+    public static IReadOnlyList<(string Keyword, string Name, string Colour)> MailGroups { get; } =
+    [
+        ("wants-time", "Wants time", "blue"),
+        ("wants-money", "Wants money", "orange"),
+        ("decision", "Needs a decision", "purple"),
+        ("family", "Family", "pink"),
+        ("fyi", "FYI", "grey"),
+    ];
+
+    /// <summary>The company a card belongs to: Capital on Tap for the studio, the bank card for Northfield.</summary>
+    public static string CardOwner(string card) => card.Contains("Northfield", StringComparison.Ordinal) ? Homes : Studio;
+
+    public const string StudioCard = "Capital on Tap, Mercer Studio";
+    public const string HomesCard = "Business debit card, Northfield Homes";
+
+    /// <summary>"Calendar: Sam", kept in an event's notes until events carry their calendar themselves.</summary>
+    public static string CalendarNote(string calendar) => "Calendar: " + calendar;
+
+    public static DemoSet Build(DateOnly today)
+    {
+        var now = new DateTimeOffset(today.ToDateTime(new TimeOnly(8, 30)), TimeSpan.Zero);
+        return new DemoSet
+        {
+            Clients = Clients(),
+            Contacts = Contacts(),
+            Documents = Documents(today, now),
+            Received = Received(today),
+            Spends = Spends(today),
+            Events = Events(today),
+            Mail = Mail(now),
+            Projects = Projects(),
+            Tasks = Tasks(today),
+            Todos = Todos(today, now),
+            Renewals = Renewals(today),
+        };
+    }
+
+    // The companies' own customers, who quotes and invoices go to.
+    private static List<Client> Clients() =>
+    [
+        new() { Id = "demo-harbour", Name = "Harbour Lane Cafe", ContactPerson = "Megan Doyle", Email = "megan@harbourlane.example", Phone = "0113 496 0101", Notes = "Customer of " + Studio + ". Refit of the cafe's front room." },
+        new() { Id = "demo-ashby", Name = "Ashby and Cole Architects", ContactPerson = "Daniel Ashby", Email = "daniel@ashbycole.example", Phone = "0113 496 0102", Notes = "Customer of " + Studio + ". Interior schemes for their show flats." },
+        new() { Id = "demo-greenway", Name = "Greenway Lettings", ContactPerson = "Leah Patel", Email = "leah@greenway.example", Phone = "01423 496 0103", Notes = "Customer of " + Homes + ". Lets the finished houses." },
+        new() { Id = "demo-oakridge", Name = "Oakridge Parish Council", ContactPerson = "Graham Hollis", Email = "clerk@oakridgepc.example", Phone = "01423 496 0104", Notes = "Customer of " + Homes + ". The village hall extension." },
+    ];
+
+    private static List<Person> Contacts() =>
+    [
+        Contact("demo-p-sam", Sam, Studio, "Director", "sam@mercerstudio.example", "07700 900101"),
+        Contact("demo-p-alex", Alex, Homes, "Director", "alex@northfieldhomes.example", "07700 900102"),
+        Contact("demo-p-priya", "Priya Shah", Studio, "Studio manager", "priya@mercerstudio.example", "07700 900103"),
+        Contact("demo-p-tom", "Tom Reid", Homes, "Site manager", "tom@northfieldhomes.example", "07700 900104"),
+        Contact("demo-p-hannah", "Hannah Lowe", "Lowe and Partners", "Accountant to both companies", "hannah@loweandpartners.example", "0113 496 0105"),
+        Contact("demo-p-school", "St Anne's Primary, office", "St Anne's Primary", "School office", "office@stannes.example", "0113 496 0106"),
+    ];
+
+    private static Person Contact(string id, string name, string company, string role, string email, string phone) =>
+        new() { Id = id, Name = name, Company = company, Role = role, Emails = [new ContactWay("Work", email)], Phones = [new ContactWay("Mobile", phone)] };
+
+    private static List<StoredDocument> Documents(DateOnly today, DateTimeOffset now)
+    {
+        StoredDocument Paper(string id, DocumentKind kind, string customer, DateOnly date, int dueIn, string company, params (string What, decimal Qty, decimal Price)[] lines)
+        {
+            var document = DocumentDefaults.Complete(new Document
+            {
+                Kind = kind,
+                Origin = DocumentOrigin.New,
+                Customer = new Customer { Name = customer },
+                Date = date,
+                DueOrExpiryDate = date.AddDays(dueIn),
+                Currency = Currency,
+                Reference = company,
+                Lines = [.. lines.Select(l => new Line { Description = l.What, Quantity = l.Qty, UnitPrice = l.Price })],
+            }, new DocumentSettings(), today);
+            return new StoredDocument { Id = id, Document = document };
+        }
+
+        var paid = Paper("demo-d-paid", DocumentKind.Invoice, "Harbour Lane Cafe", today.AddDays(-34), 30, Studio, ("Design scheme, front room", 1, 1800m), ("Sourcing and ordering (hours)", 8, 75m));
+        var overdue = Paper("demo-d-overdue", DocumentKind.Invoice, "Ashby and Cole Architects", today.AddDays(-42), 30, Studio, ("Show flat styling, Plot 4", 1, 3850m));
+        var quote = Paper("demo-d-quote", DocumentKind.Quote, "Harbour Lane Cafe", today.AddDays(-6), 30, Studio, ("Front room refit, design and project management", 1, 4900m), ("Lighting plan", 1, 1300m));
+        var toApprove = Paper("demo-d-approve", DocumentKind.Invoice, "Ashby and Cole Architects", today.AddDays(-1), 30, Studio, ("Colour consultation, Plot 6", 1, 950m));
+        var homesPaid = Paper("demo-d-homes-paid", DocumentKind.Invoice, "Greenway Lettings", today.AddDays(-20), 14, Homes, ("Handover pack and snagging, 12 Hollins Road", 1, 1750m));
+        var homesOpen = Paper("demo-d-homes-open", DocumentKind.Invoice, "Greenway Lettings", today.AddDays(-3), 30, Homes, ("Garden landscaping, 14 Hollins Road", 1, 2100m));
+        var homesDraft = Paper("demo-d-homes-draft", DocumentKind.Quote, "Oakridge Parish Council", today, 45, Homes, ("Village hall extension, groundworks", 1, 8600m), ("Village hall extension, roof and finishes", 1, 3800m));
+        var credited = Paper("demo-d-credited", DocumentKind.Invoice, "Ashby and Cole Architects", today.AddDays(-25), 30, Studio, ("Soft furnishings, Plot 2", 1, 1200m));
+
+        return
+        [
+            paid with
+            {
+                Status = DocumentStatus.InXero,
+                Settled = new SettledState { On = now.AddDays(-5), As = Settlement.Paid },
+                Delivery = new Delivery { Approved = now.AddDays(-34), Emailed = now.AddDays(-34), EmailedTo = "Megan Doyle" },
+                Xero = paid.Xero with { Number = "INV-0412", Id = "demo-x-0412", Status = "PAID", AmountDue = 0, AmountPaid = 2400m, PaidOn = today.AddDays(-5), Checked = now, State = XeroWriteState.Verified },
+            },
+            overdue with
+            {
+                Status = DocumentStatus.InXero,
+                Delivery = new Delivery { Approved = now.AddDays(-42), Emailed = now.AddDays(-42), EmailedTo = "Daniel Ashby" },
+                Xero = overdue.Xero with { Number = "INV-0409", Id = "demo-x-0409", Status = "AUTHORISED", AmountDue = 3850m, AmountPaid = 0, Checked = now, State = XeroWriteState.Verified },
+            },
+            quote with
+            {
+                Status = DocumentStatus.InXero,
+                Delivery = new Delivery { Emailed = now.AddDays(-6), EmailedTo = "Megan Doyle" },
+                Xero = quote.Xero with { Number = "QU-0118", Id = "demo-x-q0118", Status = "SENT", Checked = now, State = XeroWriteState.Verified },
+            },
+            toApprove with { Status = DocumentStatus.AwaitingApproval, Source = DocumentSource.Claude },
+            homesPaid with
+            {
+                Status = DocumentStatus.InXero,
+                Settled = new SettledState { On = now.AddDays(-8), As = Settlement.Paid },
+                Delivery = new Delivery { Approved = now.AddDays(-20), Emailed = now.AddDays(-20), EmailedTo = "Leah Patel" },
+                Xero = homesPaid.Xero with { Number = "NH-1088", Id = "demo-x-1088", Status = "PAID", AmountDue = 0, AmountPaid = 1750m, PaidOn = today.AddDays(-8), Checked = now, State = XeroWriteState.Verified },
+            },
+            homesOpen with
+            {
+                Status = DocumentStatus.InXero,
+                Delivery = new Delivery { Approved = now.AddDays(-3), Emailed = now.AddDays(-3), EmailedTo = "Leah Patel" },
+                Xero = homesOpen.Xero with { Number = "NH-1090", Id = "demo-x-1090", Status = "AUTHORISED", AmountDue = 2100m, AmountPaid = 0, Checked = now, State = XeroWriteState.Verified },
+            },
+            homesDraft,
+            credited with
+            {
+                Status = DocumentStatus.InXero,
+                Delivery = new Delivery { Approved = now.AddDays(-25), Emailed = now.AddDays(-25), EmailedTo = "Daniel Ashby" },
+                Xero = credited.Xero with { Number = "INV-0410", Id = "demo-x-0410", Status = "AUTHORISED", AmountDue = 750m, AmountPaid = 0, Checked = now, State = XeroWriteState.Verified },
+                CreditNotes = [new CreditNoteLink { Id = "demo-cn-1", Number = "CN-0021", Amount = 450m, Reason = "Two cushions came back damaged", Drafted = now.AddDays(-10) }],
+            },
+        ];
+    }
+
+    private static List<MoneyEntry> Received(DateOnly today) =>
+    [
+        new() { Id = "demo-m-in-1", Kind = EntryKind.Received, Date = today.AddDays(-5), Amount = 2400m, Party = "Harbour Lane Cafe", Note = "INV-0412", DocumentId = "demo-d-paid" },
+        new() { Id = "demo-m-in-2", Kind = EntryKind.Received, Date = today.AddDays(-8), Amount = 1750m, Party = "Greenway Lettings", Note = "NH-1088", DocumentId = "demo-d-homes-paid" },
+    ];
+
+    // A month of card spends. Most have their receipt; a few don't yet, and one on the studio's card is for building materials.
+    private static List<DemoSpend> Spends(DateOnly today)
+    {
+        var list = new List<DemoSpend>();
+        void Spend(int daysAgo, decimal amount, string party, string category, string card, bool receipt, string? note = null) =>
+            list.Add(new DemoSpend(new MoneyEntry
+            {
+                Id = $"demo-m-{list.Count + 1:00}",
+                Kind = EntryKind.Expense,
+                Date = today.AddDays(-daysAgo),
+                Amount = amount,
+                Party = party,
+                Category = category,
+                Note = note is null ? card : card + ". " + note,
+            }, card, receipt));
+
+        Spend(1, 42.80m, "LNER", "Travel", StudioCard, false, "Sam's train to York");
+        Spend(1, 418.60m, "Travis Perkins", "Equipment", StudioCard, false, "Timber and fixings");
+        Spend(2, 18.99m, "Adobe", "Software and subscriptions", StudioCard, true);
+        Spend(3, 64.50m, "The Ivy Leeds", "Marketing", StudioCard, false, "Lunch with Ashby and Cole");
+        Spend(4, 129.00m, "Screwfix", "Equipment", HomesCard, true, "Site tools");
+        Spend(5, 23.40m, "Uber", "Travel", HomesCard, true);
+        Spend(6, 11.99m, "Zoom", "Software and subscriptions", StudioCard, true);
+        Spend(8, 236.00m, "Premier Inn", "Travel", HomesCard, false, "Alex, two nights in London");
+        Spend(9, 48.00m, "Instant EV charging", "Travel", HomesCard, true);
+        Spend(11, 89.95m, "Fabric House", "Office", StudioCard, true, "Samples");
+        Spend(12, 15.00m, "ClickUp", "Software and subscriptions", StudioCard, true);
+        Spend(14, 312.40m, "Jewson", "Equipment", HomesCard, true, "Plasterboard");
+        Spend(16, 9.60m, "Costa", "Office", StudioCard, true);
+        Spend(19, 74.00m, "Royal Mail", "Office", StudioCard, true, "Samples to Ashby and Cole");
+        Spend(21, 55.20m, "Shell", "Travel", HomesCard, false, "Fuel");
+        Spend(24, 199.00m, "Apple", "Equipment", StudioCard, true, "Keyboard and mouse");
+        Spend(27, 32.50m, "Google Workspace", "Software and subscriptions", HomesCard, true);
+        return list;
+    }
+
+    private static List<CalendarEvent> Events(DateOnly today)
+    {
+        var list = new List<CalendarEvent>();
+        void Add(string calendar, string title, int day, int? h = null, int m = 0, int minutes = 60, string? where = null, string? link = null, string? notes = null, string? customer = null)
+        {
+            TimeOnly? start = h is null ? null : new TimeOnly(h.Value, m);
+            list.Add(new CalendarEvent
+            {
+                Id = $"demo-e-{list.Count + 1:00}",
+                Title = title,
+                Date = today.AddDays(day),
+                Start = start,
+                End = start?.AddMinutes(minutes),
+                Location = where,
+                JoinLink = link,
+                Customer = customer,
+                Notes = notes is null ? CalendarNote(calendar) : CalendarNote(calendar) + "\n" + notes,
+            });
+        }
+
+        const string Zoom = "https://zoom.us/j/5550100200";
+        // Today: Sam's client call runs into a supplier visit.
+        Add("Sam", "Call with Ashby and Cole about Plot 6", 0, 9, 30, 60, "Zoom", Zoom, "Agenda: colour boards, snagging, next invoice.", "Ashby and Cole Architects");
+        Add("Sam", "Fabric supplier visit", 0, 10, 0, 60, "Mercer Studio, Leeds");
+        Add("Alex", "Site meeting, Oakridge village hall", 0, 13, 0, 90, "Oakridge Village Hall", notes: "Agenda: groundworks start date, parking.");
+        Add(Family, "Ruby: swimming lesson", 0, 16, 30, 45, "Leeds Aquatics Centre");
+        // Tomorrow: an online call with nowhere to join.
+        Add("Alex", "Planning officer call", 1, 11, 0, 30, "Online");
+        Add("Sam", "Studio team meeting", 1, 14, 0, 60, "Mercer Studio, Leeds");
+        // Two in-person meetings in different towns with no time to get between them.
+        Add("Alex", "Site visit, 14 Hollins Road", 2, 9, 0, 60, "14 Hollins Road, Leeds", notes: "Agenda: landscaping sign-off.");
+        Add("Alex", "Viewing with Greenway Lettings", 2, 10, 0, 45, "Station Parade, Harrogate", customer: "Greenway Lettings");
+        Add("Sam", "Harbour Lane Cafe: quote follow-up", 3, 15, 0, 30, "Harbour Lane Cafe, Leeds", customer: "Harbour Lane Cafe");
+        Add(Family, "Jamie: school inset day", 4);
+        Add("Alex", "Train to London (07:15 from Leeds)", 5, 7, 15, 140, "Leeds station", notes: "Booking LNER-DEMO-4471. Hotel and the drive home still to sort.");
+        Add("Alex", "Investor lunch", 5, 12, 30, 90, "Covent Garden, London");
+        Add(Family, "Grandma Jean's birthday", 9, notes: "Gift still to choose.");
+        Add(Family, "Parents' evening", 10, 18, 0, 60, "St Anne's Primary");
+        // The weekly Zoom with both of them, on the next two Mondays.
+        var toMonday = ((int)DayOfWeek.Monday - (int)today.DayOfWeek + 7) % 7;
+        foreach (var week in new[] { 0, 7 })
+            Add("Sam", "Weekly catch-up with Sam and Alex", toMonday + week, 8, 30, 45, "Zoom", Zoom);
+        return list;
+    }
+
+    private static List<DemoMail> Mail(DateTimeOffset now)
+    {
+        var list = new List<DemoMail>();
+        void Add(int hoursAgo, string name, string address, string subject, string body, string group, bool seen = false, bool flagged = false) =>
+            list.Add(new DemoMail($"demo-mail-{list.Count + 1:00}", name, address, subject, body, now.AddHours(-hoursAgo), group, seen, flagged));
+
+        Add(1, Sam, "sam@mercerstudio.example", "Train to London next week", "Hi,\n\nCan you book me on the early train to London next Thursday and back the same evening? Standard is fine.\n\nThanks,\nSam", "wants-time", flagged: true);
+        Add(2, "Daniel Ashby", "daniel@ashbycole.example", "Snagging list for Plot 6", "Hello,\n\nCould we find an hour next week to go through the snagging list with Sam? Tuesday or Wednesday morning suits us best.\n\nDaniel", "wants-time");
+        Add(3, "Tom Reid", "tom@northfieldhomes.example", "Kitchen supplier: need a decision by Friday", "Alex,\n\nThe two kitchen quotes for Hollins Road are attached. The cheaper one has a six-week lead time. I need a yes on one of them by Friday to hold the slot.\n\nTom", "decision", flagged: true);
+        Add(5, "Leah Patel", "leah@greenway.example", "Query on invoice NH-1090", "Hi,\n\nBefore we pay NH-1090, can you confirm whether the landscaping figure includes the turf for the back garden?\n\nThanks,\nLeah", "wants-money");
+        Add(6, "Hannah Lowe", "hannah@loweandpartners.example", "Missing receipts for last month", "Hi,\n\nI'm closing the month for both companies and I'm still missing receipts for a few card spends, including LNER, The Ivy and Premier Inn. Could you send them over by Wednesday?\n\nHannah", "wants-money");
+        Add(8, "St Anne's Primary", "office@stannes.example", "Inset day reminder", "Dear parents,\n\nA reminder that school is closed to pupils for staff training this week. After-school club will not run.\n\nSt Anne's Primary", "family");
+        Add(9, "Leeds Aquatics Centre", "bookings@leedsaquatics.example", "Ruby's swimming: new term dates", "Hello,\n\nThe spring term of lessons starts after half term. Please confirm Ruby's place by the end of the month.", "family", seen: true);
+        Add(20, "Graham Hollis", "clerk@oakridgepc.example", "Village hall extension: can Alex present to the council?", "Dear Alex,\n\nThe council meets on the first Tuesday of next month. Would you be able to present the extension plans for twenty minutes at 7pm?\n\nGraham Hollis, Parish Clerk", "decision");
+        Add(26, "LNER", "tickets@lner.example", "Your booking LNER-DEMO-4471", "Booking confirmed.\n\nLeeds to London King's Cross, 07:15, Coach C seat 22.\nReturn: open.\n\nThis is a demo booking.", "fyi", seen: true);
+        Add(30, "Capital on Tap", "statements@capitalontap.example", "Your statement is ready", "Your monthly statement for the Mercer Studio card is ready to view. 17 transactions this month.", "fyi", seen: true);
+        Add(34, "Megan Doyle", "megan@harbourlane.example", "Re: Front room refit quote", "Thanks for the quote. We're keen but would like to talk through the lighting plan before we say yes. Is Sam free one afternoon this week?", "wants-time");
+        Add(48, "Instant EV charging", "receipts@instantev.example", "Charging receipt", "Thanks for charging with us. 38.4 kWh at Wetherby services.", "fyi", seen: true);
+        return list;
+    }
+
+    private static List<Project> Projects() =>
+    [
+        new() { Id = "demo-proj-studio", Name = "Mercer Studio admin", Notes = "Everything for Sam and the studio that isn't a client job." },
+        new() { Id = "demo-proj-homes", Name = "Northfield Homes admin", Notes = "Everything for Alex and Northfield Homes that isn't on site." },
+        new() { Id = "demo-proj-family", Name = "Family", Notes = "School, clubs, birthdays and the house." },
+        new() { Id = "demo-proj-harbour", Name = "Harbour Lane Cafe refit", ClientId = "demo-harbour" },
+    ];
+
+    private static List<ProjectTask> Tasks(DateOnly today)
+    {
+        var list = new List<ProjectTask>();
+        void Add(string project, string title, int? due, string tag, TaskPriority priority = TaskPriority.Normal, bool done = false) =>
+            list.Add(new ProjectTask
+            {
+                Id = $"demo-t-{list.Count + 1:00}",
+                ProjectId = project,
+                Title = title,
+                Due = due is null ? null : today.AddDays(due.Value),
+                Tags = [tag],
+                Priority = priority,
+                Done = done,
+                Order = list.Count,
+            });
+
+        Add("demo-proj-studio", "Book Sam's train to London", 1, Studio, TaskPriority.High);
+        Add("demo-proj-studio", "Find a time for the Plot 6 snagging walk-round", 2, Studio);
+        Add("demo-proj-studio", "Chase Ashby and Cole for INV-0409", 0, Studio, TaskPriority.High);
+        Add("demo-proj-studio", "Send receipts to Hannah", 3, Studio);
+        Add("demo-proj-studio", "Friday reconcile", (5 - (int)today.DayOfWeek + 7) % 7, Studio);
+        Add("demo-proj-homes", "Get Alex's decision on the kitchen supplier", 3, Homes, TaskPriority.High);
+        Add("demo-proj-homes", "Answer Greenway's query on NH-1090", 1, Homes);
+        Add("demo-proj-homes", "Add a Zoom link to the planning officer call", 0, Homes);
+        Add("demo-proj-homes", "Hotel and drive home for Alex's London trip", 4, Homes);
+        Add("demo-proj-homes", "Move the Leeds-Harrogate meetings so there's time to travel", 1, Homes);
+        Add("demo-proj-family", "Childcare for Jamie on inset day", 3, Family, TaskPriority.High);
+        Add("demo-proj-family", "Confirm Ruby's swimming place", 7, Family);
+        Add("demo-proj-family", "Choose and order Grandma Jean's present", 6, Family);
+        Add("demo-proj-harbour", "Set up a call about the lighting plan", 2, Studio);
+        Add("demo-proj-harbour", "Order fabric samples", null, Studio, done: true);
+        return list;
+    }
+
+    private static List<TaskItem> Todos(DateOnly today, DateTimeOffset now) =>
+    [
+        new() { Id = "demo-todo-1", Title = "Morning sweep: mail, diary, card spends", Due = today, Created = now },
+        new() { Id = "demo-todo-2", Title = "Weekly agenda for Monday's Zoom", Due = today.AddDays(2), Created = now },
+    ];
+
+    private static List<Renewal> Renewals(DateOnly today) =>
+    [
+        new() { Id = "demo-r-1", Name = "Office insurance, Mercer Studio", Kind = RenewalKind.Other, Provider = "Hiscox", RenewsOn = today.AddDays(21), Cost = 640m },
+        new() { Id = "demo-r-2", Name = "mercerstudio.example", Kind = RenewalKind.Domain, Provider = "Domain registrar", RenewsOn = today.AddDays(48), Cost = 14m },
+        new() { Id = "demo-r-3", Name = "Site insurance, Northfield Homes", Kind = RenewalKind.Other, Provider = "Aviva", RenewsOn = today.AddDays(12), Cost = 2150m },
+    ];
+}

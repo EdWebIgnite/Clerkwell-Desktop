@@ -26,7 +26,7 @@ public static class Summaries
             Clients = services.Clients.List(),
             OwnAddresses = accounts.Select(a => a.Address).ToList(),
             StatementsSent = services.Settings.StatementsSent,
-            BackupsOn = hasPassword,
+            BackupsOn = hasPassword || services.IsDemo, // demo data is never backed up, on purpose
             BackupOverdue = BackupRules.Overdue(services.Settings.Backups, hasPassword, DateTimeOffset.Now),
             SyncStopped = services.SyncTroubleLine,
             NoReplyNeeded = services.Settings.NoReplyNeeded,
