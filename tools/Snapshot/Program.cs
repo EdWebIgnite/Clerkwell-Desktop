@@ -6067,6 +6067,77 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     services.Settings.Documents = services.Settings.Documents with { MakeInClerkwell = false };
 }
 
+// The Planner as a new person sees it: every Planner page from an empty start, then from the demo, for
+// docs/planner-review.md. Saved under review/ in the output folder.
+{
+    var reviewOut = Path.Combine(output, "review");
+    Directory.CreateDirectory(reviewOut);
+    var wasDir = Environment.GetEnvironmentVariable(Clerkwell.Data.DataPaths.EnvironmentVariable);
+    foreach (var (prefix, withDemo) in new[] { ("empty", false), ("demo", true) })
+    {
+        var folder = Directory.CreateTempSubdirectory("clerkwell-snapshot-review-").FullName;
+        Environment.SetEnvironmentVariable(Clerkwell.Data.DataPaths.EnvironmentVariable, folder);
+        var reviewStore = new LocalStore(Path.Combine(folder, "review.db"), new Vault(RandomNumberGenerator.GetBytes(32)));
+        var reviewServices = AppServices.ForDemo(reviewStore);
+        reviewServices.Settings.Appearance = new AppearanceSettings { Motion = Motion.Off, Menu = Clerkwell.Core.Layout.MenuKind.Sidebar };
+        if (withDemo)
+            DemoLoader.LoadIfEmpty(reviewServices, DateOnly.FromDateTime(DateTime.Today));
+        var reviewVm = new MainViewModel(reviewServices);
+        var reviewWindow = new MainWindow { DataContext = reviewVm, Width = 1280, Height = 860 };
+        reviewWindow.Show();
+        void Shot(string name)
+        {
+            for (var i = 0; i < 4; i++)
+                Dispatcher.UIThread.RunJobs();
+            using var frame = reviewWindow.CaptureRenderedFrame();
+            using var file = File.Create(Path.Combine(reviewOut, $"{prefix}-{name}.png"));
+            frame?.Save(file, new PngBitmapEncoderOptions());
+            Console.WriteLine($"Saved review/{prefix}-{name}");
+        }
+        void At(Page page, string name)
+        {
+            reviewVm.GoTo(page);
+            Shot(name);
+        }
+        At(Page.Home, "home");
+        At(Page.Inbox, "inbox");
+        reviewVm.GoTo(Page.Projects);
+        var plannerProjects = (ProjectsViewModel)reviewVm[Page.Projects].Main.Page;
+        plannerProjects.ShowAll();
+        Shot("projects");
+        plannerProjects.ShowMine();
+        Shot("my-tasks");
+        plannerProjects.ShowTemplates();
+        Shot("templates");
+        if (reviewServices.Store.ListProjects().FirstOrDefault() is { } first)
+        {
+            plannerProjects.OpenProject(first.Id);
+            foreach (var (command, name) in new[]
+                     {
+                         (plannerProjects.ListViewCommand, "project-list"), (plannerProjects.BoardViewCommand, "project-board"),
+                         (plannerProjects.OverviewViewCommand, "project-overview"), (plannerProjects.TimelineViewCommand, "project-timeline"),
+                         (plannerProjects.CalendarViewCommand, "project-calendar"),
+                     })
+            {
+                command.Execute(null);
+                Shot(name);
+            }
+            plannerProjects.ListViewCommand.Execute(null);
+        }
+        reviewVm.GoTo(Page.Calendar);
+        var reviewCalendar = (CalendarViewModel)reviewVm[Page.Calendar].Main.Page;
+        reviewCalendar.IsWeek = false;
+        Shot("calendar-month");
+        reviewCalendar.IsWeek = true;
+        Shot("calendar-week");
+        reviewCalendar.IsWeek = false;
+        At(Page.Diary, "diary");
+        At(Page.Time, "time");
+        reviewWindow.Close();
+    }
+    Environment.SetEnvironmentVariable(Clerkwell.Data.DataPaths.EnvironmentVariable, wasDir);
+}
+
 // Demo data: a store of its own, loaded with the invented companies, and the app opened on it with the banner.
 {
     var demoFolder = Directory.CreateTempSubdirectory("clerkwell-snapshot-demo-").FullName;
