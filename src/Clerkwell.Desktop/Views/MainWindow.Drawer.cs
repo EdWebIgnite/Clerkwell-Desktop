@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Clerkwell.Desktop.ViewModels;
 
 namespace Clerkwell.Desktop.Views;
@@ -41,8 +42,22 @@ public partial class MainWindow
                 CloseSoon(main);
             }
         };
-        // A click on the tab itself opens the whole area, and the drawer goes.
-        Areas.AddHandler(PointerPressedEvent, (_, _) => CloseDrawer(main), Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        // A click anywhere but in the drawer closes it (on the tab itself, the whole area opens as well), as do Esc
+        // and the window going to the back.
+        AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            if (Drawer.IsOpen && !(Drawer.Child is Visual card && e.Source is Visual hit && (hit == card || card.IsVisualAncestorOf(hit))))
+                CloseDrawer(main);
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (Drawer.IsOpen && e.Key == Key.Escape)
+            {
+                CloseDrawer(main);
+                e.Handled = true;
+            }
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        Deactivated += (_, _) => CloseDrawer(main);
         Drawer.Closed += (_, _) => main.DrawerPart.Close();
         main.DrawerPart.PropertyChanged += (_, e) =>
         {
