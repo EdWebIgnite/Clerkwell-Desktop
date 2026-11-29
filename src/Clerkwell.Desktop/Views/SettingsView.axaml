@@ -128,7 +128,7 @@
       <StackPanel Spacing="12">
         <TextBlock Classes="h2" Text="Menu" />
         <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap"
-                   Text="The tabs across the top are the way round: rest the pointer on one to see its pages, or click it for the whole area. The middle mouse button opens a page in a window of its own. More (or Ctrl+M) opens every page, tool and project over the page." />
+                   Text="The tabs across the top are the way round, as in Word: under them the ribbon shows the pages and tools of the tab you're on (Ctrl+F1 folds it away). The middle mouse button opens a page in a window of its own. More (or Ctrl+M) opens every page, tool and project over the page." />
         <TextBlock Classes="label" Text="Show" />
         <Border Classes="segments" HorizontalAlignment="Left">
           <StackPanel Orientation="Horizontal">

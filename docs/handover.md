@@ -53,5 +53,6 @@ dotnet run --project tools/Measure --no-build
 - Mark-up: no gap above the picture; any pen colour from a wheel, with recent colours, hex and pastels.
 - Undo after every change: a note and Ctrl+Z for task changes, appointments and every delete (`UndoJournal`, `TaskUndo`).
 - Step 4 still to do: one add box that reads "Call the school Friday @Sam #Family", Week from today with hours, drag between days, empty pages, plain words, first run, speed.
+- The menu is a ribbon as in Word: tabs Mail, Planner, Accounts (was Business), Computer, Tools, with the top bar's buttons on the same row and the tab's pages beneath; the hover drawers are gone.
 - Next from Eddie's list: assistant actions to confirm or decline in the app with Undo (step 17).
 - The side tray's own UI is still in `MainWindow.axaml` and its code-behind (the `Nav` and `PlannerNav` lists, Ctrl+B folding it, the pane chips), never shown now. Take it out in a cleanup PR.

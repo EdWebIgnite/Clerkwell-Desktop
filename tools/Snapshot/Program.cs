@@ -245,25 +245,25 @@ Save("overview-start");
         && vm.Sidebar.OnMenus().OfType<Module>().Where(m => !m.InPlanner).Select(m => m.Key).Order().SequenceEqual(
             new[] { Page.Overview, Page.Mail, Page.Billing, Page.Files, Page.Notes, Page.Settings }.Order()));
     Check("Five tabs across the top, the one for the page on screen lit",
-        vm.AreaTabs.Select(t => t.Title).SequenceEqual(["Mail", "Business", "Planner", "Computer", "Tools"]) && vm.AreaTabs.Single(t => t.IsOn).Area == AppArea.Business);
+        vm.AreaTabs.Select(t => t.Title).SequenceEqual(["Mail", "Planner", "Accounts", "Computer", "Tools"]) && vm.AreaTabs.Single(t => t.IsOn).Area == AppArea.Planner);
     Check("The areas' own pages are opened by the tabs only: never on the menus, nor among what can be put there",
         !vm.Sidebar.OnMenus().OfType<Module>().Any(m => m.IsArea) && !vm.Sidebar.CanTakeOff(vm[Page.Business]) && !vm.Sidebar.IsOnMenus("Tools"));
     Save("areas-start");
-    vm.AreaTabs[1].PickCommand.Execute(null);
+    vm.AreaTabs[2].PickCommand.Execute(null);
     var business = (AreaViewModel)vm[Page.Business].Main.Page;
     Dispatcher.UIThread.RunJobs();
-    Check("Business lists its pages under Day to day and Clients, the ones on the menu shown as pinned",
-        business.Groups.Select(g => g.Heading).SequenceEqual(["Day to day", "Clients"])
-        && business.Groups[1].Tiles.Single(t => t.Title == "Clients and billing").IsPinned && !business.Groups[1].Tiles.Single(t => t.Title == "Studio").IsPinned);
+    Check("Accounts lists its pages under Clients, the ones on the menu shown as pinned",
+        business.Groups.Select(g => g.Heading).SequenceEqual(["Clients"])
+        && business.Groups[0].Tiles.Single(t => t.Title == "Clients and billing").IsPinned && !business.Groups[0].Tiles.Single(t => t.Title == "Studio").IsPinned);
     Save("area-business");
     // Clients and billing is one entry: clients, quotes, invoices, money and what recurs are tabs across the top of it.
     {
         var billing = vm.Modules.Single(m => m.Key == Page.Billing);
-        business.Groups[1].Tiles.Single(t => t.Title == "Clients and billing").OpenCommand.Execute(null);
+        business.Groups[0].Tiles.Single(t => t.Title == "Clients and billing").OpenCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         Check("Clients and billing opens on Clients, with Clients, Quotes, Invoices, Money and Recurring as tabs above it and its menu entry lit",
             vm.Selected.Key == Page.Clients && vm.ShowBillingTabs && vm.BillingTabs.Select(t => t.Module.Title).SequenceEqual(["Clients", "Quotes", "Invoices", "Money", "Recurring"])
-            && vm.BillingTabs.Single(t => t.IsOn).Module.Key == Page.Clients && ReferenceEquals(vm.SelectedNav, billing) && vm.AreaTabs[1].IsOn);
+            && vm.BillingTabs.Single(t => t.IsOn).Module.Key == Page.Clients && ReferenceEquals(vm.SelectedNav, billing) && vm.AreaTabs[2].IsOn);
         Check("The five pages aren't on the menus themselves, and the entry has no page of its own",
             !vm.Sidebar.OnMenus().OfType<Module>().Any(m => m.Under is not null) && !billing.Main.IsBuilt);
         Save("billing-clients");
@@ -288,10 +288,10 @@ Save("overview-start");
         vm.BillingTabs[2].PickCommand.Execute(null);
         Open(Page.Overview);
     }
-    vm.AreaTabs[2].PickCommand.Execute(null);
+    vm.AreaTabs[1].PickCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
     Check("The Planner tab opens Planner's Home with Planner's own menu, and stays lit on its pages",
-        vm.Selected.Key == Page.Home && vm.AreaTabs[2].IsOn && vm.AreaTabs.Count(t => t.IsOn) == 1);
+        vm.Selected.Key == Page.Home && vm.AreaTabs[1].IsOn && vm.AreaTabs.Count(t => t.IsOn) == 1);
     Save("area-planner");
     vm.AreaTabs[3].PickCommand.Execute(null);
     var computer = (AreaViewModel)vm[Page.Computer].Main.Page;
@@ -6087,27 +6087,24 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         Check("Picking an appointment opens it to change", demoOverview.DiaryPart.Editor is { IsNew: false });
         demoOverview.DiaryPart.Editor!.CancelCommand.Execute(null);
     }
-    // The drawers under the tabs across the top, in place of a side tray: each tab's pages as icons over short names.
-    foreach (var (area, name) in new[] { (AppArea.Business, "drawer-business"), (AppArea.Planner, "drawer-planner"), (AppArea.Computer, "drawer-computer") })
-    {
-        demoVm.DrawerPart.Show(area);
-        var pop = new Avalonia.Controls.Window
-        {
-            Width = 620, SizeToContent = Avalonia.Controls.SizeToContent.Height, Padding = new Avalonia.Thickness(16),
-            Content = demoWindow.DrawerCard(demoVm.DrawerPart.Items),
-        };
-        pop.Show();
-        SaveWindow(pop, name);
-        pop.Close();
-    }
-    Check("Business's drawer has Overview, then the five billing pages, then the rest",
-        demoVm.DrawerPart.For(AppArea.Business).Select(i => i.Title).Take(6).SequenceEqual(["Overview", "Clients", "Quotes", "Invoices", "Money", "Recurring"]));
-    demoWindow.ShowDrawer(demoVm, demoVm.AreaTabs[1]);
+    // The ribbon under the tabs, as Word has one: the pages and tools of the tab whose page is on screen.
+    Check("Accounts's ribbon has the five billing pages first, then the rest",
+        demoVm.DrawerPart.For(AppArea.Business).Select(i => i.Title).Take(5).SequenceEqual(["Clients", "Quotes", "Invoices", "Money", "Recurring"]));
+    demoVm.GoTo(Page.Overview);
     Dispatcher.UIThread.RunJobs();
-    Check("Resting on a tab opens its drawer under it", demoVm.DrawerPart.IsOpen && demoVm.DrawerPart.Area == AppArea.Business);
-    demoVm.DrawerPart.Items.First(i => i.Title == "Quotes").OpenCommand.Execute(null);
+    Check("On Overview the ribbon shows the Planner's pages, Overview marked",
+        demoVm.DrawerPart.RibbonArea == AppArea.Planner && demoVm.DrawerPart.RibbonItems.Single(i => i.IsCurrent).Title == "Overview" && demoVm.DrawerPart.ShowsRibbon);
+    demoVm.DrawerPart.RibbonItems.First(i => i.Title == "Calendar").OpenCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
-    Check("Picking a page in the drawer opens it and closes the drawer", demoVm.Selected.Key == Page.Quotes && !demoVm.DrawerPart.IsOpen);
+    Check("Picking a page in the ribbon opens it and marks it", demoVm.Selected.Key == Page.Calendar && demoVm.DrawerPart.RibbonItems.Single(i => i.IsCurrent).Title == "Calendar");
+    demoVm.GoTo(Page.Quotes);
+    Dispatcher.UIThread.RunJobs();
+    Check("On Quotes the ribbon shows Accounts, Quotes marked", demoVm.DrawerPart.RibbonArea == AppArea.Business && demoVm.DrawerPart.RibbonItems.Single(i => i.IsCurrent).Title == "Quotes");
+    SaveDemo(Page.Quotes, "ribbon-accounts");
+    demoVm.DrawerPart.ToggleRibbonCommand.Execute(null);
+    Dispatcher.UIThread.RunJobs();
+    Check("Ctrl+F1 folds the ribbon away", !demoVm.DrawerPart.ShowsRibbon && demoServices.Settings.Appearance.RibbonFolded);
+    demoVm.DrawerPart.ToggleRibbonCommand.Execute(null);
     SaveDemo(Page.Mail, "demo-mail");
     SaveDemo(Page.Invoices, "demo-invoices");
     SaveDemo(Page.Quotes, "demo-quotes");

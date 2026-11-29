@@ -44,7 +44,6 @@ public partial class MainWindow : Window
             return;
         wired = main;
         WirePopOuts(main);
-        WireDrawer(main);
         WireSplit(main);
         main.WindowIsActive = () => IsActive && WindowState != WindowState.Minimized;
         main.FlashTaskbar = Flash;
