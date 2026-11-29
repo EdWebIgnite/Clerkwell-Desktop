@@ -33,6 +33,9 @@ public sealed partial class ProjectMyTodosPart(AppServices services, ProjectsVie
         page.ShowMyTasks();
     }
 
+    private static string Added(string title, DateOnly? due, DateOnly today, string? project) =>
+        $"Added {title}" + (due is { } d ? $", due {Wording.Day(d, today)}" : "") + (project is null ? "" : $", in {project}");
+
     internal IReadOnlyList<TaskItem> MyTodos()
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
