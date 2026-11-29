@@ -50,6 +50,16 @@
             <TextBlock Text="{Binding Timer.Clock}" FontFeatures="+tnum" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
+        <!-- What the sidebar held besides its pages: My pages, notifications, Settings, and More with every page. -->
+        <Button Classes="barbutton" ToolTip.Tip="Your own pages">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight" Opened="MyPagesOpened" />
+          </Button.Flyout>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:Icon Data="{StaticResource Icon.Tiles}" Size="15" VerticalAlignment="Center" />
+            <TextBlock Text="My pages" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
         <Button Classes="barbutton" Command="{Binding Search.ShowCommand}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <c:Icon Data="{StaticResource Icon.Search}" Size="15" VerticalAlignment="Center" />
@@ -66,6 +76,44 @@
               <TextBlock Text="{Binding ChatUnread}" FontSize="{DynamicResource Text10}" FontWeight="SemiBold" />
             </Border>
           </StackPanel>
+        </Button>
+        <Button Classes="barbutton" ToolTip.Tip="{Binding NotificationsTip}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight" Opened="NotificationsOpened" />
+          </Button.Flyout>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Data="{StaticResource Icon.Bell}" Size="15" VerticalAlignment="Center" />
+            <Border Classes="count" IsVisible="{Binding HasUnseenNotifications}" VerticalAlignment="Center">
+              <TextBlock Text="{Binding UnseenNotifications}" FontSize="{DynamicResource Text10}" FontWeight="SemiBold" />
+            </Border>
+          </StackPanel>
+        </Button>
+        <Button Classes="barbutton" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="Settings">
+          <c:Icon Data="{StaticResource Icon.Settings}" Size="15" VerticalAlignment="Center" />
+        </Button>
+        <Button Classes="barbutton" ToolTip.Tip="Every page and tool, and the version">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <StackPanel Spacing="8" Width="240">
+                <Button Classes="quiet" HorizontalAlignment="Stretch" Command="{Binding MenuPart.ToggleMenuCommand}" Content="Every page, tool and project (Ctrl+M)" />
+                <Button Classes="quiet" HorizontalAlignment="Stretch" Command="{Binding OpenSettingsCommand}" Content="Settings" />
+                <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" TextWrapping="Wrap"
+                           Text="{Binding Updates.VersionText, StringFormat='{}{0} · Data stays on this PC'}" />
+                <Button Classes="link" FontSize="{DynamicResource Text11}" Padding="0" HorizontalAlignment="Left"
+                        Content="Check for updates" Command="{Binding Updates.CheckNowCommand}">
+                  <Button.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                      <Binding Path="Updates.CanUpdate" />
+                      <Binding Path="!Updates.IsReady" />
+                    </MultiBinding>
+                  </Button.IsVisible>
+                </Button>
+                <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" TextWrapping="Wrap" Text="{Binding Updates.CheckNote}"
+                           IsVisible="{Binding Updates.CheckNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+          <c:Icon Data="{StaticResource Icon.More}" Size="15" VerticalAlignment="Center" />
         </Button>
       </StackPanel>
       <TextBlock Classes="muted" Text="{Binding Current.Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />

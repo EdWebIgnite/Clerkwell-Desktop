@@ -36,7 +36,9 @@ dotnet run --project tools/Measure --no-build
 
 - Step 3 (Planner review): [planner-review.md](planner-review.md). The screenshot tool draws every Planner page empty and with the demo under `review/`. Main finding: tasks nobody is given stay inside their project, so My tasks, Home and the Calendar miss them.
 
-- Menu: no side tray. Only the dock is offered; the tabs across the top open a drawer of their pages on hover. Eddie wants to change the dock later, so it stays as it is for now.
+- Menu: no side tray. The tabs across the top open a drawer of their pages on hover. Eddie wants to change the dock later, so it stays as it is for now.
+- Overview for an assistant (PR 18): Diary problems, Receipts to get in and Needs a decision in place of the money cards, and a Diaries card to add and change appointments in every diary.
+- Menu fixes: the drawer no longer flickers (drawn in the overlay layer); the middle button opens a page in a window of its own; the dock is off by default, with Settings, Menu offering the tabs, the dock or both; the top bar has My pages, the bell, Settings and More (version, Check for updates).
 
 ## Still open
 
@@ -44,4 +46,5 @@ dotnet run --project tools/Measure --no-build
 - The first release on the Clerkwell repo (0.2.1) was built from Webignite's code before the rename, so it is named Webignite. Clerkwell's updater ignores it; Eddie can delete it under Releases.
 - Dependabot came across with the copy and opened package PRs on Clerkwell. Leave them until step 1 is merged, then let them rebase.
 - Clerkwell needs its own Xero app (Client ID typed in Settings, never in the repo).
+- Next from Eddie's list: sizing on big screens (the add-task box stretches the full width), a darkish muted pastel colour set, Files with tabs like File Explorer, and assistant actions to confirm or decline in the app with Undo (step 17).
 - The side tray's own UI is still in `MainWindow.axaml` and its code-behind (the `Nav` and `PlannerNav` lists, Ctrl+B folding it, the pane chips), never shown now. Take it out in a cleanup PR.

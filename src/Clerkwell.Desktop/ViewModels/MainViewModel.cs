@@ -340,8 +340,8 @@ public partial class MainViewModel : ViewModelBase
         Sidebar = new SidebarViewModel(services.Settings, [.. nav.Where(item => item is not Module { IsArea: true } and not Module { Under: not null })], ToolCatalogue.OffToStart, Keep) { EditAsked = () => MenuPart.EditMenuCommand.Execute(null) };
         services.Go.IsOnMenusAsked = Sidebar.IsOnMenus;
         services.Go.ShowOnMenusAction = Sidebar.ShowOnMenus;
-        AreaTabs = [.. Enum.GetValues<AppArea>().Select(area => new AreaTab(area, a => GoTo(ToolCatalogue.AreaPage(a))))];
-        BillingTabs = [.. BillingTabPages.Select(page => new PageTab(this[page], module => Selected = module))];
+        AreaTabs = [.. Enum.GetValues<AppArea>().Select(area => new AreaTab(area, a => GoTo(ToolCatalogue.AreaPage(a)), a => OpenInWindow(this[ToolCatalogue.AreaPage(a)])))];
+        BillingTabs = [.. BillingTabPages.Select(page => new PageTab(this[page], module => Selected = module, OpenInWindow))];
         Sidebar.LayoutChanged += MenuPart.MenusChanged;
         services.Go.EditMenuAction = () => MenuPart.EditMenuCommand.Execute(null);
         Open = [.. Modules.Select(m => m.Main)];

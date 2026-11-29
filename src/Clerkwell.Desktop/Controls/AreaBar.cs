@@ -240,7 +240,16 @@ public sealed class AreaBar : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && TabAt(e.GetPosition(this)) is { } tab)
+        var point = e.GetCurrentPoint(this).Properties;
+        if (TabAt(e.GetPosition(this)) is not { } tab)
+            return;
+        // The middle button opens what the tab leads to in a window of its own, leaving this one as it is.
+        if (point.IsMiddleButtonPressed)
+        {
+            tab.PopOut();
+            e.Handled = true;
+        }
+        else if (point.IsLeftButtonPressed)
         {
             tab.PickCommand.Execute(null);
             e.Handled = true;

@@ -52,6 +52,9 @@ public sealed record AppearanceSettings
     /// <summary>How pages are reached: the sidebar, or a dock along the bottom.</summary>
     public Clerkwell.Core.Layout.MenuKind Menu { get; init; } = Clerkwell.Core.Layout.MenuKind.Dock;
 
+    /// <summary>Where the way round sits: the tabs across the top (the start), the dock, or both.</summary>
+    public Clerkwell.Core.Layout.MenuPlaces Places { get; init; } = Clerkwell.Core.Layout.MenuPlaces.Top;
+
     /// <summary>The pages on the dock, by name, in order; null until the person changes them (<see cref="Clerkwell.Core.Layout.DockPages"/>).</summary>
     public IReadOnlyList<string>? Dock { get; init; }
 

@@ -4,8 +4,15 @@ using CommunityToolkit.Mvvm.Input;
 namespace Clerkwell.Desktop.ViewModels;
 
 /// <summary>A page or tool in a tab's drawer: an icon over a short name.</summary>
-public sealed partial class DrawerItem(string title, string icon, Action open, Action close)
+public sealed partial class DrawerItem(string title, string icon, Action open, Action close, Action? popOut = null)
 {
+    /// <summary>The middle button: the page in a window of its own. A tool has a window of its own already.</summary>
+    public void PopOut()
+    {
+        close();
+        (popOut ?? open)();
+    }
+
     public string Title { get; } = title;
     public string Icon { get; } = icon;
 
@@ -57,7 +64,7 @@ public sealed partial class MainDrawerPart(MainViewModel main, AppServices servi
     public IReadOnlyList<DrawerItem> For(AppArea area)
     {
         var items = new List<DrawerItem>();
-        void Page(string title, string icon, Desktop.Page page) => items.Add(new DrawerItem(title, icon, () => services.Go.To(page), Close));
+        void Page(string title, string icon, Desktop.Page page) => items.Add(new DrawerItem(title, icon, () => services.Go.To(page), Close, () => main.OpenInWindow(main[page])));
         void Tool(string title, string icon, ToolKind kind) => items.Add(new DrawerItem(title, icon, () => services.Go.Tool(kind), Close));
 
         switch (area)

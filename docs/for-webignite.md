@@ -12,3 +12,4 @@ Things done in Clerkwell that may be worth carrying back to Webignite. Each line
 | Diary as a third view of the Calendar | `CalendarViewModel.IsDiary`, step 4c/4d PR | Same as Week was folded in; `NowIn` sends the old Diary page to the Calendar. |
 | My tasks groups show their first eight with Show more | `ProjectsViewModel.GroupFirst`, `MyMoreRow` | Webignite's My tasks draws every row too; worth it with a long list. |
 | Drawers under the top tabs, in place of a side tray | `MainWindow.Drawer.cs`, `MainDrawerPart`, `AreaBar.Hovered` | Eddie wanted the app not to look like every other one with a side tray. |
+| Middle button opens a page in a window of its own, and the dock as a choice (top tabs, dock or both) | `BarTab.PopOut`, `DrawerItem.PopOut`, `MenuPlaces`, `MenuBarView` | In Webignite the middle button on the dock opens a new tab; a window of its own may suit there too. |

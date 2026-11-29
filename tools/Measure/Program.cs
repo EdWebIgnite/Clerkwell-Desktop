@@ -56,10 +56,10 @@ Line("Managed memory after start", Mb(startBytes), $"{limits.StartManagedMegabyt
 Check($"Start-up took {startMs} ms (limit {limits.StartMilliseconds} ms)", startMs <= limits.StartMilliseconds);
 Check($"Memory after start is {Mb(startBytes)} (limit {limits.StartManagedMegabytes} MB)", startBytes <= limits.StartManagedMegabytes * 1024L * 1024);
 Check("Only Overview is built at start", vm.Open.Where(h => h.IsBuilt).Select(h => h.Key).SequenceEqual([Page.Overview]));
-// A new install has the dock as its menu, so this is the app as most people start it. Starting with the dock once
-// crashed, as the dock was filled before a page was picked; this would have caught it.
-Check("The app starts with the dock, holding the usual pages with Overview lit",
-    vm.MenuPart.IsDockMenu && vm.MenuPart.Dock.Count == Clerkwell.Core.Layout.DockPages.Usual.Count && vm.MenuPart.Dock.Single(e => e.IsCurrent).PageKey == "Overview");
+// A new install has the tabs across the top and no dock, so this is the app as most people start it. The tabs are
+// showing, and the dock is not made at all until someone turns it on in Settings.
+Check("The app starts with the tabs across the top and no dock",
+    vm.MenuPart.HasTopTabs && !vm.MenuPart.IsDockMenu && vm.MenuPart.Dock.Count == 0);
 
 // Every page in turn: open it, draw it, leave it, let it go, and check it is really gone. The first round also
 // pays one-off costs (screens compiled, styles and fonts read); a second round shows whether anything is left

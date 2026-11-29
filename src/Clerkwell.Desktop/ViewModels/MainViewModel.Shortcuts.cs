@@ -42,7 +42,7 @@ public partial class MainViewModel
         new("Ctrl+W", "Close this tab (in a popped-out window: close the window)", ShortcutList.Tabs),
         new("Ctrl+Tab", "Next tab (with Shift, the one before)", ShortcutList.Tabs),
         new("Ctrl+click", "In the sidebar: open the page in a new tab (or click with the middle button)", ShortcutList.Tabs),
-        new("Middle click", "On a tab: close it", ShortcutList.Tabs),
+        new("Middle click", "On an open tab: close it. On a tab across the top, a drawer entry or the dock: open it in a window of its own", ShortcutList.Tabs),
         new("Down, Up", "Move between rows", ShortcutList.Lists),
         new("Enter", "Open the row", ShortcutList.Lists),
         new("Esc", "Close the open client, quote or invoice", ShortcutList.Lists),

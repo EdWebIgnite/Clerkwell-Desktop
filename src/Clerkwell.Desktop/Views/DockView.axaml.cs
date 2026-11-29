@@ -192,8 +192,15 @@ public partial class DockView : UserControl
     private void NewTabPressed(object? sender, PointerPressedEventArgs e)
     {
         var point = e.GetCurrentPoint(this).Properties;
-        if ((e.Source as StyledElement)?.DataContext is MenuEntry { Item: Module page } && Main is { } main
-            && (point.IsMiddleButtonPressed || (point.IsLeftButtonPressed && e.KeyModifiers.HasFlag(KeyModifiers.Control))))
+        if ((e.Source as StyledElement)?.DataContext is not MenuEntry { Item: Module page } || Main is not { } main)
+            return;
+        // The middle button opens the page in a window of its own; Ctrl and a click, in a new tab.
+        if (point.IsMiddleButtonPressed)
+        {
+            main.OpenInWindow(page);
+            e.Handled = true;
+        }
+        else if (point.IsLeftButtonPressed && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
             main.OpenInNewTab(page);
             e.Handled = true;

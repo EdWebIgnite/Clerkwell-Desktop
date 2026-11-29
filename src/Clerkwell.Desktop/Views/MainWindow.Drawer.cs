@@ -29,9 +29,17 @@ public partial class MainWindow
             drawerTab = tab as AreaTab;
             drawerFrom = at;
             if (drawerTab is not null)
-                After(DrawerOpensAfter, () => OpenDrawer(main));
-            else if (!overDrawer)
-                After(DrawerClosesAfter, () => CloseDrawer(main));
+            {
+                // Already open on this tab: leave it be, so moving about on the tab doesn't open it again.
+                if (Drawer.IsOpen && main.DrawerPart.Area == drawerTab.Area)
+                    drawerTimer?.Stop();
+                else
+                    After(DrawerOpensAfter, () => OpenDrawer(main));
+            }
+            else
+            {
+                CloseSoon(main);
+            }
         };
         // A click on the tab itself opens the whole area, and the drawer goes.
         Areas.AddHandler(PointerPressedEvent, (_, _) => CloseDrawer(main), Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -42,6 +50,13 @@ public partial class MainWindow
                 Drawer.IsOpen = false;
         };
     }
+
+    /// <summary>Closes the drawer in a moment, unless the pointer is back on the tabs or in the drawer by then.</summary>
+    private void CloseSoon(MainViewModel main) => After(DrawerClosesAfter, () =>
+    {
+        if (!overDrawer && !Areas.IsPointerOver && Drawer.Child?.IsPointerOver != true)
+            CloseDrawer(main);
+    });
 
     private void After(TimeSpan wait, Action then)
     {
@@ -88,7 +103,7 @@ public partial class MainWindow
         Drawer.Child = null;
     }
 
-    public Border DrawerCard(IReadOnlyList<DrawerItem> items)
+    public Border DrawerCard(IReadOnlyList<DrawerItem> items, bool hover = true)
     {
         var row = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = 92 * 6 };
         foreach (var item in items)
@@ -98,15 +113,27 @@ public partial class MainWindow
                 Classes = { "grouptile" },
                 Child = new Controls.Icon { Data = this.FindResource("Icon." + item.Icon) as Geometry, Size = 16, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
             };
-            row.Children.Add(new Button
+            var entry = new Button
             {
                 Classes = { "drawerentry" },
                 Command = item.OpenCommand,
                 Content = new StackPanel { Children = { tile, new TextBlock { Classes = { "drawername" }, Text = item.Title } } },
-            });
+            };
+            // The middle button opens the page in a window of its own instead.
+            entry.AddHandler(PointerPressedEvent, (_, e) =>
+            {
+                if (e.GetCurrentPoint(entry).Properties.IsMiddleButtonPressed)
+                {
+                    item.PopOut();
+                    e.Handled = true;
+                }
+            }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+            row.Children.Add(entry);
         }
         var card = new Border { Classes = { "dockpopcard" }, Child = row, Margin = new Thickness(0, 6, 0, 0) };
         Looks.PopUps(card);
+        if (!hover)
+            return card;
         card.PointerEntered += (_, _) =>
         {
             overDrawer = true;
@@ -116,7 +143,7 @@ public partial class MainWindow
         {
             overDrawer = false;
             if (DataContext is MainViewModel main)
-                After(DrawerClosesAfter, () => { if (!overDrawer && drawerTab is null) CloseDrawer(main); });
+                CloseSoon(main);
         };
         return card;
     }

@@ -34,6 +34,26 @@ public static class MenuKinds
     public static MenuKind Offered(MenuKind saved) => MenuKind.Dock;
 }
 
+/// <summary>Where the way round the app sits: the tabs across the top, the dock along the bottom, or both.</summary>
+public enum MenuPlaces
+{
+    /// <summary>The tabs across the top only, with their drawers; the dock is off. The start for everyone.</summary>
+    Top,
+
+    /// <summary>The dock along the bottom only; the tabs across the top are hidden.</summary>
+    Dock,
+
+    /// <summary>The tabs across the top and the dock along the bottom.</summary>
+    Both,
+}
+
+public static class MenuPlacesRules
+{
+    public static bool ShowsTabs(MenuPlaces places) => places != MenuPlaces.Dock;
+
+    public static bool ShowsDock(MenuPlaces places) => places != MenuPlaces.Top;
+}
+
 /// <summary>The few words beside a page in the menu saying how things stand there, and whether something is late.</summary>
 public sealed record MenuFigure(string Text, bool Late = false);
 
