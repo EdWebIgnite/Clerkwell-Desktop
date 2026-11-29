@@ -220,10 +220,10 @@ public sealed class MenuRulesTests
     }
 
     [Theory]
-    [InlineData(MenuKind.Sidebar, MenuKind.Sidebar)]
+    [InlineData(MenuKind.Sidebar, MenuKind.Dock)]
     [InlineData(MenuKind.Dock, MenuKind.Dock)]
     [InlineData(MenuKind.Button, MenuKind.Dock)]
-    public void The_menu_button_is_no_longer_offered_and_a_PC_that_saved_it_gets_the_dock(MenuKind saved, MenuKind shown) =>
+    public void Only_the_dock_is_offered_and_a_PC_that_saved_the_sidebar_or_button_gets_it(MenuKind saved, MenuKind shown) =>
         Assert.Equal(shown, MenuKinds.Offered(saved));
 
     [Fact]

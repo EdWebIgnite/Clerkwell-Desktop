@@ -9,7 +9,10 @@ namespace Clerkwell.Core.Layout;
 /// <summary>How the app's pages are reached: the sidebar, or a dock along the bottom.</summary>
 public enum MenuKind
 {
-    /// <summary>The list down the left, as the app has always had.</summary>
+    /// <summary>
+    /// The list down the left. No longer offered: Clerkwell has no side tray, so the tabs across the top (with their
+    /// drawers) and the dock are the way round. A PC that saved it still reads its settings and gets the dock.
+    /// </summary>
     Sidebar,
 
     /// <summary>
@@ -25,10 +28,10 @@ public enum MenuKind
 public static class MenuKinds
 {
     /// <summary>
-    /// The menu to show for what was saved: the sidebar or the dock. The Menu button is gone, and the dock is the
-    /// nearest to it: the page keeps the whole width and More opens the same menu the button did.
+    /// The menu to show for what was saved: always the dock. The Menu button and the sidebar are gone; the dock
+    /// keeps the page the whole width, and More opens every page, as the button did.
     /// </summary>
-    public static MenuKind Offered(MenuKind saved) => saved == MenuKind.Button ? MenuKind.Dock : saved;
+    public static MenuKind Offered(MenuKind saved) => MenuKind.Dock;
 }
 
 /// <summary>The few words beside a page in the menu saying how things stand there, and whether something is late.</summary>

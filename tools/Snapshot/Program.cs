@@ -302,9 +302,9 @@ Save("overview-start");
     var calculatorTile = computer.Groups[1].Tiles.First(t => t.Title == "Calculator");
     calculatorTile.PinCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
-    Check("A pinned tool shows in the sidebar, and the page says how many are pinned",
+    Check("A pinned tool is on the menu, and the page says how many are pinned",
         calculatorTile.IsPinned && vm.Sidebar.OnMenus().OfType<ToolLink>().Single().Kind == ToolKind.Calculator
-        && computer.Summary == "3 of these are pinned to the sidebar.");
+        && computer.Summary == "3 of these are pinned to the menu.");
     Save("area-computer");
     vm.AreaTabs[4].PickCommand.Execute(null);
     var toolsArea = (AreaViewModel)vm[Page.Tools].Main.Page;
@@ -563,36 +563,6 @@ vm.Invoices.Editor = null;
 
 Open(Page.Settings);
 Save("settings");
-
-// The sidebar folded and tucked away.
-vm.Sidebar.Items.OfType<NavGroup>().First(g => g.Key == "computer").Toggle();
-vm.Sidebar.Items.OfType<NavGroup>().First(g => g.Key == "web-tools").Toggle();
-Save("sidebar-folded");
-vm.Sidebar.Items.OfType<NavGroup>().First(g => g.Key == "computer").Toggle();
-vm.Sidebar.Items.OfType<NavGroup>().First(g => g.Key == "web-tools").Toggle();
-vm.Sidebar.Toggle();
-Save("sidebar-icons");
-// Folded, each group is one icon; its pages open in a list beside it, as on a hover.
-Check("The folded sidebar shows each group as one icon, not every page",
-    vm.Sidebar.IconPages.OfType<NavGroup>().Select(g => g.Key).SequenceEqual(["my-pages", "client-work", "computer", "web-tools"])
-    && vm.Sidebar.IconPages.OfType<Module>().Select(m => m.Key).SequenceEqual([Page.Overview, Page.Mail, Page.Settings]));
-var clientWork = vm.Sidebar.IconPages.OfType<NavGroup>().First(g => g.Key == "client-work");
-Check("A group's list has its pages", clientWork.Entries.Select(e => e.Title).SequenceEqual(["Contacts", "Clients and billing", "Studio"]));
-var groupIcon = window.GetVisualDescendants().OfType<Avalonia.Controls.Panel>()
-    .First(p => p.DataContext == clientWork && Avalonia.Controls.Primitives.FlyoutBase.GetAttachedFlyout(p) is not null);
-Avalonia.Controls.Primitives.FlyoutBase.ShowAttachedFlyout(groupIcon);
-Dispatcher.UIThread.RunJobs();
-Save("sidebar-icons-group");
-Avalonia.Controls.Primitives.FlyoutBase.GetAttachedFlyout(groupIcon)!.Hide();
-Check("A page outside a group is picked on the strip as itself", vm.SelectedIcon == vm.Selected);
-vm.Sidebar.Toggle();
-Save("sidebar-hidden");
-vm.Sidebar.Toggle();
-vm.Sidebar.Items.OfType<NavGroup>().First(g => g.Key == "computer").MoveUpCommand.Execute(null);
-vm[Page.Mail].MoveDownCommand.Execute(null);
-vm[Page.Mail].MoveDownCommand.Execute(null);
-Save("sidebar-reordered");
-vm.Sidebar.ResetCommand.Execute(null);
 
 // Run synchronously here: the headless dispatcher isn't pumped while this script waits.
 services.Secrets.Write(AppServices.BackupPasswordName, "a long sample password");
@@ -893,7 +863,7 @@ Open(Page.Clients);
 Check("A page in a group shows as picked on the folded strip by its group's icon", vm.SelectedIcon is NavGroup { Key: "client-work" });
 Save("clients");
 {
-    // Minimising a pane: the handle on the divider, the strip it leaves, the chip in the sidebar, and the button on the list.
+    // Minimising a pane: the handle on the divider, the strip it leaves, and the button on the list.
     void Click(Avalonia.Controls.Button? button)
     {
         button?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
@@ -908,11 +878,11 @@ Save("clients");
     handle?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
     Dispatcher.UIThread.RunJobs();
     Check("The handle on the divider minimises the client list", handle is not null && !clientsPage.Panels["list"].IsShown);
-    Check("A minimised pane shows as a chip under its page in the sidebar", vm.HiddenPanes.Select(p => p.Title).SequenceEqual(["Client list"]) && Find("panechip") is not null
+    Check("A minimised pane is listed as hidden and leaves a strip on the page", vm.HiddenPanes.Select(p => p.Title).SequenceEqual(["Client list"])
         && Find("panerail") is not null);
     Save("clients-list-minimised");
-    Click(Find("panechip"));
-    Check("The chip in the sidebar brings it back", clientsPage.Panels["list"].IsShown && vm.HiddenPanes.Count == 0);
+    Click(Find("panerail"));
+    Check("The strip brings it back, and it is no longer listed as hidden", clientsPage.Panels["list"].IsShown && vm.HiddenPanes.Count == 0);
     var minimise = window.GetVisualDescendants().OfType<Avalonia.Controls.Button>()
         .FirstOrDefault(b => ReferenceEquals(b.Command, clientsPage.Panels["list"].MinimiseCommand));
     Click(minimise);
@@ -3081,8 +3051,7 @@ vm.Invoices.Editor!.Lines[0].Price = "3 x 650";
 Save("invoice-sum");
 
 // Site check, with made-up results (no network here)
-// The menu that isn't the sidebar (Settings, Look and feel, Menu): the dock, and the whole menu behind its More, in
-// Classic and in Airy.
+// The menu: the dock, and the whole menu behind its More, in Classic and in Airy.
 {
     var was = services.Settings.Appearance;
     Open(Page.Overview);
@@ -3096,7 +3065,7 @@ Save("invoice-sum");
         vm.MenuPart.IsDockMenu && vm.MenuPart.HasMenuBar && !vm.MenuPart.IsSidebarMenu && !vm.MenuPart.IsMenuOpen
         && !window.GetVisualDescendants().OfType<MenuBarView>().Single().GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().Any(t => t.Text == "Menu"));
     vm.MenuPart.ToggleMenuCommand.Execute(null);
-    Check("The menu lists every group the sidebar has, and Planner's own pages",
+    Check("The menu lists every group on the menus, and Planner's own pages",
         vm.MenuPart.IsMenuOpen && vm.MenuPart.MenuColumns.Count >= 6 && vm.MenuPart.MenuColumns[0].Title == "Start" && vm.MenuPart.MenuColumns.Any(c => c.Title == "Planner")
         && vm.MenuPart.MenuColumns.SelectMany(c => c.Entries).Count(e => e.IsCurrent) == 1);
     Check("The menu says how things stand beside its pages", vm.MenuPart.MenuColumns.SelectMany(c => c.Entries).Any(e => e.HasFigure));
@@ -3179,15 +3148,12 @@ Save("invoice-sum");
     Check("The tool is on the dock too, and both are saved",
         vm.MenuPart.Dock.Any(e => e.PageKey == DockKeys.Tool("Calculator")) && services.Settings.Appearance.Dock!.Contains(DockKeys.Group("web-tools")));
     Save("menu-dock-group-and-tool");
-    // Groups folded in the sidebar still show in the menu behind More: there is nowhere to unfold them there.
+    // Every group shows in the menu behind More, with everything in it.
     {
-        var folded = vm.Sidebar.OnMenus().OfType<NavGroup>().Where(g => g.Key is "computer" or "client-work").ToList();
-        foreach (var heading in folded)
-            if (heading.IsOpen) heading.Toggle();
         vm.MenuPart.ToggleMenuCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         var titles = vm.MenuPart.MenuColumns.Select(c => c.Title).ToList();
-        Check("A group folded in the sidebar is still in the menu, with everything in it",
+        Check("Each group is in the menu, with everything in it",
             titles.Contains("Computer") && titles.Contains("Client work") && titles.Contains("Web tools") && titles.Contains("My pages")
             && vm.MenuPart.MenuColumns.First(c => c.Title == "Client work").Entries.Any(e => e.PageKey == "Billing"));
         var plannerHead = vm.MenuPart.MenuColumns.First(c => c.Title == "Planner").Heading;
@@ -3230,8 +3196,6 @@ Save("invoice-sum");
         Check("Planner on the dock opens a list of Planner's pages",
             plannerOnDock.IsGroup && plannerOnDock.Inside.Any(e => e.PageKey == "Projects") && plannerOnDock.Inside.Any(e => e.PageKey == "Calendar"));
         vm.MenuPart.TakeOffDockCommand.Execute(plannerOnDock);
-        foreach (var heading in folded)
-            if (!heading.IsOpen) heading.Toggle();
         Dispatcher.UIThread.RunJobs();
     }
     Open(dockGroup.Inside.Select(e => e.Item).OfType<Module>().First().Key);
@@ -3297,9 +3261,10 @@ Save("invoice-sum");
     vm.MenuPart.CloseMenuCommand.Execute(null);
     services.Settings.Appearance = was;
     Dispatcher.UIThread.RunJobs();
-    Check("Back on the sidebar, the bar and the dock are gone", vm.MenuPart.IsSidebarMenu && !vm.MenuPart.HasMenuBar && vm.MenuPart.Dock.Count == 0);
+    Check("A PC that had saved the sidebar keeps the dock and the bar, as there is no sidebar any more",
+        services.Settings.Appearance.Menu == MenuKind.Dock && vm.MenuPart.IsDockMenu && !vm.MenuPart.IsSidebarMenu && vm.MenuPart.HasMenuBar && vm.MenuPart.Dock.Count == DockPages.Usual.Count);
 }
-// Choosing what is on the menus: from the sidebar the menu opens to edit; an entry taken off is gone from every
+// Choosing what is on the menus: the menu opens to edit; an entry taken off is gone from every
 // menu and waits under Available; Settings can't go; what is off is still found by search.
 {
     var was = services.Settings.Appearance;
@@ -3307,10 +3272,10 @@ Save("invoice-sum");
     var notes = vm[Page.Notes];
     var billingEntry = vm.Modules.Single(m => m.Key == Page.Billing);
     var before = vm.Sidebar.Items.Count;
-    vm.Sidebar.EditCommand.Execute(null);
+    vm.MenuPart.EditMenuCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
-    Check("From the sidebar, the menu opens to choose what is on it, with nothing under Available yet",
-        vm.MenuPart.IsMenuOpen && vm.MenuPart.IsMenuEditing && vm.MenuPart.IsSidebarMenu && vm.MenuPart.MenuAvailable.Count == 0 && vm.MenuPart.NothingAvailable && !vm.MenuPart.HasMenuTakenOff);
+    Check("The menu opens to choose what is on it, with nothing under Available yet",
+        vm.MenuPart.IsMenuOpen && vm.MenuPart.IsMenuEditing && vm.MenuPart.IsDockMenu && vm.MenuPart.MenuAvailable.Count == 0 && vm.MenuPart.NothingAvailable && !vm.MenuPart.HasMenuTakenOff);
     MenuEntry InMenu(object item) => vm.MenuPart.MenuColumns.SelectMany(c => c.Entries).Concat(vm.MenuPart.MenuAvailable).First(e => ReferenceEquals(e.Item, item));
     Check("Each entry is listed once while editing", vm.MenuPart.MenuColumns.SelectMany(c => c.Entries).GroupBy(e => e.Item).All(g => g.Count() == 1));
     vm.MenuPart.PickFromMenuCommand.Execute(InMenu(calculator));
@@ -3330,9 +3295,10 @@ Save("invoice-sum");
     Save("menu-edit");
     vm.MenuPart.DoneEditingMenuCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
-    Check("Done closes it, and the sidebar no longer lists what was taken off",
-        !vm.MenuPart.IsMenuOpen && !vm.MenuPart.IsMenuEditing && vm.Sidebar.Items.Count == before - 2 && !vm.Sidebar.Items.Contains(notes) && !vm.Sidebar.Items.Contains(billingEntry));
-    Save("menu-edit-sidebar");
+    Check("Done goes back to the menu as it is used, and the menus no longer list what was taken off",
+        vm.MenuPart.IsMenuOpen && vm.MenuPart.IsMenuBrowsing && vm.Sidebar.Items.Count == before - 2 && !vm.Sidebar.Items.Contains(notes) && !vm.Sidebar.Items.Contains(billingEntry)
+        && !vm.Sidebar.OnMenus().Contains(notes) && !vm.Sidebar.OnMenus().Contains(billingEntry));
+    vm.MenuPart.CloseMenuCommand.Execute(null);
     Check("A page taken off is still there to open, by search or a link", vm.Modules.Contains(billingEntry));
     services.Settings.Appearance = was with { Menu = MenuKind.Dock, Dock = ["Overview", "Billing", "Contacts"] };
     Dispatcher.UIThread.RunJobs();
