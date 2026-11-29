@@ -199,6 +199,15 @@ public sealed class AreaBar : Control
         }
     }
 
+    /// <summary>
+    /// The pointer came to rest on a tab (with where it sits in the bar), or left the tabs (null). The window opens
+    /// that tab's drawer of pages from it.
+    /// </summary>
+    public event Action<BarTab?, Rect>? Hovered;
+
+    /// <summary>Where a tab sits in the bar, as last laid out.</summary>
+    public Rect PlaceOf(BarTab tab) => Tabs?.ToList().IndexOf(tab) is int at and >= 0 && at < places.Count ? places[at] : default;
+
     /// <summary>The tab at a point in the bar, or null between tabs.</summary>
     public BarTab? TabAt(Point point)
     {
@@ -224,6 +233,8 @@ public sealed class AreaBar : Control
             return;
         hover = at;
         InvalidateVisual();
+        var tab = at >= 0 && Tabs is { } tabs && at < tabs.Count ? tabs[at] : null;
+        Hovered?.Invoke(tab, tab is null ? default : places[at]);
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)

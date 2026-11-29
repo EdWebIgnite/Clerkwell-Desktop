@@ -11,3 +11,4 @@ Things done in Clerkwell that may be worth carrying back to Webignite. Each line
 | My day: Home and My tasks as one page, with today's meetings | `ProjectsViewModel` `myDay`, `MyDayMeeting`, step 4c PR | Webignite's Home widgets would be lost; it may want My day as a widget instead. |
 | Diary as a third view of the Calendar | `CalendarViewModel.IsDiary`, step 4c/4d PR | Same as Week was folded in; `NowIn` sends the old Diary page to the Calendar. |
 | My tasks groups show their first eight with Show more | `ProjectsViewModel.GroupFirst`, `MyMoreRow` | Webignite's My tasks draws every row too; worth it with a long list. |
+| Drawers under the top tabs, in place of a side tray | `MainWindow.Drawer.cs`, `MainDrawerPart`, `AreaBar.Hovered` | Eddie wanted the app not to look like every other one with a side tray. |
