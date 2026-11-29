@@ -171,12 +171,21 @@
     <Setter Property="Padding" Value="16,6,12,0" />
   </Style>
   <!-- The ribbon under the tabs, as Word's: each page or tool an icon over its name; the page on screen marked. -->
+  <!-- A band a step darker than the tabs' row, the lit tab in the same colour so it joins it, with a soft shadow
+       under it: the ribbon reads as the level below the tabs. Its icons take the area's own colour. -->
   <Style Selector="Border.ribbon">
-    <Setter Property="Background" Value="{DynamicResource Surface}" />
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
-    <Setter Property="Padding" Value="12,4,12,6" />
+    <Setter Property="Padding" Value="12,6,12,6" />
+    <Setter Property="BoxShadow" Value="{DynamicResource HeadShadow}" />
+    <Setter Property="ZIndex" Value="2" />
   </Style>
+  <Style Selector="Border.ribbon.mail Button.ribbonitem c|Icon"><Setter Property="Foreground" Value="{DynamicResource AreaMail}" /></Style>
+  <Style Selector="Border.ribbon.planner Button.ribbonitem c|Icon"><Setter Property="Foreground" Value="{DynamicResource AreaPlanner}" /></Style>
+  <Style Selector="Border.ribbon.accounts Button.ribbonitem c|Icon"><Setter Property="Foreground" Value="{DynamicResource AreaAccounts}" /></Style>
+  <Style Selector="Border.ribbon.computer Button.ribbonitem c|Icon"><Setter Property="Foreground" Value="{DynamicResource AreaComputer}" /></Style>
+  <Style Selector="Border.ribbon.tools Button.ribbonitem c|Icon"><Setter Property="Foreground" Value="{DynamicResource AreaTools}" /></Style>
   <Style Selector="Button.ribbonitem">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource Text}" />
@@ -186,11 +195,12 @@
     <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.ribbonitem:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource TableHead}" />
+    <Setter Property="Background" Value="{DynamicResource Surface}" />
     <Setter Property="Foreground" Value="{DynamicResource Ink}" />
   </Style>
   <Style Selector="Button.ribbonitem.on /template/ ContentPresenter, Button.ribbonitem.on:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Picked}" />
+    <Setter Property="Background" Value="{DynamicResource Surface}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
     <Setter Property="Foreground" Value="{DynamicResource OnPicked}" />
   </Style>
   <Style Selector="TextBlock.ribbonname">

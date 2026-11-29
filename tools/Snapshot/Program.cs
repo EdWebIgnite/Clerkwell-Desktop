@@ -5026,7 +5026,7 @@ SaveLooks("planner-home");
             Save($"asana-{name}-picker");
             picker.Flyout?.Hide();
         }
-        services.Settings.Appearance = services.Settings.Appearance with { Theme = Theme.Light, LightPalette = LightPalette.Standard, DarkPalette = DarkPalette.Graphite };
+        services.Settings.Appearance = services.Settings.Appearance with { Theme = Theme.Light, LightPalette = LightPalette.Clerkwell, DarkPalette = DarkPalette.Graphite };
         Dispatcher.UIThread.RunJobs();
         window.Width = 1280;
         window.Height = 860;

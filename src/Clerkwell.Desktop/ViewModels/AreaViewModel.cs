@@ -148,6 +148,9 @@ public sealed class AreaTab(AppArea area, Action<AppArea> pick, Action<AppArea>?
     : BarTab(ToolCatalogue.AreaTitle(area), ToolCatalogue.AreaIcon(area), () => pick(area), popOut is null ? null : () => popOut(area))
 {
     public AppArea Area { get; } = area;
+
+    /// <summary>Each area's icon has its own colour from the palette (AreaMail, AreaPlanner, ...).</summary>
+    public string AreaTint { get; } = ToolCatalogue.AreaTint(area);
 }
 
 /// <summary>One of the tabs across the top of a page that is several pages in one (Billing): the page it opens.</summary>

@@ -21,6 +21,7 @@ public partial class SettingsView : UserControl
         PreviewAsanaDark.Resources.MergedDictionaries.Add(Palettes.Load(DarkPalette.Asana));
         PreviewStandardLight.Resources.MergedDictionaries.Add(Palettes.Load(LightPalette.Standard));
         PreviewAsanaLight.Resources.MergedDictionaries.Add(Palettes.Load(LightPalette.Asana));
+        PreviewClerkwellLight.Resources.MergedDictionaries.Add(Palettes.Load(LightPalette.Clerkwell));
     }
 
     private void ChooseBackupFolder(object? sender, RoutedEventArgs e) => ChooseBackupFolderAsync(sender, e).Forget("Choosing the backup folder", tell: true);
