@@ -329,7 +329,7 @@ public sealed partial class MainMenuPart(AppServices services, MainViewModel mai
             Today = today,
             Documents = services.Documents.List(),
             UnreadMail = main[Page.Mail].Badge,
-            Renewals = services.Store.ListRenewals(),
+            Renewals = [],
             Retainers = services.Store.ListRetainers(),
             Drafted = services.Store.DraftsMade().Keys.ToHashSet(),
             ReceivedThisMonth = Clerkwell.Core.Finance.Ledger.Sum(services.Store.ListEntries(Clerkwell.Core.Dates.MonthStart(today), today), Clerkwell.Core.Finance.EntryKind.Received),

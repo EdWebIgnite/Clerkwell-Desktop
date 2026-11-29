@@ -20,7 +20,7 @@ public static class Summaries
         {
             Today = today,
             Documents = documents,
-            Renewals = services.Store.ListRenewals(),
+            Renewals = [],
             Entries = services.Store.ListEntries(Dates.MonthStart(today), today),
             Inbox = Inbox(services, 300),
             Clients = services.Clients.List(),

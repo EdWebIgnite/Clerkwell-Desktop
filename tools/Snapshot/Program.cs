@@ -254,7 +254,7 @@ Save("overview-start");
     Dispatcher.UIThread.RunJobs();
     Check("Accounts lists its pages under Clients, the ones on the menu shown as pinned",
         business.Groups.Select(g => g.Heading).SequenceEqual(["Clients"])
-        && business.Groups[0].Tiles.Single(t => t.Title == "Clients and billing").IsPinned && !business.Groups[0].Tiles.Single(t => t.Title == "Studio").IsPinned);
+        && business.Groups[0].Tiles.Single(t => t.Title == "Clients and billing").IsPinned && !business.Groups[0].Tiles.Single(t => t.Title == "Contacts").IsPinned);
     Save("area-business");
     // Clients and billing is one entry: clients, quotes, invoices, money and what recurs are tabs across the top of it.
     {
@@ -352,9 +352,8 @@ using (services.Work.Start("Checking mail"))
 Open(Page.Retainers);
 Save("empty-retainers");
 Open(Page.Renewals);
-Check("Domains and hosting is a tab on Recurring, and gone from the menu", vm.Selected.Key == Page.Retainers && vm.Current.Page is RetainersViewModel { IsRenewals: true, Renewals: not null }
+Check("Domains and hosting is gone: its old link opens Recurring", vm.Selected.Key == Page.Retainers && vm.Current.Page is RetainersViewModel
     && vm.Modules.All(m => m.Title != "Domains and hosting"));
-Save("empty-domains");
 
 Open(Page.Invoices);
 Check("Invoices open on three figures: owed, overdue and paid this month",
@@ -1145,7 +1144,7 @@ vm.Clients.Detail!.BackCommand.Execute(null);
 
     // Each side has its own header: close either side, or send either into a window of its own.
     Open(Page.Invoices);
-    vm.OpenInNewTab(vm[Page.Renewals]);
+    vm.OpenInNewTab(vm[Page.Retainers]);
     var renewals = vm.Current;
     vm.ShowOnRightCommand.Execute(renewals);
     Dispatcher.UIThread.RunJobs();
@@ -1326,18 +1325,7 @@ retainersPage.Editor!.CancelCommand.Execute(null);
     retainersPage.Refresh();
 }
 
-Clerkwell.Core.Renewals.Renewal Renewal(string id, string name, Clerkwell.Core.Renewals.RenewalKind kind, string? client, string provider, DateOnly on, decimal? cost, decimal? price) =>
-    store.SaveRenewal(new Clerkwell.Core.Renewals.Renewal { Id = id, Name = name, Kind = kind, ClientName = client, Provider = provider, RenewsOn = on, Cost = cost, Price = price });
-var domain = Clerkwell.Core.Renewals.RenewalKind.Domain;
-Renewal("n1", "karoocoffee.co.za", domain, "Karoo Coffee Roasters", "domains.co.za", today.AddDays(12), 99m, 250m);
-Renewal("n2", "bosveldbuilders.co.za", domain, "Bosveld Builders", "domains.co.za", today.AddDays(-2), 99m, 250m);
-Renewal("n3", "clerkwell.co.za", domain, null, "xneelo", today.AddDays(140), 99m, null);
-Renewal("n4", "Fynbos Physio hosting", Clerkwell.Core.Renewals.RenewalKind.Hosting, "Fynbos Physio", "xneelo", today.AddDays(75), null, 1800m);
-Renewal("n5", "fynbosphysio.co.za", domain, "Fynbos Physio", "domains.co.za", today.AddDays(200), 99m, 250m);
-Open(Page.Renewals);
-Save("domains");
-
-// Income projection, once retainers and renewals exist, in each chart style and with typed-in amounts.
+// Income projection, once retainers exist, in each chart style and with typed-in amounts.
 Open(Page.Money);
 var moneyPage = (MoneyViewModel)vm.Current.Page;
 moneyPage.Refresh();
@@ -4426,155 +4414,6 @@ SaveLooks("projects");
             into?.Run?.Invoke().GetAwaiter().GetResult();
             Check("A mail is added to a project as a task, with the mail linked", into is not null
                 && services.Projects.AllTasks(site.Id).Any(t => t.Mail?.Uid == projectMail.Summary.Uid && t.AssignedTo == team.Me.Id));
-        }
-
-        // Studio: every client a dot on a dark map, with its projects, websites and renewals circling.
-        {
-            Open(Page.Studio);
-            var studio = (StudioViewModel)vm.Current.Page;
-            Dispatcher.UIThread.RunJobs();
-            var map = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Views.StudioView>().First().Canvas;
-            map.Settle();
-            Check("Studio has a dot for every client, and what is done for them around it",
-                studio.Stars.Count(p => p.Star.ParentId is null) >= services.Clients.List().Count && studio.Stars.Any(p => p.Star.Kind == Clerkwell.Core.Studio.StarKind.Project));
-            Save("studio-map");
-            var biggest = studio.Stars.Where(p => p.Star.ParentId is null).OrderByDescending(p => studio.Stars.Count(q => q.Star.ParentId == p.Star.Id)).First();
-            studio.SelectedId = biggest.Star.Id;
-            Dispatcher.UIThread.RunJobs();
-            map.Settle();
-            Check("Picking a client flies in to it and lists what circles it", studio.HasPicked && studio.PickedAround.Count > 0);
-            Save("studio-map-client");
-            studio.Demo = true;
-            Dispatcher.UIThread.RunJobs();
-            map.Settle();
-            Check("The demo studio is a full made-up one, with no real client on it",
-                studio.Stars.Count(p => p.Star.ParentId is null) == 27 && !studio.Stars.Any(p => services.Clients.List().Any(c => c.Name == p.Star.Name)));
-            Save("studio-map-demo");
-            studio.SelectedId = studio.Stars.First(p => p.Star.Name == "Modic Digital").Star.Id;
-            Dispatcher.UIThread.RunJobs();
-            map.Settle();
-            Save("studio-map-demo-client");
-            studio.ShowLinesCommand.Execute(null);
-            Dispatcher.UIThread.RunJobs();
-            window.GetVisualDescendants().OfType<Clerkwell.Desktop.Views.StudioView>().First().LinesCanvas?.Settle();
-            Save("studio-lines-demo");
-            // Wall: a card for every client; the first turned over to show its back.
-            studio.ShowWallCommand.Execute(null);
-            Dispatcher.UIThread.RunJobs();
-            var wallPanel = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Views.StudioView>().First().WallPanel;
-            wallPanel?.Settle();
-            wallPanel?.Turn(0, toBack: true);
-            Dispatcher.UIThread.RunJobs();
-            Check("The wall has a card for every client in the demo studio", studio.Wall.Count == 27 && wallPanel is { IsEffectivelyVisible: true }
-                && wallPanel.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().Any(t => t.Text == "G3" && t.IsEffectivelyVisible));
-            Save("studio-wall-demo");
-            // A planet dragged somewhere stays there, and Reset layout puts it back.
-            {
-                studio.ShowMapCommand.Execute(null);
-                Dispatcher.UIThread.RunJobs();
-                var modic = studio.Stars.First(p => p.Star.Name == "Modic Digital");
-                map.Drag(modic.Star.Id, -0.7, -0.55);
-                Dispatcher.UIThread.RunJobs();
-                map.Settle();
-                var there = studio.Stars.First(p => p.Star.Name == "Modic Digital");
-                Check("A planet dragged to a place stays there, and a link offers to reset the layout",
-                    Math.Abs(there.X + 0.7) < 0.001 && Math.Abs(there.Y + 0.55) < 0.001 && studio.HasMoved
-                    && window.GetVisualDescendants().OfType<Avalonia.Controls.Button>().Any(b => b.Content as string == "Reset layout" && b.IsEffectivelyVisible));
-                Save("studio-map-dragged");
-                studio.ResetLayoutCommand.Execute(null);
-                Dispatcher.UIThread.RunJobs();
-                Check("Reset layout puts it back", studio.Stars.First(p => p.Star.Name == "Modic Digital") == modic && !studio.HasMoved);
-            }
-            // The same with a real pointer: press on a planet, drag, let go. It stays where it was dropped, and one
-            // click on a client does not fly in; a double click does.
-            {
-                studio.SelectedId = null;
-                Dispatcher.UIThread.RunJobs();
-                map.Settle();
-                Dispatcher.UIThread.RunJobs();
-                var g3 = studio.Stars.First(p => p.Star.Name == "G3");
-                Point OnWindow(string id) => map.TranslatePoint(map.PlaceOnScreen(id)!.Value, window)!.Value;
-                var from = OnWindow(g3.Star.Id);
-                var to = new Point(from.X + 140, from.Y - 90);
-                window.MouseDown(from, Avalonia.Input.MouseButton.Left);
-                for (var step = 1; step <= 6; step++)
-                    window.MouseMove(new Point(from.X + (to.X - from.X) * step / 6, from.Y + (to.Y - from.Y) * step / 6), Avalonia.Input.RawInputModifiers.LeftMouseButton);
-                window.MouseUp(to, Avalonia.Input.MouseButton.Left);
-                Dispatcher.UIThread.RunJobs();
-                map.Settle();
-                Dispatcher.UIThread.RunJobs();
-                var dropped = studio.Stars.First(p => p.Star.Name == "G3");
-                var now = OnWindow(g3.Star.Id);
-                // Up by 90 pixels exactly, and well to the right. (How far right in pixels depends on the page's width,
-                // which in this narrow window grows when the Reset layout link appears.)
-                Check("A planet dragged with the pointer stays where it is dropped",
-                    studio.HasMoved && dropped.X > g3.X + 0.15 && dropped.Y < g3.Y - 0.15 && Math.Abs(now.Y - to.Y) < 4);
-                Check("Dragging a planet does not pick it", studio.SelectedId is null);
-                // One click: nothing. Two: flies in.
-                window.MouseDown(now, Avalonia.Input.MouseButton.Left);
-                window.MouseUp(now, Avalonia.Input.MouseButton.Left);
-                Dispatcher.UIThread.RunJobs();
-                var afterOne = studio.SelectedId;
-                window.MouseDown(now, Avalonia.Input.MouseButton.Left);
-                window.MouseUp(now, Avalonia.Input.MouseButton.Left);
-                Dispatcher.UIThread.RunJobs();
-                Check("One click on a client does nothing, and a double click flies in to it", afterOne is null && studio.SelectedId == g3.Star.Id);
-                map.Settle();
-                Save("studio-map-flown-in");
-                studio.SelectedId = null;
-                studio.ResetLayoutCommand.Execute(null);
-                Dispatcher.UIThread.RunJobs();
-            }
-            // Present: a copy filling the screen. Esc lets go of a picked client first, then closes it; so does Close.
-            {
-                studio.ShowMapCommand.Execute(null);
-                var presenting = Clerkwell.Desktop.Views.StudioView.PresentingWindow(services, studio);
-                var presentingClosed = false;
-                presenting.Closed += (_, _) => presentingClosed = true;
-                presenting.WindowState = Avalonia.Controls.WindowState.Normal;
-                presenting.Width = 1280;
-                presenting.Height = 760;
-                presenting.Show();
-                Dispatcher.UIThread.RunJobs();
-                var shownPage = (StudioViewModel)((Clerkwell.Desktop.Views.StudioView)presenting.Content!).DataContext!;
-                ((Clerkwell.Desktop.Views.StudioView)presenting.Content!).Canvas.Settle();
-                Check("Presenting shows the same picture, with the demo studio kept", shownPage.Presenting && shownPage.Demo && shownPage.IsMap);
-                SaveWindow(presenting, "studio-present");
-                void Esc() => presenting.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Escape });
-                shownPage.SelectedId = shownPage.Stars[0].Star.Id;
-                Esc();
-                Dispatcher.UIThread.RunJobs();
-                Check("While presenting, Esc with a client picked lets go of it and stays open", shownPage.SelectedId is null && !presentingClosed);
-                Esc();
-                Dispatcher.UIThread.RunJobs();
-                Check("While presenting, Esc with nothing picked closes the window", presentingClosed);
-                var again = Clerkwell.Desktop.Views.StudioView.PresentingWindow(services, studio);
-                var againClosed = false;
-                again.Closed += (_, _) => againClosed = true;
-                again.WindowState = Avalonia.Controls.WindowState.Normal;
-                again.Show();
-                Dispatcher.UIThread.RunJobs();
-                var closeButton = again.GetVisualDescendants().OfType<Avalonia.Controls.Button>().First(b => b.Name == "ClosePresenting");
-                closeButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
-                Dispatcher.UIThread.RunJobs();
-                Check("While presenting, the Close button closes the window", closeButton.IsEffectivelyVisible || againClosed ? againClosed : false);
-            }
-            studio.ShowMapCommand.Execute(null);
-            studio.Demo = false;
-            studio.SelectedId = null;
-            Dispatcher.UIThread.RunJobs();
-            // Lines: each running project as a line, a stop for each heading, a marker where the work has got to.
-            studio.ShowLinesCommand.Execute(null);
-            Dispatcher.UIThread.RunJobs();
-            var studioView = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Views.StudioView>().First();
-            studioView.LinesCanvas?.Settle();
-            Check("Lines draws each running project with its headings as stops",
-                studio.Lines.Count >= 1 && studio.Lines.Any(l => l.Stops.Count >= 4 && l.Stops[^1].Name == "Done")
-                && studioView.LinesCanvas is { IsEffectivelyVisible: true });
-            Save("studio-lines");
-            studio.ShowMapCommand.Execute(null);
-            Dispatcher.UIThread.RunJobs();
-            Check("Back on the map, the lines are let go", studioView.LinesCanvas is null);
         }
 
         // A repeating task ticked off comes back; a project kept as a template starts another.

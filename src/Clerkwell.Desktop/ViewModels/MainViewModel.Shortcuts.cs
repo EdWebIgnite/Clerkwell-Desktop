@@ -173,7 +173,6 @@ public partial class MainViewModel
             case DocumentsViewModel { Editor: null } documents: documents.NewCommand.Execute(null); break;
             case ClientsViewModel { Detail: null } clients: clients.NewCommand.Execute(null); break;
             case RetainersViewModel { Editor: null } retainers: retainers.NewCommand.Execute(null); break;
-            case RenewalsViewModel { ShowForm: false } renewals: renewals.NewCommand.Execute(null); break;
             case MailViewModel { Composer: null } mail: mail.WriteCommand.Execute(null); break;
             case NotesViewModel notes: notes.NewNoteCommand.Execute(null); break;
         }

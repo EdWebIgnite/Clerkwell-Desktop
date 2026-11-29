@@ -651,7 +651,7 @@ public sealed class AppServices : IDisposable
             CatchUpNow();
     }
 
-    /// <summary>The same, straight away: after a retainer, renewal or monthly cost was added or changed.</summary>
+    /// <summary>The same, straight away: after a retainer or monthly cost was added or changed.</summary>
     public void CatchUpNow()
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
@@ -659,7 +659,6 @@ public sealed class AppServices : IDisposable
         var documents = Settings.Documents;
         Store.DraftRetainerInvoices(documents, today);
         Store.AddRecurringExpenses(today);
-        Store.RaiseRenewals(documents, today);
         Projects.MergeClientProjects(Clients.List());
     }
 

@@ -287,20 +287,6 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("reminders", value);
     }
 
-    /// <summary>Where clients were dragged to on the Studio map, by client id; a client not in it sits where the layout puts it.</summary>
-    public IReadOnlyDictionary<string, Clerkwell.Core.Studio.MapPlace> StudioPlaces
-    {
-        get => store.GetSetting<Dictionary<string, Clerkwell.Core.Studio.MapPlace>>("studio-places") ?? [];
-        set => store.SetSetting("studio-places", value.ToDictionary(p => p.Key, p => p.Value));
-    }
-
-    /// <summary>Clients left off the Studio pages: contacts that came in from the books but aren't clients, such as a payment provider.</summary>
-    public IReadOnlyList<string> StudioHidden
-    {
-        get => store.GetSetting<List<string>>("studio-hidden") ?? [];
-        set => store.SetSetting("studio-hidden", value.ToList());
-    }
-
     /// <summary>Light or dark, which dark look, and how much the app moves.</summary>
     public AppearanceSettings Appearance
     {

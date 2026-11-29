@@ -132,12 +132,12 @@ public sealed class AreaTabsTests
     public Task Someone_who_uses_the_dock_keeps_what_is_on_it() => Ui.Run(() =>
     {
         using var app = new TestApp();
-        app.Services.Settings.Appearance = app.Services.Settings.Appearance with { Menu = MenuKind.Dock, Dock = ["Overview", "Studio", DockKeys.Tool("Calculator")] };
+        app.Services.Settings.Appearance = app.Services.Settings.Appearance with { Menu = MenuKind.Dock, Dock = ["Overview", "Contacts", DockKeys.Tool("Calculator")] };
         var main = new MainViewModel(app.Services);
 
-        Assert.Contains(Page.Studio, OnSidebar(main));
+        Assert.Contains(Page.Contacts, OnSidebar(main));
         Assert.Equal(ToolKind.Calculator, main.Sidebar.OnMenus().OfType<ToolLink>().Single().Kind);
-        Assert.DoesNotContain(Page.Contacts, OnSidebar(main));
+        Assert.DoesNotContain(Page.Time, OnSidebar(main));
 
         main.Selected = main[Page.Business];
         Assert.Equal("2 of these are pinned to the menu.", ((AreaViewModel)main.Current.Page).Summary); // Overview is under Planner now

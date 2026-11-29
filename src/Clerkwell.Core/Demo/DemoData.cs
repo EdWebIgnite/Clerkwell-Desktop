@@ -106,7 +106,6 @@ public static class DemoData
             Projects = Projects(),
             Tasks = Tasks(today),
             Todos = Todos(today, now),
-            Renewals = Renewals(today),
         };
     }
 
@@ -372,10 +371,4 @@ public static class DemoData
         new() { Id = "demo-todo-2", Title = "Weekly agenda for Monday's Zoom", Due = today.AddDays(2), Created = now },
     ];
 
-    private static List<Renewal> Renewals(DateOnly today) =>
-    [
-        new() { Id = "demo-r-1", Name = "Office insurance, Mercer Studio", Kind = RenewalKind.Other, Provider = "Hiscox", RenewsOn = today.AddDays(21), Cost = 640m },
-        new() { Id = "demo-r-2", Name = "mercerstudio.example", Kind = RenewalKind.Domain, Provider = "Domain registrar", RenewsOn = today.AddDays(48), Cost = 14m },
-        new() { Id = "demo-r-3", Name = "Site insurance, Northfield Homes", Kind = RenewalKind.Other, Provider = "Aviva", RenewsOn = today.AddDays(12), Cost = 2150m },
-    ];
 }
