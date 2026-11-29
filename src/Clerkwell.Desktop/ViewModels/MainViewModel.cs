@@ -561,6 +561,9 @@ public partial class MainViewModel : ViewModelBase
     /// Opens a page. One that was folded into another opens there on its own view: Domains and hosting is a tab
     /// on Recurring, so going to it shows that tab, and going to Retainers shows the other.
     /// </summary>
+    /// <summary>Ctrl+Z away from a box: undoes the newest change made anywhere. False when there was nothing.</summary>
+    public bool UndoLast() => services.UndoLast();
+
     public void GoTo(Page page)
     {
         Selected = this[page];

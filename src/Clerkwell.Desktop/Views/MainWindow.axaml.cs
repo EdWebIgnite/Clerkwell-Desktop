@@ -393,6 +393,13 @@ public partial class MainWindow : Window
                 e.Handled = true;
                 return;
             }
+            // Ctrl+Z that no box or page took (a box undoes its own typing; Files and Mark-up their own changes):
+            // the newest change made anywhere, as the note offered.
+            if (e.Key == Key.Z && FocusManager?.GetFocusedElement() is not TextBox && keys.UndoLast())
+            {
+                e.Handled = true;
+                return;
+            }
         }
         base.OnKeyDown(e);
     }

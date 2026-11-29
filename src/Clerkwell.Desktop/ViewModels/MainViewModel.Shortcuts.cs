@@ -38,6 +38,7 @@ public partial class MainViewModel
             .Select(info => (Info: info, Keys: GlobalShortcuts.Keys(info.Shortcut, shots, quickNote)))
             .Where(g => !string.IsNullOrWhiteSpace(g.Keys))
             .Select(g => new Shortcut(g.Keys, $"{FromAnyProgram[g.Info.Shortcut]} (change it in Settings, {g.Info.Place})", ShortcutList.AnyProgram)),
+        new("Ctrl+Z", "Away from a box: undo the last change (a task ticked off, moved, dated or given, or something removed)", ShortcutList.Tabs),
         new("Ctrl+T", "New tab", ShortcutList.Tabs),
         new("Ctrl+W", "Close this tab (in a popped-out window: close the window)", ShortcutList.Tabs),
         new("Ctrl+Tab", "Next tab (with Shift, the one before)", ShortcutList.Tabs),
