@@ -47,6 +47,13 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("diaries", value);
     }
 
+    /// <summary>The first-run card was answered or skipped, so it doesn't come back.</summary>
+    public bool FirstRunDone
+    {
+        get => store.GetSetting<bool?>("first-run-done") ?? false;
+        set => store.SetSetting("first-run-done", value);
+    }
+
     public DocumentSettings Documents
     {
         get => store.GetSetting<DocumentSettings>("documents") ?? new DocumentSettings();
