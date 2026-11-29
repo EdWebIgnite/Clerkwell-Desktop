@@ -126,8 +126,11 @@ public sealed partial class AreaTile(AppEntry entry, bool pinned, AreaViewModel 
 }
 
 /// <summary>A tab in a row of tabs drawn by <see cref="Clerkwell.Desktop.Controls.AreaBar"/>: an icon, a name, and whether it is the one lit.</summary>
-public partial class BarTab(string title, string icon, Action pick) : ObservableObject
+public partial class BarTab(string title, string icon, Action pick, Action? popOut = null) : ObservableObject
 {
+    /// <summary>Opens what the tab leads to in a window of its own (the middle button), or does as a click does.</summary>
+    public void PopOut() => (popOut ?? pick)();
+
     /// <summary>Its name, with a count after it when there is one ("Invoices · 2").</summary>
     [ObservableProperty] public partial string Title { get; set; } = title;
 
@@ -141,13 +144,15 @@ public partial class BarTab(string title, string icon, Action pick) : Observable
 }
 
 /// <summary>One of the areas across the top of the window.</summary>
-public sealed class AreaTab(AppArea area, Action<AppArea> pick) : BarTab(ToolCatalogue.AreaTitle(area), ToolCatalogue.AreaIcon(area), () => pick(area))
+public sealed class AreaTab(AppArea area, Action<AppArea> pick, Action<AppArea>? popOut = null)
+    : BarTab(ToolCatalogue.AreaTitle(area), ToolCatalogue.AreaIcon(area), () => pick(area), popOut is null ? null : () => popOut(area))
 {
     public AppArea Area { get; } = area;
 }
 
 /// <summary>One of the tabs across the top of a page that is several pages in one (Billing): the page it opens.</summary>
-public sealed class PageTab(Module module, Action<Module> pick) : BarTab(module.Title, module.Icon, () => pick(module))
+public sealed class PageTab(Module module, Action<Module> pick, Action<Module>? popOut = null)
+    : BarTab(module.Title, module.Icon, () => pick(module), popOut is null ? null : () => popOut(module))
 {
     public Module Module { get; } = module;
 }

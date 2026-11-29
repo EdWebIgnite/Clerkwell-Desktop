@@ -32,4 +32,42 @@ public sealed class AreaDrawerTests
         Assert.Equal(Page.Invoices, main.Selected.Key);
         Assert.False(main.DrawerPart.IsOpen);
     });
+
+    [Fact]
+    public Task The_middle_button_on_a_drawer_page_or_a_top_tab_opens_it_in_a_window_and_leaves_the_screen_as_it_was() => Ui.Run(() =>
+    {
+        using var app = new TestApp();
+        var main = new MainViewModel(app.Services);
+        var onScreen = main.Current;
+
+        main.DrawerPart.Show(AppArea.Business);
+        main.DrawerPart.Items.Single(i => i.Title == "Invoices").PopOut();
+
+        Assert.Same(onScreen, main.Current);
+        Assert.Contains(main.PoppedOut, h => h.Module.Key == Page.Invoices);
+        Assert.False(main.DrawerPart.IsOpen);
+
+        main.AreaTabs.Single(t => t.Area == AppArea.Mail).PopOut();
+        Assert.Contains(main.PoppedOut, h => h.Module.Key == Page.Mail);
+        Assert.Same(onScreen, main.Current);
+    });
+
+    [Fact]
+    public Task The_dock_is_off_until_chosen_and_the_tabs_go_only_for_the_dock_alone() => Ui.Run(() =>
+    {
+        using var app = new TestApp();
+        var main = new MainViewModel(app.Services);
+
+        Assert.Equal(Core.Layout.MenuPlaces.Top, app.Services.Settings.Appearance.Places);
+        Assert.False(main.MenuPart.IsDockMenu);
+        Assert.True(main.MenuPart.HasTopTabs);
+
+        app.Services.Settings.Appearance = app.Services.Settings.Appearance with { Places = Core.Layout.MenuPlaces.Dock };
+        Assert.True(main.MenuPart.IsDockMenu);
+        Assert.False(main.MenuPart.HasTopTabs);
+
+        app.Services.Settings.Appearance = app.Services.Settings.Appearance with { Places = Core.Layout.MenuPlaces.Both };
+        Assert.True(main.MenuPart.IsDockMenu);
+        Assert.True(main.MenuPart.HasTopTabs);
+    });
 }

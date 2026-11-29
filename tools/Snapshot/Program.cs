@@ -96,7 +96,7 @@ services.Settings.PriceList = PriceList.Save(PriceList.Save(PriceList.Save([], "
 // A new install opens with the dock, and there is no sidebar any more. This run starts as a PC that had saved the
 // sidebar, which now reads as the dock; the memory check (tools/Measure) starts the app as a new install does.
 var startsWithDock = new AppearanceSettings().Menu == Clerkwell.Core.Layout.MenuKind.Dock;
-services.Settings.Appearance = new AppearanceSettings { Motion = Motion.Off, Menu = Clerkwell.Core.Layout.MenuKind.Sidebar };
+services.Settings.Appearance = new AppearanceSettings { Motion = Motion.Off, Menu = Clerkwell.Core.Layout.MenuKind.Sidebar, Places = Clerkwell.Core.Layout.MenuPlaces.Both };
 // CLERKWELL_SNAPSHOT_STYLE=Airy (and CLERKWELL_SNAPSHOT_SIDEBAR=Light) draws every screen in that style, to go
 // through a style page by page. Left unset, as in CI, the screens are Classic.
 if (Enum.TryParse<LookStyle>(Environment.GetEnvironmentVariable("CLERKWELL_SNAPSHOT_STYLE"), out var wholeRunStyle))
@@ -3055,10 +3055,10 @@ Save("invoice-sum");
     var was = services.Settings.Appearance;
     Open(Page.Overview);
     // The Menu button is no longer offered: a PC that saved it gets the dock, and Settings can't pick it.
-    services.Settings.Appearance = was with { Menu = MenuKind.Button };
+    services.Settings.Appearance = was with { Menu = MenuKind.Button, Places = Clerkwell.Core.Layout.MenuPlaces.Both };
     Dispatcher.UIThread.RunJobs();
     Check("A PC that had the Menu button gets the dock", services.Settings.Appearance.Menu == MenuKind.Dock && vm.MenuPart.IsDockMenu);
-    services.Settings.Appearance = was with { Menu = MenuKind.Dock };
+    services.Settings.Appearance = was with { Menu = MenuKind.Dock, Places = Clerkwell.Core.Layout.MenuPlaces.Both };
     Dispatcher.UIThread.RunJobs();
     Check("With the dock the sidebar is gone, and a bar along the top takes its place with no Menu button on it",
         vm.MenuPart.IsDockMenu && vm.MenuPart.HasMenuBar && !vm.MenuPart.IsSidebarMenu && !vm.MenuPart.IsMenuOpen
@@ -3096,7 +3096,7 @@ Save("invoice-sum");
     Check("Picking a tool from the menu opens its window and leaves the page", !vm.MenuPart.IsMenuOpen && vm.Selected.Under == Page.Billing);
     Open(Page.Overview);
 
-    services.Settings.Appearance = was with { Menu = MenuKind.Dock };
+    services.Settings.Appearance = was with { Menu = MenuKind.Dock, Places = Clerkwell.Core.Layout.MenuPlaces.Both };
     Dispatcher.UIThread.RunJobs();
     Check("The dock holds the usual pages, with the one on screen lit", vm.MenuPart.IsDockMenu && vm.MenuPart.Dock.Count == DockPages.Usual.Count && vm.MenuPart.Dock.Single(e => e.IsCurrent).PageKey == "Overview");
     Check("Picking the dock in Settings puts the dock and the top bar on screen at once",
@@ -3247,11 +3247,11 @@ Save("invoice-sum");
     services.Settings.Appearance = services.Settings.Appearance with { BarLeft = [], BarRight = [] };
     Dispatcher.UIThread.RunJobs();
     Check("With nothing beside it, the dock stands alone", !vm.DockBarPart.HasBarLeft && !vm.DockBarPart.HasBarRight);
-    services.Settings.Appearance = was with { Menu = MenuKind.Dock };
+    services.Settings.Appearance = was with { Menu = MenuKind.Dock, Places = Clerkwell.Core.Layout.MenuPlaces.Both };
     Dispatcher.UIThread.RunJobs();
     Check("A group taken off the dock leaves it as it was", vm.MenuPart.Dock.Count == DockPages.Usual.Count && vm.MenuPart.Dock.All(e => !e.IsGroup) && !vm.DockBarPart.DockFloats);
     Open(Page.Overview);
-    services.Settings.Appearance = was with { Menu = MenuKind.Dock, Style = LookStyle.Airy, Sidebar = SidebarTone.Light };
+    services.Settings.Appearance = was with { Menu = MenuKind.Dock, Places = Clerkwell.Core.Layout.MenuPlaces.Both, Style = LookStyle.Airy, Sidebar = SidebarTone.Light };
     Dispatcher.UIThread.RunJobs();
     Save("menu-dock-airy");
     vm.MenuPart.ToggleMenuCommand.Execute(null);
@@ -3299,7 +3299,7 @@ Save("invoice-sum");
         && !vm.Sidebar.OnMenus().Contains(notes) && !vm.Sidebar.OnMenus().Contains(billingEntry));
     vm.MenuPart.CloseMenuCommand.Execute(null);
     Check("A page taken off is still there to open, by search or a link", vm.Modules.Contains(billingEntry));
-    services.Settings.Appearance = was with { Menu = MenuKind.Dock, Dock = ["Overview", "Billing", "Contacts"] };
+    services.Settings.Appearance = was with { Menu = MenuKind.Dock, Places = Clerkwell.Core.Layout.MenuPlaces.Both, Dock = ["Overview", "Billing", "Contacts"] };
     Dispatcher.UIThread.RunJobs();
     Check("It is off the dock too", vm.MenuPart.Dock.Select(e => e.PageKey).SequenceEqual(["Overview", "Contacts"]));
     vm.MenuPart.ToggleMenuCommand.Execute(null);

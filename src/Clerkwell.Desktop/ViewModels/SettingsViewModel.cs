@@ -148,6 +148,18 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
             SetLook(services.Settings.Appearance with { Menu = Clerkwell.Core.Layout.MenuKinds.Offered(value) });
     }
 
+    public bool IsPlacesTop => services.Settings.Appearance.Places == Clerkwell.Core.Layout.MenuPlaces.Top;
+    public bool IsPlacesDock => services.Settings.Appearance.Places == Clerkwell.Core.Layout.MenuPlaces.Dock;
+    public bool IsPlacesBoth => services.Settings.Appearance.Places == Clerkwell.Core.Layout.MenuPlaces.Both;
+    public bool ShowsDock => Clerkwell.Core.Layout.MenuPlacesRules.ShowsDock(services.Settings.Appearance.Places);
+
+    [RelayCommand]
+    private void UsePlaces(string places)
+    {
+        if (Enum.TryParse<Clerkwell.Core.Layout.MenuPlaces>(places, out var value))
+            SetLook(services.Settings.Appearance with { Places = value });
+    }
+
     [RelayCommand]
     private void EditMenu() => services.Go.EditMenu();
 
@@ -200,7 +212,7 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
 
     private void LookChanged(AppearanceSettings look)
     {
-        foreach (var name in new[] { nameof(IsLight), nameof(IsDark), nameof(IsFollowingWindows), nameof(IsGraphite), nameof(IsMidnight), nameof(IsWarm), nameof(IsAsanaDark), nameof(IsStandardLight), nameof(IsAsanaLight), nameof(IsClassic), nameof(IsAiry), nameof(IsDarkSidebar), nameof(IsLightSidebar), nameof(IsMenuSidebar), nameof(IsMenuDock) })
+        foreach (var name in new[] { nameof(IsLight), nameof(IsDark), nameof(IsFollowingWindows), nameof(IsGraphite), nameof(IsMidnight), nameof(IsWarm), nameof(IsAsanaDark), nameof(IsStandardLight), nameof(IsAsanaLight), nameof(IsClassic), nameof(IsAiry), nameof(IsDarkSidebar), nameof(IsLightSidebar), nameof(IsMenuSidebar), nameof(IsMenuDock), nameof(IsPlacesTop), nameof(IsPlacesDock), nameof(IsPlacesBoth), nameof(ShowsDock) })
             OnPropertyChanged(name);
     }
 

@@ -16,7 +16,11 @@ public sealed partial class MainMenuPart(AppServices services, MainViewModel mai
 
     public MenuKind Menu => services.Settings.Appearance.Menu;
     public bool IsSidebarMenu => Menu == MenuKind.Sidebar;
-    public bool IsDockMenu => Menu == MenuKind.Dock;
+    /// <summary>The dock is along the bottom: it is off unless the person chose it in Settings.</summary>
+    public bool IsDockMenu => Menu == MenuKind.Dock && MenuPlacesRules.ShowsDock(services.Settings.Appearance.Places);
+
+    /// <summary>The tabs across the top are showing: hidden only when the person chose the dock alone.</summary>
+    public bool HasTopTabs => !IsDockMenu || MenuPlacesRules.ShowsTabs(services.Settings.Appearance.Places);
 
     /// <summary>Without the sidebar, a bar along the top holds what the sidebar's top and foot held: search, chat, the timer.</summary>
     public bool HasMenuBar => !IsSidebarMenu;
@@ -43,7 +47,7 @@ public sealed partial class MainMenuPart(AppServices services, MainViewModel mai
         if (lastKind is { } was && was != Menu)
             IsMenuOpen = false;
         lastKind = Menu;
-        foreach (var name in new[] { nameof(Menu), nameof(IsSidebarMenu), nameof(IsDockMenu), nameof(HasMenuBar) })
+        foreach (var name in new[] { nameof(Menu), nameof(IsSidebarMenu), nameof(IsDockMenu), nameof(HasTopTabs), nameof(HasMenuBar) })
             OnPropertyChanged(name);
         FillDock();
         main.DockBarPart.FillBar();

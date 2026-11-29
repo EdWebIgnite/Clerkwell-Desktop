@@ -128,9 +128,19 @@
       <StackPanel Spacing="12">
         <TextBlock Classes="h2" Text="Menu" />
         <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap"
-                   Text="The tabs across the top are the way round: rest the pointer on one to see its pages, or click it for the whole area. The dock along the bottom holds the pages you use most, with the rest behind More; right-click a page in the menu to add it to the dock, or one on the dock to take it off. More (or Ctrl+M) opens every page, tool and project over the page." />
+                   Text="The tabs across the top are the way round: rest the pointer on one to see its pages, or click it for the whole area. The middle mouse button opens a page in a window of its own. More (or Ctrl+M) opens every page, tool and project over the page." />
+        <TextBlock Classes="label" Text="Show" />
+        <Border Classes="segments" HorizontalAlignment="Left">
+          <StackPanel Orientation="Horizontal">
+            <Button Classes="segment" Classes.on="{Binding IsPlacesTop}" Content="Tabs across the top" Command="{Binding UsePlacesCommand}" CommandParameter="Top" />
+            <Button Classes="segment" Classes.on="{Binding IsPlacesDock}" Content="Dock along the bottom" Command="{Binding UsePlacesCommand}" CommandParameter="Dock" />
+            <Button Classes="segment" Classes.on="{Binding IsPlacesBoth}" Content="Both" Command="{Binding UsePlacesCommand}" CommandParameter="Both" />
+          </StackPanel>
+        </Border>
+        <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" IsVisible="{Binding ShowsDock}"
+                   Text="The dock holds the pages you use most, with the rest behind More. Right-click a page in the menu to add it to the dock, or one on the dock to take it off." />
         <!-- The dock's own choices: a strip of its own or floating, and what sits beside it. -->
-        <StackPanel Spacing="10" IsVisible="{Binding IsMenuDock}">
+        <StackPanel Spacing="10" IsVisible="{Binding ShowsDock}">
           <TextBlock Classes="label" Text="Where the dock sits" />
           <Border Classes="segments" HorizontalAlignment="Left">
             <StackPanel Orientation="Horizontal">

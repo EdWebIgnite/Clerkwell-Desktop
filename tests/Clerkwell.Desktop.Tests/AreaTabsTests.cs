@@ -121,6 +121,7 @@ public sealed class AreaTabsTests
     {
         using var app = new TestApp();
         Assert.Equal(MenuKind.Dock, app.Services.Settings.Appearance.Menu);
+        app.Services.Settings.Appearance = app.Services.Settings.Appearance with { Places = MenuPlaces.Both };
         var main = new MainViewModel(app.Services);
 
         Assert.Equal(DockPages.Usual, main.MenuPart.Dock.Select(e => e.PageKey));
@@ -160,7 +161,7 @@ public sealed class AreaTabsTests
     public Task A_PC_that_had_the_Menu_button_opens_with_the_dock() => Ui.Run(() =>
     {
         using var app = new TestApp();
-        app.Services.Settings.Appearance = app.Services.Settings.Appearance with { Menu = MenuKind.Button };
+        app.Services.Settings.Appearance = app.Services.Settings.Appearance with { Menu = MenuKind.Button, Places = MenuPlaces.Both };
 
         Assert.Equal(MenuKind.Dock, app.Services.Settings.Appearance.Menu);
         var main = new MainViewModel(app.Services);

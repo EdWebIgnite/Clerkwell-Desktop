@@ -76,16 +76,7 @@ public partial class MainViewModel
         return link is not null && Sidebar.Items.Contains(link) ? link : null;
     }
 
-    private void OpenMyPageLink(MyPageLink link)
-    {
-        Selected = this[Page.MyPages];
-        if (Current.Page is not MyPagesViewModel pages)
-            return;
-        if (link.Id is null)
-            pages.NewPage();
-        else
-            pages.OpenPage(link.Id);
-    }
+    private void OpenMyPageLink(MyPageLink link) => OpenMyPage(link.Id);
 
     /// <summary>Follows which page the My pages page on screen shows, to mark its entry.</summary>
     private void WatchMyPages(PageHost host)
@@ -102,4 +93,34 @@ public partial class MainViewModel
         if (e.PropertyName == nameof(MyPagesViewModel.Showing))
             OnPropertyChanged(nameof(SelectedNav));
     }
+}
+
+// My pages on the bar along the top, now there is no sidebar: each page the person made, then New page and All my
+// pages. Made each time it opens, so it is as the pages are now.
+public partial class MainViewModel
+{
+    public IReadOnlyList<DrawerItem> MyPagesItems()
+    {
+        var items = new List<DrawerItem>();
+        foreach (var page in services.Settings.MyPages)
+            items.Add(new DrawerItem(page.Name, "Tiles", () => OpenMyPage(page.Id), () => { }));
+        items.Add(new DrawerItem("New page", "Plus", () => OpenMyPage(null), () => { }));
+        items.Add(new DrawerItem("All my pages", "Tiles", () => GoTo(Page.MyPages), () => { }, () => OpenInWindow(this[Page.MyPages])));
+        return items;
+    }
+
+    /// <summary>Opens one of the person's pages, or a new one when the id is null.</summary>
+    public void OpenMyPage(string? id)
+    {
+        Selected = this[Page.MyPages];
+        if (Current.Page is not MyPagesViewModel pages)
+            return;
+        if (id is null)
+            pages.NewPage();
+        else
+            pages.OpenPage(id);
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void OpenSettings() => GoTo(Page.Settings);
 }
