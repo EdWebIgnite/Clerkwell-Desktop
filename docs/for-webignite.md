@@ -18,3 +18,4 @@ Things done in Clerkwell that may be worth carrying back to Webignite. Each line
 | Mark-up: any pen colour from a colour wheel, recent colours, hex and pastels; the picture at the top of its box | `MarkColour`, `Controls/ColourWheel.cs`, `MarkupView` | The gap above the picture is in Webignite too (a fixed-height box centred in a taller row, and the picture centred in the box). |
 | Undo after every task change, and Ctrl+Z for the newest change anywhere | `Core/UndoJournal.cs`, `Core/Projects/TaskUndo.cs`, `ProjectService.Undoable` | Webignite offers Undo after deletes only. |
 | A ribbon under the tabs, as Word's, in place of hover drawers | `MainDrawerPart.RibbonItems`, `MainWindow.axaml` | Clerkwell renamed Business to Accounts for the PA job; Webignite would keep Business. |
+| An add box that reads the day, time, person, project and priority from the line | `Core/Projects/TaskTyping.cs` | Works the same for Webignite's to-dos and project tasks. |
