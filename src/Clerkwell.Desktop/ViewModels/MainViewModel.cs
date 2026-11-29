@@ -13,6 +13,9 @@ public partial class MainViewModel : ViewModelBase
     public MainDockBarPart DockBarPart { get; }
     public MainMenuPart MenuPart { get; }
 
+    /// <summary>The drawers under the tabs across the top.</summary>
+    public MainDrawerPart DrawerPart { get; }
+
     /// <summary>A page nobody has looked at for this long is let go, and built again when next opened.</summary>
     public static readonly TimeSpan PageIdle = TimeSpan.FromMinutes(10);
 
@@ -246,6 +249,7 @@ public partial class MainViewModel : ViewModelBase
         WelcomePart = new(services, this);
         DockBarPart = new(services, this);
         MenuPart = new(services, this);
+        DrawerPart = new(this, services);
         services.CatchUp();
         Updates.BeforeRestart = () =>
         {

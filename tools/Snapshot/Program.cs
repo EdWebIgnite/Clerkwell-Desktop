@@ -93,9 +93,8 @@ services.Settings.PriceList = PriceList.Save(PriceList.Save(PriceList.Save([], "
     "Monthly SEO", [new Line { Description = "Monthly SEO", Quantity = 1, UnitPrice = 2800m }]),
     "Hosting, yearly", [new Line { Description = "Website hosting, 12 months", Quantity = 1, UnitPrice = 2400m }]);
 // Pages change at once here: the script doesn't wait for fades to finish.
-// A new install opens with the dock. The screens here were drawn with the sidebar, which has the most on it, so this
-// run picks the sidebar; the dock and its open menu get their own screens further down, and the memory check
-// (tools/Measure) starts the app as a new install does, with the dock.
+// A new install opens with the dock, and there is no sidebar any more. This run starts as a PC that had saved the
+// sidebar, which now reads as the dock; the memory check (tools/Measure) starts the app as a new install does.
 var startsWithDock = new AppearanceSettings().Menu == Clerkwell.Core.Layout.MenuKind.Dock;
 services.Settings.Appearance = new AppearanceSettings { Motion = Motion.Off, Menu = Clerkwell.Core.Layout.MenuKind.Sidebar };
 // CLERKWELL_SNAPSHOT_STYLE=Airy (and CLERKWELL_SNAPSHOT_SIDEBAR=Light) draws every screen in that style, to go
@@ -241,7 +240,7 @@ Save("overview-start");
 // The app in five areas: tabs across the top (Mail, Business, Planner, Computer, Tools), a page of tiles for
 // Business, Computer and Tools, and the sidebar as the shortlist of what is pinned.
 {
-    Check("The sidebar starts as a shortlist: the few everyday pages, no small tools",
+    Check("The menus start as a shortlist: the few everyday pages, no small tools",
         !vm.Sidebar.OnMenus().OfType<ToolLink>().Any()
         && vm.Sidebar.OnMenus().OfType<Module>().Where(m => !m.InPlanner).Select(m => m.Key).Order().SequenceEqual(
             new[] { Page.Overview, Page.Mail, Page.Billing, Page.Files, Page.Notes, Page.Settings }.Order()));
@@ -253,7 +252,7 @@ Save("overview-start");
     vm.AreaTabs[1].PickCommand.Execute(null);
     var business = (AreaViewModel)vm[Page.Business].Main.Page;
     Dispatcher.UIThread.RunJobs();
-    Check("Business lists its pages under Day to day and Clients, the ones on the sidebar shown as pinned",
+    Check("Business lists its pages under Day to day and Clients, the ones on the menu shown as pinned",
         business.Groups.Select(g => g.Heading).SequenceEqual(["Day to day", "Clients"])
         && business.Groups[1].Tiles.Single(t => t.Title == "Clients and billing").IsPinned && !business.Groups[1].Tiles.Single(t => t.Title == "Studio").IsPinned);
     Save("area-business");
@@ -262,7 +261,7 @@ Save("overview-start");
         var billing = vm.Modules.Single(m => m.Key == Page.Billing);
         business.Groups[1].Tiles.Single(t => t.Title == "Clients and billing").OpenCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        Check("Clients and billing opens on Clients, with Clients, Quotes, Invoices, Money and Recurring as tabs above it and its sidebar entry lit",
+        Check("Clients and billing opens on Clients, with Clients, Quotes, Invoices, Money and Recurring as tabs above it and its menu entry lit",
             vm.Selected.Key == Page.Clients && vm.ShowBillingTabs && vm.BillingTabs.Select(t => t.Module.Title).SequenceEqual(["Clients", "Quotes", "Invoices", "Money", "Recurring"])
             && vm.BillingTabs.Single(t => t.IsOn).Module.Key == Page.Clients && ReferenceEquals(vm.SelectedNav, billing) && vm.AreaTabs[1].IsOn);
         Check("The five pages aren't on the menus themselves, and the entry has no page of its own",
@@ -291,7 +290,7 @@ Save("overview-start");
     }
     vm.AreaTabs[2].PickCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
-    Check("The Planner tab opens Planner's Home with Planner's own sidebar, and stays lit on its pages",
+    Check("The Planner tab opens Planner's Home with Planner's own menu, and stays lit on its pages",
         vm.Selected.Key == Page.Home && vm.AreaTabs[2].IsOn && vm.AreaTabs.Count(t => t.IsOn) == 1);
     Save("area-planner");
     vm.AreaTabs[3].PickCommand.Execute(null);
@@ -353,7 +352,7 @@ using (services.Work.Start("Checking mail"))
 Open(Page.Retainers);
 Save("empty-retainers");
 Open(Page.Renewals);
-Check("Domains and hosting is a tab on Recurring, and gone from the sidebar", vm.Selected.Key == Page.Retainers && vm.Current.Page is RetainersViewModel { IsRenewals: true, Renewals: not null }
+Check("Domains and hosting is a tab on Recurring, and gone from the menu", vm.Selected.Key == Page.Retainers && vm.Current.Page is RetainersViewModel { IsRenewals: true, Renewals: not null }
     && vm.Modules.All(m => m.Title != "Domains and hosting"));
 Save("empty-domains");
 
@@ -849,7 +848,7 @@ var started = store.RunningTimer! with { Started = DateTimeOffset.Now.AddMinutes
 services.Timer.Start(started);
 Save("time-running");
 Open(Page.Overview);
-Check("The running timer shows in the sidebar with Time let go", vm.ReleaseIdle(TimeSpan.Zero) > 0 && !vm[Page.Time].Main.IsBuilt && vm.Timer.IsRunning);
+Check("The running timer shows beside the dock with Time let go", vm.ReleaseIdle(TimeSpan.Zero) > 0 && !vm[Page.Time].Main.IsBuilt && vm.Timer.IsRunning);
 Open(Page.Time);
 services.Timer.Stop();
 vm.Time.Note = "";
@@ -975,12 +974,12 @@ vm.Clients.Detail!.BackCommand.Execute(null);
         !ReferenceEquals(first, copy) && vm.Current == second && first.Detail is { } a && copy.Detail is { } b && a.Title != b.Title);
     Open(Page.Overview);
     Open(Page.Clients);
-    Check("The sidebar goes back to the copy used last", vm.Current == second && vm.Clients == copy);
+    Check("The menu goes back to the copy used last", vm.Current == second && vm.Clients == copy);
     Check("A copy with a client open isn't closed", !vm.Close(second));
     copy.Detail!.BackCommand.Execute(null);
     // That a closed copy is freed is checked by tools/Measure, which runs in Release where that can be seen.
     Check("Closing the extra copy goes back to the first", vm.Close(second) && vm.Current == vm[Page.Clients].Main && !vm.Open.Contains(second));
-    Check("The sidebar's own copy is never closed", !vm.Close(vm[Page.Clients].Main));
+    Check("The menu's own copy is never closed", !vm.Close(vm[Page.Clients].Main));
     first.Detail!.BackCommand.Execute(null);
 }
 // Tabs: Ctrl+click (or a middle click) opens a page or a client in a tab of its own.
@@ -999,9 +998,9 @@ vm.Clients.Detail!.BackCommand.Execute(null);
     Check("Ctrl+Tab goes round to the first tab", vm.Current == vm.Tabs[0]);
     vm.Current = vm.Tabs[3];
     Open(Page.Retainers);
-    Check("The sidebar changes what the tab on screen shows", vm.Tabs.Count == 4 && vm.Tabs[3].Key == Page.Retainers && vm.Current == vm.Tabs[3]);
+    Check("The menu changes what the tab on screen shows", vm.Tabs.Count == 4 && vm.Tabs[3].Key == Page.Retainers && vm.Current == vm.Tabs[3]);
     Open(Page.Mail);
-    Check("The sidebar goes to a tab already showing that page", vm.Current == vm.Tabs[1] && vm.Tabs[3].Key == Page.Retainers);
+    Check("The menu goes to a tab already showing that page", vm.Current == vm.Tabs[1] && vm.Tabs[3].Key == Page.Retainers);
     var saved = vm.TabState();
     vm.RestoreTabs(new Clerkwell.Core.Layout.TabSettings());
     Check("With nothing saved the app opens on one Overview tab", vm.Tabs.Count == 1 && vm.Current.Key == Page.Overview && !vm.ShowTabs);
@@ -1094,7 +1093,7 @@ vm.Clients.Detail!.BackCommand.Execute(null);
         Console.WriteLine("Saved own-invoice-pdf");
     }
     Open(Page.Clients);
-    Check("The sidebar opens Clients in the main window and leaves the popped-out one be",
+    Check("The menu opens Clients in the main window and leaves the popped-out one be",
         vm.Current.Key == Page.Clients && vm.Current != clientTab && vm.PoppedOut.Contains(clientTab));
     vm.DockBack(clientTab);
     Dispatcher.UIThread.RunJobs();
@@ -1130,7 +1129,7 @@ vm.Clients.Detail!.BackCommand.Execute(null);
     Save("side-by-side");
     window.Width = 1280;
     Open(Page.Clients);
-    Check("The sidebar opens Clients on the main side and leaves the one beside be", vm.Current.Key == Page.Clients && vm.Current != clientTab && vm.Beside == clientTab);
+    Check("The menu opens Clients on the main side and leaves the one beside be", vm.Current.Key == Page.Clients && vm.Current != clientTab && vm.Beside == clientTab);
     vm.SwapSidesCommand.Execute(null);
     var saved = vm.TabState();
     Check("Swapped to the left and saved that way", vm.BesideOnLeft && saved.Beside == "Clients" && saved.BesideOnLeft);
@@ -1407,7 +1406,7 @@ Open(Page.Money);
     Check("Money opens on its month, with no reports built yet", moneyReports is { IsReports: false, Reports: null });
     moneyReports.ShowReportsCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
-    Check("Reports is a tab inside Money, and gone from the sidebar", moneyReports.Reports is { } inside && inside.Months.Count > 0
+    Check("Reports is a tab inside Money, and gone from the menu", moneyReports.Reports is { } inside && inside.Months.Count > 0
         && vm.Modules.All(m => m.Title != "Reports") && vm[Page.Reports].Key == Page.Money);
     Save("reports");
     window.Height = 1300;
@@ -1540,7 +1539,7 @@ if (unreadMail is not null)
     Wait(vm.Mail.Select(unreadMail), "An unread mail opened");
 Dispatcher.UIThread.RunJobs();
 var inboxesUnread = vm.Mail.Mailboxes.SelectMany(m => m.Folders).Where(f => f.Kind == FolderKind.Folder && f.Role == Clerkwell.Core.Mail.FolderRole.Inbox).Sum(f => f.Unread);
-Check("Mail in the sidebar counts the same as the inboxes as soon as a mail is read", unreadMail is not null && vm[Page.Mail].Badge == inboxesUnread);
+Check("Mail on the menu counts the same as the inboxes as soon as a mail is read", unreadMail is not null && vm[Page.Mail].Badge == inboxesUnread);
 Wait(vm.Mail.Select(vm.Mail.Messages.First(m => m.Summary.Uid == 41)), "The booking mail opened");
 
 // Snooze until a picked day: the small form above the list.
@@ -2407,7 +2406,7 @@ void SaveWindow(Avalonia.Controls.Window shown, string name)
     Console.WriteLine("Saved " + name);
 }
 Check("A new install opens with the dock as its menu", startsWithDock);
-Check("Tools pinned to the sidebar sit under Computer and Web tools, beside Files and Notes",
+Check("Tools pinned to the menu sit under Computer and Web tools, beside Files and Notes",
     vm.Sidebar.Items.OfType<ToolLink>().Select(t => t.Group?.Key).SequenceEqual(["computer", "computer", "computer", "computer", "computer", "computer", "computer", "web-tools", "web-tools", "web-tools", "web-tools", "web-tools", "web-tools"])
     && vm[Page.Files].Group?.Key == "computer" && vm[Page.Notes].Group?.Key == "computer");
 vm.SelectedNav = vm.Sidebar.Items.OfType<ToolLink>().First(t => t.Kind == ToolKind.Calculator);
@@ -3850,10 +3849,10 @@ Save("invoice-sum");
         var projectsPage = (ProjectsViewModel)vm[Page.Projects].Main.Page;
         projectsPage.OpenProject(site.Id);
         Dispatcher.UIThread.RunJobs();
-        Check("The list of projects tucks away while a project is open; the Planner sidebar lists them", !projectsPage.Panels["list"].IsShown);
+        Check("The list of projects tucks away while a project is open; Planner's menu lists them", !projectsPage.Panels["list"].IsShown);
         vm.SelectedNav = vm[Page.Projects];
         Dispatcher.UIThread.RunJobs();
-        Check("Projects in the sidebar goes back to all projects, with the list showing", projectsPage.Showing is null && projectsPage.Panels["list"].IsShown);
+        Check("Projects on Planner's menu goes back to all projects, with the list showing", projectsPage.Showing is null && projectsPage.Panels["list"].IsShown);
         Save("projects-all");
         projectsPage.OpenProject(site.Id);
         Dispatcher.UIThread.RunJobs();
@@ -4559,25 +4558,33 @@ SaveLooks("projects");
             projectsPage.Rows.OfType<TaskRow>().Count(r => r.Title == repeating.Title) == 1);
         Save("projects-template");
 
-        // The sidebar's Projects group: each running project by name, then Templates. My tasks are My day, above.
+        // Planner's menu (the Planner column behind More, and Planner's list on the dock): each running project by name,
+        // then Templates. My tasks are My day, above.
+        MenuEntry InPlannerMenu(Func<MenuEntry, bool> which)
+        {
+            if (!vm.MenuPart.IsMenuOpen)
+                vm.MenuPart.ToggleMenuCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            return vm.MenuPart.MenuColumns.First(c => c.Title == "Planner").Entries.First(which);
+        }
         var links = vm.Sidebar.PlannerItems.OfType<ProjectLink>().ToList();
-        Check("The sidebar lists each running project and Templates under Projects, and no My tasks of its own",
+        Check("Planner's menu lists each running project and Templates under Projects, and no My tasks of its own",
             links.Select(l => l.Title).SequenceEqual(["Bosveld Builders new website", "Clerkwell SEO month", "Karoo Coffee website", "Templates"])
             || (links.All(l => l.Kind != ProjectLinkKind.MyTasks) && links.Last().Kind == ProjectLinkKind.Templates
                 && links.Any(l => l.Title == "Karoo Coffee website") && links.Any(l => l.Title == "Bosveld Builders new website")));
-        Check("The project open on the page is the one marked in the sidebar", vm.SelectedNav is ProjectLink { Title: "Karoo Coffee website" });
-        Save("projects-sidebar");
-        vm.SelectedNav = links.First(l => l.Title == "Bosveld Builders new website");
+        Check("The project open on the page is the one marked in Planner's menu", vm.SelectedNav is ProjectLink { Title: "Karoo Coffee website" }
+            && InPlannerMenu(e => e.Title == "Karoo Coffee website").IsCurrent);
+        vm.MenuPart.PickFromMenuCommand.Execute(InPlannerMenu(e => e.Title == "Bosveld Builders new website"));
         Dispatcher.UIThread.RunJobs();
-        Check("A project in the sidebar opens it", projectsPage.EditName == "Bosveld Builders new website" && vm.SelectedNav is ProjectLink { Title: "Bosveld Builders new website" });
+        Check("A project picked from Planner's menu opens it, and closes the menu", !vm.MenuPart.IsMenuOpen && projectsPage.EditName == "Bosveld Builders new website" && vm.SelectedNav is ProjectLink { Title: "Bosveld Builders new website" });
         projectsPage.GoToMyDayCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         Check("My tasks on the list of projects opens My day", vm.Selected.Key == Page.Home && vm.Current.Page is ProjectsViewModel { IsMyDay: true, IsMyTasks: true });
         Open(Page.Projects);
         Dispatcher.UIThread.RunJobs();
-        vm.SelectedNav = links.First(l => l.Kind == ProjectLinkKind.Templates);
+        vm.MenuPart.PickFromMenuCommand.Execute(InPlannerMenu(e => e.Item is ProjectLink { Kind: ProjectLinkKind.Templates }));
         Dispatcher.UIThread.RunJobs();
-        Check("Templates in the sidebar opens the gallery: my templates and the ones that come with the app", projectsPage.GalleryPart.IsGallery
+        Check("Templates in Planner's menu opens the gallery: my templates and the ones that come with the app", projectsPage.GalleryPart.IsGallery
             && projectsPage.GalleryPart.GalleryCards.Count == projectsPage.Templates.Count + Clerkwell.Core.Projects.BuiltInTemplates.All.Count
             && vm.SelectedNav is ProjectLink { Kind: ProjectLinkKind.Templates });
         window.Width = 1920;
@@ -4608,29 +4615,18 @@ SaveLooks("projects");
         Open(Page.Overview);
         Check("Another page takes the mark off the project entries", vm.SelectedNav is Module { Key: Page.Overview });
 
-        // Planner: its own sidebar, entered from the main one, with Home first and a way back.
-        Check("The main sidebar has a Planner entry and no Projects or Planning groups",
+        // Planner: its button on the dock opens My day, and its menu has its own pages with Home first.
+        Check("The main menus have a Planner entry and no Projects or Planning groups",
             vm.Sidebar.Items.OfType<SectionLink>().Any(l => l.Title == "Planner")
             && !vm.Sidebar.Items.OfType<Module>().Any(m => m.InPlanner)
             && !vm.Sidebar.Items.OfType<NavGroup>().Any(g => g.Key is "projects" or "planning"));
-        vm.SelectedNav = vm.Sidebar.Items.OfType<SectionLink>().First();
+        vm.MenuPart.PickFromMenuCommand.Execute(vm.MenuPart.Dock.Single(e => e.PageKey == "Home"));
         Dispatcher.UIThread.RunJobs();
         var myDayPage = (ProjectsViewModel)vm.Current.Page;
-        Check("Clicking Planner opens My day and swaps the sidebar for Planner's", vm.Sidebar.IsPlanner && vm.Selected.Key == Page.Home
-            && myDayPage.IsMyDay && myDayPage.IsMyTasks && vm.Sidebar.PlannerItems.First() is SidebarBack
+        Check("Planner on the dock opens My day, and Planner's menu has My day, Inbox, Projects, Calendar and Time",
+            vm.Selected.Key == Page.Home && vm.Selected.InPlanner && myDayPage.IsMyDay && myDayPage.IsMyTasks
             && vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Title).SequenceEqual(["My day", "Inbox", "Projects", "Calendar", "Time"])
             && !vm.Sidebar.PlannerItems.OfType<ProjectLink>().Any(l => l.Kind == ProjectLinkKind.MyTasks));
-        // Back to the main sidebar, then a real click on Planner again: it goes straight back in.
-        vm.SelectedNav = vm.Sidebar.PlannerBack;
-        Dispatcher.UIThread.RunJobs();
-        var mainNavList = window.GetVisualDescendants().OfType<Avalonia.Controls.ListBox>().First(l => l.Name == "Nav");
-        var plannerRow = mainNavList.ContainerFromItem(vm.Sidebar.Items.OfType<SectionLink>().First())!;
-        var plannerAt = plannerRow.TranslatePoint(new Point(plannerRow.Bounds.Width / 2, plannerRow.Bounds.Height / 2), window)!.Value;
-        Check("After the back arrow, Planner is still marked in the main sidebar", !vm.Sidebar.IsPlanner && vm.SelectedNav is SectionLink);
-        window.MouseDown(plannerAt, Avalonia.Input.MouseButton.Left);
-        window.MouseUp(plannerAt, Avalonia.Input.MouseButton.Left);
-        Dispatcher.UIThread.RunJobs();
-        Check("Clicking Planner again goes back into it, on the Planner page that was open", vm.Sidebar.IsPlanner && vm.Selected.Key == Page.Home);
         Check("My day says the day, then lists my tasks by when they're due, with nothing of the old Home left", myDayPage.MyHeading == "My day"
             && myDayPage.MyDayLine.EndsWith(DateTime.Today.ToString("dddd d MMMM", System.Globalization.CultureInfo.CurrentCulture) + ".", StringComparison.Ordinal)
             && myDayPage.MyRows.OfType<MyGroupRow>().Any() && myDayPage.TabTitle == "My day");
@@ -4650,7 +4646,7 @@ SaveLooks("planner-home");
         window.Height = 860;
         Dispatcher.UIThread.RunJobs();
         var weekInCalendar = WeekPage();
-        Check("The week is inside Calendar, in Planner", vm.Selected.Title == "Calendar" && vm.Sidebar.IsPlanner
+        Check("The week is inside Calendar, in Planner", vm.Selected.Title == "Calendar" && vm.Selected.InPlanner
             && vm.Sidebar.PlannerItems.OfType<Module>().All(m => m.Title != "Week"));
         Check("Week's list without a day has project tasks as well as tasks with no project",
             weekInCalendar.Unplanned.Any(u => u.About == "No project") && weekInCalendar.Unplanned.Any(u => u.About != "No project"));
@@ -4668,16 +4664,10 @@ SaveLooks("planner-home");
             services.Projects.ChangeTask(undatedTask.Id, t => t with { Start = undatedTask.Start });
             weekPage.Refresh();
         }
-        vm.SelectedNav = vm.Sidebar.PlannerBack;
-        Dispatcher.UIThread.RunJobs();
-        Check("The arrow at the top goes back to the main sidebar, leaving the page as it was", !vm.Sidebar.IsPlanner && vm.Selected.Key == Page.Calendar
-            && vm.SelectedNav is SectionLink);
-        Save("planner-back");
         MonthAgain();
         window.Width = 1280;
         window.Height = 860;
         Open(Page.Overview);
-        Check("Another page keeps the main sidebar", !vm.Sidebar.IsPlanner);
 
         // A project's header as Asana's: its coloured square, a star and how it's going.
         projectsPage.OpenProject(site.Id);
@@ -4694,7 +4684,7 @@ SaveLooks("planner-home");
         Check("A project keeps the colour, icon and status picked in its header", stored is { Colour: "Aqua", Icon: "Star", Health: Clerkwell.Core.Projects.ProjectHealth.AtRisk }
             && projectsPage.HealthText == "At risk");
         var projectLinks = vm.Sidebar.PlannerItems.OfType<ProjectLink>().Where(l => l.Kind == ProjectLinkKind.Project).ToList();
-        Check("The sidebar shows each project's coloured square, starred ones first", projectLinks.First().Title == "Clerkwell SEO month"
+        Check("Planner's menu shows each project's coloured square, starred ones first", projectLinks.First().Title == "Clerkwell SEO month"
             && projectLinks.Single(l => l.Id == site.Id) is { TileColour: "Aqua", TileIcon: "Star", HasTile: true });
         window.Width = 1920;
         window.Height = 1080;
@@ -4724,36 +4714,27 @@ SaveLooks("planner-home");
                 MoveTo(start, end);
                 Let(end);
             }
-            var plannerList = window.GetVisualDescendants().OfType<Avalonia.Controls.ListBox>().First(l => l.Name == "PlannerNav");
-            var mainList = window.GetVisualDescendants().OfType<Avalonia.Controls.ListBox>().First(l => l.Name == "Nav");
             Avalonia.Controls.Control Row(Avalonia.Controls.ItemsControl list, object item) => list.ContainerFromItem(item)!;
             List<string> ProjectTitles() => [.. vm.Sidebar.PlannerItems.OfType<ProjectLink>().Where(l => l.Kind == ProjectLinkKind.Project).Select(l => l.Title)];
 
             var dragKaroo = vm.Sidebar.PlannerItems.OfType<ProjectLink>().First(l => l.Title == "Karoo Coffee website");
             var first = vm.Sidebar.PlannerItems.OfType<ProjectLink>().First(l => l.Kind == ProjectLinkKind.Project);
-            var start = Centre(Row(plannerList, dragKaroo));
-            Press(start);
-            MoveTo(start, Centre(Row(plannerList, first), 0.2));
-            Save("drag-sidebar-project");
-            Let(Centre(Row(plannerList, first), 0.2));
-            Check("A project dragged to the top of Work lands there, starred like its new neighbours", ProjectTitles()[0] == "Karoo Coffee website"
+            vm.MoveProject(dragKaroo, first, below: false);
+            Dispatcher.UIThread.RunJobs();
+            Check("A project moved to the top of Work lands there, starred like its new neighbours", ProjectTitles()[0] == "Karoo Coffee website"
                 && services.Projects.Projects().First(p => p.Name == "Karoo Coffee website").Favourite);
 
             var time = vm.Sidebar.PlannerItems.OfType<Module>().First(m => m.Key == Page.Time);
             var week = vm.Sidebar.PlannerItems.OfType<Module>().First(m => m.Key == Page.Calendar);
-            DragOnto(Row(plannerList, time), Row(plannerList, week), 0.2);
+            vm.Sidebar.MoveTo(time, week, below: false);
+            Dispatcher.UIThread.RunJobs();
             var planKeys = vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Key).ToList();
-            Check("A page under Plan dragged above another moves there", planKeys.IndexOf(Page.Time) == planKeys.IndexOf(Page.Calendar) - 1);
-            Check("Diary isn't in the Planner sidebar: it's a view of the Calendar", vm.Sidebar.PlannerItems.OfType<Module>().All(m => m.Key != Page.Diary));
-            Check("To-do isn't in the Planner sidebar: its to-dos show in My tasks", vm.Sidebar.PlannerItems.OfType<Module>().All(m => m.Title != "To-do"));
+            Check("A page under Plan moved above another goes there", planKeys.IndexOf(Page.Time) == planKeys.IndexOf(Page.Calendar) - 1);
+            Check("Diary isn't in Planner's menu: it's a view of the Calendar", vm.Sidebar.PlannerItems.OfType<Module>().All(m => m.Key != Page.Diary));
+            Check("To-do isn't in Planner's menu: its to-dos show in My tasks", vm.Sidebar.PlannerItems.OfType<Module>().All(m => m.Title != "To-do"));
+            Open(Page.Calendar);
 
-            var calendar = vm.Sidebar.PlannerItems.OfType<Module>().First(m => m.Key == Page.Calendar);
-            var at = Centre(Row(plannerList, calendar));
-            Press(at);
-            Let(at);
-            Check("A click without a drag still opens the page", vm.Selected.Key == Page.Calendar);
-
-            // A task dragged out of a project's list onto another project in the sidebar moves there.
+            // A task dragged in a project's list.
             var dragMe = services.Projects.AddTask(new Clerkwell.Core.Projects.ProjectTask { Id = "snap-drag", ProjectId = site.Id, Title = "Drag me to SEO" }).Saved!;
             Open(Page.Projects);
             projectsPage.OpenProject(site.Id);
@@ -4763,16 +4744,9 @@ SaveLooks("planner-home");
             var firstRow = projectsPage.Rows.OfType<TaskRow>().First();
             DragOnto(Row(taskList, dragRow), Row(taskList, firstRow), 0.2);
             Check("A task dragged above the first task lands first", projectsPage.Rows.OfType<TaskRow>().First().Task.Id == dragMe.Id);
-            dragRow = projectsPage.Rows.OfType<TaskRow>().First(r => r.Task.Id == dragMe.Id);
-            var seoLink = vm.Sidebar.PlannerItems.OfType<ProjectLink>().First(l => l.Title == "Clerkwell SEO month");
-            start = Centre(Row(taskList, dragRow));
-            Press(start);
-            MoveTo(start, Centre(Row(plannerList, seoLink)));
-            Save("drag-task-to-project");
-            Let(Centre(Row(plannerList, seoLink)));
-            Check("A task dropped on another project in the sidebar moves to that project", services.Projects.GetTask(dragMe.Id)?.ProjectId == "snap-seo"
-                && projectsPage.Rows.OfType<TaskRow>().All(r => r.Task.Id != dragMe.Id));
             services.Projects.DeleteTask(dragMe.Id);
+            projectsPage.Refresh();
+            Dispatcher.UIThread.RunJobs();
 
             // Headings drag in the list, and as columns on the board; one order serves both. Tall, so every heading shows.
             window.Height = 1300;
@@ -4814,7 +4788,7 @@ SaveLooks("planner-home");
             }
             Check("Ctrl+click picks tasks to drag together", projectsPage.PickedCount == 2 && coloursRow.IsPicked && speed.IsPicked);
             var designAdd = projectsPage.Rows.OfType<AddTaskRow>().First(a => a.Section.Name == "Design");
-            start = Centre(Row(taskList, coloursRow));
+            var start = Centre(Row(taskList, coloursRow));
             Press(start);
             MoveTo(start, Centre(Row(taskList, designAdd), 0.2));
             Save("drag-picked-tasks");
@@ -4984,15 +4958,6 @@ SaveLooks("planner-home");
             window.Width = 1920;
             Dispatcher.UIThread.RunJobs();
 
-            // The main sidebar: a page dragged to a new place, then put back.
-            vm.SelectedNav = vm.Sidebar.PlannerBack;
-            Dispatcher.UIThread.RunJobs();
-            var mail = vm.Sidebar.Items.OfType<Module>().First(m => m.Key == Page.Mail);
-            var overview = vm.Sidebar.Items.OfType<Module>().First(m => m.Key == Page.Overview);
-            mainList.ScrollIntoView(overview);
-            Dispatcher.UIThread.RunJobs();
-            DragOnto(Row(mainList, mail), Row(mainList, overview), 0.2);
-            Check("A page dragged in the main sidebar moves there, without opening it", vm.Sidebar.Items.OfType<Module>().First().Key == Page.Mail && vm.Selected.Key != Page.Mail);
             vm.Sidebar.ResetCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
 
@@ -5030,7 +4995,7 @@ SaveLooks("planner-home");
         Save("my-pages-empty");
         vm.SelectedNav = vm.Sidebar.Items.OfType<MyPageLink>().Single(l => l.Id is null);
         Dispatcher.UIThread.RunJobs();
-        Check("New page in the sidebar makes a page and opens it to arrange", myPages.IsPage && myPages.IsEditing
+        Check("New page on the menu makes a page and opens it to arrange", myPages.IsPage && myPages.IsEditing
             && vm.Sidebar.Items.OfType<MyPageLink>().Any(l => l.Title == "My page"));
         myPages.EditName = "Monday";
         myPages.Keep();
@@ -5093,7 +5058,7 @@ SaveLooks("planner-home");
         window.Width = 1920;
         window.Height = 1080;
         Dispatcher.UIThread.RunJobs();
-        Check("The page on screen is the one marked in the sidebar", vm.SelectedNav is MyPageLink { Title: "Monday" });
+        Check("The page on screen is the one marked on the menu", vm.SelectedNav is MyPageLink { Title: "Monday" });
         Save("my-pages");
         window.Width = 1280;
         window.Height = 860;
@@ -5116,7 +5081,7 @@ SaveLooks("planner-home");
             noteScroll.Offset = new Avalonia.Vector(0, 400);
             Dispatcher.UIThread.RunJobs();
             Save("my-pages-long-note");
-            // Ctrl+B in a note makes bold and leaves the sidebar alone; the same key anywhere else folds the sidebar.
+            // Ctrl+B in a note makes bold and does nothing else; Ctrl+K away from writing opens search.
             {
                 var noteEditor = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Views.NoteWidgetView>().First()
                     .GetVisualDescendants().OfType<Clerkwell.Desktop.Controls.RichTextEditor>().First();
@@ -5129,7 +5094,7 @@ SaveLooks("planner-home");
                 window.KeyPress(Avalonia.Input.Key.B, Avalonia.Input.RawInputModifiers.Control, Avalonia.Input.PhysicalKey.B, null);
                 Dispatcher.UIThread.RunJobs();
                 vm.Sidebar.PropertyChanged -= Counted;
-                Check("Ctrl+B in a note makes bold and leaves the sidebar as it is", noteEditor.CurrentFormat.Bold != boldBefore && sidebarChanges == 0);
+                Check("Ctrl+B in a note makes bold and does nothing else", noteEditor.CurrentFormat.Bold != boldBefore && sidebarChanges == 0);
                 window.KeyPress(Avalonia.Input.Key.B, Avalonia.Input.RawInputModifiers.Control, Avalonia.Input.PhysicalKey.B, null);
                 Dispatcher.UIThread.RunJobs();
                 // Bullets by the keyboard: Ctrl+Shift+8 turns the line into a bullet, and again turns it back.
@@ -5140,25 +5105,13 @@ SaveLooks("planner-home");
                 window.KeyPress(Avalonia.Input.Key.D8, Avalonia.Input.RawInputModifiers.Control | Avalonia.Input.RawInputModifiers.Shift, Avalonia.Input.PhysicalKey.Digit8, null);
                 Dispatcher.UIThread.RunJobs();
                 Check("Ctrl+Shift+8 in a note turns bullets on, and off again", bulleted && !Bulleted());
-                // Away from any writing, Ctrl+B still folds the sidebar and Ctrl+K still opens search.
-                // The typing is moved out of the note, into the page's name, which has no use for either key.
+                // Away from any writing, Ctrl+K still opens search.
+                // The typing is moved out of the note, into the page's name, which has no use for the key.
                 window.GetVisualDescendants().OfType<Avalonia.Controls.TextBox>().First(t => t.Name == "PageName").Focus();
                 Dispatcher.UIThread.RunJobs();
-                sidebarChanges = 0;
-                vm.Sidebar.PropertyChanged += Counted;
-                window.KeyPress(Avalonia.Input.Key.B, Avalonia.Input.RawInputModifiers.Control, Avalonia.Input.PhysicalKey.B, null);
-                Dispatcher.UIThread.RunJobs();
-                vm.Sidebar.PropertyChanged -= Counted;
-                var folded = sidebarChanges > 0;
-                // Back to how it was: the key goes round three states, so two more presses.
-                if (folded)
-                {
-                    vm.Sidebar.ToggleCommand.Execute(null);
-                    vm.Sidebar.ToggleCommand.Execute(null);
-                }
                 window.KeyPress(Avalonia.Input.Key.K, Avalonia.Input.RawInputModifiers.Control, Avalonia.Input.PhysicalKey.K, null);
                 Dispatcher.UIThread.RunJobs();
-                Check("Away from writing, Ctrl+B still folds the sidebar and Ctrl+K still opens search", folded && vm.Search.IsOpen);
+                Check("Away from writing, Ctrl+K still opens search", vm.Search.IsOpen);
                 vm.Search.Hide();
                 Dispatcher.UIThread.RunJobs();
             }
@@ -5177,7 +5130,7 @@ SaveLooks("planner-home");
                 ownPages.OpenPage(services.Settings.MyPages[0].Id);
             ownPages.SetClient(forClient.Id);
             Dispatcher.UIThread.RunJobs();
-            Check("A page for a client is under that client's heading in the sidebar, and says who it is for",
+            Check("A page for a client is under that client's heading on the menu, and says who it is for",
                 vm.Sidebar.Items.OfType<MyPageGroupLink>().Any(g => g.Title == forClient.Name) && ownPages.ForText == "For " + forClient.Name);
             Save("my-pages-for-client");
             ownPages.SetClient(null);
@@ -5195,7 +5148,7 @@ SaveLooks("planner-home");
         window.Width = 1920;
         window.Height = 1080;
         Dispatcher.UIThread.RunJobs();
-        Check("A second page shows in the sidebar under its name", vm.Sidebar.Items.OfType<MyPageLink>().Select(l => l.Title).Take(2).SequenceEqual(["Monday", "Morning"]));
+        Check("A second page shows on the menu under its name", vm.Sidebar.Items.OfType<MyPageLink>().Select(l => l.Title).Take(2).SequenceEqual(["Monday", "Morning"]));
         Save("my-pages-morning");
         // Widgets wear a colour softly, each in one of three ways, and one client's mail has a widget of its own.
         {
@@ -5576,7 +5529,11 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     Dispatcher.UIThread.RunJobs();
     var calendarView = window.GetVisualDescendants().OfType<CalendarView>().First();
     var days = calendarView.GetVisualDescendants().OfType<Avalonia.Controls.Button>().Where(b => b.Classes.Contains("day")).ToList();
-    Check("On a big screen the calendar's days grow to fill the height", days.Count >= 28 && days[0].Bounds.Height > 120);
+    // The month runs down to just above the dock, which with the bar along the top leaves each day a little over 100 high.
+    var dockTop = window.GetVisualDescendants().OfType<DockView>().First().TranslatePoint(new Point(0, 0), window)?.Y ?? 0;
+    var monthBottom = days.Count > 0 ? days[^1].TranslatePoint(new Point(0, days[^1].Bounds.Height), window)?.Y ?? 0 : 0;
+    Check("On a big screen the calendar's days grow to fill the height, down to the dock",
+        days.Count >= 28 && days[0].Bounds.Height > 100 && dockTop - monthBottom is >= 0 and < 80);
     var monthScroller = calendarView.GetVisualDescendants().OfType<Avalonia.Controls.ScrollViewer>().First(s => s.Name == "MonthScroller");
     Check("On a big screen the month fits without scrolling", monthScroller.Extent.Height <= monthScroller.Viewport.Height + 1);
     Open(Page.Retainers);
@@ -5984,7 +5941,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         Environment.SetEnvironmentVariable(Clerkwell.Data.DataPaths.EnvironmentVariable, folder);
         var reviewStore = new LocalStore(Path.Combine(folder, "review.db"), new Vault(RandomNumberGenerator.GetBytes(32)));
         var reviewServices = AppServices.ForDemo(reviewStore);
-        reviewServices.Settings.Appearance = new AppearanceSettings { Motion = Motion.Off, Menu = Clerkwell.Core.Layout.MenuKind.Sidebar };
+        reviewServices.Settings.Appearance = new AppearanceSettings { Motion = Motion.Off, Menu = Clerkwell.Core.Layout.MenuKind.Dock };
         if (withDemo)
             DemoLoader.LoadIfEmpty(reviewServices, DateOnly.FromDateTime(DateTime.Today));
         var reviewVm = new MainViewModel(reviewServices);
@@ -6054,7 +6011,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     var demoKey = RandomNumberGenerator.GetBytes(32);
     var demoStore = new LocalStore(Path.Combine(demoFolder, "demo.db"), new Vault(demoKey));
     var demoServices = AppServices.ForDemo(demoStore);
-    demoServices.Settings.Appearance = new AppearanceSettings { Motion = Motion.Off, Menu = Clerkwell.Core.Layout.MenuKind.Sidebar };
+    demoServices.Settings.Appearance = new AppearanceSettings { Motion = Motion.Off, Menu = Clerkwell.Core.Layout.MenuKind.Dock };
     var demoToday = DateOnly.FromDateTime(DateTime.Today);
     Check("The demo loads into its empty folder", DemoLoader.LoadIfEmpty(demoServices, demoToday));
     Check("And only once", !DemoLoader.LoadIfEmpty(demoServices, demoToday));
@@ -6073,6 +6030,27 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     }
     Check("The demo says so across the top", demoVm.IsDemo && !vm.IsDemo);
     SaveDemo(Page.Overview, "demo-overview");
+    // The drawers under the tabs across the top, in place of a side tray: each tab's pages as icons over short names.
+    foreach (var (area, name) in new[] { (AppArea.Business, "drawer-business"), (AppArea.Planner, "drawer-planner"), (AppArea.Computer, "drawer-computer") })
+    {
+        demoVm.DrawerPart.Show(area);
+        var pop = new Avalonia.Controls.Window
+        {
+            Width = 620, SizeToContent = Avalonia.Controls.SizeToContent.Height, Padding = new Avalonia.Thickness(16),
+            Content = demoWindow.DrawerCard(demoVm.DrawerPart.Items),
+        };
+        pop.Show();
+        SaveWindow(pop, name);
+        pop.Close();
+    }
+    Check("Business's drawer has Overview, then the five billing pages, then the rest",
+        demoVm.DrawerPart.For(AppArea.Business).Select(i => i.Title).Take(6).SequenceEqual(["Overview", "Clients", "Quotes", "Invoices", "Money", "Recurring"]));
+    demoWindow.ShowDrawer(demoVm, demoVm.AreaTabs[1]);
+    Dispatcher.UIThread.RunJobs();
+    Check("Resting on a tab opens its drawer under it", demoVm.DrawerPart.IsOpen && demoVm.DrawerPart.Area == AppArea.Business);
+    demoVm.DrawerPart.Items.First(i => i.Title == "Quotes").OpenCommand.Execute(null);
+    Dispatcher.UIThread.RunJobs();
+    Check("Picking a page in the drawer opens it and closes the drawer", demoVm.Selected.Key == Page.Quotes && !demoVm.DrawerPart.IsOpen);
     SaveDemo(Page.Mail, "demo-mail");
     SaveDemo(Page.Invoices, "demo-invoices");
     SaveDemo(Page.Quotes, "demo-quotes");

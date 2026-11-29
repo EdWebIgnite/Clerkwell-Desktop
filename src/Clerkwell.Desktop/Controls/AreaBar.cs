@@ -205,6 +205,9 @@ public sealed class AreaBar : Control
     /// </summary>
     public event Action<BarTab?, Rect>? Hovered;
 
+    /// <summary>Where a tab sits in the bar, as last laid out.</summary>
+    public Rect PlaceOf(BarTab tab) => Tabs?.ToList().IndexOf(tab) is int at and >= 0 && at < places.Count ? places[at] : default;
+
     /// <summary>The tab at a point in the bar, or null between tabs.</summary>
     public BarTab? TabAt(Point point)
     {
