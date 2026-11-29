@@ -126,6 +126,16 @@ public sealed partial class TodoRow : ObservableObject
     public string About => string.IsNullOrWhiteSpace(Todo.Customer) ? "No project" : $"No project · {Todo.Customer}";
     public bool IsAutomatic => Todo.Source == TaskSource.Auto;
 
+    /// <summary>Who it is for and its company, as on a project task.</summary>
+    public string ForName => page.PrincipalOf(Todo.For)?.Name ?? "";
+    public string ForColour => page.PrincipalOf(Todo.For)?.Colour ?? "grey";
+    public bool HasFor => page.PrincipalOf(Todo.For) is not null;
+    public string CompanyName => page.CompanyOf(Todo.CompanyId)?.Name ?? "";
+    public string CompanyColour => page.CompanyOf(Todo.CompanyId)?.Colour ?? "grey";
+    public bool HasCompany => page.CompanyOf(Todo.CompanyId) is not null;
+
+    public WhoMarks? Who => WhoMarks.For(page.PrincipalOf(Todo.For), page.CompanyOf(Todo.CompanyId));
+
     public string DueText => Todo.Due is { } due ? ProjectRules.DueLabel(due, DateOnly.FromDateTime(DateTime.Today)) : "Due date";
     public bool HasDue => Todo.Due is not null;
     public bool IsLate => Todo.Due is { } due && !Done && due < DateOnly.FromDateTime(DateTime.Today);

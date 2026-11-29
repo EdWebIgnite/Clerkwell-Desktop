@@ -16,6 +16,12 @@ public sealed record Teammate
     public static string NewId() => Guid.CreateVersion7().ToString("N");
 }
 
+/// <summary>
+/// Someone the assistant works for: an owner, or the family. Tasks, diaries and spends can be for one. The colour
+/// is the person's own pick (a mail category colour name), shown as a dot beside what is theirs.
+/// </summary>
+public sealed record Principal(string Id, string Name, string Colour, bool Family = false);
+
 /// <summary>How the Projects page shows a project's tasks: as a list, or as a board with a column per heading.</summary>
 public sealed record ProjectViewSettings
 {
@@ -27,6 +33,9 @@ public sealed record TeamSettings
 {
     public Teammate? Me { get; init; }
     public Teammate? Partner { get; init; }
+
+    /// <summary>The people the assistant works for (the owners, and the family for family tasks): a task can be for one.</summary>
+    public IReadOnlyList<Principal> People { get; init; } = [];
 
     /// <summary>Who made or changed something, by the id it was stamped with: me, my partner, or Claude or ChatGPT.</summary>
     public string NameOf(string? id) =>
@@ -292,6 +301,12 @@ public sealed record ProjectTask : ITracked
 
     /// <summary>The teammate it's given to, by id.</summary>
     public string? AssignedTo { get; init; }
+
+    /// <summary>Who it is done for, by <see cref="Principal"/> id: one of the people the assistant works for, or the family.</summary>
+    public string? For { get; init; }
+
+    /// <summary>Which company it belongs to, by <see cref="Clerkwell.Core.People.Company"/> id.</summary>
+    public string? CompanyId { get; init; }
 
     public DateOnly? Start { get; init; }
     public DateOnly? Due { get; init; }

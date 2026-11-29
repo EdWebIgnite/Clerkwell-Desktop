@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Clerkwell.Core.Clients;
+using Clerkwell.Core.People;
 using Clerkwell.Core.Projects;
 using Clerkwell.Services;
 
@@ -348,8 +349,8 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         ListTodayMeetings();
         MyRows.Clear();
         var me = services.Me().Id;
-        var mine = services.Projects.Mine(me);
-        var todos = MyTodosPart.MyTodos();
+        var mine = services.Projects.Mine(me).Where(t => PassesWho(t.For, t.CompanyId)).ToList();
+        var todos = MyTodosPart.MyTodos().Where(t => PassesWho(t.For, t.CompanyId)).ToList();
         var openTodos = todos.Count(t => !t.Done);
         MyCount = mine.Count + openTodos;
         var names = services.Projects.Projects().ToDictionary(p => p.Id, p => p.Name);
@@ -452,6 +453,16 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     public IReadOnlyList<Choice<Client?>> ClientChoices { get; private set; } = [];
     public IReadOnlyList<Choice<string?>> People { get; private set; } = [];
 
+    /// <summary>Who a task can be for (the people the assistant works for) and its company, for the task panel and the filters.</summary>
+    public IReadOnlyList<Choice<string?>> ForChoices { get; private set; } = [];
+    public IReadOnlyList<Choice<string?>> CompanyChoices { get; private set; } = [];
+
+    private readonly Dictionary<string, Principal> principals = [];
+    private readonly Dictionary<string, Clerkwell.Core.People.Company> companies = [];
+
+    internal Principal? PrincipalOf(string? id) => id is not null && principals.TryGetValue(id, out var p) ? p : null;
+    internal Clerkwell.Core.People.Company? CompanyOf(string? id) => id is not null && companies.TryGetValue(id, out var c) ? c : null;
+
     public static IReadOnlyList<Choice<ProjectStatus>> Statuses { get; } =
         [.. Enum.GetValues<ProjectStatus>().Select(s => new Choice<ProjectStatus>(ProjectRules.Label(s), s))];
 
@@ -484,11 +495,44 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     [NotifyPropertyChangedFor(nameof(HasFilter), nameof(FilterText))]
     public partial Choice<string?>? FilterTag { get; private set; }
 
-    public bool HasFilter => FilterPriority?.Value is not null || FilterTag?.Value is not null;
+    public bool HasFilter => FilterPriority?.Value is not null || FilterTag?.Value is not null || FilterFor?.Value is not null || FilterCompany?.Value is not null;
+
+    /// <summary>Who tasks are for and their company, as filters on My day and in a project: Anyone, a person, or nobody in particular.</summary>
+    public IReadOnlyList<Choice<string?>> ForFilters { get; private set; } = [new("Anyone", null)];
+    public IReadOnlyList<Choice<string?>> CompanyFilters { get; private set; } = [new("Any company", null)];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasFilter), nameof(FilterText))]
+    public partial Choice<string?>? FilterFor { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasFilter), nameof(FilterText))]
+    public partial Choice<string?>? FilterCompany { get; set; }
+
+    /// <summary>There is someone or some company to filter by, so the filters show.</summary>
+    public bool HasWhoFilters => ForFilters.Count > 2 || CompanyFilters.Count > 2;
+
+    private bool settingFilters;
+
+    partial void OnFilterForChanged(Choice<string?>? value) => FiltersChanged();
+    partial void OnFilterCompanyChanged(Choice<string?>? value) => FiltersChanged();
+
+    private void FiltersChanged()
+    {
+        if (settingFilters)
+            return;
+        if (IsMyTasks)
+            ShowMyTasks();
+        else if (open is not null)
+            ShowTasks();
+    }
+
+    private bool PassesWho(string? taskFor, string? company) => WhoFor.Passes(taskFor, company, FilterFor?.Value, FilterCompany?.Value);
 
     /// <summary>The filter button's words: "Filter", or what's picked, e.g. "High · design".</summary>
     public string FilterText => HasFilter
-        ? string.Join(" · ", new[] { FilterPriority?.Value is null ? null : FilterPriority.Label, FilterTag?.Value }.Where(t => t is not null))
+        ? string.Join(" · ", new[] { FilterPriority?.Value is null ? null : FilterPriority.Label, FilterTag?.Value,
+            FilterFor?.Value is null ? null : FilterFor.Label, FilterCompany?.Value is null ? null : FilterCompany.Label }.Where(t => t is not null))
         : "Filter";
 
     /// <summary>The priority picked in the filter; the list is one-way, so only a real pick counts.</summary>
@@ -509,6 +553,10 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     {
         FilterPriority = PriorityFilters[0];
         FilterTag = TagFilters[0];
+        settingFilters = true;
+        FilterFor = ForFilters[0];
+        FilterCompany = CompanyFilters[0];
+        settingFilters = false;
         ShowTasks();
     }
 
@@ -627,6 +675,20 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     {
         var team = services.Team();
         People = [new Choice<string?>("No one", null), new Choice<string?>(team.Me!.Name, team.Me.Id), new Choice<string?>(team.Partner!.Name, team.Partner.Id)];
+        ForChoices = [new Choice<string?>("Nobody in particular", null), .. team.People.Select(p => new Choice<string?>(p.Name, p.Id))];
+        CompanyChoices = [new Choice<string?>("No company", null), .. services.Settings.Companies.Companies.Select(c => new Choice<string?>(c.Name, c.Id))];
+        team.People.ToList().ForEach(p => principals[p.Id] = p);
+        settingFilters = true;
+        ForFilters = [new Choice<string?>("Anyone", null), .. team.People.Select(p => new Choice<string?>(p.Name, p.Id)), new Choice<string?>("For nobody in particular", WhoFor.Nobody)];
+        CompanyFilters = [new Choice<string?>("Any company", null), .. services.Settings.Companies.Companies.Select(c => new Choice<string?>(c.Name, c.Id)), new Choice<string?>("No company", WhoFor.Nobody)];
+        FilterFor = ForFilters.FirstOrDefault(f => f.Value == FilterFor?.Value) ?? ForFilters[0];
+        FilterCompany = CompanyFilters.FirstOrDefault(f => f.Value == FilterCompany?.Value) ?? CompanyFilters[0];
+        settingFilters = false;
+        OnPropertyChanged(nameof(ForFilters));
+        OnPropertyChanged(nameof(CompanyFilters));
+        OnPropertyChanged(nameof(HasWhoFilters));
+        foreach (var company in services.Settings.Companies.Companies)
+            companies[company.Id] = company;
         ClientChoices = ClientPicker.Choices("No client", services.Clients.List().OrderBy(c => c.Called, StringComparer.CurrentCultureIgnoreCase));
         OnPropertyChanged(nameof(People));
         OnPropertyChanged(nameof(ClientChoices));
@@ -695,7 +757,7 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         OnPropertyChanged(nameof(FilterPriority));
         var priority = FilterPriority?.Value;
         var tag = FilterTag?.Value;
-        var shown = tasks.Where(t => t.ParentId is not null || ProjectRules.Shows(t, priority, tag)).ToList();
+        var shown = tasks.Where(t => t.ParentId is not null || (ProjectRules.Shows(t, priority, tag) && PassesWho(t.For, t.CompanyId))).ToList();
         var headings = services.Projects.Headings(open.Id);
         var today = DateOnly.FromDateTime(DateTime.Today);
         string? NameOf(string? id) => id is null ? null : People.FirstOrDefault(p => p.Value == id)?.Label;
@@ -880,11 +942,13 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         // It stays in this project, so a #word is a tag here.
         var team = services.Team();
         var typed = TaskTyping.Read(title, DateOnly.FromDateTime(DateTime.Today),
-            [.. new[] { team.Me, team.Partner }.OfType<Teammate>().Select(p => (p.Id, p.Name))], []);
+            [.. new[] { team.Me, team.Partner }.OfType<Teammate>().Select(p => (p.Id, p.Name))], [],
+            [.. team.People.Select(p => (p.Id, p.Name))], [.. services.Settings.Companies.Companies.Select(c => (c.Id, c.Name))]);
         var (saved, problems) = Ours(() => services.Projects.AddTask(ProjectRules.Filtered(new ProjectTask
         {
             Id = ProjectRules.NewId(), ProjectId = open.Id, HeadingId = section.Heading?.Id, Title = typed.Title.Length > 0 ? typed.Title : title,
-            Due = typed.Due, DueTime = typed.DueTime, AssignedTo = typed.AssignedTo, Priority = typed.Priority, Tags = typed.Tags,
+            Due = typed.Due, DueTime = typed.DueTime, AssignedTo = typed.AssignedTo, For = typed.For, CompanyId = typed.CompanyId,
+            Priority = typed.Priority, Tags = typed.Tags,
         }, FilterPriority?.Value, FilterTag?.Value), first));
         Message = saved is null ? string.Join(" ", problems) : "";
         if (saved is null)
@@ -1444,7 +1508,18 @@ public sealed partial class TaskRow : ObservableObject
     public bool IsHigh => Task.Priority == TaskPriority.High;
     public bool IsLow => Task.Priority == TaskPriority.Low;
     public IReadOnlyList<string> Tags => Task.Tags;
-    public bool HasMarks => Task.Priority != TaskPriority.Normal || Task.Tags.Count > 0 || Task.Repeat != TaskRepeat.None;
+    public bool HasMarks => Task.Priority != TaskPriority.Normal || Task.Tags.Count > 0 || Task.Repeat != TaskRepeat.None || HasFor || HasCompany;
+
+    /// <summary>Who it is for and its company, each a dot in its own colour with the name.</summary>
+    public string ForName => page.PrincipalOf(Task.For)?.Name ?? "";
+    public string ForColour => page.PrincipalOf(Task.For)?.Colour ?? "grey";
+    public bool HasFor => page.PrincipalOf(Task.For) is not null;
+    public string CompanyName => page.CompanyOf(Task.CompanyId)?.Name ?? "";
+    public string CompanyColour => page.CompanyOf(Task.CompanyId)?.Colour ?? "grey";
+    public bool HasCompany => page.CompanyOf(Task.CompanyId) is not null;
+
+    /// <summary>The dots for who it's for and its company, or null so a row without them builds nothing.</summary>
+    public WhoMarks? Who => WhoMarks.For(page.PrincipalOf(Task.For), page.CompanyOf(Task.CompanyId));
 
     /// <summary>Tags or a repeat to show under the name in the list, where priority has a column of its own.</summary>
     public bool HasListMarks => Task.Tags.Count > 0 || Task.Repeat != TaskRepeat.None;
@@ -1488,6 +1563,8 @@ public sealed partial class TaskRow : ObservableObject
         OnPropertyChanged(nameof(IsLow));
         OnPropertyChanged(nameof(Tags));
         OnPropertyChanged(nameof(HasMarks));
+        foreach (var name in new[] { nameof(ForName), nameof(ForColour), nameof(HasFor), nameof(CompanyName), nameof(CompanyColour), nameof(HasCompany), nameof(Who) })
+            OnPropertyChanged(name);
         OnPropertyChanged(nameof(HasListMarks));
         OnPropertyChanged(nameof(PriorityText));
         OnPropertyChanged(nameof(HasPriority));
@@ -1616,3 +1693,11 @@ public sealed partial class AddTaskRow(SectionRow section, ProjectsViewModel pag
 
 /// <summary>The views of an open project: the list, the board, its files, the overview, the timeline, the calendar and its messages.</summary>
 public enum ProjectTab { List, Board, Files, Overview, Timeline, Calendar, Messages }
+
+/// <summary>Who a task is for and its company, as two coloured dots with names; made only for a row that has either.</summary>
+public sealed record WhoMarks(string ForName, string ForColour, bool HasFor, string CompanyName, string CompanyColour, bool HasCompany)
+{
+    public static WhoMarks? For(Principal? person, Clerkwell.Core.People.Company? company) =>
+        person is null && company is null ? null
+        : new(person?.Name ?? "", person?.Colour ?? "grey", person is not null, company?.Name ?? "", company?.Colour ?? "grey", company is not null);
+}

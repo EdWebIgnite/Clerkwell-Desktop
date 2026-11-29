@@ -77,7 +77,7 @@ public sealed partial class MainFirstRunPart(AppServices services) : ObservableO
             return;
         }
         var team = services.Team();
-        services.Settings.Team = team with { Me = team.Me! with { Name = name! } };
+        services.Settings.Team = team with { Me = team.Me! with { Name = name! }, People = FirstRun.People(diaries!, team.People) };
         services.Settings.Diaries = diaries!;
         services.Settings.FirstRunDone = true;
         services.TodayChanged();

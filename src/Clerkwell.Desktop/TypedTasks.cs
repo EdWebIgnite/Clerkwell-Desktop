@@ -17,7 +17,8 @@ public static class TypedTasks
         var team = services.Team();
         var people = new[] { team.Me, team.Partner }.OfType<Teammate>().Select(p => (p.Id, p.Name)).ToList();
         var projects = services.Projects.Projects().Select(p => (p.Id, p.Name)).ToList();
-        var typed = TaskTyping.Read(line, today, people, projects);
+        var typed = TaskTyping.Read(line, today, people, projects,
+            [.. team.People.Select(p => (p.Id, p.Name))], [.. services.Settings.Companies.Companies.Select(c => (c.Id, c.Name))]);
         if (typed.Title.Length == 0)
             return (false, line.Trim().Length == 0 ? null : "Say what the task is, as well as when.");
         if (typed.Due is null && day is not null)
@@ -27,7 +28,7 @@ public static class TypedTasks
             var (saved, problems) = services.Projects.AddTask(new ProjectTask
             {
                 Id = ProjectRules.NewId(), ProjectId = projectId, Title = typed.Title, Due = typed.Due, DueTime = typed.DueTime,
-                AssignedTo = typed.AssignedTo, Priority = typed.Priority, Tags = typed.Tags,
+                AssignedTo = typed.AssignedTo, For = typed.For, CompanyId = typed.CompanyId, Priority = typed.Priority, Tags = typed.Tags,
             }, first: true);
             if (saved is null)
                 return (false, string.Join(" ", problems));
@@ -38,7 +39,11 @@ public static class TypedTasks
             });
             return (true, null);
         }
-        var todo = new TaskItem { Id = TaskItem.NewId(), Title = TaskTyping.TitleWithoutProject(typed), Due = typed.Due, Created = DateTimeOffset.UtcNow };
+        var todo = new TaskItem
+        {
+            Id = TaskItem.NewId(), Title = TaskTyping.TitleWithoutProject(typed), Due = typed.Due, For = typed.For, CompanyId = typed.CompanyId,
+            Created = DateTimeOffset.UtcNow,
+        };
         services.Store.SaveTask(todo);
         services.TodayChanged();
         services.OfferUndo(Added(todo.Title, typed.Due, today, null), () =>

@@ -10,8 +10,14 @@ public sealed record TypedTask
     public DateOnly? Due { get; init; }
     public TimeOnly? DueTime { get; init; }
 
-    /// <summary>Who it is for, by id, when an @name matched someone.</summary>
+    /// <summary>Who it is given to, by id, when an @name matched a teammate (you or your partner).</summary>
     public string? AssignedTo { get; init; }
+
+    /// <summary>Who it is done for, when an @name matched one of the people you work for.</summary>
+    public string? For { get; init; }
+
+    /// <summary>The company, when a #name matched one and no project.</summary>
+    public string? CompanyId { get; init; }
 
     /// <summary>The project, by id, when a #name matched one.</summary>
     public string? ProjectId { get; init; }
@@ -33,13 +39,16 @@ public static class TaskTyping
     private static readonly string[] Weekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
     private static readonly string[] Months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
-    public static TypedTask Read(string typed, DateOnly today, IReadOnlyList<(string Id, string Name)> people, IReadOnlyList<(string Id, string Name)> projects)
+    public static TypedTask Read(string typed, DateOnly today, IReadOnlyList<(string Id, string Name)> people, IReadOnlyList<(string Id, string Name)> projects,
+        IReadOnlyList<(string Id, string Name)>? principals = null, IReadOnlyList<(string Id, string Name)>? companies = null)
     {
+        principals ??= [];
+        companies ??= [];
         var words = typed.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         var kept = new List<string>();
         DateOnly? due = null;
         TimeOnly? time = null;
-        string? person = null, project = null;
+        string? person = null, project = null, forWhom = null, company = null;
         var priority = TaskPriority.Normal;
         var tags = new List<string>();
 
@@ -52,7 +61,10 @@ public static class TaskTyping
             if (word.Length > 1 && word[0] == '@')
             {
                 var name = word[1..].TrimEnd(',', '.');
-                if (Match(name, people) is { } id && person is null)
+                // The people you work for first ("@Sam": for Sam); then a teammate ("@me": given to you).
+                if (forWhom is null && Match(name, principals) is { } principal)
+                    forWhom = principal;
+                else if (person is null && Match(name, people) is { } id)
                     person = id;
                 else
                     tags.Add(name);
@@ -61,8 +73,11 @@ public static class TaskTyping
             if (word.Length > 1 && word[0] == '#')
             {
                 var name = word[1..].TrimEnd(',', '.');
-                if (Match(name, projects) is { } id && project is null)
+                // A project first; then a company ("#Northfield": for Northfield Homes).
+                if (project is null && Match(name, projects) is { } id)
                     project = id;
+                else if (company is null && Match(name, companies) is { } companyId)
+                    company = companyId;
                 else
                     tags.Add(name);
                 continue;
@@ -151,6 +166,8 @@ public static class TaskTyping
             Due = due,
             DueTime = time,
             AssignedTo = person,
+            For = forWhom,
+            CompanyId = company,
             ProjectId = project,
             Priority = priority,
             Tags = tags,

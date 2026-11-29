@@ -22,3 +22,4 @@ Things done in Clerkwell that may be worth carrying back to Webignite. Each line
 | Week from today with hours, clashes side by side | `Core/Calendar/DayHours.cs`, `Controls/HoursColumn.cs`, `PlannerView` | Planner review: the old Week stacked meetings in a list, so overlaps looked fine. |
 | Share, Messages and Inbox hidden until signed in to sync | `ProjectsViewModel.CanShare`, `MainDrawerPart` | Webignite has a partner, so it may want them always. |
 | A first-run card on empty real data | `Core/Calendar/FirstRun.cs`, `MainFirstRunPart`, `FirstRunView` | Webignite would ask different things (the business, Xero), but the shape carries over. |
+| Who a task is for and its company, with filters and colours | `Core/People/Companies.cs`, `ProjectTask.For`, `CompanyId` | Webignite could use For for the client contact a task is for. |
