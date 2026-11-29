@@ -1381,7 +1381,7 @@ pageScroller.Offset = default;
 window.Height = 860;
 
 // Dark mode: each dark look on Overview, Money and Settings, then back to light.
-foreach (var look in new[] { DarkPalette.Graphite, DarkPalette.Midnight, DarkPalette.Warm })
+foreach (var look in new[] { DarkPalette.Graphite, DarkPalette.Midnight, DarkPalette.Warm, DarkPalette.Dusk })
 {
     services.Settings.Appearance = services.Settings.Appearance with { Theme = Theme.Dark, DarkPalette = look };
     var name = look.ToString().ToLowerInvariant();

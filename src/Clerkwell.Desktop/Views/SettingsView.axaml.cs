@@ -17,6 +17,7 @@ public partial class SettingsView : UserControl
         PreviewGraphite.Resources.MergedDictionaries.Add(Palettes.Load(DarkPalette.Graphite));
         PreviewMidnight.Resources.MergedDictionaries.Add(Palettes.Load(DarkPalette.Midnight));
         PreviewWarm.Resources.MergedDictionaries.Add(Palettes.Load(DarkPalette.Warm));
+        PreviewDusk.Resources.MergedDictionaries.Add(Palettes.Load(DarkPalette.Dusk));
         PreviewAsanaDark.Resources.MergedDictionaries.Add(Palettes.Load(DarkPalette.Asana));
         PreviewStandardLight.Resources.MergedDictionaries.Add(Palettes.Load(LightPalette.Standard));
         PreviewAsanaLight.Resources.MergedDictionaries.Add(Palettes.Load(LightPalette.Asana));
