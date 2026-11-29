@@ -6118,7 +6118,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         demoWindow.Width = 2560;
         demoWindow.Height = 1080;
         SaveDemo(Page.Home, "demo-wide-my-day");
-        var addBox = demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.TextBox>().FirstOrDefault(t => t.PlaceholderText == "Add a task, then Enter" && t.IsEffectivelyVisible);
+        var addBox = demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.TextBox>().FirstOrDefault(t => t.PlaceholderText?.StartsWith("Add a task", StringComparison.Ordinal) == true && t.IsEffectivelyVisible);
         Check("On a wide screen the add-task box is a reading width, not the whole window", addBox is { Bounds.Width: > 300 and < 1040 });
         SaveDemo(Page.Overview, "demo-wide-overview");
         var scrolling = Avalonia.Controls.NameScopeExtensions.Find<Avalonia.Controls.TransitioningContentControl>(demoWindow, "ScrollingHost");

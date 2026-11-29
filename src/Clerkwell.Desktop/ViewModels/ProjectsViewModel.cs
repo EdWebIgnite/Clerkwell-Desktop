@@ -869,9 +869,15 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     {
         if (open is null || title.Trim().Length == 0)
             return;
+        // The same reading as My day's box: "Ring the venue Friday @Sam !" is due Friday, for Sam, high priority.
+        // It stays in this project, so a #word is a tag here.
+        var team = services.Team();
+        var typed = TaskTyping.Read(title, DateOnly.FromDateTime(DateTime.Today),
+            [.. new[] { team.Me, team.Partner }.OfType<Teammate>().Select(p => (p.Id, p.Name))], []);
         var (saved, problems) = Ours(() => services.Projects.AddTask(ProjectRules.Filtered(new ProjectTask
         {
-            Id = ProjectRules.NewId(), ProjectId = open.Id, HeadingId = section.Heading?.Id, Title = title,
+            Id = ProjectRules.NewId(), ProjectId = open.Id, HeadingId = section.Heading?.Id, Title = typed.Title.Length > 0 ? typed.Title : title,
+            Due = typed.Due, DueTime = typed.DueTime, AssignedTo = typed.AssignedTo, Priority = typed.Priority, Tags = typed.Tags,
         }, FilterPriority?.Value, FilterTag?.Value), first));
         Message = saved is null ? string.Join(" ", problems) : "";
         if (saved is null)
