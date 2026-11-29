@@ -627,6 +627,9 @@
                   </Grid>
                 </Border>
               </DataTemplate>
+              <DataTemplate DataType="vm:MyMoreRow">
+                <Button Classes="link" Content="{Binding Text}" Command="{Binding ShowAllCommand}" Margin="30,6,0,2" HorizontalAlignment="Left" />
+              </DataTemplate>
               <DataTemplate DataType="vm:MyGroupRow">
                 <DockPanel Margin="0,14,0,2">
                   <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Count}" VerticalAlignment="Center" />

@@ -761,9 +761,10 @@ MonthAgain();
     store.SaveEvent(new Clerkwell.Core.Calendar.CalendarEvent { Id = "e-teams", Title = "Karoo Coffee monthly catch-up", Date = today, Start = new TimeOnly(14, 0), End = new TimeOnly(14, 45),
         Location = "Microsoft Teams", JoinLink = "https://teams.microsoft.com/l/meetup-join/19%3ameeting_demo/0" });
     store.SaveDiaryNote(today, "Ask Pieter about the new product photos.\nBank: check the Fynbos payment came through.");
-    Open(Page.Diary);
-    var diary = (DiaryViewModel)vm.Current.Page;
-    diary.Show(today);
+    Open(Page.Calendar);
+    var diaryCalendar = (CalendarViewModel)vm.Current.Page;
+    diaryCalendar.ShowDiary(today);
+    var diary = diaryCalendar.Diary!;
     Dispatcher.UIThread.RunJobs();
     var page = diary.Left.Date == today ? diary.Left : diary.Right;
     Check("The diary opens at today, a day to a page, with tomorrow or yesterday beside it",
@@ -1695,7 +1696,7 @@ vm.Mail.Panels.ResetCommand.Execute(null);
     vm.Mail.Reader.ShowMeetingInDiaryCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
     Check("Show in the diary opens the diary at the meeting's day",
-        vm.Selected.Key == Page.Diary && vm.Current.Page is DiaryViewModel at && (at.Left.Date == meetingDay || at.Right.Date == meetingDay));
+        vm.Selected.Key == Page.Calendar && vm.Current.Page is CalendarViewModel { IsDiary: true, Diary: { } at } && (at.Left.Date == meetingDay || at.Right.Date == meetingDay));
     if (kept is not null)
         store.DeleteEvent(kept.Id);
     Open(Page.Mail);
@@ -3162,9 +3163,9 @@ Save("invoice-sum");
     Dispatcher.UIThread.RunJobs();
     {
         var plannerButton = vm.MenuPart.Dock.Single(e => e.PageKey == "Home");
-        Check("Planner's button on the dock opens Planner's own menu above it, with the diary in it",
+        Check("Planner's button on the dock opens Planner's own menu above it, with the Calendar (and its diary) in it",
             plannerButton.OpensList && !plannerButton.IsGroup && plannerButton.Inside[0].PageKey == "Home"
-            && plannerButton.Inside.Any(e => e.PageKey == "Diary") && plannerButton.Inside.Any(e => e.PageKey == "Calendar"));
+            && plannerButton.Inside.All(e => e.PageKey != "Diary") && plannerButton.Inside.Any(e => e.PageKey == "Calendar"));
         Check("A page with nothing under it still just opens", vm.MenuPart.Dock.Single(e => e.PageKey == "Mail") is { OpensList: false });
         var dockView = window.GetVisualDescendants().OfType<DockView>().First();
         var holder = new Avalonia.Controls.Window { Width = 320, Height = 620, Content = dockView.GroupPicture(plannerButton) };
@@ -4651,7 +4652,7 @@ SaveLooks("projects");
         var myDayPage = (ProjectsViewModel)vm.Current.Page;
         Check("Clicking Planner opens My day and swaps the sidebar for Planner's", vm.Sidebar.IsPlanner && vm.Selected.Key == Page.Home
             && myDayPage.IsMyDay && myDayPage.IsMyTasks && vm.Sidebar.PlannerItems.First() is SidebarBack
-            && vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Title).SequenceEqual(["My day", "Inbox", "Projects", "Calendar", "Diary", "Time"])
+            && vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Title).SequenceEqual(["My day", "Inbox", "Projects", "Calendar", "Time"])
             && !vm.Sidebar.PlannerItems.OfType<ProjectLink>().Any(l => l.Kind == ProjectLinkKind.MyTasks));
         // Back to the main sidebar, then a real click on Planner again: it goes straight back in.
         vm.SelectedNav = vm.Sidebar.PlannerBack;
@@ -4773,10 +4774,11 @@ SaveLooks("planner-home");
                 && services.Projects.Projects().First(p => p.Name == "Karoo Coffee website").Favourite);
 
             var time = vm.Sidebar.PlannerItems.OfType<Module>().First(m => m.Key == Page.Time);
-            var week = vm.Sidebar.PlannerItems.OfType<Module>().First(m => m.Key == Page.Diary);
+            var week = vm.Sidebar.PlannerItems.OfType<Module>().First(m => m.Key == Page.Calendar);
             DragOnto(Row(plannerList, time), Row(plannerList, week), 0.2);
             var planKeys = vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Key).ToList();
-            Check("A page under Plan dragged above another moves there", planKeys.IndexOf(Page.Time) == planKeys.IndexOf(Page.Diary) - 1);
+            Check("A page under Plan dragged above another moves there", planKeys.IndexOf(Page.Time) == planKeys.IndexOf(Page.Calendar) - 1);
+            Check("Diary isn't in the Planner sidebar: it's a view of the Calendar", vm.Sidebar.PlannerItems.OfType<Module>().All(m => m.Key != Page.Diary));
             Check("To-do isn't in the Planner sidebar: its to-dos show in My tasks", vm.Sidebar.PlannerItems.OfType<Module>().All(m => m.Title != "To-do"));
 
             var calendar = vm.Sidebar.PlannerItems.OfType<Module>().First(m => m.Key == Page.Calendar);
@@ -5860,8 +5862,13 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         var home = (ProjectsViewModel)vm[Page.Home].Main.Page;
         home.ShowMine();
         Dispatcher.UIThread.RunJobs();
-        Check("My day lists a long day in full", home.MyRows.OfType<TodoRow>().Count(r => r.Todo.Id.StartsWith("long-", StringComparison.Ordinal)) == 20);
+        Check("My day shows the first few of a long day, with Show more for the rest",
+            home.MyRows.OfType<TodoRow>().Count(r => r.Todo.Id.StartsWith("long-", StringComparison.Ordinal)) < 20 && home.MyRows.OfType<MyMoreRow>().Any());
         Save("home-long-day");
+        home.MyRows.OfType<MyMoreRow>().First().ShowAllCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Check("Show more shows the whole group", home.MyRows.OfType<TodoRow>().Count(r => r.Todo.Id.StartsWith("long-", StringComparison.Ordinal)) == 20);
+        Save("home-long-day-all");
         for (var i = 1; i <= 20; i++)
             store.DeleteTask($"long-{i}");
         Open(Page.Overview);
@@ -6063,7 +6070,10 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         reviewCalendar.IsWeek = true;
         Shot("calendar-week");
         reviewCalendar.IsWeek = false;
-        At(Page.Diary, "diary");
+        reviewVm.GoTo(Page.Calendar);
+        ((CalendarViewModel)reviewVm[Page.Calendar].Main.Page).ShowDiary(DateOnly.FromDateTime(DateTime.Today));
+        Shot("diary");
+        ((CalendarViewModel)reviewVm[Page.Calendar].Main.Page).ShowMonthCommand.Execute(null);
         At(Page.Time, "time");
         reviewWindow.Close();
     }

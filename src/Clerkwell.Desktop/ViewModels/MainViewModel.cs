@@ -39,7 +39,7 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Tells the open to-do, calendar, planner and overview pages that something was added from elsewhere.</summary>
     public void RefreshPlanning()
     {
-        foreach (var page in Built<IRefreshable>(Page.Calendar, Page.Diary, Page.Overview))
+        foreach (var page in Built<IRefreshable>(Page.Calendar, Page.Overview))
             page.Refresh();
     }
 
@@ -62,15 +62,15 @@ public partial class MainViewModel : ViewModelBase
             }
             pages.UnionWith(area switch
             {
-                "projects" => [Page.Calendar, Page.Diary, Page.Overview, Page.MyPages, Page.Inbox],
-                "todos" => [Page.Calendar, Page.Diary, Page.Overview, Page.Home, Page.Projects, Page.MyPages],
+                "projects" => [Page.Calendar, Page.Overview, Page.MyPages, Page.Inbox],
+                "todos" => [Page.Calendar, Page.Overview, Page.Home, Page.Projects, Page.MyPages],
                 "clients" => [Page.Clients, Page.Overview, Page.Retainers],
                 "documents" => [Page.Quotes, Page.Invoices, Page.Money, Page.Overview],
                 "contacts" => [Page.Contacts],
                 "notes" => [Page.Notes],
-                "calendar" => [Page.Calendar, Page.Diary, Page.Overview, Page.Home],
+                "calendar" => [Page.Calendar, Page.Overview, Page.Home],
                 "time" => [Page.Time, Page.Overview],
-                "renewals" => [Page.Renewals, Page.Diary, Page.Overview],
+                "renewals" => [Page.Renewals, Page.Calendar, Page.Overview],
                 _ => [],
             });
         }
@@ -287,7 +287,6 @@ public partial class MainViewModel : ViewModelBase
             new Module(Page.Studio, "Studio", () => new StudioViewModel(services), "Studio", fullBleed: true),
             new Module(Page.Projects, "Projects", () => new ProjectsViewModel(services), "Projects", fullBleed: true) { InPlanner = true },
             new Module(Page.Calendar, "Calendar", () => new CalendarViewModel(services), "Calendar", fullBleed: true) { InPlanner = true },
-            new Module(Page.Diary, "Diary", () => new DiaryViewModel(services), "Diary") { InPlanner = true },
             new Module(Page.Time, "Time", () => new TimeViewModel(services), "Time") { InPlanner = true },
             new NavGroup("computer", "COMPUTER") { Icon = "Tools" },
             new Module(Page.Files, "Files", () => new FilesViewModel(services), "Folder", fullBleed: true),
@@ -470,8 +469,8 @@ public partial class MainViewModel : ViewModelBase
         };
         go.OpenDiaryAction = day =>
         {
-            Selected = this[Page.Diary];
-            PageOf<DiaryViewModel>(Page.Diary).Show(day);
+            Selected = this[Page.Calendar];
+            PageOf<CalendarViewModel>(Page.Calendar).ShowDiary(day);
         };
         go.OpenProjectAction = id =>
         {
@@ -574,10 +573,11 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Where opening an entry lands: the page itself, or for one that is several pages in one, the tab used last.</summary>
     public Module Lands(Module entry) => entry.Tabs is null ? entry : Modules.Single(m => m.Key == lastTab[entry.Key]);
 
-    /// <summary>Where a page lives now: one that was folded into another (Week into Calendar) opens that one, so a tab or layout saved before still works.</summary>
+    /// <summary>Where a page lives now: one that was folded into another (Week and Diary into Calendar) opens that one, so a tab or layout saved before still works.</summary>
     public static Page NowIn(Page page) => page switch
     {
         Page.Planner => Page.Calendar,
+        Page.Diary => Page.Calendar,
         Page.Reports => Page.Money,
         Page.Renewals => Page.Retainers,
         Page.Approvals => Page.Overview,
@@ -835,8 +835,8 @@ public partial class MainViewModel : ViewModelBase
         // A note typed into a widget on Overview.
         foreach (var overview in Built<OverviewViewModel>(Page.Overview))
             overview.Board?.Keep();
-        foreach (var diary in Built<DiaryViewModel>(Page.Diary))
-            diary.Keep();
+        foreach (var calendar in Built<CalendarViewModel>(Page.Calendar))
+            calendar.Keep();
         string? problem = null;
         foreach (var contacts in Built<ContactsViewModel>(Page.Contacts))
         {

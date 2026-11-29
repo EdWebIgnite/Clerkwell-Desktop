@@ -331,6 +331,18 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         TuckList();
     }
 
+    /// <summary>How many of a group's tasks show before Show more.</summary>
+    public const int GroupFirst = 8;
+
+    private readonly HashSet<string> shownGroups = [];
+
+    /// <summary>Show more under a group: the whole group shows, until the page is let go.</summary>
+    internal void ShowWholeGroup(string title)
+    {
+        shownGroups.Add(title);
+        ShowMyTasks();
+    }
+
     internal void ShowMyTasks()
     {
         ListTodayMeetings();
@@ -346,7 +358,10 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         foreach (var (title, items) in MyWork.ByWhen(mine, todos, today, System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek))
         {
             MyRows.Add(new MyGroupRow(title, items.Count, title == "Overdue"));
-            foreach (var item in items)
+            // A long group shows its first few, with Show more for the rest: a row drawn for each of hundreds of
+            // tasks costs a lot of memory and makes the page slow to open.
+            var shown = shownGroups.Contains(title) ? items : items.Take(GroupFirst).ToList();
+            foreach (var item in shown)
             {
                 if (item.Todo is { } todo)
                 {
@@ -361,6 +376,8 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
                     IsOpen = task.Id == Detail?.Task.Id,
                 });
             }
+            if (items.Count > shown.Count)
+                MyRows.Add(new MyMoreRow(title, items.Count - shown.Count, this));
         }
         MySummary = MyWork.Summary(mine.Count, openTodos);
         MyTodosPart.MyMessage = "";
@@ -1516,6 +1533,15 @@ public sealed partial class TaskRow : ObservableObject
 }
 
 /// <summary>A group in My tasks: Overdue, Today, This week, Later or No due date.</summary>
+/// <summary>"Show 23 more" under a long group in My tasks.</summary>
+public sealed partial class MyMoreRow(string group, int hidden, ProjectsViewModel page)
+{
+    public string Text => hidden == 1 ? "Show 1 more" : $"Show {hidden.ToString(System.Globalization.CultureInfo.CurrentCulture)} more";
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void ShowAll() => page.ShowWholeGroup(group);
+}
+
 public sealed class MyGroupRow(string title, int count, bool overdue)
 {
     public string Title { get; } = title;

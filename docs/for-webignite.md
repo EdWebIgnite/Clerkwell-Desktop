@@ -9,3 +9,5 @@ Things done in Clerkwell that may be worth carrying back to Webignite. Each line
 | A currency setting: `Money.Show` and `Currencies` instead of `Money.Rand` | `Core/Documents/Currencies.cs`, Settings, Quotes and invoices | Webignite would keep ZAR as its default; the rename makes the one place amounts are formatted obvious. |
 | Tasks given to nobody count as mine, and "task" instead of "to-do" on screen | `ProjectRules.IsMine`, step 4b PR | For Webignite with a partner, "given to nobody" might better stay strict; the plates widget already keeps it strict for the partner. |
 | My day: Home and My tasks as one page, with today's meetings | `ProjectsViewModel` `myDay`, `MyDayMeeting`, step 4c PR | Webignite's Home widgets would be lost; it may want My day as a widget instead. |
+| Diary as a third view of the Calendar | `CalendarViewModel.IsDiary`, step 4c/4d PR | Same as Week was folded in; `NowIn` sends the old Diary page to the Calendar. |
+| My tasks groups show their first eight with Show more | `ProjectsViewModel.GroupFirst`, `MyMoreRow` | Webignite's My tasks draws every row too; worth it with a long list. |
