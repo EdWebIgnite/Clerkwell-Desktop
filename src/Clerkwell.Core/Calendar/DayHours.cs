@@ -29,6 +29,24 @@ public static class DayHours
         return (Math.Clamp(first, 0, 23), Math.Clamp(last, first + 1, 24));
     }
 
+    /// <summary>Where a drop lands in the hours: the time at that height, to the nearest quarter hour.</summary>
+    public static TimeOnly TimeAt(double y, int firstHour, double hourHeight)
+    {
+        var minutes = firstHour * 60 + y / hourHeight * 60;
+        var quarters = (int)Math.Round(minutes / 15);
+        return new TimeOnly(0, 0).AddMinutes(Math.Clamp(quarters * 15, firstHour * 60, 23 * 60 + 45));
+    }
+
+    /// <summary>A meeting moved to start at another time keeps its length.</summary>
+    public static (TimeOnly Start, TimeOnly? End) Moved(TimeOnly? start, TimeOnly? end, TimeOnly to)
+    {
+        if (start is not { } was || end is not { } finished || finished <= was)
+            return (to, end is null ? null : to.Add(TimeSpan.FromHours(1)));
+        var length = finished - was;
+        var newEnd = to.Add(length, out var wrapped);
+        return (to, wrapped > 0 ? new TimeOnly(23, 59) : newEnd);
+    }
+
     /// <summary>The end to draw to: its own when it has one after the start, otherwise half an hour on.</summary>
     public static TimeOnly EndOf(TimeOnly start, TimeOnly? end)
     {

@@ -33,6 +33,17 @@ public partial class PlannerViewModel : ViewModelBase, IRefreshable
     /// <summary>The hours down the left, "08:00" and so on.</summary>
     public ObservableCollection<string> HourLabels { get; } = [];
 
+    /// <summary>
+    /// Something dragged to another day, or to a time in a day's hours: a meeting moves there keeping its length, a
+    /// task gets that day (and that time, for one in a project). Quote and invoice dates aren't moved from here.
+    /// Each move can be undone.
+    /// </summary>
+    public void Move(AgendaItem item, DateOnly day, TimeOnly? at)
+    {
+        Message = AgendaMoves.Move(services, item, day, at, Refresh) ?? "";
+        Refresh();
+    }
+
     /// <summary>Adds what was typed on a day as a task due that day, unless the line names another.</summary>
     internal void AddOn(PlannerDayViewModel day)
     {

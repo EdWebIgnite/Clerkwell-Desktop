@@ -6,6 +6,7 @@
              x:DataType="vm:PlannerViewModel"
              x:Name="Root">
   <StackPanel Spacing="12">
+    <!-- Anything can be dragged to another day, or to a time in a day's hours (PlannerView.axaml.cs). -->
     <!-- Shown inside Calendar, whose header has the dates and the arrows. The week starts today. Each day: its
          name and a + to add a task on it, what has no time, then its hours, with meetings placed by time; two at once
          sit side by side, outlined as a problem. The hours down the left line up with every day's. -->
@@ -18,7 +19,7 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:PlannerDayViewModel">
-            <Border Classes="weekday" Classes.today="{Binding IsToday}" Margin="0,0,6,6" Padding="8,6">
+            <Border Classes="weekday" Classes.today="{Binding IsToday}" Margin="0,0,6,6" Padding="8,6" DragDrop.AllowDrop="True">
               <StackPanel Spacing="6">
                 <DockPanel>
                   <Button DockPanel.Dock="Right" Classes="quiet dayadd" Command="{Binding StartAddingCommand}" ToolTip.Tip="{Binding AddHint}" Padding="4">
@@ -31,7 +32,7 @@
                 <ItemsControl ItemsSource="{Binding AllDay}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:AgendaItemViewModel">
-                      <c:AgendaChip Padding="6,3" Margin="0,0,0,3">
+                      <c:AgendaChip Padding="6,3" Margin="0,0,0,3" PointerPressed="ChipPressed" PointerMoved="ChipMoved" Cursor="Hand">
                         <TextBlock Text="{Binding Title}" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" />
                       </c:AgendaChip>
                     </DataTemplate>
@@ -56,7 +57,7 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:PlannerDayViewModel">
-            <Border Classes="weekhours" Classes.today="{Binding IsToday}" Margin="0,0,6,0">
+            <Border Classes="weekhours" Classes.today="{Binding IsToday}" Margin="0,0,6,0" DragDrop.AllowDrop="True">
               <Panel>
                 <c:HourLines FirstHour="{Binding FirstHour}" LastHour="{Binding LastHour}" HourHeight="{Binding HourHeight}" Line="{DynamicResource Line}" />
                 <ItemsControl ItemsSource="{Binding Timed}">
@@ -76,7 +77,7 @@
                   </ItemsControl.Styles>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TimedItem">
-                      <Panel ToolTip.Tip="{Binding Tip}" ClipToBounds="True">
+                      <Panel ToolTip.Tip="{Binding Tip}" ClipToBounds="True" PointerPressed="ChipPressed" PointerMoved="ChipMoved" Cursor="Hand">
                         <c:AgendaChip DataContext="{Binding Item}" Padding="5,2">
                           <TextBlock FontSize="{DynamicResource Text12}" TextWrapping="Wrap">
                             <Run Text="{Binding Time}" FontSize="{DynamicResource Text11}" Foreground="{DynamicResource Muted}" />

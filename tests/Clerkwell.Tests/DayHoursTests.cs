@@ -43,4 +43,14 @@ public sealed class DayHoursTests
         Assert.Equal((8, 18), DayHours.Shown([(T(9), T(10))]));
         Assert.Equal((7, 20), DayHours.Shown([(T(7, 30), T(8)), (T(19), T(19, 30))]));
     }
+
+    [Fact]
+    public void A_drop_lands_on_the_nearest_quarter_hour_and_a_moved_meeting_keeps_its_length()
+    {
+        Assert.Equal(T(10), DayHours.TimeAt(88, 8, 44));
+        Assert.Equal(T(10, 15), DayHours.TimeAt(99, 8, 44));
+        Assert.Equal(T(8), DayHours.TimeAt(-30, 8, 44));
+        Assert.Equal((T(14), (TimeOnly?)T(15, 30)), DayHours.Moved(T(9), T(10, 30), T(14)));
+        Assert.Equal((T(14), (TimeOnly?)null), DayHours.Moved(T(9), null, T(14)));
+    }
 }

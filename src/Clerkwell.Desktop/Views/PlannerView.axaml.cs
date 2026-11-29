@@ -1,13 +1,81 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.VisualTree;
+using Clerkwell.Core.Calendar;
 using Clerkwell.Desktop.ViewModels;
 
 namespace Clerkwell.Desktop.Views;
 
 public partial class PlannerView : UserControl
 {
-    public PlannerView() => InitializeComponent();
+    private static readonly DataFormat<string> WeekDrag = DataFormat.CreateInProcessFormat<string>("clerkwell-week-item");
+    private PointerPressedEventArgs? pressed;
+    private Point pressedAt;
+    private AgendaItemViewModel? dragging;
+
+    public PlannerView()
+    {
+        InitializeComponent();
+        AddHandler(DragDrop.DragOverEvent, DraggedOver);
+        AddHandler(DragDrop.DropEvent, Dropped);
+    }
+
+    private PlannerViewModel? Week => DataContext as PlannerViewModel;
+
+    // Dragging something to another day, or to a time in a day's hours.
+    private void ChipPressed(object? sender, PointerPressedEventArgs e)
+    {
+        pressed = null;
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        dragging = (sender as Control)?.DataContext switch
+        {
+            AgendaItemViewModel item => item,
+            TimedItem timed => timed.Item,
+            _ => null,
+        };
+        if (dragging is null || dragging.IsQuote || dragging.IsInvoice)
+            return;
+        pressed = e;
+        pressedAt = e.GetPosition(this);
+    }
+
+    private void ChipMoved(object? sender, PointerEventArgs e) => Drag(e).Forget("Moving something in the week");
+
+    private async Task Drag(PointerEventArgs e)
+    {
+        if (pressed is not { } start || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        var moved = e.GetPosition(this) - pressedAt;
+        if (Math.Abs(moved.X) < 6 && Math.Abs(moved.Y) < 6)
+            return;
+        pressed = null;
+        var data = new DataTransfer();
+        data.Add(DataTransferItem.Create(WeekDrag, "item"));
+        await DragDrop.DoDragDropAsync(start, data, DragDropEffects.Move);
+        dragging = null;
+    }
+
+    private static Border? Target(DragEventArgs e) =>
+        (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Border>().FirstOrDefault(b => b.Classes.Contains("weekday") || b.Classes.Contains("weekhours"));
+
+    private void DraggedOver(object? sender, DragEventArgs e)
+    {
+        e.DragEffects = e.DataTransfer.Contains(WeekDrag) && Target(e) is not null ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void Dropped(object? sender, DragEventArgs e)
+    {
+        if (!e.DataTransfer.Contains(WeekDrag) || dragging is not { } item || Target(e) is not { DataContext: PlannerDayViewModel day } target || Week is not { } week)
+            return;
+        e.Handled = true;
+        // On a day's hours, at the time under the pointer; on its name, the same time on that day.
+        TimeOnly? at = target.Classes.Contains("weekhours") ? DayHours.TimeAt(e.GetPosition(target).Y, week.FirstHour, PlannerViewModel.HourHeight) : null;
+        week.Move(item.Item, day.Date, at);
+        dragging = null;
+    }
 
     // A day's add line: Enter adds the task on that day, Esc or leaving it empty closes it.
     private void AddKey(object? sender, KeyEventArgs e)

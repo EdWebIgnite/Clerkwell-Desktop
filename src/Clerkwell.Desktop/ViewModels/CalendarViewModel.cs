@@ -273,6 +273,14 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
         Refresh();
     }
 
+    /// <summary>Something dragged to another day in the month (<see cref="AgendaMoves"/>), with Undo; a reason when it can't move.</summary>
+    public void MoveTo(AgendaItem item, DateOnly day)
+    {
+        if (AgendaMoves.Move(services, item, day, null, Refresh) is { } why)
+            services.ShowNote?.Invoke("Not moved", why, null);
+        Refresh();
+    }
+
     public void Refresh()
     {
         if (IsWeek)
