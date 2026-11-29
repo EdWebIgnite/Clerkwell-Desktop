@@ -53,7 +53,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:DayCellViewModel">
-                <Button Classes="day" Classes.other="{Binding IsOtherMonth}" Classes.selected="{Binding IsSelected}" MinHeight="84"
+                <Button Classes="day" Classes.other="{Binding IsOtherMonth}" Classes.selected="{Binding IsSelected}" MinHeight="84" DragDrop.AllowDrop="True"
                         Command="{Binding #Root.((vm:CalendarViewModel)DataContext).SelectDayCommand}" CommandParameter="{Binding}">
                   <StackPanel Spacing="3">
                     <Panel HorizontalAlignment="Left">
@@ -64,7 +64,7 @@
                     <ItemsControl ItemsSource="{Binding Items}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:AgendaItemViewModel">
-                          <c:AgendaChip Padding="4,1" Margin="0,0,0,2">
+                          <c:AgendaChip Padding="4,1" Margin="0,0,0,2" PointerPressed="ChipPressed">
                             <TextBlock Text="{Binding Title}" FontSize="{DynamicResource Text11}" TextTrimming="CharacterEllipsis" />
                           </c:AgendaChip>
                         </DataTemplate>

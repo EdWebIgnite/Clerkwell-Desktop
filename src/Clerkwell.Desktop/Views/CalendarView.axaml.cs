@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using Clerkwell.Core.Layout;
 using Clerkwell.Desktop.ViewModels;
 
@@ -18,6 +19,61 @@ public partial class CalendarView : FullBleedView
         InitializeComponent();
         MonthScroller.SizeChanged += (_, _) => Fit();
         Layout.SizeChanged += (_, _) => Narrow();
+        // The day's button takes the pointer once pressed, so the drag is started from moves it has handled too.
+        DayGrid.AddHandler(PointerMovedEvent, ChipMoved, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
+        DayGrid.AddHandler(DragDrop.DragOverEvent, DraggedOver);
+        DayGrid.AddHandler(DragDrop.DropEvent, Dropped);
+    }
+
+    // A meeting or task dragged from one day of the month to another.
+    private static readonly DataFormat<string> MonthDrag = DataFormat.CreateInProcessFormat<string>("clerkwell-month-item");
+    private PointerPressedEventArgs? chipPressed;
+    private Point chipPressedAt;
+    private AgendaItemViewModel? chipDragging;
+
+    private void ChipPressed(object? sender, PointerPressedEventArgs e)
+    {
+        chipPressed = null;
+        if ((sender as Control)?.DataContext is not AgendaItemViewModel { IsQuote: false, IsInvoice: false } item || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        chipDragging = item;
+        chipPressed = e;
+        chipPressedAt = e.GetPosition(this);
+    }
+
+    private void ChipMoved(object? sender, PointerEventArgs e) => DragChip(e).Forget("Moving something in the month");
+
+    private async Task DragChip(PointerEventArgs e)
+    {
+        if (chipPressed is not { } start || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        var moved = e.GetPosition(this) - chipPressedAt;
+        if (Math.Abs(moved.X) < 6 && Math.Abs(moved.Y) < 6)
+            return;
+        chipPressed = null;
+        var data = new DataTransfer();
+        data.Add(DataTransferItem.Create(MonthDrag, "item"));
+        await DragDrop.DoDragDropAsync(start, data, DragDropEffects.Move);
+        chipDragging = null;
+    }
+
+    private static DayCellViewModel? DayAt(DragEventArgs e) =>
+        (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Button>().FirstOrDefault(b => b.Classes.Contains("day"))?.DataContext as DayCellViewModel;
+
+    private void DraggedOver(object? sender, DragEventArgs e)
+    {
+        e.DragEffects = e.DataTransfer.Contains(MonthDrag) && DayAt(e) is not null ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void Dropped(object? sender, DragEventArgs e)
+    {
+        if (!e.DataTransfer.Contains(MonthDrag) || chipDragging is not { } item || DayAt(e) is not { } day || DataContext is not CalendarViewModel calendar)
+            return;
+        e.Handled = true;
+        if (day.Date != item.Item.Date)
+            calendar.MoveTo(item.Item, day.Date);
+        chipDragging = null;
     }
 
     private double? startHeight;
