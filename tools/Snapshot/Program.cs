@@ -6132,6 +6132,14 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     SaveDemo(Page.Money, "demo-money");
     SaveDemo(Page.Approvals, "demo-to-approve");
     SaveDemo(Page.Calendar, "demo-calendar");
+    {
+        // Step 7: the two weeks ahead, with busy days and clashes.
+        var demoCalendar = (CalendarViewModel)demoVm[Page.Calendar].Main.Page;
+        demoCalendar.ShowFortnightCommand.Execute(null);
+        Check("The two weeks ahead mark today's clash", demoCalendar.FortnightDays.Count == 14 && demoCalendar.FortnightDays[0].HasClashes);
+        SaveDemo(Page.Calendar, "demo-two-weeks");
+        demoCalendar.ShowMonthCommand.Execute(null);
+    }
     SaveDemo(Page.Home, "demo-planner-home");
     {
         // Step 5: every task is for someone and belongs to a company, each a dot in its colour; My day can show one person's.

@@ -4,8 +4,12 @@ using Clerkwell.Core.Calendar;
 namespace Clerkwell.Desktop.ViewModels;
 
 /// <summary>A meeting on My day: when, what, where, and Join when it is held online.</summary>
-public sealed partial class MyDayMeeting(CalendarEvent meeting)
+public sealed partial class MyDayMeeting(CalendarEvent meeting, string problems = "")
 {
+    /// <summary>What the diary checks find wrong with it (a clash, no link, no agenda), or empty.</summary>
+    public string Problems { get; } = problems;
+    public bool HasProblems => Problems.Length > 0;
+
     public string Time => meeting.Start is { } start
         ? start.ToString("t", System.Globalization.CultureInfo.CurrentCulture)
         : "All day";

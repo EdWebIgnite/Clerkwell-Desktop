@@ -36,7 +36,46 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
     [NotifyPropertyChangedFor(nameof(IsMonth), nameof(Title), nameof(Diary), nameof(ShowsOwnHeader))]
     public partial bool IsDiary { get; set; }
 
-    public bool IsMonth => !IsWeek && !IsDiary;
+    public bool IsMonth => !IsWeek && !IsDiary && !IsFortnight;
+
+    /// <summary>Showing the two weeks ahead: a line a day with meetings, tasks due, clashes and how full it is.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMonth), nameof(Title))]
+    public partial bool IsFortnight { get; set; }
+
+    public System.Collections.ObjectModel.ObservableCollection<FortnightRow> FortnightDays { get; } = [];
+
+    [ObservableProperty] public partial string FortnightPeaks { get; private set; } = "";
+
+    partial void OnIsFortnightChanged(bool value)
+    {
+        if (value)
+        {
+            IsWeek = false;
+            IsDiary = false;
+            ListFortnight();
+        }
+    }
+
+    [RelayCommand]
+    private void ShowFortnight() => IsFortnight = true;
+
+    /// <summary>The two weeks ahead from today (Fortnight in Core).</summary>
+    public void ListFortnight()
+    {
+        var today = Today;
+        var end = today.AddDays(Clerkwell.Core.Calendar.Fortnight.Days - 1);
+        var items = Agenda.Build(today, end, services.Store.ListEvents(today, end), services.Store.ListTasks(), [],
+            services.Projects.Agenda(today, end, services.Me().Id));
+        var days = Clerkwell.Core.Calendar.Fortnight.Build(today, items, services.Settings.Diaries);
+        FortnightDays.Clear();
+        foreach (var day in days)
+            FortnightDays.Add(new FortnightRow(day, today));
+        var peaks = Clerkwell.Core.Calendar.Fortnight.Peaks(days);
+        string Day(DateOnly d) => d.ToString("ddd d MMM", System.Globalization.CultureInfo.CurrentCulture);
+        FortnightPeaks = peaks.Count == 0 ? "No busy days in the next two weeks."
+            : "Busy: " + string.Join(", ", peaks.Select(p => p.From == p.To ? Day(p.From) : $"{Day(p.From)} to {Day(p.To)}")) + ".";
+    }
 
     /// <summary>The month and the week use the calendar's title and arrows; the diary has its own above its pages.</summary>
     public bool ShowsOwnHeader => !IsDiary;
@@ -71,6 +110,8 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
     {
         if (value && IsWeek)
             IsWeek = false;
+        if (value)
+            IsFortnight = false;
         if (services.Settings.CalendarSizes.Diary != value)
             services.Settings.CalendarSizes = services.Settings.CalendarSizes with { Diary = value };
         if (value)
@@ -97,13 +138,15 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
         }
     }
 
-    public string Title => IsWeek ? Week?.WeekTitle ?? "" : MonthTitle;
+    public string Title => IsWeek ? Week?.WeekTitle ?? "" : IsFortnight ? "The next two weeks" : MonthTitle;
     public string TodayLabel => "Today";
 
     partial void OnIsWeekChanged(bool value)
     {
         if (value && IsDiary)
             IsDiary = false;
+        if (value)
+            IsFortnight = false;
         if (services.Settings.CalendarSizes.Week != value)
             services.Settings.CalendarSizes = services.Settings.CalendarSizes with { Week = value };
         if (value)
@@ -117,6 +160,7 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
     {
         IsWeek = false;
         IsDiary = false;
+        IsFortnight = false;
     }
 
     [RelayCommand]
@@ -283,6 +327,8 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
 
     public void Refresh()
     {
+        if (IsFortnight)
+            ListFortnight();
         if (IsWeek)
             week?.Refresh();
         if (IsDiary)
@@ -342,4 +388,20 @@ public sealed class DayCellViewModel(DateOnly date, int month, DateOnly today, D
     public IReadOnlyList<AgendaItemViewModel> Items { get; } = items.Take(items.Count > shown ? Math.Max(shown - 1, 1) : shown).ToList();
     public string More => HasMore ? $"+{items.Count - Items.Count} more" : "";
     public bool HasMore => items.Count > Items.Count;
+}
+
+/// <summary>One day in the two weeks ahead: its name, what is on, how full, and what clashes.</summary>
+public sealed class FortnightRow(Clerkwell.Core.Calendar.FortnightDay day, DateOnly today)
+{
+    public string Name => Wording.Capital(Wording.Day(day.Date, today));
+    public string Date => day.Date.ToString("ddd d MMM", System.Globalization.CultureInfo.CurrentCulture);
+    public string Summary => Clerkwell.Core.Calendar.Fortnight.Summary(day);
+    public double Booked => day.Booked * 100;
+    public bool IsBusy => day.Load == Clerkwell.Core.Calendar.DayLoad.Busy;
+    public bool IsOverloaded => day.Load == Clerkwell.Core.Calendar.DayLoad.Overloaded;
+    public string LoadText => day.Load switch { Clerkwell.Core.Calendar.DayLoad.Overloaded => "Overloaded", Clerkwell.Core.Calendar.DayLoad.Busy => "Busy", _ => "" };
+    public bool HasLoad => day.Load != Clerkwell.Core.Calendar.DayLoad.Light;
+    public string Clashes => string.Join(" · ", day.Clashes);
+    public bool HasClashes => day.Clashes.Count > 0;
+    public bool IsWeekend => day.Date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
 }

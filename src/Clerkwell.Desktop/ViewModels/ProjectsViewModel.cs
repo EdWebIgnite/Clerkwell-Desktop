@@ -79,8 +79,11 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         if (!IsMyDay)
             return;
         var today = DateOnly.FromDateTime(DateTime.Today);
-        foreach (var meeting in services.Store.ListEvents(today, today).Where(e => e.Date == today).OrderBy(e => e.Start is null ? 0 : 1).ThenBy(e => e.Start))
-            TodayMeetings.Add(new MyDayMeeting(meeting));
+        var events = services.Store.ListEvents(today, today).Where(e => e.Date == today).ToList();
+        // Each meeting with what the diary checks find wrong with it, as Overview's Diaries card has them.
+        var flags = Clerkwell.Core.Calendar.Diaries.Check(events, services.Settings.Diaries, today, today);
+        foreach (var meeting in events.OrderBy(e => e.Start is null ? 0 : 1).ThenBy(e => e.Start))
+            TodayMeetings.Add(new MyDayMeeting(meeting, string.Join(" · ", flags.Where(f => f.Events.Any(x => x.Id == meeting.Id)).Select(f => f.Text))));
         OnPropertyChanged(nameof(HasTodayMeetings));
     }
 
