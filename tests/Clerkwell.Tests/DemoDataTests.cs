@@ -34,7 +34,8 @@ public sealed class DemoDataTests
         Assert.Contains(papers, d => d.CreditNotes.Count > 0);
         Assert.Contains(papers, d => d.Status == DocumentStatus.Draft);
         Assert.NotEmpty(Approvals.Waiting(papers));
-        Assert.Equal([DemoData.Studio, DemoData.Homes], papers.Select(d => d.Document.Reference).Distinct().Order());
+        Assert.Equal([DemoData.HomesId, DemoData.StudioId], papers.Select(d => d.Document.CompanyId).Distinct().Order());
+        Assert.Contains(papers, d => d.Document is { CompanyId: DemoData.HomesId, VatRate: 20m, TaxTotal: > 0 });
     }
 
     [Fact]

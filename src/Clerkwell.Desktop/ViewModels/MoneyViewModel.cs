@@ -29,10 +29,14 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
         Month = Dates.MonthStart(Today);
         OutCategory = ExpenseCategories.All[0];
         RecCategory = ExpenseCategories.All[0];
+        Companies = new CompanySwitch(services, Refresh);
         Refresh();
     }
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+
+    /// <summary>All companies or one: the month, the bills and what is added follow it.</summary>
+    public CompanySwitch Companies { get; }
 
     /// <summary>Showing the reports (the tax year, month by month, clients and costs) in place of the month.</summary>
     [ObservableProperty]
@@ -160,6 +164,7 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
             Amount = Money.Parse(InAmount) ?? 0,
             Party = Blank(InFrom),
             Note = Blank(InNote),
+            CompanyId = Companies.CompanyId,
             Created = DateTimeOffset.UtcNow,
         };
         if (Problem(entry) is { } problem)
@@ -183,6 +188,7 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
             Amount = Money.Parse(OutAmount) ?? 0,
             Party = Blank(OutTo),
             Category = OutCategory,
+            CompanyId = Companies.CompanyId,
             Created = DateTimeOffset.UtcNow,
         };
         if (Problem(entry) is { } problem)
@@ -268,14 +274,14 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
         if (IsExpected)
             expected?.Refresh();
         services.CatchUp();
-        var entries = services.Store.ListEntries(Month, Month.AddMonths(1).AddDays(-1));
+        var entries = services.Store.ListEntries(Month, Month.AddMonths(1).AddDays(-1)).Where(e => Companies.Passes(e.CompanyId)).ToList();
 
         ReceivedRows.Clear();
         foreach (var e in entries.Where(e => e.Kind == EntryKind.Received).OrderByDescending(e => e.Date))
-            ReceivedRows.Add(new EntryRowViewModel(e, this));
+            ReceivedRows.Add(new EntryRowViewModel(e, this) { Badge = Companies.Badge(e.CompanyId) });
         ExpenseRows.Clear();
         foreach (var e in entries.Where(e => e.Kind == EntryKind.Expense).OrderByDescending(e => e.Date))
-            ExpenseRows.Add(new EntryRowViewModel(e, this));
+            ExpenseRows.Add(new EntryRowViewModel(e, this) { Badge = Companies.Badge(e.CompanyId) });
 
         MissingReceipts = Receipts.MissingLine(entries);
         var totals = Ledger.Months(entries, Month, 1)[0];
@@ -316,6 +322,9 @@ public partial class EntryRowViewModel(MoneyEntry entry, MoneyViewModel owner) :
         .Where(s => !string.IsNullOrWhiteSpace(s)));
     public bool HasDetail => Detail.Length > 0;
     public string Amount => Money.Show(entry.Amount);
+
+    /// <summary>Which company it belongs to, while the page shows them all.</summary>
+    public CompanyBadge? Badge { get; init; }
 
     public bool HasReceipt => entry.Receipt is not null;
     public bool NeedsReceipt => Receipts.IsMissing(entry);

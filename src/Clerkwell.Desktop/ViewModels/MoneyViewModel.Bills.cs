@@ -59,13 +59,13 @@ public partial class MoneyViewModel
     private void RefreshOwnBills()
     {
         var today = Today;
-        var bills = services.Store.ListSupplierBills();
+        var bills = services.Store.ListSupplierBills().Where(b => Companies.Passes(b.CompanyId)).ToList();
         BillRows.Clear();
         OwnBillRows.Clear();
         // Every bill still owed, and those paid this month or last, so a payment just made stays in view.
         var since = Dates.MonthStart(today).AddMonths(-1);
         foreach (var bill in SupplierBills.InOrder(bills).Where(b => SupplierBills.IsOwed(b) || b.Paid >= since))
-            OwnBillRows.Add(new OwnBillRowViewModel(bill, today, this));
+            OwnBillRows.Add(new OwnBillRowViewModel(bill, today, this) { Badge = Companies.Badge(bill.CompanyId) });
         BillsSummary = SupplierBills.Summary(bills, today);
         BillsRead = "";
         OnPropertyChanged(nameof(HasOwnBills));
@@ -134,6 +134,10 @@ public sealed partial class OwnBillRowViewModel(SupplierBill bill, DateOnly toda
             : bill.Due is { } due ? "Due " + due.ToString("d MMM", System.Globalization.CultureInfo.CurrentCulture) : null,
     }.Where(s => !string.IsNullOrEmpty(s)));
     public string Amount => Money.Show(bill.Total);
+
+    /// <summary>Which company it is for, while the page shows them all.</summary>
+    public CompanyBadge? Badge { get; init; }
+
     public bool IsOverdue => SupplierBills.IsOverdue(bill, today);
     public bool IsOwed => SupplierBills.IsOwed(bill);
     public bool HasFile => bill.Receipt is not null;

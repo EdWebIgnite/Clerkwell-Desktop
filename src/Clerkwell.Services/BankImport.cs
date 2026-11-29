@@ -46,7 +46,7 @@ public sealed class BankImport(LocalStore store, DocumentService documents)
                 store.SaveEntry(new MoneyEntry
                 {
                     Id = MoneyEntry.NewId(), Kind = EntryKind.Received, Date = line.Date, Amount = amount, Party = invoice.Document.Customer.Name,
-                    Note = number, DocumentId = documentId, Created = now,
+                    Note = number, DocumentId = documentId, CompanyId = invoice.Document.CompanyId, Created = now,
                 });
                 return $"{number} paid";
             }

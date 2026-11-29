@@ -38,6 +38,14 @@
       </StackPanel>
     </DockPanel>
 
+    <!-- Which company it is from: its currency, VAT, numbering, Xero organisation, branding and mailbox follow. -->
+    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasCompanies}" IsEnabled="{Binding CanType}">
+      <TextBlock Classes="label" Text="From" VerticalAlignment="Center" Margin="0" />
+      <c:CategoryDot Colour="{Binding CompanyColour}" Size="10" VerticalAlignment="Center" />
+      <ComboBox ItemsSource="{Binding CompanyChoices}" SelectedItem="{Binding Company}" MinWidth="220" DisplayMemberBinding="{Binding Label}" />
+      <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding CompanyNote}" VerticalAlignment="Center" />
+    </StackPanel>
+
     <!-- Customer and dates -->
     <Border Classes="card" IsEnabled="{Binding CanType}">
       <Grid ColumnDefinitions="2*,16,*,16,*,16,*,16,*" RowDefinitions="Auto,Auto">
@@ -268,11 +276,15 @@
           </DockPanel>
           <DockPanel IsEnabled="{Binding CanType}">
             <TextBlock Classes="muted" Text="Discount" VerticalAlignment="Center" />
-            <TextBox Text="{Binding DiscountText}" PlaceholderText="10% or R" Width="110" HorizontalAlignment="Right" HorizontalContentAlignment="Right"
-                     ToolTip.Tip="A discount on the whole quote or invoice: type 10% or an amount in Rand. It shows as a discount line before the total." />
+            <TextBox Text="{Binding DiscountText}" PlaceholderText="10% or 50" Width="110" HorizontalAlignment="Right" HorizontalContentAlignment="Right"
+                     ToolTip.Tip="A discount on the whole quote or invoice: type 10% or an amount. It shows as a discount line before the total." />
           </DockPanel>
           <TextBlock Classes="amount muted" Text="{Binding DiscountShown}" IsVisible="{Binding HasDiscount}" HorizontalAlignment="Right" Margin="0,-6,0,0"
                      ToolTip.Tip="{Binding DiscountLabel}" />
+          <DockPanel IsVisible="{Binding HasVat}">
+            <TextBlock Classes="muted" Text="{Binding VatLabel}" />
+            <TextBlock Classes="amount" Text="{Binding Vat}" />
+          </DockPanel>
           <Border Height="1" Background="{DynamicResource Line}" />
           <DockPanel>
             <TextBlock FontWeight="SemiBold" Text="Total" />

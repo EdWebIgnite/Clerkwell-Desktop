@@ -15,6 +15,8 @@
   <StackPanel Spacing="18">
     <DockPanel>
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding IsMonth}">
+        <ComboBox ItemsSource="{Binding Companies.Choices}" SelectedItem="{Binding Companies.Picked}" DisplayMemberBinding="{Binding Label}"
+                  MinWidth="190" IsVisible="{Binding Companies.IsShown}" ToolTip.Tip="Show one company's money, or all of it" Margin="0,0,8,0" />
         <Button Classes="quiet" Content="This month" Command="{Binding ThisMonthCommand}" IsVisible="{Binding !IsThisMonth}" />
         <Button Classes="quiet" Content="‹" Command="{Binding PreviousMonthCommand}" ToolTip.Tip="Previous month" />
         <TextBlock Text="{Binding MonthTitle}" FontWeight="SemiBold" MinWidth="130" TextAlignment="Center" VerticalAlignment="Center" />
@@ -203,6 +205,7 @@
                   <StackPanel Spacing="2">
                     <TextBlock Text="{Binding Supplier}" FontWeight="SemiBold" />
                     <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Details}" Classes.problem="{Binding IsOverdue}" TextTrimming="CharacterEllipsis" />
+                    <ContentControl Content="{Binding Badge}" />
                   </StackPanel>
                 </DockPanel>
               </Border>
@@ -256,6 +259,7 @@
                     <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
                       <TextBlock Text="{Binding Party}" TextTrimming="CharacterEllipsis" />
                       <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" TextTrimming="CharacterEllipsis" />
+                      <ContentControl Content="{Binding Badge}" />
                     </StackPanel>
                     <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Amount}" VerticalAlignment="Center" Margin="8,0" />
                     <Button Grid.Column="3" Classes="link" ToolTip.Tip="Remove" Command="{Binding DeleteCommand}">
@@ -308,6 +312,7 @@
                     <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
                       <TextBlock Text="{Binding Party}" TextTrimming="CharacterEllipsis" />
                       <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" TextTrimming="CharacterEllipsis" />
+                      <ContentControl Content="{Binding Badge}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0">
                       <Button Classes="link" Padding="4,0" Command="{Binding OpenReceiptCommand}" IsVisible="{Binding HasReceipt}" ToolTip.Tip="{Binding ReceiptTip}">
@@ -493,4 +498,13 @@
 
     </StackPanel>
   </StackPanel>
+  <UserControl.DataTemplates>
+      <!-- Which company a quote, invoice, bill or entry is from, made only while a billing page shows every company. -->
+      <DataTemplate DataType="vm:CompanyBadge">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <c:CategoryDot Colour="{Binding Colour}" Size="7" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Name}" FontSize="{DynamicResource Text11}" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </DataTemplate>
+  </UserControl.DataTemplates>
 </UserControl>

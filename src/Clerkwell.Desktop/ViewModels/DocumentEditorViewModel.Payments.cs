@@ -44,7 +44,7 @@ public partial class DocumentEditorViewModel
         PaymentDay = DateTime.Today;
         PaymentNote = "";
         RecordingPayment = true;
-        if (IsIssued || BankAccounts.Count > 0 || services.XeroApi is not { } api)
+        if (IsIssued || BankAccounts.Count > 0 || services.XeroApiFor(CompanyIdNow) is not { } api)
             return;
         try
         {

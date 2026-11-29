@@ -42,7 +42,8 @@ dotnet run --project tools/Measure --no-build
 
 ## Still open
 
-- Amounts show in the currency picked in Settings, Quotes and invoices (GBP by default, `Money.Show`). Per-company currency comes with two companies (step 8).
+- Amounts show in the currency picked in Settings, Quotes and invoices (GBP by default, `Money.Show`); a quote or invoice shows in its company's currency (`Money.Show(amount, currency)`). Money's month totals add every company's amounts as they are, so two companies in different currencies would mix.
+- Background reads from Xero (payments, documents, clients, bills) still use the organisation connected in Settings; reading each company's organisation in turn is still to do.
 - The first release on the Clerkwell repo (0.2.1) was built from Webignite's code before the rename, so it is named Webignite. Clerkwell's updater ignores it; Eddie can delete it under Releases.
 - Dependabot came across with the copy and opened package PRs on Clerkwell. Leave them until step 1 is merged, then let them rebase.
 - Clerkwell needs its own Xero app (Client ID typed in Settings, never in the repo).
@@ -62,7 +63,8 @@ dotnet run --project tools/Measure --no-build
 - Step 6: the priority matrix and waiting on, with chases.
 - The light look is built on Nord, each area's icons have its colour, and the ribbon has depth.
 - Step 7: the two weeks ahead view, and today's meetings with their problems on My day.
-- Next: step 8, two companies in billing and money.
+- Step 8: two companies in billing and money (`CompanyBilling` in Core). Each company's Xero organisation is used when its quotes, invoices, credit notes and bills are written or sent; the background reads (payments, documents, clients, bills from Xero) still read the organisation connected in Settings only, so a second organisation's payments aren't picked up yet.
+- Next: step 9, sweeps and alerts.
 - The menu is a ribbon as in Word: tabs Mail, Planner, Accounts (was Business), Computer, Tools, with the top bar's buttons on the same row and the tab's pages beneath; the hover drawers are gone.
 - Next from Eddie's list: assistant actions to confirm or decline in the app with Undo (step 17).
 - The side tray's own UI is still in `MainWindow.axaml` and its code-behind (the `Nav` and `PlannerNav` lists, Ctrl+B folding it, the pane chips), never shown now. Take it out in a cleanup PR.

@@ -20,6 +20,7 @@ public partial class DocumentsViewModel : ViewModelBase, IRefreshable, IHoldsWor
         Kind = kind;
         this.services = services;
         ShowChips = ShowChoices(kind, services.Settings.Documents.MakeInClerkwell).Select(c => new FilterChip(c.Label, () => Show = c.Value) { IsOn = c.Value == DocumentShow.All }).ToList();
+        Companies = new CompanySwitch(services, Refresh);
         Refresh();
     }
 
@@ -31,6 +32,9 @@ public partial class DocumentsViewModel : ViewModelBase, IRefreshable, IHoldsWor
     public string EmptyIcon => Kind == DocumentKind.Quote ? "Quotes" : "Invoices";
 
     public ObservableCollection<DocumentRow> Rows { get; } = [];
+
+    /// <summary>All companies or one: the list, the figures and a new document follow it.</summary>
+    public CompanySwitch Companies { get; }
 
     /// <summary>Nothing saved at all, so the page shows how to start.</summary>
     [ObservableProperty]
@@ -189,12 +193,12 @@ public partial class DocumentsViewModel : ViewModelBase, IRefreshable, IHoldsWor
 
     public void Refresh()
     {
-        var all = services.Documents.List(Kind);
+        var all = services.Documents.List(Kind).Where(d => Companies?.Passes(d.Document.CompanyId) != false).ToList();
         var today = DateOnly.FromDateTime(DateTime.Today);
         var shown = Filter.Apply(all, today);
         Rows.Clear();
         foreach (var stored in shown)
-            Rows.Add(new DocumentRow(stored, today));
+            Rows.Add(new DocumentRow(stored, today) { Badge = Companies?.Badge(stored.Document.CompanyId) });
         IsEmpty = all.Count == 0;
         Headline = DocumentHeadline.For(Kind, all, today);
         Tiles = [.. DocumentTiles.For(Kind, all, today).Select(t => new DocumentTileRow(t, Show == t.Show, () => Show = Show == t.Show ? DocumentShow.All : t.Show))];

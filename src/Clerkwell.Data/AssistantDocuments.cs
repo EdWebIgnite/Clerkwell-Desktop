@@ -25,12 +25,12 @@ public sealed class AssistantDocuments(LocalStore store, TimeProvider? clock = n
 
     public Prepared Draft(string kind, string customer, IReadOnlyList<DraftLine> lines, DocumentSource source,
         string? customerEmail = null, string? reference = null, string? notes = null, decimal? discountPercent = null, decimal? discountAmount = null,
-        string? project = null)
+        string? project = null, string? company = null)
     {
         if (discountPercent is not null && discountAmount is not null)
             throw new ArgumentException("Give the discount as a percentage or an amount, not both.");
         if (discountPercent is <= 0 or > 100 || discountAmount is <= 0)
-            throw new ArgumentException("A discount is a percentage up to 100 or an amount in Rand above nothing.");
+            throw new ArgumentException("A discount is a percentage up to 100 or an amount above nothing.");
         var parsed = kind.Trim().ToLowerInvariant() switch
         {
             "quote" => DocumentKind.Quote,
@@ -53,6 +53,13 @@ public sealed class AssistantDocuments(LocalStore store, TimeProvider? clock = n
             : customerEmail.Trim();
 
         var settings = store.GetSetting<DocumentSettings>("documents") ?? new DocumentSettings();
+        var companies = store.GetSetting<Clerkwell.Core.People.CompanySettings>("companies") ?? new Clerkwell.Core.People.CompanySettings();
+        var from = company is { Length: > 0 } wanted
+            ? companies.Companies.FirstOrDefault(c => string.Equals(c.Name, wanted.Trim(), StringComparison.OrdinalIgnoreCase) || c.Id == wanted.Trim())
+                ?? throw new ArgumentException($"No company called {wanted.Trim()} is set up. Use one of: {string.Join(", ", companies.Companies.Select(c => c.Name))}.")
+            : companies.Companies.Count == 1 ? companies.Companies[0] : null;
+        if (from is null && companies.Companies.Count > 1)
+            throw new ArgumentException($"Say which company it is from: {string.Join(" or ", companies.Companies.Select(c => c.Name))}.");
         var document = DocumentDefaults.Complete(new Document
         {
             Kind = parsed,
@@ -63,7 +70,7 @@ public sealed class AssistantDocuments(LocalStore store, TimeProvider? clock = n
             DocumentDiscountPercent = discountPercent,
             DocumentDiscountAmount = discountAmount is { } off ? Money.Cents(off) : null,
             Lines = Lines(lines),
-        }, settings, DateOnly.FromDateTime(clock.GetLocalNow().DateTime));
+        }, settings, DateOnly.FromDateTime(clock.GetLocalNow().DateTime), from);
         if (!string.IsNullOrWhiteSpace(project))
             document = DocumentFields.With(document, DocumentFields.Project, project);
 
@@ -93,7 +100,7 @@ public sealed class AssistantDocuments(LocalStore store, TimeProvider? clock = n
         if (discountPercent is not null && discountAmount is not null)
             throw new ArgumentException("Give the discount as a percentage or an amount, not both.");
         if (discountPercent is < 0 or > 100 || discountAmount is < 0)
-            throw new ArgumentException("A discount is a percentage up to 100 or an amount in Rand; 0 takes the discount off.");
+            throw new ArgumentException("A discount is a percentage up to 100 or an amount; 0 takes the discount off.");
         if (lines is not null && (lines.Count == 0 || lines.All(l => string.IsNullOrWhiteSpace(l.Description))))
             throw new ArgumentException("Give every line the document should have, at least one with a description. Leave lines out to keep them as they are.");
         if (lines?.Any(l => l.UnitPrice is < 0 || l.Quantity is < 0) == true)

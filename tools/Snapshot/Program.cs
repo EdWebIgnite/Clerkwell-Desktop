@@ -6128,6 +6128,34 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     }
     SaveDemo(Page.Mail, "demo-mail");
     SaveDemo(Page.Invoices, "demo-invoices");
+    {
+        // Step 8: two companies, each billing its own way. The switch shows one company's; Northfield Homes adds VAT.
+        var demoInvoices = (DocumentsViewModel)demoVm[Page.Invoices].Main.Page;
+        Check("Every demo invoice says its company, and the list badges each while all show",
+            demoInvoices.Rows.Count > 0 && demoInvoices.Rows.All(r => r.Badge is not null && r.Stored.Document.CompanyId is "studio" or "homes"));
+        demoInvoices.Companies.Picked = demoInvoices.Companies.Choices.Single(c => c.Value == "homes");
+        Dispatcher.UIThread.RunJobs();
+        Check("The company switch shows only Northfield Homes's invoices, without badges",
+            demoInvoices.Rows.Count == 2 && demoInvoices.Rows.All(r => r.Stored.Document.CompanyId == "homes" && r.Badge is null));
+        SaveDemo(Page.Invoices, "demo-invoices-one-company");
+        demoInvoices.NewCommand.Execute(null);
+        var homesEditor = demoInvoices.Editor!;
+        homesEditor.CustomerName = "Greenway Lettings";
+        homesEditor.Lines[0].Description = "Kitchen fit, 16 Hollins Road";
+        homesEditor.Lines[0].Quantity = "1";
+        homesEditor.Lines[0].Price = "1500";
+        Dispatcher.UIThread.RunJobs();
+        Check("A new invoice starts as the company picked, with its VAT at 20%",
+            homesEditor.Company?.Value.Id == "homes" && homesEditor.HasVat && homesEditor.Vat.Contains("300.00", StringComparison.Ordinal)
+            && homesEditor.Total.Contains("1,800.00", StringComparison.Ordinal));
+        SaveDemo(Page.Invoices, "demo-invoice-vat");
+        homesEditor.Company = homesEditor.CompanyChoices.Single(c => c.Value.Id == "studio");
+        Check("Switching to Mercer Studio takes the VAT off", !homesEditor.HasVat && homesEditor.Total.Contains("1,500.00", StringComparison.Ordinal));
+        homesEditor.Keep();
+        homesEditor.DeleteCommand.Execute(null);
+        demoInvoices.Companies.Picked = demoInvoices.Companies.Choices[0];
+        Dispatcher.UIThread.RunJobs();
+    }
     SaveDemo(Page.Quotes, "demo-quotes");
     SaveDemo(Page.Money, "demo-money");
     SaveDemo(Page.Approvals, "demo-to-approve");
@@ -6165,8 +6193,15 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         myDayPage.MyDayListCommand.Execute(null);
         demoVm.GoTo(Page.Settings);
         Dispatcher.UIThread.RunJobs();
-        ((SettingsViewModel)demoVm[Page.Settings].Main.Page).Open("people");
+        var demoSettings = (SettingsViewModel)demoVm[Page.Settings].Main.Page;
+        demoSettings.Open("people");
         SaveDemo(Page.Settings, "demo-settings-people");
+        var homesRow = demoSettings.People.Companies.Single(c => c.Name == "Northfield Homes Ltd");
+        homesRow.ToggleBillingCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Check("A company's Billing shows its VAT and its own numbers", homesRow.Billing is { VatRegistered: true, InvoicePrefix: "NH-" });
+        SaveDemo(Page.Settings, "demo-settings-company-billing");
+        homesRow.ToggleBillingCommand.Execute(null);
     }
     {
         // On a big screen My day and Overview stay in a centred column: the add box's button sits beside the box,

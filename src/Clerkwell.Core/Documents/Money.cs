@@ -15,6 +15,10 @@ public static class Money
     /// <summary>An amount in the app's currency, e.g. £12,345.60 or R 12 345.60.</summary>
     public static string Show(decimal value) => Currencies.Format(value, Currency);
 
+    /// <summary>An amount in a given currency, such as a company's own; the usual one when none is given.</summary>
+    public static string Show(decimal value, string? currency) =>
+        Currencies.Format(value, currency is { Length: 3 } ? currency : Currency);
+
     /// <summary>Reads an amount the way people type it: "£1,250", "R1 250", "1,250", "1250,50" or "1,250.50". Null if it isn't a number.</summary>
     public static decimal? Parse(string? text)
     {

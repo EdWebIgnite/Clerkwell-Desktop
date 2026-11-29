@@ -3,10 +3,38 @@ using Clerkwell.Core.Projects;
 namespace Clerkwell.Core.People;
 
 /// <summary>
-/// One of the companies the assistant works for. Tasks, and later quotes, invoices, bills and spends, belong to one.
-/// Step 8 gives each its own Xero organisation, numbering, branding, mailbox, currency and VAT.
+/// One of the companies the assistant works for. Tasks, quotes, invoices, bills and money entries belong to one, and
+/// each company bills in its own way: its own Xero organisation, numbering, branding, sending mailbox, currency and
+/// VAT (<see cref="Documents.CompanyBilling"/>). Anything left empty falls back to the app-wide setting.
 /// </summary>
-public sealed record Company(string Id, string Name, string Colour);
+public sealed record Company(string Id, string Name, string Colour)
+{
+    /// <summary>The Xero organisation its quotes, invoices and bills go to; null for the one connected in Settings.</summary>
+    public string? XeroTenantId { get; init; }
+    public string? XeroTenantName { get; init; }
+
+    /// <summary>The currency it bills in (a code from <see cref="Documents.Currencies"/>); null for the one in Settings.</summary>
+    public string? Currency { get; init; }
+
+    /// <summary>Whether it is VAT registered, so its quotes and invoices carry VAT at <see cref="VatRate"/>.</summary>
+    public bool VatRegistered { get; init; }
+
+    /// <summary>The VAT rate in percent, e.g. 20.</summary>
+    public decimal VatRate { get; init; } = 20m;
+
+    /// <summary>Its VAT number, printed on its quotes and invoices.</summary>
+    public string? VatNumber { get; init; }
+
+    /// <summary>Xero's tax rate for its sales when VAT registered: OUTPUT2 is the UK's 20% on income.</summary>
+    public string XeroTaxType { get; init; } = "OUTPUT2";
+
+    /// <summary>The start of its quote and invoice numbers, e.g. "MS-QU-"; null to use the usual QU- and INV-.</summary>
+    public string? QuotePrefix { get; init; }
+    public string? InvoicePrefix { get; init; }
+
+    /// <summary>The mail account its quotes and invoices are sent from; null for the invoices mailbox in Settings.</summary>
+    public string? MailboxId { get; init; }
+}
 
 public sealed record CompanySettings
 {

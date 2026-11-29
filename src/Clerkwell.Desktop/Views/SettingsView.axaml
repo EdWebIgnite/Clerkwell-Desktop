@@ -725,6 +725,11 @@
         <TextBlock Classes="h2" Text="How quote and invoice mails look" />
         <TextBlock Classes="muted" TextWrapping="Wrap"
                    Text="Your words above go out inside this layout: the logo, a panel with the amount, the date and a button (View and pay online on invoices, Accept this quote on quotes), then the banking details (invoices), your terms and your details at the bottom. Both PCs use the same." />
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding MailBrand.HasCompanies}">
+          <TextBlock Classes="label" Text="Branding for" VerticalAlignment="Center" Margin="0" />
+          <ComboBox ItemsSource="{Binding MailBrand.BrandFors}" SelectedItem="{Binding MailBrand.BrandFor}" DisplayMemberBinding="{Binding Label}" MinWidth="220"
+                    ToolTip.Tip="Each company can have its own logo, details and bank account; until it does, it uses the shared one." />
+        </StackPanel>
         <TextBlock FontWeight="SemiBold" Text="Logo" />
         <StackPanel Orientation="Horizontal" Spacing="12">
           <Border Background="White" CornerRadius="6" Padding="10,6" IsVisible="{Binding MailBrand.HasBrandLogo}">
@@ -736,7 +741,7 @@
         <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,8,Auto,8,Auto">
           <StackPanel Grid.Row="0" Grid.Column="0">
             <TextBlock Classes="label" Text="Company name" />
-            <TextBox Text="{Binding MailBrand.BrandCompany}" PlaceholderText="e.g. Clerkwell (Pty) Ltd" />
+            <TextBox Text="{Binding MailBrand.BrandCompany}" PlaceholderText="e.g. Mercer Studio Ltd" />
           </StackPanel>
           <StackPanel Grid.Row="0" Grid.Column="2">
             <TextBlock Classes="label" Text="Phone" />
@@ -1357,7 +1362,8 @@
         <ItemsControl ItemsSource="{Binding People.Companies}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:CompanyEditRow">
-              <DockPanel Margin="0,0,0,6">
+              <StackPanel Margin="0,0,0,6" Spacing="6">
+              <DockPanel>
                 <Button DockPanel.Dock="Right" Classes="link" Padding="6,4" Command="{Binding RemoveCommand}" ToolTip.Tip="Take off. Its tasks stay; Undo puts it back.">
                   <c:Icon Data="{StaticResource Icon.Close}" Size="12" />
                 </Button>
@@ -1371,8 +1377,12 @@
                     </DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
+                <Button DockPanel.Dock="Right" Classes="quiet" Content="Billing" Command="{Binding ToggleBillingCommand}" Classes.on="{Binding ShowsBilling}" Margin="8,0,0,0"
+                        ToolTip.Tip="Its Xero organisation, currency, VAT, numbering and mailbox" />
                 <TextBox Text="{Binding Name}" />
               </DockPanel>
+              <ContentControl Content="{Binding Billing}" />
+              </StackPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -1403,4 +1413,46 @@
       </StackPanel>
     </Grid>
   </StackPanel>
+  <UserControl.DataTemplates>
+    <!-- How one company bills, under its row when Billing is open. -->
+    <DataTemplate DataType="vm:CompanyBillingEdit">
+      <Border Classes="inset" Padding="14,12" CornerRadius="8" Background="{DynamicResource Surface2}">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto">
+            <StackPanel Grid.Row="0" Grid.Column="0">
+              <TextBlock Classes="label" Text="Xero organisation" />
+              <ComboBox ItemsSource="{Binding Organisations}" SelectedItem="{Binding Organisation}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Grid.Row="0" Grid.Column="2">
+              <TextBlock Classes="label" Text="Currency" />
+              <ComboBox ItemsSource="{Binding Currencies}" SelectedItem="{Binding Currency}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="0">
+              <TextBlock Classes="label" Text="Quote numbers start with" />
+              <TextBox Text="{Binding QuotePrefix}" PlaceholderText="QU-" MaxLength="20" />
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="2">
+              <TextBlock Classes="label" Text="Invoice numbers start with" />
+              <TextBox Text="{Binding InvoicePrefix}" PlaceholderText="INV-" MaxLength="20" />
+            </StackPanel>
+            <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3">
+              <TextBlock Classes="label" Text="Sent from" />
+              <ComboBox ItemsSource="{Binding Mailboxes}" SelectedItem="{Binding Mailbox}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="12">
+              <CheckBox IsChecked="{Binding VatRegistered}" Content="VAT registered" VerticalAlignment="Center" />
+              <TextBox Text="{Binding VatRateText}" Width="70" IsEnabled="{Binding VatRegistered}" ToolTip.Tip="The VAT rate in percent" />
+              <TextBlock Text="%" VerticalAlignment="Center" />
+              <TextBox Text="{Binding VatNumber}" Width="170" PlaceholderText="VAT number" IsEnabled="{Binding VatRegistered}" />
+              <TextBox Text="{Binding XeroTaxType}" Width="110" IsEnabled="{Binding VatRegistered}"
+                       ToolTip.Tip="Xero's tax rate for its sales. OUTPUT2 is the UK's 20% on income." />
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap"
+                     Text="Its quotes and invoices use these. A company with its own number start counts from 0001; its branding is set under How quote and invoice mails look." />
+          <TextBlock Classes="problem" FontSize="{DynamicResource Text12}" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.DataTemplates>
 </UserControl>

@@ -55,6 +55,16 @@ public sealed class AppSettings(LocalStore store)
     }
 
     /// <summary>
+    /// The company picked on Quotes, Invoices, Money and Bills: those pages show only its documents, and a new quote
+    /// or invoice starts as its. Null shows every company. Kept on this PC.
+    /// </summary>
+    public string? BillingCompany
+    {
+        get => store.GetSetting<string>("billing-company") is { Length: > 0 } id ? id : null;
+        set => store.SetSetting("billing-company", value ?? "");
+    }
+
+    /// <summary>
     /// The light look moved once from the plain one to Clerkwell's pastels (Nov 2026), so a PC that had the plain
     /// one saved by default gets the new look; picking Plain in Settings after that keeps it.
     /// </summary>
@@ -418,6 +428,30 @@ public sealed class AppSettings(LocalStore store)
     {
         get => store.GetSetting<MailBrand>("mail-brand") ?? new MailBrand();
         set => store.SetSetting("mail-brand", value);
+    }
+
+    /// <summary>Each company's own branding for its quotes and invoices (logo, footer, bank details), by company id. Shared with the other PC.</summary>
+    public IReadOnlyDictionary<string, MailBrand> CompanyBrands
+    {
+        get => store.GetSetting<Dictionary<string, MailBrand>>("company-brands") ?? [];
+        set => store.SetSetting("company-brands", value.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
+    }
+
+    /// <summary>A company's own branding; the shared one until it has its own.</summary>
+    public MailBrand BrandFor(string? companyId) =>
+        companyId is { Length: > 0 } id && CompanyBrands.TryGetValue(id, out var own) ? own : MailBrand;
+
+    /// <summary>Saves a company's own branding; no company saves the shared one.</summary>
+    public void SetBrandFor(string? companyId, MailBrand brand)
+    {
+        if (companyId is not { Length: > 0 } id)
+        {
+            MailBrand = brand;
+            return;
+        }
+        var all = CompanyBrands.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+        all[id] = brand;
+        CompanyBrands = all;
     }
 
     /// <summary>Where this PC is in the setup guide; null when it was never started here.</summary>
