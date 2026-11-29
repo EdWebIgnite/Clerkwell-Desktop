@@ -137,7 +137,7 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         SharedProjects.Clear();
         PersonalProjects.Clear();
         var clients = services.Clients.List().ToDictionary(c => c.Id, c => c.Name);
-        MyCount = services.Projects.Mine(services.Me().Id).Count;
+        MyCount = services.Projects.Mine(services.Me().Id).Count + MyTodosPart.MyTodos().Count(t => !t.Done);
         foreach (var project in ProjectRules.Listed(services.Projects.Projects(), ShowDone))
         {
             var row = new ProjectRow(project, project.ClientId is { } id && clients.TryGetValue(id, out var name) ? name : null) { IsOpen = project.Id == open?.Id };

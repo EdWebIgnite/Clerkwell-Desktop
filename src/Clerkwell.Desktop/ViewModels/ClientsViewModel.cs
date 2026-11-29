@@ -202,7 +202,7 @@ public sealed partial class ClientRow(ClientSummary summary) : ViewModelBase
                 parts.Add(waiting.NewClient ? $"added by {waiting.Who}, to check" : $"changes from {waiting.Who} to check");
             if (quotes > 0) parts.Add(quotes == 1 ? "1 quote" : $"{quotes} quotes");
             if (invoices > 0) parts.Add(invoices == 1 ? "1 invoice" : $"{invoices} invoices");
-            if (Summary.OpenTasks.Count > 0) parts.Add(Summary.OpenTasks.Count == 1 ? "1 to-do" : $"{Summary.OpenTasks.Count} to-dos");
+            if (Summary.OpenTasks.Count > 0) parts.Add(Summary.OpenTasks.Count == 1 ? "1 task" : $"{Summary.OpenTasks.Count} tasks");
             if (Onboarding.InProgress(Client)) parts.Add("new site: " + Onboarding.Progress(Client));
             return parts.Count == 0 ? "Nothing yet" : string.Join(", ", parts);
         }

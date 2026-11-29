@@ -73,7 +73,7 @@ public partial class MailViewModel
                 services.NoReplyNeeded(mail);
                 return Task.CompletedTask;
             }) { Icon = "Check" };
-        yield return new("Make a to-do of it", () =>
+        yield return new("Make a task of it", () =>
         {
             MakeTodo(mail);
             return Task.CompletedTask;

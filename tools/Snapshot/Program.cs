@@ -1523,7 +1523,7 @@ SaveLooks("mail");
     Save("mail-thread-folded");
     vm.Mail.Reader.ToggleThreadCommand.Execute(null);
     var menu = vm.Mail.MessageMenu().Select(i => i.Header).ToList();
-    Check("A mail's right-click menu has the new choices", menu.Contains("Open in a new window") && menu.Contains("Make a to-do of it")
+    Check("A mail's right-click menu has the new choices", menu.Contains("Open in a new window") && menu.Contains("Make a task of it")
         && menu.Contains("Save as a file…") && menu.Any(h => h.StartsWith("Write to", StringComparison.Ordinal)) && menu.Contains("Select all"));
     vm.Mail.Reader.ToggleAttachmentsCommand.Execute(null);
     Check("The attachments fold up and stay folded", !vm.Mail.Reader.AttachmentsOpen && services.Settings.MailView.AttachmentsFolded);
@@ -4365,9 +4365,10 @@ SaveLooks("projects");
         projectsPage.ShowMineCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         var myTasks = projectsPage.MyRows.OfType<TaskRow>().ToList();
-        Check("My tasks lists what's given to me across projects, grouped by when it's due", projectsPage.IsMyTasks && myTasks.Count > 0
-            && myTasks.All(r => r.Task.AssignedTo == team.Me.Id && !r.Task.Done) && projectsPage.MyRows.OfType<MyGroupRow>().Any()
-            && myTasks.All(r => r.ProjectName == "Bosveld Builders new website"));
+        Check("My tasks lists what's given to me or to nobody across projects, grouped by when it's due", projectsPage.IsMyTasks && myTasks.Count > 0
+            && myTasks.All(r => Clerkwell.Core.Projects.ProjectRules.IsMine(r.Task, team.Me.Id) && !r.Task.Done) && projectsPage.MyRows.OfType<MyGroupRow>().Any()
+            && myTasks.Any(r => r.Task.AssignedTo == team.Me.Id) && myTasks.Any(r => r.Task.AssignedTo is null)
+            && myTasks.All(r => r.Task.AssignedTo != team.Partner!.Id));
         projectsPage.OpenTaskCommand.Execute(myTasks[0]);
         Check("A task opens beside My tasks", projectsPage.IsMyTasks && projectsPage.Detail?.Task.Id == myTasks[0].Task.Id);
         projectsPage.Detail!.StartTimerCommand.Execute(null);
@@ -4378,9 +4379,9 @@ SaveLooks("projects");
         projectsPage.CloseTaskCommand.Execute(null);
         projectsPage.MyTodosPart.NewTodo = "Renew the Karoo Coffee domain";
         projectsPage.MyTodosPart.AddTodoCommand.Execute(null);
-        Check("My tasks lists my to-dos with the tasks given to me, and the box adds one",
+        Check("My tasks lists tasks with no project beside the project ones, and the box adds one",
             projectsPage.MyRows.OfType<TodoRow>().Any(r => r.Title == "Renew the Karoo Coffee domain")
-            && projectsPage.MySummary.Contains("of your own", StringComparison.Ordinal));
+            && projectsPage.MySummary.EndsWith("to do, soonest first.", StringComparison.Ordinal));
         Check("There's no To-do page any more: to-dos live in My tasks", !Enum.GetNames<Page>().Contains("Todo"));
         window.Width = 1900;
         for (var tick = 0; tick < 10; tick++)
@@ -4736,16 +4737,16 @@ SaveLooks("planner-home");
         var weekInCalendar = WeekPage();
         Check("The week is inside Calendar, in Planner", vm.Selected.Title == "Calendar" && vm.Sidebar.IsPlanner
             && vm.Sidebar.PlannerItems.OfType<Module>().All(m => m.Title != "Week"));
-        Check("Week's list without a day has project tasks given to me as well as to-dos",
-            weekInCalendar.Unplanned.Any(u => u.About == "To-do") && weekInCalendar.Unplanned.Any(u => u.About != "To-do"));
+        Check("Week's list without a day has project tasks as well as tasks with no project",
+            weekInCalendar.Unplanned.Any(u => u.About == "No project") && weekInCalendar.Unplanned.Any(u => u.About != "No project"));
         {
             // A day before the task's start can't be its due date: Week says so instead of the pick quietly not taking.
             var weekPage = weekInCalendar;
-            var undated = weekPage.Unplanned.First(u => u.About != "To-do");
+            var undated = weekPage.Unplanned.First(u => u.About != "No project");
             var undatedTask = services.Projects.Mine(services.Me().Id).First(t => t.Due is null && t.Title == undated.Title);
             services.Projects.ChangeTask(undatedTask.Id, t => t with { Start = DateOnly.FromDateTime(DateTime.Today).AddDays(60) });
             weekPage.Refresh();
-            var again = weekPage.Unplanned.First(u => u.Title == undated.Title && u.About != "To-do");
+            var again = weekPage.Unplanned.First(u => u.Title == undated.Title && u.About != "No project");
             again.PlanFor = again.Days[0];
             Check("Week shows why a day picked for a task didn't take", weekPage.Message.Contains("before the start date", StringComparison.Ordinal)
                 && services.Projects.GetTask(undatedTask.Id)!.Due is null);

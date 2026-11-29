@@ -574,13 +574,17 @@ public static class ProjectRules
     }
 
     /// <summary>
-    /// My tasks: open tasks and subtasks given to me, in projects that aren't deleted or done.
+    /// My tasks: open tasks and subtasks given to me or to nobody, in projects that aren't deleted or done. A task
+    /// nobody was given is the person's own: on one PC there's nobody else for it to be waiting on.
     /// </summary>
     public static IReadOnlyList<ProjectTask> Mine(IEnumerable<ProjectTask> tasks, IEnumerable<Project> projects, string meId)
     {
         var live = projects.Where(p => p.Deleted is null && p.Status != ProjectStatus.Done).Select(p => p.Id).ToHashSet();
-        return [.. tasks.Where(t => t.Deleted is null && !t.Done && t.AssignedTo == meId && live.Contains(t.ProjectId))];
+        return [.. tasks.Where(t => t.Deleted is null && !t.Done && IsMine(t, meId) && live.Contains(t.ProjectId))];
     }
+
+    /// <summary>Given to me, or to nobody.</summary>
+    public static bool IsMine(ProjectTask task, string meId) => task.AssignedTo is null || task.AssignedTo == meId;
 
     /// <summary>
     /// A time of day as someone typed it for when a task is due: "14:00", "2pm", "9", or nothing for no time.

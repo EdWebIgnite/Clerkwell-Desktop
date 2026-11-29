@@ -13,7 +13,7 @@ public partial class MainViewModel
     {
         [GlobalShortcut.Screenshot] = "Take a screenshot",
         [GlobalShortcut.Recording] = "Start or stop recording the screen",
-        [GlobalShortcut.QuickNote] = "A quick note, to-do or event",
+        [GlobalShortcut.QuickNote] = "A quick note, task or event",
         [GlobalShortcut.ColourPicker] = "Pick a colour off the screen and copy its code",
         [GlobalShortcut.Snippets] = "Paste a text snippet where you are typing",
         [GlobalShortcut.ScreenText] = "Copy words off the screen",
@@ -25,7 +25,7 @@ public partial class MainViewModel
     /// </summary>
     public static IReadOnlyList<Shortcut> AllShortcuts(ScreenshotSettings shots, string quickNote) =>
     [
-        new("Ctrl+K", "Search clients, people, quotes, invoices, mail, to-dos, notes, site logins and files (while writing, it adds a link)", ShortcutList.Everywhere),
+        new("Ctrl+K", "Search clients, people, quotes, invoices, mail, tasks, notes, site logins and files (while writing, it adds a link)", ShortcutList.Everywhere),
         new("Ctrl+N", "New on this page: quote, invoice, client, retainer, domain, mail or note", ShortcutList.Everywhere),
         new("Ctrl+M", "Open or close the menu of every page, tool and project", ShortcutList.Everywhere),
         new("Ctrl+1 to Ctrl+9", "Jump to a page, in sidebar order", ShortcutList.Everywhere),

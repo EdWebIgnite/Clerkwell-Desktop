@@ -195,7 +195,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
         // Overview hears of a change through RepliesChanged, so the list needs nothing more from the item cleared.
         TodayRows.Set(TodayList.Items(services, () => { }));
         var overdueTasks = tasks.Count(t => TaskGroups.Of(t, today) == TaskGroup.Overdue);
-        OverdueText = overdueTasks switch { 0 => "", 1 => "1 overdue to-do", _ => $"{overdueTasks} overdue to-dos" };
+        OverdueText = overdueTasks switch { 0 => "", 1 => "1 overdue task", _ => $"{overdueTasks} overdue tasks" };
 
         Owed = Money.Show(Receivables.Owed(documents));
         Overdue = Money.Show(Receivables.Overdue(documents, today));

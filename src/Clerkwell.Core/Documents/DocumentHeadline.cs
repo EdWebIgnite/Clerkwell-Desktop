@@ -130,7 +130,7 @@ public static class DocumentHeadline
                 accepted == 1 ? "Show it" : "Show them", DocumentShow.Settled);
 
         return kind == DocumentKind.Quote
-            ? new("Nothing to sort out. Quotes waiting on a client turn up on To-do when it's time to follow up.", "New quote", null)
+            ? new("Nothing to sort out. Quotes waiting on a client turn up as tasks when it's time to follow up.", "New quote", null)
             : new("Nothing to sort out. Every invoice is in Xero and none is overdue.", "New invoice", null);
     }
 

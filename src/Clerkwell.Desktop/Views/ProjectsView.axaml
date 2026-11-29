@@ -581,11 +581,11 @@
           </StackPanel>
           <DockPanel>
             <Button DockPanel.Dock="Right" Classes="primary" Content="Add" Command="{Binding MyTodosPart.AddTodoCommand}" Margin="8,0,0,0" />
-            <TextBox Text="{Binding MyTodosPart.NewTodo}" PlaceholderText="Add a to-do of your own, then Enter" KeyDown="TodoKey" />
+            <TextBox Text="{Binding MyTodosPart.NewTodo}" PlaceholderText="Add a task, then Enter" KeyDown="TodoKey" />
           </DockPanel>
           <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding MyTodosPart.MyMessage}" IsVisible="{Binding MyTodosPart.HasMyMessage}" />
           <c:EmptyState IsVisible="{Binding MyTasksEmpty}" Icon="{StaticResource Icon.Check}" Title="All clear"
-                        Text="Tasks given to you in any project and your own to-dos show here, soonest first. Ones with a due date show in Week and Calendar too." />
+                        Text="Your tasks show here, soonest first: the ones you type above and the ones in your projects. Ones with a date show in the Calendar too." />
           <ItemsControl ItemsSource="{Binding MyRows}">
             <ItemsControl.DataTemplates>
               <DataTemplate DataType="vm:TodoRow">

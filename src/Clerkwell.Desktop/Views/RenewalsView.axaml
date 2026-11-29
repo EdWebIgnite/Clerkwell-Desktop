@@ -113,7 +113,7 @@
     </Border>
 
     <c:EmptyState IsVisible="{Binding IsEmpty}" Icon="{StaticResource Icon.Domains}" Title="No domains or hosting yet"
-                  Text="Add your clients' domains and hosting, and Clerkwell's own. You get a to-do before each one renews."
+                  Text="Add your clients' domains and hosting, and Clerkwell's own. You get a task before each one renews."
                   ActionText="Add domain or hosting" Command="{Binding NewCommand}" />
 
     <StackPanel Spacing="8" IsVisible="{Binding HasSoon}">

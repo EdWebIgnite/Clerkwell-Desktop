@@ -133,7 +133,7 @@
       <Panel Margin="36,30" HorizontalAlignment="Stretch">
         <ContentControl Content="{Binding Detail}" IsVisible="{Binding HasDetail}" c:Entrance.OnContent="True" />
         <c:EmptyState IsVisible="{Binding !HasDetail}" Icon="{StaticResource Icon.Clients}" Title="Pick a client"
-                      Text="Their quotes, invoices, to-dos, mail and notes show here." VerticalAlignment="Top" />
+                      Text="Their quotes, invoices, tasks, mail and notes show here." VerticalAlignment="Top" />
       </Panel>
     </ScrollViewer>
   </c:PanelGrid>
