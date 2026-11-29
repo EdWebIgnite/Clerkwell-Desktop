@@ -6071,6 +6071,20 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     SaveDemo(Page.Approvals, "demo-to-approve");
     SaveDemo(Page.Calendar, "demo-calendar");
     SaveDemo(Page.Home, "demo-planner-home");
+    {
+        // On a big screen My day and Overview stay in a centred column: the add box's button sits beside the box,
+        // not across the screen from it.
+        demoWindow.Width = 2560;
+        demoWindow.Height = 1080;
+        SaveDemo(Page.Home, "demo-wide-my-day");
+        var addBox = demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.TextBox>().FirstOrDefault(t => t.PlaceholderText == "Add a task, then Enter" && t.IsEffectivelyVisible);
+        Check("On a wide screen the add-task box is a reading width, not the whole window", addBox is { Bounds.Width: > 300 and < 1040 });
+        SaveDemo(Page.Overview, "demo-wide-overview");
+        var scrolling = Avalonia.Controls.NameScopeExtensions.Find<Avalonia.Controls.TransitioningContentControl>(demoWindow, "ScrollingHost");
+        Check("On a wide screen Overview stays in a centred column", scrolling is { Bounds.Width: <= 1440 } && scrolling.Bounds.X > 400);
+        demoWindow.Width = 1280;
+        demoWindow.Height = 860;
+    }
     SaveDemo(Page.Projects, "demo-projects");
     demoVm.GoTo(Page.Settings);
     Dispatcher.UIThread.RunJobs();

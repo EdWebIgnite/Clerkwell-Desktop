@@ -574,7 +574,8 @@
           </ItemsControl>
         </StackPanel>
         <!-- My tasks, as Asana's: everything given to me and my own to-dos, by when it's due -->
-        <StackPanel Spacing="12" IsVisible="{Binding IsMyTasks}">
+        <!-- A reading width, centred, so on a big screen the add box and its button stay together. -->
+        <StackPanel Spacing="12" IsVisible="{Binding IsMyTasks}" MaxWidth="1040">
           <StackPanel Spacing="2">
             <TextBlock Classes="muted" Text="{Binding MyDayLine}" IsVisible="{Binding IsMyDay}" />
             <TextBlock Classes="h1" Text="{Binding MyHeading}" />
