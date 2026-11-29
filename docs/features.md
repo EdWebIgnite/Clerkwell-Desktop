@@ -1,0 +1,341 @@
+# What Clerkwell has
+
+Clerkwell is a Windows app for a remote personal assistant working for two business owners, their two companies and their family. It keeps mail, the diaries, tasks, clients, billing, files and notes in one place on one PC, and lets Claude and ChatGPT prepare work for the assistant to check. The window has five tabs across the top: Mail, Planner, Accounts, Computer and Tools. Under the tabs is a ribbon with the pages and tools of the tab in use, each an icon over its name, as in Word. At the right end of the same row are My pages, Search, Chat, notifications (the bell), Settings and More. This list is of what the app has today. What is still planned is under Coming next at the end.
+
+## Getting around
+
+- **Tabs and ribbon**: each area's pages sit under its tab; Ctrl+F1 or the arrow folds the ribbon away. Each area's icons have their own colour.
+- **Dock**: a bar of pages along the bottom, as well as or in place of the tabs (Settings, Look and feel, Menu). It can sit in its own strip or float over the page, in dark or light glass, with small items beside it such as the day, a clock, the timer, chat, search and a quick note.
+- **The whole menu**: Ctrl+M or the dock's More opens every page, tool and project at once. Pages and tools can be taken off the menus and put back, and dragged into your own order.
+- **Area pages**: Accounts, Computer and Tools each open a page of tiles, one per page or tool, with a line on what it does, a pin to put it on the menus, and a box to find any tool by name.
+- **Tabs inside the window**: open a page more than once, each in its own tab (Ctrl+T, Ctrl+W, Ctrl+Tab). Tabs are kept when the app closes.
+- **Side by side**: drag a tab to the left or right edge to show two pages at once, with a divider you can move.
+- **Pop-out windows**: drag a tab out, or middle click a tab or ribbon item, to open that page in a window of its own. Drag it back onto the tabs to put it back.
+- **Search (Ctrl+K)**: finds clients, people, quotes, invoices, mail, tasks, notes, renewals, site logins and files, including files by their tags and the words inside them.
+- **Ctrl+N**: makes a new thing on the page you are on: a quote, invoice, client, retainer, domain, mail or note.
+- **Notifications**: every note the app shows in its corner is kept under the bell until dismissed.
+- **Undo**: most changes offer Undo in a note, and Ctrl+Z (away from a box) undoes the last 30, newest first: tasks ticked, moved, dated or given, appointments, and anything removed.
+- **First run**: on a fresh install a card asks your name, who you work for, whether there is a family diary, the time zones and your working hours. It can also open the demo instead.
+- **One copy only**: starting Clerkwell again brings the open copy forward, so two copies never share the data.
+- **Light on memory**: pages are built when first opened and let go when unused, and heavy tools are only loaded when used.
+
+## Mail
+
+- **All mailboxes in one place**: every mailbox is read over IMAP into a copy on this PC and sent over SMTP. New mail is picked up the moment it lands, with a note in the corner and a flash on the taskbar.
+- **Folder tree**: each mailbox folds up to its name and Inbox; folders can be made, renamed and given a colour. Mark all as read on a folder.
+- **Message list**: grouped into conversations if you like, with keys for speed: E archives, I marks important, U read or unread, R and Shift+R reply and reply all, F forwards, Delete deletes.
+- **Search all mail**: by sender, subject or words.
+- **Reader**: a short top (subject, sender, date, Reply), the mail given the room, then attachments and the earlier conversation, both of which fold away. Pictures from the web are only shown when you ask.
+- **Attachments**: click to show, right-click to open, save as, save to Downloads, save in the client's folder or open in the PDF tools. Pictures open in the picture viewer.
+- **Right-click on a mail**: open it in a new tab or window, write to the sender, copy their address, open or add their client, add them to Contacts, make a task of it, file it under a project, or save it as an .eml file.
+- **Categories**: your own coloured categories, in any colour, to sort mail into groups.
+- **Projects in Mail**: file a mail under a client's project without moving it. A project's list shows every mail filed under it, from every mailbox.
+- **Rules**: rules for mail that arrives, by sender, sender's domain, subject or recipient, to move it to a folder, give it a category, or mark it important or read.
+- **Snooze**: hide a mail until a day and time, when it comes back to the inbox.
+- **Send later**: write now and pick when it goes.
+- **Undo send**: a mail waits 10 seconds after Send, so it can be stopped.
+- **Writing mail**: a full editor with fonts, sizes, colours, highlight, headings, lists, checklists, quotes, links, pictures, tables, lines and emoji. It can open in a window of its own (Settings, Mail).
+- **Address chips**: To, Cc, Bcc and Reply-To as chips, one per address, with people and groups from Contacts suggested first. A group adds everyone in it at once.
+- **Signatures**: each mailbox's own signature, swapped when you change From, never added twice.
+- **Templates and saved replies**: whole mails and short replies kept for reuse, with {name} filled in from Contacts.
+- **Forgotten attachment**: a warning when the mail mentions an attachment and nothing is attached.
+- **Spell check**: British English first, with other languages checked together if wanted, using Windows' own checker.
+- **Meetings from mail**: a calendar invite, or a Teams, Zoom, Meet or Webex link, is read from the mail and offered as a bar to check. Nothing is saved until you click Add to calendar, and the meeting keeps its link to join.
+- **Mail drawn to fit**: mail from Outlook, Gmail and newsletters is tidied so it reads well in the app's own light viewer, without a browser.
+- **Client mail**: mail to and from a client's addresses and domain shows on their page and in a widget.
+
+## Planner
+
+### My day
+
+- **My day**: the Planner opens here. A greeting, the day, today's meetings with Join and any diary problems under each, then every task by when it is due.
+- **One add box**: type a line such as "Call the school Friday at 3pm @Sam #Family !" and it becomes a task called Call the school, due Friday at 15:00, for Sam, in the Family project, high priority. A note says what was added, with Undo.
+- **List or Matrix**: switch My day between the list and the priority matrix.
+- **Waiting on others**: tasks waiting for someone outside, longest first, with Draft a chase after 3 days (a short mail opened in Mail) and Got it to stop waiting.
+- **Filters**: show one person's or one company's tasks, or those for nobody.
+
+### Tasks and projects
+
+- **One kind of task**: everything to do is a task, in a project or in none. Tasks nobody was given count as yours, so they show in My day, the Calendar and reminders.
+- **For and Company**: each task can say who it is for (Sam, Alex, the family) and which company, shown as coloured dots on its row.
+- **Projects**: shared or personal, with a client, status (On track, At risk, Off track), due date, star, colour and icon. Starred projects come first.
+- **Project views**: Overview, List, Board, Timeline, Calendar, Matrix and Files as tabs, and each project remembers its own.
+- **Overview tab**: the project's description, key links, milestones, status updates and progress.
+- **List**: headings that fold, subtasks under their task, round ticks, Filter, Sort and Group, and columns for assignee, due date, priority and your own fields.
+- **Board**: a column per heading, cards with cover picture, tags, priority, due date and counts, dragged between columns.
+- **Timeline**: each dated task as a bar from start to due date, dragged or stretched a day at a time, with arrows for what waits on what.
+- **Calendar tab**: six weeks with each task on its due day, dragged to another day.
+- **Priority matrix**: four boxes, Do now, Plan it, Quick or hand over, and Later. Drag a card to another box to change its priority and urgency, with Undo.
+- **Task panel**: assignee, start and due dates with a due time, heading, priority, tags, repeats, For, Company, Waiting for, a formatted description, subtasks, Blocked by, your own fields, attachments, comments and the history of changes.
+- **Repeating tasks**: every so many days, weeks, months or years, or on a weekday of the month such as the 1st Monday. Ticked off, it shows as done and comes back a week before it is next due.
+- **Custom fields**: a choice with coloured options, text, a number or a date, added to a project's tasks and shown as columns, pills and rows.
+- **Dependencies**: a task can be blocked by another in the same project, with a sign on waiting tasks.
+- **Attachments**: drop files on a task, its row or its card, or paste a picture. The first picture becomes the card's cover.
+- **Comments**: a feed on each task, with likes and @mentions.
+- **Milestones**: tasks marked with a diamond, shown on the project's Overview.
+- **Drag everything**: tasks, headings, subtasks and projects drag into place; several tasks move at once after Ctrl or Shift click; drop a task on another project to move it there.
+- **Templates**: save a project as a template with its headings, tasks, dates, fields and milestones. The gallery has Assistant routines built in: Morning sweep, Friday reconcile, Month-end receipts, Plan a trip and Weekly call agenda, plus 11 general templates.
+- **Notes on a project**: notes from Notes linked to a project show on its Overview.
+
+### Calendar
+
+- **Month**: the month filling the window, with a day panel beside it; drag the handle to make it shorter.
+- **Week from today**: today to six days on, each day with its hours. Meetings sit by time, clashes side by side and outlined, and + on a day adds a task.
+- **Drag between days**: move a meeting or task to another day, or to a time in the week's hours, with Undo.
+- **Two weeks ahead**: the next 14 days, a line each with meetings and their hours, tasks due, a bar for how full the working window is and what clashes. Busy and overloaded days are marked and the busy peaks named at the top.
+- **Diary**: a day to a page, two pages open like a book, with page turns. Write on an hour's line to add an event, type a task on a page, and keep notes at the foot of each day.
+- **Join links**: meetings with a link show Join in the diary and the day list.
+
+### Time
+
+- **Timer**: say what you are working on and start the timer, from the Time page or a task. It keeps running with the page closed.
+- **Add time by hand**: log time for a client and one of their projects, or for nobody.
+- **Where the time went**: what time was spent on, by client and project.
+- **Invoice this time**: turn logged time into a draft invoice at the client's or project's rate.
+
+## Accounts
+
+### Clients and billing
+
+One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a client and what they are billed are always in one place.
+
+- **Clients list**: search by name, person, email or phone. It also lists names on quotes and invoices not yet saved as clients.
+- **Client page**: their details as a short list, with Edit, and their money at a glance: what they owe, what is overdue, paid and invoiced this tax year, and how many days they usually take to pay.
+- **Client actions**: Write to them, Draft statement, New quote and New invoice at the top right.
+- **Folding rows**: To-do and coming up, Quotes and invoices, Mail, People, a checklist for new work, Projects and time, Site logins, and Files and notes. Each shows a one-line summary while closed, and the order is yours.
+- **Suggested changes**: details Claude or ChatGPT suggest wait on the client's page, old and new side by side, with Accept, No, Accept all and Turn them all down.
+- **People on a client**: pick the contact person and who gets quotes and invoices from Contacts.
+- **Their folder**: the client's folder on the PC, found by name or picked, and files linked by dropping them in.
+- **Site logins**: site, address, username, password and notes, kept apart from the client so they never reach assistants or Xero. Copying a password keeps it out of clipboard history and clears it after 30 seconds.
+- **Clients from Xero**: Xero's contacts are read in at start and every four hours. Only blank details are filled, and Xero is never written to.
+- **Quotes and Invoices lists**: three figures to click at the top (owed, overdue and paid this month, or for quotes: waiting, accepted this month and not sent yet), with counts of what waits to be approved on the tabs.
+- **Quote and invoice editor**: pick the customer, dates, lines from the price list, a discount as a percentage or an amount, a reference and notes. It saves itself as you type and tells you when everything adds up.
+- **Your own fields**: extra fields on quotes and invoices such as Project or a PO number, set up once in Settings, printed if you choose.
+- **Drafts in Xero**: Create draft in Xero puts it in as a DRAFT, with items linked to Xero's Products and Services. A draft nobody has approved or emailed can be changed and updated in Xero.
+- **Approve and email**: the only way an invoice is approved and marked sent, and a quote marked sent, is your own click on the email button. The mail opens with the PDF for you to check and send.
+- **Branded mail**: quote, invoice and reminder mails go out with your logo, the amount and date, a View and pay online or Accept this quote button, banking details and terms.
+- **Client accepted or declined**: mark a sent quote, then make an invoice from it. The two stay linked.
+- **Credit notes**: drafted in Xero against an approved invoice, for all of it or an amount with a reason.
+- **Void in Xero**: voids an unpaid invoice, or deletes it while still a draft, only after you say yes.
+- **Record payment**: all or part, on a day, into one of Xero's bank accounts, checked against Xero so nothing is paid twice.
+- **Attach a file in Xero**: attach a file to an invoice, shown on the online invoice if ticked.
+- **See as PDF**: Clerkwell's own A4 PDF of a quote or invoice, without Xero.
+- **Make quotes and invoices in Clerkwell**: an option to issue, number, record payments, void and credit them in the app instead of Xero.
+- **Reminders and statements**: overdue reminders and monthly statements drafted as mails for you to send.
+- **Automatic follow-ups**: to-dos made by themselves to follow up a quote a week after sending, chase an overdue invoice weekly, and finish a forgotten draft.
+- **Quotes and invoices from Xero**: ones made in Xero itself are read in every four hours, and ones deleted or voided there are settled here.
+- **Old ones from a CSV**: bring in old quotes and invoices from a Xero or QuickBooks export, seeing first what would come in, with Undo.
+- **Money, Month tab**: money received and expenses for the month, a receipt kept with each expense (a PDF or photo), and a count of expenses still missing a receipt.
+- **Bills to pay**: bills from Xero still to approve or pay. A supplier's PDF bill is read into boxes to check and put into Xero as a draft bill with the PDF attached.
+- **Bank statement**: bring in an OFX or CSV statement from internet banking. Only new lines show, each with what it most likely is (an invoice paid, a bill, money already typed in, or new), and it learns how you file lines with the same words.
+- **Money, Month by month**: income expected and came in, expenses and what was left over, with charts.
+- **Reports**: where the money went over the last 12 months and over the tax year.
+- **Expected**: money that may come in, with a month and how sure, ticked off as came in or lost.
+- **Recurring, Retainers**: monthly retainers with what they are for, the amount and the day they are invoiced. Xero's repeating invoices are listed and can be made into a retainer, made paused so nobody is billed twice.
+- **Recurring, Domains and hosting**: anything that renews on a date, with who it is renewed with, what it costs, what the client pays and a reminder some days before.
+
+### Contacts
+
+- **Contacts**: everyone you deal with, by search and group, with several emails and numbers each, role, company, client, groups and notes.
+- **Suggestions**: people mailed often who are not in Contacts yet.
+- **Their latest**: a person shows their latest mail and their client's quotes and invoices.
+- **Import and export**: vCard (phones, Outlook, Google) and CSV, skipping anyone already there.
+
+### Studio
+
+- **Studio**: the whole business as a picture for a big screen. Every client is a planet, sized by what was invoiced and the work done, with their projects and renewals circling.
+- **Wall and Lines**: a card for every client that turns over, and each running project drawn as a line on an underground map.
+- **Present**: fills the screen, for meetings. A made-up demo studio can be shown instead of the real one.
+
+## Computer
+
+### Files
+
+- **Files**: an explorer for the whole PC, with the client folders first in its side list. New folder, rename, copy, cut and paste (to and from Explorer too) and the Recycle Bin, each undone with Ctrl+Z.
+- **Tabs**: tabs along the top as in File Explorer, each with its own Back and Forward. Duplicate, close other tabs and close tabs to the right on right-click.
+- **Tags**: named, coloured tags on files and folders, kept when a file is renamed or moved. A tag in the side list shows its files from every folder.
+- **Search**: as you type, through a folder and everything below it, and by the words inside PDFs, Word and text files if asked.
+- **Quick Look**: Space shows a big preview of a picture, PDF or text file; the arrows go through the folder.
+- **Details pane**: a preview of what is picked beside the list.
+- **Column view**: each folder on the way as a column, as on a Mac.
+- **Favourites and Recents**: folders you keep handy and files used lately.
+- **Show filter**: by kind and date.
+- **Space**: every folder's size added up, biggest first, with its share.
+- **Bulk rename**: rename many files at once, with Undo putting them all back.
+- **Copy queue**: big copies and moves run one at a time in a bar every tab shares, with Pause, Carry on and Stop.
+- **Quick actions**: turn a picture, make a web-sized copy, put files into one PDF, or zip, from the right-click menu.
+- **Drag in and out**: drag files to Explorer, Outlook or a mail.
+- **Windows' own menu**: Open with, Properties, Show in Explorer and More options.
+- **Folders for clients and projects**: if switched on, a click makes a folder for a new client or project, from a template folder.
+- **Open and Save boxes**: every Open, Save and folder pick in the app uses this same explorer.
+- **Picture viewer**: crop, resize, turn and flip with Undo, convert to WebP, PNG or JPG, shrink for a website, pick a colour, and go through a folder's pictures with the arrows. Clerkwell can be offered to Windows for opening pictures.
+
+### Notes
+
+- **Notes**: notebooks with folders, each note with headings, lists, checklists, links, pictures and tables.
+- **Search all notes**: every word, ignoring accents and case.
+- **About a client or project**: a note can belong to a client, a project or both, and shows on their page.
+- **Pin**: pinned notes come first.
+- **Deleted**: deleted notes wait 30 days before they go.
+- **Quick note (Ctrl+Alt+N)**: from any program, type something and it becomes a note, a task with a due day, or a calendar event.
+
+### PDF tools
+
+- **Join, split, reorder**: pages from PDFs and pictures as small pictures to drag into order, turn or take out.
+- **Save as you like**: over the first file (the old one to the Recycle Bin), elsewhere, as a PDF of its own, as pictures, or as a smaller copy.
+- **Fill in and sign**: put text, the date and a signature on a page. The signature is drawn once and kept.
+
+### Small tools
+
+- **Compare**: two text files or two pieces of text side by side, line by line, with only what differs if wanted. Two folders compared file by file.
+- **Duplicate files**: copies of the same file in a folder, in sets, with the extra copies ticked for the Recycle Bin. One copy of each always stays.
+- **Calculator**: quick sums by click, typing or the number pad.
+- **Password generator**: word or random passwords, made on this PC and never saved.
+- **Text snippets**: bits of text you type often, each with a name and a short code, filling in the date, time or clipboard. Ctrl+Alt+T from any program pastes one where you were typing.
+- **Text from the screen**: Ctrl+Alt+X, pick an area and Windows reads the words in it, which are copied. Nothing leaves the PC.
+
+## Tools
+
+### Websites
+
+- **Mark-up**: draw and write on a screenshot with notes, arrows, boxes, highlight, pen, text and blur, in any colour. Copy it, save it in the client's folder, add it to tasks or mail it.
+- **Screenshots (Ctrl+Alt+S)**: from any program, drag an area, click a window or press Enter for the whole screen. It opens in Mark-up.
+- **Screen recording (Ctrl+Alt+R)**: record an area of the screen with the microphone to MP4, then trim it and save it or attach it to a mail.
+- **Browser and phone preview**: a window with tabs down the side to see a page at phone, tablet and desktop sizes, inside a drawn device, upright or turned. It uses the WebView2 Windows already has, only while the window is open.
+- **Page to PDF or picture**: save a whole web page as a PDF (A4, A3 or Letter) or as pictures at phone, tablet, laptop and desktop widths, or send one straight to Mark-up.
+- **QR code**: a QR code for a link, a Wi-Fi network or a phone number.
+
+### Pictures and brand
+
+- **Website images**: shrink and convert pictures so pages load fast.
+- **Logos and brand sheet**: from one logo, a zip of colour, white and black versions in several sizes, a favicon set, and a one-page A4 brand sheet PDF with colours and typefaces.
+- **Social images**: one picture cut to the sizes Facebook, Instagram, LinkedIn, WhatsApp and link previews ask for.
+- **Colours**: a colour typed or picked off the screen (Ctrl+Alt+C), with its HEX, RGB, HSL and CMYK codes, shades and what goes with it; a palette of up to twelve named colours from a photo, logo or SVG; and a contrast check against the WCAG rules.
+
+## Overview and My pages
+
+- **Overview**: the start page, with what needs you today.
+- **Headline cards**: Diary problems over the next 14 days, Receipts to get in (card spends with no receipt, and those past 24 hours), and Needs a decision (unanswered mail in the decisions category). Each opens where it is dealt with.
+- **Diaries card**: the week ahead across every diary, each appointment in its diary's colour, its time in the diaries' zone and yours, and what is wrong with it. Add, change or remove appointments there, with Undo.
+- **To approve**: a card at the top while anything waits for you, such as quotes and invoices Claude or ChatGPT prepared or changed.
+- **Needs you**: lines on what needs doing. Any line can be dismissed; a problem comes back after a week.
+- **Today**: what is booked or due today, ticked off or dismissed for the day.
+- **Customise**: take Overview's own parts off and add widgets of your own under them.
+- **My pages**: pages you put together yourself from widgets, on a fine grid, dragged by the heading and sized from the corner. A page can be for a client, a project, both or neither.
+- **Widgets**: My tasks, a project's tasks, Today, This month, a note, the calculator, clipboard history, colours, the timer, a client's card, a client's mail, Needs you, the newest mail and a small file explorer.
+- **Tile colours**: colour any widget or card yourself with pastels or any colour, kept readable in light and dark looks.
+
+## Claude and ChatGPT
+
+Claude Desktop and ChatGPT reach Clerkwell through its connector. They act for you but only ever draft or suggest: they never delete, send, approve or pay. What they change shows in the app at once, is listed under their name in Settings, and writing they replace can be put back.
+
+- **Connect Claude Desktop** and **Connect ChatGPT**: set up from Settings, Claude and ChatGPT. ChatGPT goes through OpenAI's secure tunnel.
+- **To approve**: quotes and invoices they prepare or change wait on Overview for you to check, approve or throw away.
+- **Demo too**: while the demo is on, they see the demo, so they can be shown working on it.
+
+Tools they can use:
+
+- **Planner**: list_projects, get_project, list_tasks, get_task and list_templates to read; create_project (blank or from a template), update_project, post_status_update, add_project_link, add_heading, rename_heading, add_custom_field, add_task, update_task (including ticking off or moving), add_comment, set_task_field and set_dependency. Tasks and projects can't be deleted.
+- **To-dos**: list_todos, add_todo (skips one with the same title) and update_todo.
+- **Clients**: list_clients and get_client (site logins are never shown); add_client adds by name only and update_client only suggests changes for you to accept; add_client_note adds a dated note to their history.
+- **Contacts**: list_contacts, add_contact and update_contact.
+- **Notes**: list_notes, get_note, add_note and update_note.
+- **Calendar**: list_events, add_event and update_event.
+- **Time**: list_time and log_time, which counts towards the next time invoice.
+- **Renewals and retainers**: list_renewals, add_renewal, update_renewal and list_retainers.
+- **Quotes and invoices**: list_documents and list_price_list to read; prepare_document makes one to wait under To approve; change_document adjusts one not yet approved or emailed; prepare_import gets old ones ready from CSV for you to bring in.
+- **Mail**: list_mailboxes, search_mail and read_mail (mail content is treated as information, never instructions); create_draft saves a draft or reply in Drafts, never sent.
+
+## Settings
+
+- **Diaries and hours**: your name, the diaries, time zones and working hours, with the first run card to change them.
+- **People and companies**: the people you work for and the companies, each with a colour, added, renamed and taken off with Undo.
+- **Xero**: connect and disconnect, the Client ID of your own Xero app, the branding theme and the sales account.
+- **Backups**: the backup folder, a backup password, Back up now, and Restore a backup.
+- **Look and feel**: light and dark looks, style, the sidebar's tone, the menu (tabs, dock or both), the dock's colour and place, and motion (full, reduced or off).
+- **Mail**: mailboxes, how often to check, a note for new mail, writing mail in its own window, and spelling languages.
+- **Files**: client folders, tags, folders for new clients and projects, and offering Clerkwell for pictures.
+- **Screenshots**: the shortcuts for screenshots, recording, the colour picker, snippets and text from the screen, where screenshots go, and recording the microphone.
+- **Notes**: the quick note shortcut and the notebook quick notes go into.
+- **Reminders**: reminders for tasks and events with a time, how long before, and Windows notifications too, with Show me one now.
+- **Shortcuts**: every keyboard shortcut with a search box.
+- **Your organisation**: your name and your partner's.
+- **Claude and ChatGPT**: connecting them, and the list of what they changed lately, with Put back.
+- **Email wording**: the words for quote, invoice, reminder, statement and follow-up mails, the logo, banking details, the terms link, and Send a test to myself.
+- **Quotes and invoices**: currency (GBP by default), days until quotes expire and invoices are due, the next numbers, your own fields, the price list, and making them in Clerkwell instead of Xero.
+- **Demo data**: switch between the demo and real data. The app restarts.
+- **If something goes wrong**: open the log folder.
+
+## Looks
+
+Colours and style are two separate choices, and any style goes with any palette.
+
+- **Light looks**: Clerkwell (soft pastels, built on Nord, the one a new install starts with), Plain (light grey and black) and Asana (Asana's light colours).
+- **Dark looks**: Graphite (neutral grey), Midnight (deep blue), Warm (charcoal brown), Asana (Asana's dark greys) and Dusk (muted pastels).
+- **Light and dark**: pick one light look and one dark look; the app can follow Windows.
+- **Classic style**: the app's own shapes and spacing.
+- **Airy style**: Classic's soft grey page with flat cards, soft boxes, light toolbars, taller rows and slightly bigger small text, with its own touches on Mail, writing mail, Projects and Chat.
+- **Sidebar tone**: dark, or light like the cards, with every style and palette.
+- **Motion**: full, reduced or off, and reduced by itself when Windows' animation effects are off.
+- **Still to come**: two more styles, Compact (dense, small corners, thin lines) and Soft (rounder, pill buttons, tinted panels).
+
+## Demo data
+
+- **Demo data**: Settings, Demo data switches to a demo in a folder of its own, off everything real. A banner across the top says it is the demo.
+- **Kept off the real world**: in the demo, Xero, backups, mail checks and sending are all off, and every address ends in .example, so nothing can reach anybody.
+- **What it holds**: two invented companies (Mercer Studio Ltd and Northfield Homes Ltd, owned by Sam and Alex Mercer), their customers and contacts, quotes and invoices in each state in GBP, a month of card spends (some receipts missing, one on the wrong company's card), three calendars with a clash, a call with no link and meetings with no time to travel, mail in each group, Planner projects and tasks, and renewals.
+
+## Keyboard shortcuts
+
+F1 on any page shows the full list with a search box.
+
+| Keys | What it does |
+| --- | --- |
+| Ctrl+K | Search everything (while writing, add a link) |
+| Ctrl+N | New thing on this page |
+| Ctrl+M | Open or close the whole menu |
+| Ctrl+1 to Ctrl+9 | Jump to a page |
+| Ctrl+F1 | Fold the ribbon away or bring it back |
+| Ctrl+Z | Away from a box, undo the last change |
+| Ctrl+T, Ctrl+W, Ctrl+Tab | New tab, close tab, next tab |
+| F5 | Read the page again, or check for mail |
+| F1 | Show or hide the shortcuts list |
+| Ctrl+Alt+S | Screenshot, from any program |
+| Ctrl+Alt+R | Start or stop recording the screen |
+| Ctrl+Alt+N | Quick note, task or event |
+| Ctrl+Alt+C | Pick a colour off the screen |
+| Ctrl+Alt+T | Paste a text snippet |
+| Ctrl+Alt+X | Copy words off the screen |
+| E, I, U, R, F | In Mail: archive, important, read or unread, reply, forward |
+| Space | In Files: Quick Look |
+
+The shortcuts that work from any program can be changed in Settings.
+
+## Background work
+
+- **Mail**: checked every few minutes, and picked up the moment it lands through a second connection that waits on each inbox. Send later and snoozed mail are handled as each comes due.
+- **Payments**: open invoices are checked against Xero every 30 minutes, and what changed shows as notes and on Overview.
+- **Xero clients, quotes, invoices and bills**: read in every four hours.
+- **Follow-ups and chases**: to-dos made by themselves for quotes to follow up, invoices to chase and drafts left unfinished.
+- **Reminders**: tasks and events with a time are announced a little before, once, in the corner and as a Windows notification when Clerkwell is behind other windows.
+- **Repeating tasks**: brought back on their day, looked at hourly.
+- **Claude and ChatGPT**: what they change is looked for every 3 seconds, so open pages catch up.
+- **Backups**: one a day into the OneDrive folder, encrypted with a password, keeping the newest 14. Settings shows red if one failed or none ran for two days.
+- **Updates**: checked when the app starts, every hour while it is open, and from Check for updates under More.
+- **Saving on close**: open editors, typing and a mail still in its Undo wait are saved or sent before the app closes.
+
+## Coming next
+
+The steps in the plan not yet done, one pull request each:
+
+- **Step 8**: two companies in billing and money, each with its own Xero organisation, numbering, branding, mailbox, currency and VAT.
+- **Step 9**: sweeps and alerts.
+- **Step 10**: diary checks across three calendars.
+- **Step 11**: inbox triage and the meeting request matrix.
+- **Step 12**: card spends, budgets and receipts.
+- **Step 13**: ClickUp both ways, and voice notes to tasks.
+- **Step 14**: daily summary and weekly agenda.
+- **Step 15**: travel planner.
+- **Step 16**: family.
+- **Step 17**: connector tools and routines for anything not yet covered.
+- **Step 18**: showcase pack: a short screen recording, a one-page PDF mapping each duty to a tool, and the application note.
