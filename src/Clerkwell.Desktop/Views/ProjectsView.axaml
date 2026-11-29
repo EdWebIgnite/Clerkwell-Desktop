@@ -620,6 +620,7 @@
                       <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Where}" IsVisible="{Binding HasWhere}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="problem" FontSize="{DynamicResource Text12}" Text="{Binding Problems}" IsVisible="{Binding HasProblems}" TextWrapping="Wrap" />
                       </StackPanel>
                       <Button Grid.Column="2" Classes="link" Content="Join" Command="{Binding JoinCommand}" IsVisible="{Binding CanJoin}" VerticalAlignment="Center" />
                     </Grid>

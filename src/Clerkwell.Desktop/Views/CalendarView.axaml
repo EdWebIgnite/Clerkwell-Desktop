@@ -6,6 +6,12 @@
                  x:Class="Clerkwell.Desktop.Views.CalendarView"
                  x:DataType="vm:CalendarViewModel"
                  x:Name="Root">
+  <v:FullBleedView.Styles>
+    <!-- The two weeks: a busy day's bar in the flag colour, an overloaded one in the problem colour; weekends a shade darker. -->
+    <Style Selector="ProgressBar.busy"><Setter Property="Foreground" Value="{DynamicResource Important}" /></Style>
+    <Style Selector="ProgressBar.overloaded"><Setter Property="Foreground" Value="{DynamicResource Attention}" /></Style>
+    <Style Selector="Border.weekend"><Setter Property="Background" Value="{DynamicResource Surface2}" /></Style>
+  </v:FullBleedView.Styles>
   <!-- The month fills the window both ways: on a big screen each day grows and shows more of what is on it. -->
   <Grid x:Name="Layout" ColumnDefinitions="*,20,300" RowDefinitions="Auto,*" Margin="36,30,36,24">
     <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,18">
@@ -13,6 +19,8 @@
         <Button Classes="viewtab" Classes.on="{Binding IsMonth}" Content="Month" Command="{Binding ShowMonthCommand}" ToolTip.Tip="The whole month" />
         <Button Classes="viewtab" Classes.on="{Binding IsWeek}" Content="Week" Command="{Binding ShowWeekCommand}"
                 ToolTip.Tip="One week, with the tasks that have no day yet" />
+        <Button Classes="viewtab" Classes.on="{Binding IsFortnight}" Content="Two weeks" Command="{Binding ShowFortnightCommand}"
+                ToolTip.Tip="The next 14 days on one line each: meetings, tasks due, clashes and busy days" />
         <Button Classes="viewtab" Classes.on="{Binding IsDiary}" Content="Diary" Command="{Binding ShowDiaryViewCommand}" Margin="0,0,10,0"
                 ToolTip.Tip="Two days as a book, with their hours, tasks and notes" />
         <Button Classes="quiet" Content="{Binding TodayLabel}" Command="{Binding GoToTodayCommand}" IsVisible="{Binding ShowsOwnHeader}" />
@@ -28,6 +36,35 @@
       <ContentControl Content="{Binding Week}" />
     </ScrollViewer>
     <!-- The diary, in place of the month: it has its own day picker and turns its pages itself. -->
+    <!-- The two weeks ahead: a line a day, how full it is as a bar, and anything that clashes. -->
+    <ScrollViewer Grid.Row="1" Grid.ColumnSpan="3" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsFortnight}">
+      <StackPanel Spacing="10" Margin="0,4,0,0">
+        <TextBlock Classes="muted" Text="{Binding FortnightPeaks}" />
+        <Border Classes="card" Padding="0">
+          <ItemsControl ItemsSource="{Binding FortnightDays}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FortnightRow">
+                <Border Padding="16,10" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Classes.weekend="{Binding IsWeekend}">
+                  <Grid ColumnDefinitions="110,110,170,*,Auto">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Date}" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Column="2" Value="{Binding Booked}" Minimum="0" Maximum="100" Height="8" MinHeight="8" MinWidth="0" Width="140" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                 Classes.busy="{Binding IsBusy}" Classes.overloaded="{Binding IsOverloaded}" ToolTip.Tip="How much of your working hours meetings take" />
+                    <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Summary}" />
+                      <TextBlock Classes="problem" FontSize="{DynamicResource Text12}" Text="{Binding Clashes}" IsVisible="{Binding HasClashes}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border Grid.Column="4" Classes="pill" Classes.strong="{Binding IsOverloaded}" IsVisible="{Binding HasLoad}" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding LoadText}" FontSize="{DynamicResource Text11}" />
+                    </Border>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
     <ScrollViewer Grid.Row="1" Grid.ColumnSpan="3" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsDiary}">
       <ContentControl Content="{Binding Diary}" />
     </ScrollViewer>

@@ -61,7 +61,8 @@ dotnet run --project tools/Measure --no-build
 - Step 5: people I work for and companies, on every task, with dots, filters and Settings.
 - Step 6: the priority matrix and waiting on, with chases.
 - The light look is built on Nord, each area's icons have its colour, and the ribbon has depth.
-- Next: step 7, two weeks ahead, recurring routines, my day.
+- Step 7: the two weeks ahead view, and today's meetings with their problems on My day.
+- Next: step 8, two companies in billing and money.
 - The menu is a ribbon as in Word: tabs Mail, Planner, Accounts (was Business), Computer, Tools, with the top bar's buttons on the same row and the tab's pages beneath; the hover drawers are gone.
 - Next from Eddie's list: assistant actions to confirm or decline in the app with Undo (step 17).
 - The side tray's own UI is still in `MainWindow.axaml` and its code-behind (the `Nav` and `PlannerNav` lists, Ctrl+B folding it, the pane chips), never shown now. Take it out in a cleanup PR.
