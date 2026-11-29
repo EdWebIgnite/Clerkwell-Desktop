@@ -153,6 +153,16 @@ public partial class FilesView : FullBleedView
         }
         switch (e.Key)
         {
+            // The tabs along the top, as in Explorer. Ctrl+W on the last tab closes the page's own tab instead.
+            case Key.T when ctrl && !shift:
+                files.NewFolderTabCommand.Execute(null);
+                break;
+            case Key.W when ctrl && files.CanCloseFolderTab:
+                files.CloseTab();
+                break;
+            case Key.Tab when ctrl && files.FolderTabs.Count > 1:
+                files.StepTab(backwards: shift);
+                break;
             case Key.F when ctrl:
                 SearchBox.Focus();
                 SearchBox.SelectAll();
@@ -242,6 +252,25 @@ public partial class FilesView : FullBleedView
             AddressBox.Focus();
             AddressBox.SelectAll();
         }, DispatcherPriority.Loaded);
+    }
+
+    // A click on a tab shows it; the middle button closes it, as in Explorer.
+    private void FolderTabPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is FolderTabRow row && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && e.Source is not Button)
+        {
+            row.ShowCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private void FolderTabReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (e.InitialPressMouseButton == MouseButton.Middle && (sender as Control)?.DataContext is FolderTabRow row)
+        {
+            row.CloseCommand.Execute(null);
+            e.Handled = true;
+        }
     }
 
     // A middle click on a folder in the address opens it in a tab of its own.

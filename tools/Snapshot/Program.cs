@@ -1732,6 +1732,22 @@ Save("client-mail");
         Check("Right-click on empty space has View, Refresh and Favourites",
             onSpace.Contains("View") && onSpace.Contains("Refresh") && onSpace.Any(h => h.Contains("Favourites", StringComparison.Ordinal)));
     }
+    {
+        // Tabs along the top, as File Explorer has them: a middle click on a folder opens it in a tab behind, each tab
+        // keeps its own place and Back, and closing one goes back to the other.
+        Check("Files has one tab to start, named after its folder", files.FolderTabs.Count == 1 && files.FolderTabs[0].Title == "Bosveld Builders" && !files.CanCloseFolderTab);
+        files.OpenInNewTab(Path.Combine(site, "Photos"));
+        Check("A middle click on a folder opens it in a tab behind, leaving this one on screen",
+            files.FolderTabs.Count == 2 && files.FolderTabs[1].Title == "Photos" && files.FolderTabs[0].IsCurrent && files.Folder == site);
+        files.NewFolderTabCommand.Execute(null);
+        Check("A new tab opens just right of the one on screen, where Files starts", files.FolderTabs.Count == 3 && files.FolderTabs[1].IsCurrent && files.Folder == projects);
+        files.FolderTabs[2].ShowCommand.Execute(null);
+        Check("Picking a tab shows its folder", files.Folder == Path.Combine(site, "Photos") && !files.BackCommand.CanExecute(null));
+        Save("files-tabs");
+        files.FolderTabs[2].CloseCommand.Execute(null);
+        files.FolderTabs[1].CloseCommand.Execute(null);
+        Check("Closing the tabs goes back to the first, as it was", files.FolderTabs.Count == 1 && files.Folder == site);
+    }
     files.GroupByCommand.Execute(Clerkwell.Core.Files.FileGrouping.Kind);
     Save("files-grouped");
     files.GroupByCommand.Execute(Clerkwell.Core.Files.FileGrouping.None);
@@ -3370,6 +3386,34 @@ Save("invoice-sum");
     vm.Markup.Client = vm.Markup.Clients.FirstOrDefault();
     vm.Markup.Page = "the home page";
     Save("markup");
+    {
+        // The picture sits at the top beside the tools, with no gap above it; any colour can be picked from the wheel,
+        // and it joins the recent ones.
+        var markupView = window.GetVisualDescendants().OfType<MarkupView>().First();
+        var pictureCard = markupView.GetVisualDescendants().OfType<Clerkwell.Desktop.Controls.MarkupCanvas>().First().FindAncestorOfType<Avalonia.Controls.Border>()!;
+        var drawCard = markupView.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().First(t => t.Text == "DRAW").FindAncestorOfType<Avalonia.Controls.Border>()!;
+        Check("Mark-up's picture starts level with the tools beside it",
+            Math.Abs(pictureCard.TranslatePoint(default, markupView)!.Value.Y - drawCard.TranslatePoint(default, markupView)!.Value.Y) < 2);
+        Check("Mark-up starts with the three pens as recent colours", vm.Markup.Recent.Count == 3 && vm.Markup.Recent[0].IsOn);
+        var teal = new Clerkwell.Core.Tools.Rgb(0x2A, 0x9D, 0x8F);
+        vm.Markup.UsePen(teal);
+        Check("A colour from the wheel goes first among the recent ones and is the pen", vm.Markup.Pen == teal && vm.Markup.Recent[0].Colour == teal && vm.Markup.Recent[0].IsOn);
+        Check("A hex code works too", vm.Markup.UseHex("#7048E8") && vm.Markup.Pen.Hex == "#7048E8" && !vm.Markup.UseHex("not a colour"));
+        var wheelButton = markupView.GetVisualDescendants().OfType<Avalonia.Controls.Button>().First(b => b.Name == "WheelButton");
+        wheelButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        Save("markup-colour-wheel");
+        vm.Markup.Pastel = true;
+        markupView.CloseWheel();
+        Dispatcher.UIThread.RunJobs();
+        wheelButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        Save("markup-colour-wheel-pastel");
+        services.Settings.MarkupPastel = false;
+        services.Settings.MarkupColours = [.. Clerkwell.Core.Tools.MarkColour.Starting];
+        markupView.CloseWheel();
+        Dispatcher.UIThread.RunJobs();
+    }
     File.WriteAllBytes(Path.Combine(output, "markup-export.png"), vm.Markup.Png()!);
     Console.WriteLine(Clerkwell.Core.Tools.Markup.Mail("Karoo Coffee Roasters", "Thandi", "the home page", vm.Markup.Marks, "Clerkwell").Body);
 

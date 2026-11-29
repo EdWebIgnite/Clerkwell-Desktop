@@ -48,5 +48,8 @@ dotnet run --project tools/Measure --no-build
 - Clerkwell needs its own Xero app (Client ID typed in Settings, never in the repo).
 - Big screens: scrolling pages are a centred column (1440 at most, forms 1040), My day's list a reading width.
 - Dusk: a dark look with muted pastels, in Settings, Light and dark.
-- Next from Eddie's list: Files with tabs like File Explorer, and assistant actions to confirm or decline in the app with Undo (step 17).
+- Drawers: no light-dismiss (it shut the drawer the moment it opened); `DrawerHoverTests` moves the mouse as a person would.
+- Files: tabs along the top, as in File Explorer.
+- Mark-up: no gap above the picture; any pen colour from a wheel, with recent colours, hex and pastels.
+- Next from Eddie's list: assistant actions to confirm or decline in the app with Undo (step 17).
 - The side tray's own UI is still in `MainWindow.axaml` and its code-behind (the `Nav` and `PlannerNav` lists, Ctrl+B folding it, the pane chips), never shown now. Take it out in a cleanup PR.

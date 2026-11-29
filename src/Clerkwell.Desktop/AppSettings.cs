@@ -115,6 +115,20 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("recent-colours", value.ToList());
     }
 
+    /// <summary>Mark-up's pen colours picked lately, newest first (hex); the three starting pens until one is picked.</summary>
+    public IReadOnlyList<string> MarkupColours
+    {
+        get => store.GetSetting<List<string>>("markup-colours") ?? [.. Clerkwell.Core.Tools.MarkColour.Starting];
+        set => store.SetSetting("markup-colours", value.ToList());
+    }
+
+    /// <summary>Mark-up's colour wheel shows the soft (pastel) versions of its colours.</summary>
+    public bool MarkupPastel
+    {
+        get => store.GetSetting<bool?>("markup-pastel") ?? false;
+        set => store.SetSetting("markup-pastel", value);
+    }
+
     public IReadOnlyList<string> FileRecents
     {
         get => store.GetSetting<List<string>>("file-recents") ?? [];

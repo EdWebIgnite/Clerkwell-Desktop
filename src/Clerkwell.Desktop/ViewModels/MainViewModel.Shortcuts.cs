@@ -66,6 +66,8 @@ public partial class MainViewModel
         new("F2, Delete", "Rename (several at once when more are picked), or send to the Recycle Bin", ShortcutList.Files),
         new("Ctrl+C, Ctrl+X, Ctrl+V", "Copy, cut and paste, to and from Explorer too", ShortcutList.Files),
         new("Ctrl+Shift+C", "Copy as path", ShortcutList.Files),
+        new("Ctrl+T, Ctrl+W, Ctrl+Tab", "New tab, close the tab, and the next tab (with Shift, the one before), as in Explorer", ShortcutList.Files),
+        new("Middle click", "On a folder: open it in a tab behind. On a tab: close it", ShortcutList.Files),
         new("Alt+Enter", "Properties", ShortcutList.Files),
         new("Ctrl+Z", "Put back the last rename, move, copy or new folder", ShortcutList.Files),
         new("Ctrl+Shift+N", "New folder", ShortcutList.Files),

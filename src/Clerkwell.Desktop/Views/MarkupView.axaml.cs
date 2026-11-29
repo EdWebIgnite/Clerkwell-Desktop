@@ -31,6 +31,81 @@ public partial class MarkupView : UserControl
 
     private MarkupViewModel? Markup => DataContext as MarkupViewModel;
 
+    // The wheel for any colour, made each time it opens: drag on it to try a colour, let go to keep it; a darker
+    // or lighter slider; Pastel colours for the soft versions; and a box for a hex code.
+    private void OpenWheel(object? sender, RoutedEventArgs e)
+    {
+        if (Markup is not { } markup || sender is not Control button)
+            return;
+        var wheel = new Controls.ColourWheel { Width = 180, Height = 180, Pastel = markup.Pastel, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
+        var shade = new Slider { Minimum = 0.2, Maximum = 0.8, Value = 0.5, IsVisible = !markup.Pastel };
+        Avalonia.Controls.ToolTip.SetTip(shade, "Darker or lighter");
+        var pastel = new CheckBox { Content = "Pastel colours", IsChecked = markup.Pastel };
+        var swatch = new Border { Width = 28, Height = 28, CornerRadius = new Avalonia.CornerRadius(6), Background = markup.PenBrush };
+        var hex = new TextBox { Text = markup.PenHex, Width = 110, PlaceholderText = "#E03131" };
+        var note = new TextBlock { Classes = { "muted" }, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        note.Bind(TextBlock.FontSizeProperty, note.GetResourceObservable("Text12"));
+        void Shown()
+        {
+            swatch.Background = markup.PenBrush;
+            hex.Text = markup.PenHex;
+        }
+        wheel.Picked += (colour, keep) =>
+        {
+            markup.UsePen(colour, keep);
+            Shown();
+        };
+        shade.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == Slider.ValueProperty)
+                wheel.Lightness = 1 - shade.Value;
+        };
+        pastel.IsCheckedChanged += (_, _) =>
+        {
+            markup.Pastel = pastel.IsChecked == true;
+            wheel.Pastel = markup.Pastel;
+            shade.IsVisible = !markup.Pastel;
+        };
+        void TypedHex()
+        {
+            if (hex.Text is { Length: > 0 } text && text != markup.PenHex)
+            {
+                note.Text = markup.UseHex(text) ? "" : "Write a colour code like #E03131.";
+                Shown();
+            }
+        }
+        hex.KeyDown += (_, k) =>
+        {
+            if (k.Key == Key.Enter)
+            {
+                TypedHex();
+                k.Handled = true;
+            }
+        };
+        hex.LostFocus += (_, _) => TypedHex();
+        var row = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 8, Children = { swatch, hex } };
+        var flyout = new Flyout
+        {
+            Placement = PlacementMode.BottomEdgeAlignedRight,
+            Content = new StackPanel { Spacing = 10, Width = 200, Children = { wheel, shade, pastel, row, note } },
+        };
+        flyout.Closed += (_, _) =>
+        {
+            flyout.Content = null;
+            if (wheelOpen == flyout)
+                wheelOpen = null;
+        };
+        wheelOpen = flyout;
+        flyout.ShowAt(button);
+    }
+
+    private Flyout? wheelOpen;
+
+    /// <summary>Closes the colour wheel if it is open: for the screenshot tool.</summary>
+    public void CloseWheel() => wheelOpen?.Hide();
+
+
+
     protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);

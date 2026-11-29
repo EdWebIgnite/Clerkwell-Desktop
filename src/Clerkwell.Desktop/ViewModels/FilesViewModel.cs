@@ -17,8 +17,6 @@ namespace Clerkwell.Desktop.ViewModels;
 public sealed partial class FilesViewModel : ViewModelBase, IRefreshable, IDisposable, ITabTitle, IHasPanes
 {
     private readonly AppServices services;
-    private readonly Stack<string> back = new();
-    private readonly Stack<string> forward = new();
     private readonly DispatcherTimer reloadSoon = new() { Interval = TimeSpan.FromMilliseconds(300) };
     private FileSystemWatcher? watcher;
     private IReadOnlyList<FileEntry> entries = [];
@@ -272,6 +270,7 @@ public sealed partial class FilesViewModel : ViewModelBase, IRefreshable, IDispo
         ShowingRecents = location == RecentsLocation;
         if (tag is null && !ShowingRecents)
             Folder = location;
+        TabShows(location);
         AddressText = Folder;
         EditingAddress = false;
         ClosePreview();
