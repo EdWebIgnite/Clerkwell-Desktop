@@ -387,8 +387,10 @@
       <Border DockPanel.Dock="Top" Classes="areabar" IsVisible="{Binding MenuPart.HasTopTabs}">
         <Panel>
           <c:AreaBar x:Name="Areas" Tabs="{Binding AreaTabs}" HorizontalAlignment="Left" />
-          <!-- A tab's drawer of pages, opened by resting the pointer on the tab (MainWindow.Drawer.cs). Empty until it opens. -->
-          <Popup x:Name="Drawer" PlacementTarget="{Binding #Areas}" Placement="Bottom" IsLightDismissEnabled="True" ShouldUseOverlayLayer="True" />
+          <!-- A tab's drawer of pages, opened by resting the pointer on the tab (MainWindow.Drawer.cs). Empty until it opens.
+               Not light-dismissed: that lays a layer over the whole window, which takes the pointer off the tab the moment
+               the drawer opens, so it shut and opened again. A click elsewhere, Esc or leaving the window closes it instead. -->
+          <Popup x:Name="Drawer" PlacementTarget="{Binding #Areas}" Placement="BottomEdgeAlignedLeft" IsLightDismissEnabled="False" ShouldUseOverlayLayer="True" />
         </Panel>
       </Border>
       <ContentControl x:Name="MenuBarHost" DockPanel.Dock="Top" />
