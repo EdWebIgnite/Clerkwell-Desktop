@@ -6030,6 +6030,19 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     }
     Check("The demo says so across the top", demoVm.IsDemo && !vm.IsDemo);
     SaveDemo(Page.Overview, "demo-overview");
+    {
+        // Every diary is changed from Overview: a new appointment, then an existing one opened to change.
+        var demoOverview = (OverviewViewModel)demoVm[Page.Overview].Main.Page;
+        Check("Overview's cards are the assistant's: diary problems, receipts to get in, and decisions",
+            demoOverview.DiaryCard.Problem && demoOverview.ReceiptsCard.Problem && demoOverview.DecisionsCard.Figure == "2");
+        demoOverview.DiaryPart.AddCommand.Execute(null);
+        demoOverview.DiaryPart.Editor!.Title = "Call with the accountant";
+        SaveDemo(Page.Overview, "demo-overview-new-appointment");
+        demoOverview.DiaryPart.Editor.CancelCommand.Execute(null);
+        demoOverview.DiaryPart.Days[0].Rows[0].EditCommand.Execute(null);
+        Check("Picking an appointment opens it to change", demoOverview.DiaryPart.Editor is { IsNew: false });
+        demoOverview.DiaryPart.Editor!.CancelCommand.Execute(null);
+    }
     // The drawers under the tabs across the top, in place of a side tray: each tab's pages as icons over short names.
     foreach (var (area, name) in new[] { (AppArea.Business, "drawer-business"), (AppArea.Planner, "drawer-planner"), (AppArea.Computer, "drawer-computer") })
     {

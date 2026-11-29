@@ -47,6 +47,7 @@ public static class DemoLoader
         }
         foreach (var calendarEvent in demo.Events)
             store.SaveEvent(calendarEvent);
+        services.Settings.Diaries = DemoData.DiarySetup;
         foreach (var project in demo.Projects)
             services.Projects.Add(project);
         foreach (var task in demo.Tasks)

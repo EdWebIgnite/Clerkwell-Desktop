@@ -45,8 +45,12 @@ public static class DemoData
     public const string Homes = "Northfield Homes Ltd";
     public const string Family = "Family";
 
-    /// <summary>The three calendars read in: Sam's, Alex's and the family's.</summary>
-    public static IReadOnlyList<string> Calendars { get; } = ["Sam", "Alex", Family];
+    /// <summary>The three diaries looked after: Sam's, Alex's and the family's.</summary>
+    public static IReadOnlyList<DiaryCalendar> Calendars { get; } =
+        [new("sam", "Sam", "blue"), new("alex", "Alex", "green"), new("family", Family, "pink", Family: true)];
+
+    /// <summary>The diaries with the UK clock and the assistant's 1pm to 5pm SAST, as the demo runs on.</summary>
+    public static DiarySettings DiarySetup { get; } = new() { Calendars = Calendars };
 
     /// <summary>The triage groups the demo mail falls into, as mail categories (keyword, name, colour).</summary>
     public static IReadOnlyList<(string Keyword, string Name, string Colour)> MailGroups { get; } =
@@ -63,9 +67,6 @@ public static class DemoData
 
     public const string StudioCard = "Capital on Tap, Mercer Studio";
     public const string HomesCard = "Business debit card, Northfield Homes";
-
-    /// <summary>"Calendar: Sam", kept in an event's notes until events carry their calendar themselves.</summary>
-    public static string CalendarNote(string calendar) => "Calendar: " + calendar;
 
     public static DemoSet Build(DateOnly today)
     {
@@ -226,7 +227,8 @@ public static class DemoData
     private static List<CalendarEvent> Events(DateOnly today)
     {
         var list = new List<CalendarEvent>();
-        void Add(string calendar, string title, int day, int? h = null, int m = 0, int minutes = 60, string? where = null, string? link = null, string? notes = null, string? customer = null)
+        void Add(string calendar, string title, int day, int? h = null, int m = 0, int minutes = 60, string? where = null, string? link = null, string? notes = null,
+            string? customer = null, string[]? who = null)
         {
             TimeOnly? start = h is null ? null : new TimeOnly(h.Value, m);
             list.Add(new CalendarEvent
@@ -239,32 +241,34 @@ public static class DemoData
                 Location = where,
                 JoinLink = link,
                 Customer = customer,
-                Notes = notes is null ? CalendarNote(calendar) : CalendarNote(calendar) + "\n" + notes,
+                Notes = notes,
+                Calendar = calendar,
+                Attendees = who ?? [],
             });
         }
 
         const string Zoom = "https://zoom.us/j/5550100200";
-        // Today: Sam's client call runs into a supplier visit.
-        Add("Sam", "Call with Ashby and Cole about Plot 6", 0, 9, 30, 60, "Zoom", Zoom, "Agenda: colour boards, snagging, next invoice.", "Ashby and Cole Architects");
-        Add("Sam", "Fabric supplier visit", 0, 10, 0, 60, "Mercer Studio, Leeds");
-        Add("Alex", "Site meeting, Oakridge village hall", 0, 13, 0, 90, "Oakridge Village Hall", notes: "Agenda: groundworks start date, parking.");
-        Add(Family, "Ruby: swimming lesson", 0, 16, 30, 45, "Leeds Aquatics Centre");
-        // Tomorrow: an online call with nowhere to join.
-        Add("Alex", "Planning officer call", 1, 11, 0, 30, "Online");
-        Add("Sam", "Studio team meeting", 1, 14, 0, 60, "Mercer Studio, Leeds");
+        // Today: Sam's client call runs into a supplier visit, which has no agenda.
+        Add("sam", "Call with Ashby and Cole about Plot 6", 0, 9, 30, 60, "Zoom", Zoom, "Agenda: colour boards, snagging, next invoice.", "Ashby and Cole Architects", ["Daniel Ashby"]);
+        Add("sam", "Fabric supplier visit", 0, 10, 0, 60, "Mercer Studio, Leeds", who: ["Fabric House"]);
+        Add("alex", "Site meeting, Oakridge village hall", 0, 13, 0, 90, "Oakridge Village Hall", notes: "Agenda: groundworks start date, parking.", who: ["Tom Reid", "Graham Hollis"]);
+        Add("family", "Ruby: swimming lesson", 0, 16, 30, 45, "Leeds Aquatics Centre");
+        // Tomorrow: an online call with nowhere to join, and a meeting nobody is invited to.
+        Add("alex", "Planning officer call", 1, 11, 0, 30, "Online", notes: "Agenda: the extension drawings.", who: ["Planning officer, Harrogate council"]);
+        Add("sam", "Studio team meeting", 1, 14, 0, 60, "Mercer Studio, Leeds", notes: "Agenda: the month ahead.");
         // Two in-person meetings in different towns with no time to get between them.
-        Add("Alex", "Site visit, 14 Hollins Road", 2, 9, 0, 60, "14 Hollins Road, Leeds", notes: "Agenda: landscaping sign-off.");
-        Add("Alex", "Viewing with Greenway Lettings", 2, 10, 0, 45, "Station Parade, Harrogate", customer: "Greenway Lettings");
-        Add("Sam", "Harbour Lane Cafe: quote follow-up", 3, 15, 0, 30, "Harbour Lane Cafe, Leeds", customer: "Harbour Lane Cafe");
-        Add(Family, "Jamie: school inset day", 4);
-        Add("Alex", "Train to London (07:15 from Leeds)", 5, 7, 15, 140, "Leeds station", notes: "Booking LNER-DEMO-4471. Hotel and the drive home still to sort.");
-        Add("Alex", "Investor lunch", 5, 12, 30, 90, "Covent Garden, London");
-        Add(Family, "Grandma Jean's birthday", 9, notes: "Gift still to choose.");
-        Add(Family, "Parents' evening", 10, 18, 0, 60, "St Anne's Primary");
+        Add("alex", "Site visit, 14 Hollins Road", 2, 9, 0, 60, "14 Hollins Road, Leeds", notes: "Agenda: landscaping sign-off.", who: ["Tom Reid"]);
+        Add("alex", "Viewing with Greenway Lettings", 2, 10, 0, 45, "Station Parade, Harrogate", notes: "Agenda: the handover pack.", customer: "Greenway Lettings", who: ["Leah Patel"]);
+        Add("sam", "Harbour Lane Cafe: quote follow-up", 3, 15, 0, 30, "Harbour Lane Cafe, Leeds", notes: "Agenda: the lighting plan.", customer: "Harbour Lane Cafe", who: ["Megan Doyle"]);
+        Add("family", "Jamie: school inset day", 4);
+        Add("alex", "Train to London (07:15 from Leeds)", 5, 7, 15, 140, notes: "Booking LNER-DEMO-4471. Hotel and the drive home still to sort.");
+        Add("alex", "Investor lunch", 5, 12, 30, 90, "Covent Garden, London", notes: "Agenda: the Oakridge numbers.", who: ["Northfield's investors"]);
+        Add("family", "Grandma Jean's birthday", 9, notes: "Gift still to choose.");
+        Add("family", "Parents' evening", 10, 18, 0, 60, "St Anne's Primary");
         // The weekly Zoom with both of them, on the next two Mondays.
         var toMonday = ((int)DayOfWeek.Monday - (int)today.DayOfWeek + 7) % 7;
         foreach (var week in new[] { 0, 7 })
-            Add("Sam", "Weekly catch-up with Sam and Alex", toMonday + week, 8, 30, 45, "Zoom", Zoom);
+            Add("sam", "Weekly catch-up with Sam and Alex", toMonday + week, 8, 30, 30, "Zoom", Zoom, "Agenda: done, coming up, needs a decision.", who: ["Sam Mercer", "Alex Mercer"]);
         return list;
     }
 

@@ -18,6 +18,12 @@ public sealed record CalendarEvent
     /// <summary>Where to join a meeting held online (Teams, Zoom, Meet), when it has one.</summary>
     public string? JoinLink { get; init; }
 
+    /// <summary>Which diary it is in (<see cref="DiaryCalendar.Key"/>): one of the people's, or the family's. Null for one added before diaries had calendars.</summary>
+    public string? Calendar { get; init; }
+
+    /// <summary>Who is invited, by name or address. An online or in-person meeting with nobody on it is flagged.</summary>
+    public IReadOnlyList<string> Attendees { get; init; } = [];
+
     /// <summary>The mail it was added from, so the event can open it again.</summary>
     public string? MailId { get; init; }
 

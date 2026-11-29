@@ -36,6 +36,23 @@ How it is hosted (built in step 4): Microsoft's own small wrapper (`Microsoft.We
 17. Connector tools and routines for anything not yet covered.
 18. Showcase pack: a short screen recording, a one-page PDF mapping each duty to a tool, and the application note.
 
+## Fitted to the job
+
+What the PA role in the brief needs on top of the order above, agreed with Eddie. Each goes into the step it belongs to, or a step of its own after 17.
+
+- Done: Overview for an assistant. Three headline cards (diary problems, receipts to get in, needs a decision) in place of the money cards, and a Diaries card to schedule and change all three calendars from the page. Diaries have calendars, the diary checks run two weeks ahead, and times show in the diaries' zone first with the assistant's beside it, the working window following UK summer time.
+- Mail groups are the person's own: the five triage groups are only where it starts, and triage learns whatever groups there are.
+- The books, for reconciling, not invoicing: a reconcile list per company (what needs a receipt, a category or a match, with the likely match; Xero's API can't press Reconcile, so Clerkwell prepares it and lists what to tick off in Xero), a receipt inbox (dropped, photographed or forwarded, booking mails picked up by themselves, matched by amount, date and shop), the 24 hour receipt clock with draft chases, the wrong-company flag with the fix suggested, card budgets by kind with a warning before one runs out, the personal spending sheet kept as it goes and exported, and a month-end checklist per company. Quotes and invoices stay in the app, out of the way.
+- Meeting prep for tomorrow: who, agenda, link, travel time and notes for each meeting, ready for the daily summary.
+- Travel profiles: rail card, seat and hotel preferences, loyalty numbers, the EV's range and charging card, per person.
+- Document expiry: passports, licences, insurance and the car's MOT, reminded well before a trip.
+- Children: a card per child with school, term dates (school calendars read in), clubs, kit, sizes and what they need next.
+- Gifts and occasions: birthdays, who is buying what, the budget, bought and sent.
+- Household contacts: school, GP, dentist, cleaner, garage, kept apart from business contacts.
+- Holidays and leave: their holidays block the diaries; the assistant's 10 paid days tracked.
+- The second business's own diary: deadlines, launches and events, so its busy peaks show.
+- The assistant's own side: a monthly invoice to them in rand and an hours log against the 20 a week.
+
 ## Looks
 
 The app is getting more than one style to try side by side, so we can see what works. Colours and style are separate choices (Settings, Style), and Classic stays as it is.
