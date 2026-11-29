@@ -80,7 +80,16 @@ public sealed class AppServices : IDisposable
     public ContactService Contacts { get; }
 
     /// <summary>Projects, headings and tasks, stamped with who changed them (<see cref="Me"/>) and when.</summary>
-    public ProjectService Projects => projects ??= new ProjectService(Store, () => Me().Id);
+    public ProjectService Projects => projects ??= WithUndo(new ProjectService(Store, () => Me().Id));
+
+    // A task ticked off, dated, given to someone or moved can be undone, from the note or with Ctrl+Z.
+    private ProjectService WithUndo(ProjectService service)
+    {
+        service.Undoable += (before, after) => OfferUndo(
+            Clerkwell.Core.Projects.TaskUndo.Describe(before, after, DateOnly.FromDateTime(DateTime.Today), id => Team().NameOf(id)),
+            () => service.UndoChange(before, after));
+        return service;
+    }
 
     /// <summary>Signing in to the Clerkwell sync server; made the first time Settings, Account and sync needs it.</summary>
     public AccountClient Account => account ??= new AccountClient(Store, Secrets);
@@ -388,7 +397,24 @@ public sealed class AppServices : IDisposable
 
     public event Action? RepliesChanged;
 
-    public void OfferUndo(string what, Action putBack) => ShowNote?.Invoke(what, "Click here to undo.", putBack);
+    /// <summary>The changes that can still be undone, for Ctrl+Z.</summary>
+    public Clerkwell.Core.UndoJournal Undo { get; } = new();
+
+    /// <summary>Offers to undo a change: a note to click, and Ctrl+Z (newest first). Either undoes it once.</summary>
+    public void OfferUndo(string what, Action putBack)
+    {
+        var entry = Undo.Add(what, putBack);
+        ShowNote?.Invoke(what, "Click here to undo.", () => Undo.Undo(entry));
+    }
+
+    /// <summary>Ctrl+Z away from a box: undoes the newest change and says what it was. False when there was nothing.</summary>
+    public bool UndoLast()
+    {
+        if (Undo.UndoLast() is not { } what)
+            return false;
+        ShowNote?.Invoke("Undone", what + ".", null);
+        return true;
+    }
 
     // Backups
 

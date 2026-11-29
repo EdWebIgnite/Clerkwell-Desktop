@@ -16,3 +16,4 @@ Things done in Clerkwell that may be worth carrying back to Webignite. Each line
 | Dusk: a dark look with muted pastels, not as dark as the others | `Styles/Palette.Dark.Dusk.axaml`, `DarkPalette.Dusk` | Only colours; drop in the file and the Settings button. |
 | Tabs inside Files, as File Explorer has them | `Core/Files/FolderTabs.cs`, `FilesViewModel.Tabs.cs` | A middle click on a folder now opens a tab inside Files rather than a second Files page. |
 | Mark-up: any pen colour from a colour wheel, recent colours, hex and pastels; the picture at the top of its box | `MarkColour`, `Controls/ColourWheel.cs`, `MarkupView` | The gap above the picture is in Webignite too (a fixed-height box centred in a taller row, and the picture centred in the box). |
+| Undo after every task change, and Ctrl+Z for the newest change anywhere | `Core/UndoJournal.cs`, `Core/Projects/TaskUndo.cs`, `ProjectService.Undoable` | Webignite offers Undo after deletes only. |

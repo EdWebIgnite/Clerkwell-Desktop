@@ -58,6 +58,9 @@ public sealed class OverviewDiaryTests
         part.Editor.SaveCommand.Execute(null);
         Assert.Equal("https://zoom.us/j/123", app.Store.ListEvents(Today, Today).Single().JoinLink);
         Assert.DoesNotContain(part.Flags, f => f.Kind == DiaryFlagKind.NoJoinLink);
+        // A change can be undone, back to how it was.
+        undo!();
+        Assert.Null(app.Store.ListEvents(Today, Today).Single().JoinLink);
 
         part.Days[0].Rows[0].EditCommand.Execute(null);
         part.Editor!.RemoveCommand.Execute(null);

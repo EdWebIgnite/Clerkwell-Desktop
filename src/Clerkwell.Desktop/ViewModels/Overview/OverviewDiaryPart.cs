@@ -169,7 +169,7 @@ public sealed partial class DiaryEditor : ObservableObject
         var link = Link.Trim().Length > 0 ? MeetingInvites.TypedLink(Link) ?? Link.Trim() : null;
         var stored = (editing is null ? null : services.Store.ListEvents(editing.Date, editing.Date).FirstOrDefault(e => e.Id == editing.Id)) ?? editing;
         var baseEvent = stored ?? new CalendarEvent { Id = CalendarEvent.NewId(), Title = Title.Trim(), Date = DateOnly.FromDateTime(day) };
-        services.Store.SaveEvent(baseEvent with
+        var saving = baseEvent with
         {
             Title = Title.Trim(),
             Date = DateOnly.FromDateTime(day),
@@ -180,8 +180,18 @@ public sealed partial class DiaryEditor : ObservableObject
             JoinLink = link,
             Attendees = [.. Who.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)],
             Notes = Agenda.Trim().Length > 0 ? Agenda.Trim() : null,
-        });
+        };
+        services.Store.SaveEvent(saving);
         services.TodayChanged();
+        // Undo: a new appointment goes again; a changed one goes back to how it was.
+        services.OfferUndo(stored is null ? $"Added {saving.Title}" : $"Changed {saving.Title}", () =>
+        {
+            if (stored is null)
+                services.Store.DeleteEvent(saving.Id);
+            else
+                services.Store.SaveEvent(stored);
+            services.TodayChanged();
+        });
         saved();
     }
 
