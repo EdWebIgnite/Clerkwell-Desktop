@@ -51,9 +51,22 @@ public static class DemoData
     public static IReadOnlyList<Principal> People { get; } =
         [new("sam", "Sam", "blue"), new("alex", "Alex", "green"), new("family", Family, "pink", Family: true)];
 
-    /// <summary>The two companies, each in its own colour.</summary>
-    public static Clerkwell.Core.People.CompanySettings Companies { get; } =
-        new() { Companies = [new(StudioId, Studio, "purple"), new(HomesId, Homes, "orange")] };
+    /// <summary>
+    /// The two companies, each in its own colour and billing its own way: the studio isn't VAT registered and numbers
+    /// as QU- and INV-; Northfield Homes is, at 20%, with its own NH- numbers.
+    /// </summary>
+    public static Clerkwell.Core.People.CompanySettings Companies { get; } = new()
+    {
+        Companies =
+        [
+            new(StudioId, Studio, "purple") { Currency = Currency, XeroTenantName = Studio },
+            new(HomesId, Homes, "orange")
+            {
+                Currency = Currency, XeroTenantName = Homes, VatRegistered = true, VatRate = 20m, VatNumber = "GB 987 6543 21",
+                QuotePrefix = "NHQ-", InvoicePrefix = "NH-",
+            },
+        ],
+    };
 
     /// <summary>The three diaries looked after: Sam's, Alex's and the family's.</summary>
     public static IReadOnlyList<DiaryCalendar> Calendars { get; } =
@@ -123,6 +136,7 @@ public static class DemoData
     {
         StoredDocument Paper(string id, DocumentKind kind, string customer, DateOnly date, int dueIn, string company, params (string What, decimal Qty, decimal Price)[] lines)
         {
+            var billedBy = Companies.Companies.First(c => c.Name == company);
             var document = DocumentDefaults.Complete(new Document
             {
                 Kind = kind,
@@ -131,9 +145,9 @@ public static class DemoData
                 Date = date,
                 DueOrExpiryDate = date.AddDays(dueIn),
                 Currency = Currency,
-                Reference = company,
+
                 Lines = [.. lines.Select(l => new Line { Description = l.What, Quantity = l.Qty, UnitPrice = l.Price })],
-            }, new DocumentSettings(), today);
+            }, new DocumentSettings(), today, billedBy);
             return new StoredDocument { Id = id, Document = document };
         }
 
@@ -173,13 +187,13 @@ public static class DemoData
                 Status = DocumentStatus.InXero,
                 Settled = new SettledState { On = now.AddDays(-8), As = Settlement.Paid },
                 Delivery = new Delivery { Approved = now.AddDays(-20), Emailed = now.AddDays(-20), EmailedTo = "Leah Patel" },
-                Xero = homesPaid.Xero with { Number = "NH-1088", Id = "demo-x-1088", Status = "PAID", AmountDue = 0, AmountPaid = 1750m, PaidOn = today.AddDays(-8), Checked = now, State = XeroWriteState.Verified },
+                Xero = homesPaid.Xero with { Number = "NH-1088", Id = "demo-x-1088", Status = "PAID", AmountDue = 0, AmountPaid = 2100m, PaidOn = today.AddDays(-8), Checked = now, State = XeroWriteState.Verified },
             },
             homesOpen with
             {
                 Status = DocumentStatus.InXero,
                 Delivery = new Delivery { Approved = now.AddDays(-3), Emailed = now.AddDays(-3), EmailedTo = "Leah Patel" },
-                Xero = homesOpen.Xero with { Number = "NH-1090", Id = "demo-x-1090", Status = "AUTHORISED", AmountDue = 2100m, AmountPaid = 0, Checked = now, State = XeroWriteState.Verified },
+                Xero = homesOpen.Xero with { Number = "NH-1090", Id = "demo-x-1090", Status = "AUTHORISED", AmountDue = 2520m, AmountPaid = 0, Checked = now, State = XeroWriteState.Verified },
             },
             homesDraft,
             credited with
@@ -194,8 +208,8 @@ public static class DemoData
 
     private static List<MoneyEntry> Received(DateOnly today) =>
     [
-        new() { Id = "demo-m-in-1", Kind = EntryKind.Received, Date = today.AddDays(-5), Amount = 2400m, Party = "Harbour Lane Cafe", Note = "INV-0412", DocumentId = "demo-d-paid" },
-        new() { Id = "demo-m-in-2", Kind = EntryKind.Received, Date = today.AddDays(-8), Amount = 1750m, Party = "Greenway Lettings", Note = "NH-1088", DocumentId = "demo-d-homes-paid" },
+        new() { Id = "demo-m-in-1", Kind = EntryKind.Received, Date = today.AddDays(-5), Amount = 2400m, Party = "Harbour Lane Cafe", Note = "INV-0412", DocumentId = "demo-d-paid", CompanyId = StudioId },
+        new() { Id = "demo-m-in-2", Kind = EntryKind.Received, Date = today.AddDays(-8), Amount = 2100m, Party = "Greenway Lettings", Note = "NH-1088", DocumentId = "demo-d-homes-paid", CompanyId = HomesId },
     ];
 
     // A month of card spends. Most have their receipt; a few don't yet, and one on the studio's card is for building materials.
@@ -212,6 +226,7 @@ public static class DemoData
                 Party = party,
                 Category = category,
                 Note = note is null ? card : card + ". " + note,
+                CompanyId = card == HomesCard ? HomesId : StudioId,
             }, card, receipt));
 
         Spend(1, 42.80m, "LNER", "Travel", StudioCard, false, "Sam's train to York");

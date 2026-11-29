@@ -38,7 +38,8 @@ public sealed class DocumentTools(AssistantDocuments documents)
 
     [McpServerTool(Name = "prepare_document", Title = "Prepare a quote or invoice", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Prepares a quote or invoice for Eddie to check under To approve in Clerkwell. It does not go to Xero and is not "
-        + "sent to the customer; Eddie approves it in the app. Amounts are in the app's currency (Settings, usually GBP) with no VAT. "
+        + "sent to the customer; Eddie approves it in the app. Amounts are before VAT, in the company's currency (usually GBP); "
+        + "a VAT registered company's VAT is added by the app. When more than one company is set up, say which it is from. "
         + "The date and due or expiry date are set from Eddie's settings. Call it once per document; calling again makes another. "
         + "To adjust one already prepared, use change_document, never a second prepare_document.")]
     public string PrepareDocument(
@@ -51,13 +52,14 @@ public sealed class DocumentTools(AssistantDocuments documents)
         [Description("Notes for the client printed on the document.")] string? notes = null,
         [Description("A discount on the whole document as a percentage, e.g. 10. Shown as a discount line before the total. Leave out for none.")] decimal? discount_percent = null,
         [Description("A discount on the whole document in the app's currency, e.g. 1000, instead of a percentage. Leave out for none.")] decimal? discount_amount = null,
+        [Description("The company it is from, by name, e.g. Mercer Studio Ltd. Needed when more than one company is set up.")] string? company = null,
         McpServer? server = null)
     {
         try
         {
             return Json(documents.Draft(kind, customer,
                 lines.Select(l => new AssistantDocuments.DraftLine(l.Description, l.Quantity, l.UnitPrice, l.Item)).ToList(),
-                Source(server), customer_email, reference, notes, discount_percent, discount_amount, project));
+                Source(server), customer_email, reference, notes, discount_percent, discount_amount, project, company));
         }
         catch (ArgumentException e)
         {

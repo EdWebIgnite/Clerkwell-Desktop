@@ -41,9 +41,10 @@ public static class DocumentSheets
     /// the person; otherwise as the customer on the document. Fields of Eddie's own (Project) print after the
     /// reference, unless set up as for us only.
     /// </summary>
-    public static DocumentSheet Build(StoredDocument stored, MailBrand brand, Client? client)
+    public static DocumentSheet Build(StoredDocument stored, MailBrand brand, Client? client, string? vatNumber = null)
     {
         var doc = stored.Document;
+        string Show(decimal amount) => Money.Show(amount, doc.Currency);
         var quote = doc.Kind == DocumentKind.Quote;
         var number = First(stored.Xero.Number, doc.Number);
         var total = doc.Total ?? Money.Cents(doc.NetSubtotal() + (doc.TaxTotal ?? 0));
@@ -62,16 +63,18 @@ public static class DocumentSheets
 
         var totals = new List<SheetTotal>();
         var discount = doc.Discount();
+        var tax = doc.TaxTotal ?? 0;
+        if (discount != 0 || tax != 0)
+            totals.Add(new("Subtotal", Show(doc.Subtotal ?? doc.LinesTotal())));
         if (discount != 0)
-        {
-            totals.Add(new("Subtotal", Money.Show(doc.Subtotal ?? doc.LinesTotal())));
-            totals.Add(new(doc.DocumentDiscountPercent is { } percent ? $"Discount ({percent.ToString("0.##", CultureInfo.InvariantCulture)}%)" : "Discount", Money.Show(-discount)));
-        }
-        totals.Add(new("Total", Money.Show(total), Strong: quote || paid == 0));
+            totals.Add(new(doc.DocumentDiscountPercent is { } percent ? $"Discount ({percent.ToString("0.##", CultureInfo.InvariantCulture)}%)" : "Discount", Show(-discount)));
+        if (tax != 0 || doc.VatRate is not null)
+            totals.Add(new(doc.VatRate is { } rate ? $"VAT ({rate.ToString("0.##", CultureInfo.InvariantCulture)}%)" : "VAT", Show(tax)));
+        totals.Add(new("Total", Show(total), Strong: quote || paid == 0));
         if (!quote && paid != 0)
         {
-            totals.Add(new("Paid", Money.Show(-paid)));
-            totals.Add(new("Amount due", Money.Show(due), Strong: true));
+            totals.Add(new("Paid", Show(-paid)));
+            totals.Add(new("Amount due", Show(due), Strong: true));
         }
 
         return new DocumentSheet
@@ -80,10 +83,11 @@ public static class DocumentSheets
             Number = number ?? "Draft",
             IsDraft = number is null,
             Logo = brand.Logo,
-            From = Lines(brand.CompanyName, brand.Address, brand.Phone, brand.Email, brand.Website),
+            From = Lines(brand.CompanyName, brand.Address, brand.Phone, brand.Email, brand.Website,
+                doc.VatRate is not null && Blank(vatNumber) is { } vat ? "VAT number " + vat : null),
             To = Addressed(doc.Customer, client),
             Facts = facts,
-            Rows = [.. doc.Lines.Select(Row)],
+            Rows = [.. doc.Lines.Select(l => Row(l, doc.Currency))],
             Totals = totals,
             Notes = Blank(doc.Notes),
             Terms = Blank(doc.Terms) ?? (Blank(brand.TermsLink) is { } link ? "Terms and conditions: " + link : null),
@@ -119,7 +123,7 @@ public static class DocumentSheets
         return lines;
     }
 
-    private static SheetRow Row(Line line)
+    private static SheetRow Row(Line line, string? currency)
     {
         var words = Blank(line.Product) is { } product && !line.Description.Trim().StartsWith(product, StringComparison.OrdinalIgnoreCase)
             ? product + "\n" + line.Description.Trim() : line.Description.Trim();
@@ -127,7 +131,7 @@ public static class DocumentSheets
             return new SheetRow(words, null, null, null);
         var discount = line.DiscountPercent is { } percent && percent != 0 ? $"\nLess {percent.ToString("0.##", CultureInfo.InvariantCulture)}%" : "";
         return new SheetRow(words + discount, line.Quantity!.Value.ToString("0.##", CultureInfo.InvariantCulture),
-            line.UnitPrice is { } price ? Money.Show(price) : null, Money.Show(line.Amount()));
+            line.UnitPrice is { } price ? Money.Show(price, currency) : null, Money.Show(line.Amount(), currency));
     }
 
     private static string Day(DateOnly date) => date.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);

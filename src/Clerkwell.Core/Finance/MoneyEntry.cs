@@ -43,6 +43,9 @@ public sealed record MoneyEntry
     /// <summary>The slip, invoice or photo that shows what was paid, kept in the receipts folder (<see cref="Receipts"/>).</summary>
     public EntryReceipt? Receipt { get; init; }
 
+    /// <summary>The company (<see cref="People.Company"/>) it belongs to; null when no companies are set up.</summary>
+    public string? CompanyId { get; init; }
+
     public DateTimeOffset Created { get; init; }
 
     public static string NewId() => Guid.CreateVersion7().ToString("N");

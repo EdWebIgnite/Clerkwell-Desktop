@@ -14,7 +14,10 @@ public sealed record DocumentRow(StoredDocument Stored, DateOnly Today)
     public bool CanDelete => Approvals.CanDelete(Stored);
     public bool HasNumber => OwnInvoicing.NumberOf(Stored) is { Length: > 0 };
     public string Date => Stored.Document.Date?.ToString("d MMM yyyy") ?? "";
-    public string Total => Money.Show(Stored.Document.Total ?? 0);
+    public string Total => Money.Show(Stored.Document.Total ?? 0, Stored.Document.Currency);
+
+    /// <summary>Which company it is from, while the list shows them all; null otherwise, so nothing is built for it.</summary>
+    public CompanyBadge? Badge { get; init; }
 
     /// <summary>The quiet second line: reference, and when it was paid or is due.</summary>
     public string Detail => DocumentHeadline.Detail(Stored, Today);

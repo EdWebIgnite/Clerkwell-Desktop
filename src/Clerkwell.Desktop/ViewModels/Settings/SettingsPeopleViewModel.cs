@@ -20,6 +20,8 @@ public sealed partial class SettingsPeopleViewModel : ObservableObject
         Load();
     }
 
+    internal AppServices Services => services;
+
     public IReadOnlyList<string> Colours => WhoFor.Colours;
 
     public ObservableCollection<PersonEditRow> People { get; } = [];
@@ -74,6 +76,18 @@ public sealed partial class SettingsPeopleViewModel : ObservableObject
     {
         var all = services.Settings.Companies.Companies;
         services.Settings.Companies = new CompanySettings { Companies = [.. all.Select(c => c.Id == company.Id ? company : c)] };
+    }
+
+    /// <summary>Changes one company as it is stored now, so a change made in its billing keeps its name and colour.</summary>
+    internal Company? Change(string id, Func<Company, Company> change)
+    {
+        var all = services.Settings.Companies.Companies;
+        if (all.FirstOrDefault(c => c.Id == id) is not { } now)
+            return null;
+        var changed = change(now);
+        if (changed != now)
+            services.Settings.Companies = new CompanySettings { Companies = [.. all.Select(c => c.Id == id ? changed : c)] };
+        return changed;
     }
 
     // Taking someone off leaves their tasks as they are; they show as for nobody in particular until given to
@@ -150,7 +164,7 @@ public sealed partial class PersonEditRow : ObservableObject
     private void Remove() => owner.Remove(person);
 }
 
-/// <summary>One company in Settings, People and companies: its name and colour.</summary>
+/// <summary>One company in Settings, People and companies: its name and colour, and how it bills under Billing.</summary>
 public sealed partial class CompanyEditRow : ObservableObject
 {
     private readonly SettingsPeopleViewModel owner;
@@ -185,9 +199,20 @@ public sealed partial class CompanyEditRow : ObservableObject
     {
         if (loading)
             return;
-        company = changed;
-        owner.Save(changed);
+        company = owner.Change(company.Id, c => c with { Name = changed.Name, Colour = changed.Colour }) ?? changed;
     }
+
+    /// <summary>How it bills, made when Billing is opened.</summary>
+    [ObservableProperty]
+    public partial CompanyBillingEdit? Billing { get; private set; }
+
+    public bool ShowsBilling => Billing is not null;
+
+    partial void OnBillingChanged(CompanyBillingEdit? value) => OnPropertyChanged(nameof(ShowsBilling));
+
+    [RelayCommand]
+    private void ToggleBilling() =>
+        Billing = Billing is null ? new CompanyBillingEdit(company, owner.Services, change => company = owner.Change(company.Id, change) ?? company) : null;
 
     [RelayCommand]
     private void Remove() => owner.Remove(company);

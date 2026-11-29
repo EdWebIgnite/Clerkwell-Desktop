@@ -600,20 +600,41 @@ public sealed class AppServices : IDisposable
         xero ??= Settings.Xero.ClientId is { Length: > 0 } id ? new XeroSession(new XeroOptions { ClientId = id }, XeroHttp, TokenStore) : null;
 
     /// <summary>Xero's accounting API for the connected organisation, or null when Xero isn't connected.</summary>
-    public Clerkwell.Xero.XeroApi? XeroApi =>
-        !IsDemo && Xero is { HasSavedSignIn: true } session && Settings.Xero.TenantId is { Length: > 0 } tenant ? new Clerkwell.Xero.XeroApi(session, XeroHttp, tenant) : null;
+    public Clerkwell.Xero.XeroApi? XeroApi => XeroApiFor(null);
+
+    /// <summary>A company set up in Settings, People and companies, by its id; null for none or one not found.</summary>
+    public Clerkwell.Core.People.Company? CompanyOf(string? id) => CompanyBilling.Of(Settings.Companies, id);
+
+    /// <summary>
+    /// Xero's API for a company's own organisation (<see cref="Clerkwell.Core.People.Company.XeroTenantId"/>), or the
+    /// one connected in Settings when it has none. One sign-in reaches every organisation it was given.
+    /// </summary>
+    public Clerkwell.Xero.XeroApi? XeroApiFor(string? companyId) =>
+        !IsDemo && Xero is { HasSavedSignIn: true } session && (CompanyOf(companyId)?.XeroTenantId ?? Settings.Xero.TenantId) is { Length: > 0 } tenant
+            ? new Clerkwell.Xero.XeroApi(session, XeroHttp, tenant) : null;
 
     /// <summary>Creates Xero drafts, saving each step to this PC as it goes.</summary>
-    public Clerkwell.Xero.XeroDrafts? XeroDrafts =>
-        XeroApi is { } api
+    public Clerkwell.Xero.XeroDrafts? XeroDrafts => XeroDraftsFor(null);
+
+    /// <summary>Creates Xero drafts in a company's own organisation.</summary>
+    public Clerkwell.Xero.XeroDrafts? XeroDraftsFor(string? companyId) =>
+        XeroApiFor(companyId) is { } api
             ? new Clerkwell.Xero.XeroDrafts(api, Documents.Put,
                 // Only Clerkwell's own count as already linked; one brought in from Xero is still a duplicate to warn about.
                 () => Documents.List().Where(d => d.Document.Origin != DocumentOrigin.Xero).Select(d => d.Xero.Id).OfType<string>().ToHashSet())
             : null;
 
     /// <summary>Approves, fetches Xero's PDF and marks documents sent, for emailing from Clerkwell's own mailbox.</summary>
-    public Clerkwell.Xero.XeroCorrections? XeroCorrections => XeroApi is { } api ? new Clerkwell.Xero.XeroCorrections(api, (stored, change) => Documents.Change(stored.Id, change) ?? Documents.Put(change(stored))) : null;
-    public Clerkwell.Xero.XeroSending? XeroSending => XeroApi is { } api ? new Clerkwell.Xero.XeroSending(api, (stored, change) => Documents.Change(stored.Id, change) ?? Documents.Put(change(stored))) : null;
+    public Clerkwell.Xero.XeroCorrections? XeroCorrections => XeroCorrectionsFor(null);
+    public Clerkwell.Xero.XeroCorrections? XeroCorrectionsFor(string? companyId) =>
+        XeroApiFor(companyId) is { } api ? new Clerkwell.Xero.XeroCorrections(api, (stored, change) => Documents.Change(stored.Id, change) ?? Documents.Put(change(stored))) : null;
+    public Clerkwell.Xero.XeroSending? XeroSending => XeroSendingFor(null);
+    public Clerkwell.Xero.XeroSending? XeroSendingFor(string? companyId) =>
+        XeroApiFor(companyId) is { } api ? new Clerkwell.Xero.XeroSending(api, (stored, change) => Documents.Change(stored.Id, change) ?? Documents.Put(change(stored))) : null;
+
+    /// <summary>The name a company's mails and PDFs go out under: its Xero organisation's, else the connected one's.</summary>
+    public string SenderName(string? companyId) =>
+        CompanyOf(companyId) is { } company ? company.XeroTenantName ?? company.Name : Settings.Xero.TenantName ?? "Clerkwell";
 
     // The PC
 

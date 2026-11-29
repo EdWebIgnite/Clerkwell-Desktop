@@ -109,7 +109,8 @@ One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a c
 - **Site logins**: site, address, username, password and notes, kept apart from the client so they never reach assistants or Xero. Copying a password keeps it out of clipboard history and clears it after 30 seconds.
 - **Clients from Xero**: Xero's contacts are read in at start and every four hours. Only blank details are filled, and Xero is never written to.
 - **Quotes and Invoices lists**: three figures to click at the top (owed, overdue and paid this month, or for quotes: waiting, accepted this month and not sent yet), with counts of what waits to be approved on the tabs.
-- **Quote and invoice editor**: pick the customer, dates, lines from the price list, a discount as a percentage or an amount, a reference and notes. It saves itself as you type and tells you when everything adds up.
+- **Two companies**: a company switch on Quotes, Invoices and Money shows one company's or all of them, with a coloured badge on each row while all show. Each company bills in its own way, set under Settings, People and companies, Billing: its own Xero organisation, currency, VAT (rate, number and Xero tax rate), quote and invoice numbers (e.g. NH-0001) and the mailbox they go from, and under How quote and invoice mails look its own logo, details and bank account.
+- **Quote and invoice editor**: pick which company it is from (its currency and VAT follow), the customer, dates, lines from the price list, a discount as a percentage or an amount, a reference and notes. It saves itself as you type and tells you when everything adds up.
 - **Your own fields**: extra fields on quotes and invoices such as Project or a PO number, set up once in Settings, printed if you choose.
 - **Drafts in Xero**: Create draft in Xero puts it in as a DRAFT, with items linked to Xero's Products and Services. A draft nobody has approved or emailed can be changed and updated in Xero.
 - **Approve and email**: the only way an invoice is approved and marked sent, and a quote marked sent, is your own click on the email button. The mail opens with the PDF for you to check and send.
@@ -283,7 +284,7 @@ Colours and style are two separate choices, and any style goes with any palette.
 
 - **Demo data**: Settings, Demo data switches to a demo in a folder of its own, off everything real. A banner across the top says it is the demo.
 - **Kept off the real world**: in the demo, Xero, backups, mail checks and sending are all off, and every address ends in .example, so nothing can reach anybody.
-- **What it holds**: two invented companies (Mercer Studio Ltd and Northfield Homes Ltd, owned by Sam and Alex Mercer), their customers and contacts, quotes and invoices in each state in GBP, a month of card spends (some receipts missing, one on the wrong company's card), three calendars with a clash, a call with no link and meetings with no time to travel, mail in each group, Planner projects and tasks, and renewals.
+- **What it holds**: two invented companies (Mercer Studio Ltd and Northfield Homes Ltd, owned by Sam and Alex Mercer), their customers and contacts, quotes and invoices in each state in GBP (Northfield Homes VAT registered, with its own NH- numbers), a month of card spends (some receipts missing, one on the wrong company's card), three calendars with a clash, a call with no link and meetings with no time to travel, mail in each group, Planner projects and tasks, and renewals.
 
 ## Keyboard shortcuts
 
@@ -328,7 +329,6 @@ The shortcuts that work from any program can be changed in Settings.
 
 The steps in the plan not yet done, one pull request each:
 
-- **Step 8**: two companies in billing and money, each with its own Xero organisation, numbering, branding, mailbox, currency and VAT.
 - **Step 9**: sweeps and alerts.
 - **Step 10**: diary checks across three calendars.
 - **Step 11**: inbox triage and the meeting request matrix.

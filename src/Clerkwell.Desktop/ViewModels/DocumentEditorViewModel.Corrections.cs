@@ -114,7 +114,7 @@ public partial class DocumentEditorViewModel
             return Task.CompletedTask;
         }
         var reason = CreditReason;
-        var target = new XeroTarget(account, BrandingThemeId: services.Settings.Xero.BrandingThemeId);
+        var target = new XeroTarget(account, CompanyBilling.XeroTaxType(PickedCompany), BrandingThemeId: services.Settings.Xero.BrandingThemeId);
         Crediting = false;
         return Correct(async corrections =>
         {
@@ -148,7 +148,7 @@ public partial class DocumentEditorViewModel
 
     private async Task Correct(Func<XeroCorrections, Task<string>> step)
     {
-        if (stored is null || services.XeroCorrections is not { } corrections)
+        if (stored is null || services.XeroCorrectionsFor(CompanyIdNow) is not { } corrections)
         {
             ShowXero("Connect Xero in Settings first.", problem: true);
             return;

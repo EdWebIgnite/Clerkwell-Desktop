@@ -48,6 +48,14 @@ public sealed class MailDrafts(AppServices services)
     /// <summary>The mailbox invoices, quotes, reminders and statements go from.</summary>
     public MailAccount? InvoiceMailbox => MailAccounts.ForInvoices(services.Store.ListMailAccounts());
 
+    /// <summary>The mailbox a company's quotes and invoices go from: its own when set and still there, else the invoices one.</summary>
+    public MailAccount? InvoiceMailboxFor(string? companyId)
+    {
+        var accounts = services.Store.ListMailAccounts();
+        return services.CompanyOf(companyId)?.MailboxId is { } id && accounts.FirstOrDefault(a => a.Id == id) is { } own
+            ? own : MailAccounts.ForInvoices(accounts);
+    }
+
     /// <summary>The mailbox everyday mail goes from.</summary>
     public MailAccount? EverydayMailbox => MailAccounts.ForEveryday(services.Store.ListMailAccounts());
 
