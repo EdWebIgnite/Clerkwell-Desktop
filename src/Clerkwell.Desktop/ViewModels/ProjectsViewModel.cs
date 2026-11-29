@@ -388,7 +388,9 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     [NotifyPropertyChangedFor(nameof(TabTitle))]
     public partial string EditName { get; set; } = "";
 
-    [ObservableProperty] public partial bool EditShared { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowShareHint))]
+    public partial bool EditShared { get; set; }
 
     // The header, as Asana's: the project's coloured square, a star, and how it's going.
 
@@ -613,6 +615,11 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     private void BoardView() => ShowOnly(ProjectTab.Board);
 
     public string OpenProjectName => open?.Name ?? "";
+
+    /// <summary>Sharing, messages and the Share button only mean something while signed in to sync with someone.</summary>
+    public bool CanShare => services.MaySync;
+
+    public bool ShowShareHint => CanShare && !EditShared;
 
     public string SharedLabel => $"Shared with {services.Team().Partner!.Name}";
 

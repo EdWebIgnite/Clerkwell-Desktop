@@ -55,7 +55,8 @@ dotnet run --project tools/Measure --no-build
 - One add box: My day and a project's Add task read "Call the school Friday at 3pm @Sam #Family !" (`TaskTyping`).
 - Week from today with hours: meetings placed by time, clashes side by side and outlined, + on a day to add a task.
 - Drag between days in the week and the month, and to a time in the week's hours, with Undo.
-- Step 4 still to do: empty pages, plain words, first run, speed.
+- Plain words in the Planner, sync-only bits hidden, and templates for an assistant's routines.
+- Step 4 still to do: empty pages, first run, speed.
 - The menu is a ribbon as in Word: tabs Mail, Planner, Accounts (was Business), Computer, Tools, with the top bar's buttons on the same row and the tab's pages beneath; the hover drawers are gone.
 - Next from Eddie's list: assistant actions to confirm or decline in the app with Undo (step 17).
 - The side tray's own UI is still in `MainWindow.axaml` and its code-behind (the `Nav` and `PlannerNav` lists, Ctrl+B folding it, the pane chips), never shown now. Take it out in a cleanup PR.

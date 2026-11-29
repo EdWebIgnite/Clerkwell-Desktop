@@ -125,7 +125,8 @@ public sealed partial class MainDrawerPart(MainViewModel main, AppServices servi
                 // The day first (Overview), the Planner's own pages as its menu lists them, the template gallery for
                 // a new project, then the person's own pages.
                 Page("Overview", "Overview", Desktop.Page.Overview);
-                foreach (var module in main.Modules.Where(m => m.InPlanner))
+                // Its Inbox holds what others do on shared projects, so it waits until there is someone to share with.
+                foreach (var module in main.Modules.Where(m => m.InPlanner && (m.Key != Desktop.Page.Inbox || services.MaySync)))
                     Page(module.Title, module.Icon, module.Key);
                 items.Add(new DrawerItem("Templates", "Tiles", services.Go.NewProject, Close));
                 Page("My pages", "Tiles", Desktop.Page.MyPages);

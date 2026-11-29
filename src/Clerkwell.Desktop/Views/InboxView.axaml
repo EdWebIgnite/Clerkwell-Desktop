@@ -28,7 +28,7 @@
     </StackPanel>
 
     <c:EmptyState IsVisible="{Binding IsEmpty}" Icon="{StaticResource Icon.Inbox}" Title="Nothing here"
-                  Text="When your partner gives you a task, mentions you, comments on or changes a task you follow, or likes something of yours, it shows here." />
+                  Text="When someone you share projects with gives you a task, mentions you, or changes a task you follow, it shows here. While nothing is shared, this stays empty; My day has what is yours." />
 
     <ItemsControl ItemsSource="{Binding Rows}">
       <ItemsControl.DataTemplates>

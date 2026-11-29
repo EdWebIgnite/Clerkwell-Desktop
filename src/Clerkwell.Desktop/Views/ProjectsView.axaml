@@ -447,7 +447,7 @@
           </Border>
 
           <c:EmptyState IsVisible="{Binding IsEmpty}" Icon="{StaticResource Icon.Projects}" Title="No projects yet"
-                        Text="Type a name above to start one: a website build, an SEO month, anything with steps." />
+                        Text="Type a name above to start one: a trip, the month-end receipts, a party, anything with steps." />
 
           <StackPanel Spacing="6" IsVisible="{Binding HasShared}">
             <TextBlock Classes="section" Text="{Binding SharedHeading}" />
@@ -456,7 +456,7 @@
             </Border>
           </StackPanel>
           <StackPanel Spacing="6" IsVisible="{Binding HasPersonal}">
-            <TextBlock Classes="section" Text="Just mine" />
+            <TextBlock Classes="section" Text="On this PC only" IsVisible="{Binding HasShared}" />
             <Border Classes="card" Padding="0">
               <ItemsControl ItemsSource="{Binding PersonalProjects}" ItemTemplate="{StaticResource ProjectRowTemplate}" />
             </Border>
@@ -470,7 +470,7 @@
     <ScrollViewer c:PanelGrid.Pane="project" c:PanelGrid.DefaultWidth="660" x:Name="ProjectScroll">
       <Panel Margin="32,30" HorizontalAlignment="Stretch">
         <c:EmptyState IsVisible="{Binding IsClosed}" Icon="{StaticResource Icon.Projects}" Title="Pick a project"
-                      Text="Its headings and tasks show here. Give tasks to yourself or your partner and set when they're due." VerticalAlignment="Top" />
+                      Text="Its headings and tasks show here. Give each task a day, and it shows in My day and the Calendar." VerticalAlignment="Top" />
         <!-- The template gallery, as Asana's: categories along the top, a card per template, a blank project -->
         <StackPanel Spacing="18" IsVisible="{Binding GalleryPart.IsGallery}">
           <DockPanel>
@@ -667,7 +667,7 @@
           <!-- The header, as Asana's: the project's square, its name, a menu, a star and its status; who's on it on the right -->
           <DockPanel>
             <!-- Share, as Asana's: who's on it, and shared with your partner or only you -->
-            <Button DockPanel.Dock="Right" Classes="quiet" Padding="10,5" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip.Tip="Who's on this project">
+            <Button DockPanel.Dock="Right" Classes="quiet" Padding="10,5" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip.Tip="Who's on this project" IsVisible="{Binding CanShare}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:Icon Data="{StaticResource Icon.Contacts}" Size="14" VerticalAlignment="Center" />
                 <TextBlock Text="Share" VerticalAlignment="Center" />
@@ -788,7 +788,7 @@
               <Button Classes="viewtab" Classes.on="{Binding IsOverview}" Content="Overview" Command="{Binding OverviewViewCommand}"
                       ToolTip.Tip="What the project is about, its key links and milestones, and how it's going" />
               <Button Classes="viewtab" Classes.on="{Binding IsList}" Content="List" Command="{Binding ListViewCommand}" />
-              <Button Classes="viewtab" Classes.on="{Binding IsMessages}" Content="Messages" Command="{Binding MessagesViewCommand}"
+              <Button Classes="viewtab" Classes.on="{Binding IsMessages}" Content="Messages" Command="{Binding MessagesViewCommand}" IsVisible="{Binding CanShare}"
                       ToolTip.Tip="Conversations about the whole project, with replies" />
               <Button Classes="viewtab" Classes.on="{Binding IsBoard}" Content="Board" Command="{Binding BoardViewCommand}"
                       ToolTip.Tip="Headings as columns; drag cards across and up and down" />
@@ -918,7 +918,7 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="Tick Shared under Details to add your partner. They see it once you're both signed in under Settings, Account and sync."
-                           IsVisible="{Binding !EditShared}" TextWrapping="Wrap" />
+                           IsVisible="{Binding ShowShareHint}" TextWrapping="Wrap" />
               </StackPanel>
 
               <StackPanel Spacing="8">
@@ -1084,7 +1084,7 @@
               <Border Classes="overviewcard">
                 <StackPanel Spacing="10">
                   <TextBlock Classes="overviewhead" Text="Details" />
-                  <CheckBox IsChecked="{Binding EditShared}" Content="{Binding SharedLabel}"
+                  <CheckBox IsChecked="{Binding EditShared}" Content="{Binding SharedLabel}" IsVisible="{Binding CanShare}"
                             ToolTip.Tip="Shared projects sync with your partner while you're both signed in under Settings, Account and sync. Personal ones stay on this PC." />
                   <TextBlock Classes="label" Text="Client" />
                   <ComboBox x:Name="ClientBox" ItemsSource="{Binding ClientChoices}" SelectedItem="{Binding EditClient, Mode=OneWay}"
@@ -1478,7 +1478,7 @@
               </StackPanel>
             </Border>
             <c:EmptyState IsVisible="{Binding MessagesPart.NoMessages}" Icon="{StaticResource Icon.Mail}" Title="No messages yet"
-                          Text="Messages are for the whole project: a kick-off note, a decision, an update for your partner. Replies stay with them." />
+                          Text="Messages are for the whole project: a decision, an update, a note for whoever else works on it. Replies stay with them." />
             <ItemsControl ItemsSource="{Binding MessagesPart.MessageThreads}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate>
@@ -1663,7 +1663,7 @@
 
           <DockPanel Margin="0,8,0,0" IsVisible="{Binding IsList}">
             <Button DockPanel.Dock="Right" Classes="quiet" Content="Add heading" Command="{Binding AddHeadingCommand}" Margin="8,0,0,0" />
-            <TextBox x:Name="NewHeadingBox" Text="{Binding NewHeadingName}" PlaceholderText="New heading, e.g. Design, Build, Launch" KeyDown="AddHeadingKey" />
+            <TextBox x:Name="NewHeadingBox" Text="{Binding NewHeadingName}" PlaceholderText="New heading, e.g. Book, Pack, Travel" KeyDown="AddHeadingKey" />
           </DockPanel>
         </StackPanel>
       </Panel>
