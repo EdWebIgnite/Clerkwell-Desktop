@@ -123,4 +123,11 @@
   <SolidColorBrush x:Key="NotificationCardInformationBackgroundBrush" Color="#4075CF" />
   <SolidColorBrush x:Key="NotificationCardBackgroundBrush" Color="#FFFFFF" />
   <SolidColorBrush x:Key="NotificationCardForegroundBrush" Color="#050505" />
+
+  <!-- One colour per area of the app, for its tab's icon and the icons in its ribbon (Nord's Frost and Aurora, deepened to read on a light page). -->
+  <SolidColorBrush x:Key="AreaMail" Color="#4C6E99" />
+  <SolidColorBrush x:Key="AreaPlanner" Color="#3E8A8A" />
+  <SolidColorBrush x:Key="AreaAccounts" Color="#B07F25" />
+  <SolidColorBrush x:Key="AreaComputer" Color="#8B6A87" />
+  <SolidColorBrush x:Key="AreaTools" Color="#4C566A" />
 </ResourceDictionary>

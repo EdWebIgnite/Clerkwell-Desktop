@@ -42,7 +42,7 @@ public sealed record AppearanceSettings
     public Motion Motion { get; init; } = Motion.Full;
     public Theme Theme { get; init; } = Theme.Light;
     public DarkPalette DarkPalette { get; init; } = DarkPalette.Graphite;
-    public LightPalette LightPalette { get; init; } = LightPalette.Standard;
+    public LightPalette LightPalette { get; init; } = LightPalette.Clerkwell;
 
     /// <summary>Spacing, corners and text sizes; see <see cref="Looks"/>.</summary>
     public LookStyle Style { get; init; } = LookStyle.Classic;
@@ -105,11 +105,15 @@ public enum DarkPalette
     Dusk,
 }
 
-/// <summary>The light looks: the app's own (Styles/Palette.axaml), or Asana's (Styles/Palette.Light.Asana.axaml).</summary>
+/// <summary>
+/// The light looks: Clerkwell's soft pastels (Styles/Palette.Light.Clerkwell.axaml, the one a new install starts
+/// with), the plain one the app came with (Styles/Palette.axaml), or Asana's (Styles/Palette.Light.Asana.axaml).
+/// </summary>
 public enum LightPalette
 {
     Standard,
     Asana,
+    Clerkwell,
 }
 
 /// <summary>

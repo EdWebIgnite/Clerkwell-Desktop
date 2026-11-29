@@ -135,6 +135,7 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
     public bool IsAsanaDark => services.Settings.Appearance.DarkPalette == DarkPalette.Asana;
     public bool IsStandardLight => services.Settings.Appearance.LightPalette == LightPalette.Standard;
     public bool IsAsanaLight => services.Settings.Appearance.LightPalette == LightPalette.Asana;
+    public bool IsClerkwellLight => services.Settings.Appearance.LightPalette == LightPalette.Clerkwell;
 
     public bool IsClassic => services.Settings.Appearance.Style == LookStyle.Classic;
     public bool IsAiry => services.Settings.Appearance.Style == LookStyle.Airy;
@@ -215,7 +216,7 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
 
     private void LookChanged(AppearanceSettings look)
     {
-        foreach (var name in new[] { nameof(IsLight), nameof(IsDark), nameof(IsFollowingWindows), nameof(IsGraphite), nameof(IsMidnight), nameof(IsWarm), nameof(IsDusk), nameof(IsAsanaDark), nameof(IsStandardLight), nameof(IsAsanaLight), nameof(IsClassic), nameof(IsAiry), nameof(IsDarkSidebar), nameof(IsLightSidebar), nameof(IsMenuSidebar), nameof(IsMenuDock), nameof(IsPlacesTop), nameof(IsPlacesDock), nameof(IsPlacesBoth), nameof(ShowsDock) })
+        foreach (var name in new[] { nameof(IsLight), nameof(IsDark), nameof(IsFollowingWindows), nameof(IsGraphite), nameof(IsMidnight), nameof(IsWarm), nameof(IsDusk), nameof(IsAsanaDark), nameof(IsStandardLight), nameof(IsAsanaLight), nameof(IsClerkwellLight), nameof(IsClassic), nameof(IsAiry), nameof(IsDarkSidebar), nameof(IsLightSidebar), nameof(IsMenuSidebar), nameof(IsMenuDock), nameof(IsPlacesTop), nameof(IsPlacesDock), nameof(IsPlacesBoth), nameof(ShowsDock) })
             OnPropertyChanged(name);
     }
 

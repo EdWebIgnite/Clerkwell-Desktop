@@ -23,3 +23,4 @@ Things done in Clerkwell that may be worth carrying back to Webignite. Each line
 | Share, Messages and Inbox hidden until signed in to sync | `ProjectsViewModel.CanShare`, `MainDrawerPart` | Webignite has a partner, so it may want them always. |
 | A first-run card on empty real data | `Core/Calendar/FirstRun.cs`, `MainFirstRunPart`, `FirstRunView` | Webignite would ask different things (the business, Xero), but the shape carries over. |
 | Who a task is for and its company, with filters and colours | `Core/People/Companies.cs`, `ProjectTask.For`, `CompanyId` | Webignite could use For for the client contact a task is for. |
+| A Nord-based light look, and one colour per area for its icons | `Styles/Palette.Light.Clerkwell.axaml`, the `Area*` brushes in every palette | Webignite could take the area colours with its own palette. |

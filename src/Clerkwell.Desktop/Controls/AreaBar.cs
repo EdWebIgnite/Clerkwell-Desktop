@@ -191,8 +191,10 @@ public sealed class AreaBar : Control
             if (IconConverter.Instance.Convert(tab.Icon, typeof(Geometry), null, CultureInfo.InvariantCulture) is Geometry icon)
             {
                 var scale = IconSize / 24;
+                // An area's icon in its own colour from the palette; the words stay in the usual colour.
+                var tint = tab is ViewModels.AreaTab area && this.TryFindResource(area.AreaTint, ActualThemeVariant, out var found) && found is IBrush areaBrush ? areaBrush : brush;
                 using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(place.X + PadX, place.Y + (place.Height - IconSize) / 2)))
-                    context.DrawGeometry(null, new Pen(brush, 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), icon);
+                    context.DrawGeometry(null, new Pen(tint, 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), icon);
             }
             var words = Words(tab.Title, brush);
             context.DrawText(words, new Point(place.X + PadX + IconSize + IconGap, place.Y + (place.Height - words.Height) / 2));

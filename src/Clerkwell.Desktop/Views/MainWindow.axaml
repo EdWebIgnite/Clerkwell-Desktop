@@ -393,7 +393,9 @@
           <c:AreaBar x:Name="Areas" Tabs="{Binding AreaTabs}" HorizontalAlignment="Left" VerticalAlignment="Center" />
         </DockPanel>
       </Border>
-      <Border DockPanel.Dock="Top" Classes="ribbon" IsVisible="{Binding MenuPart.HasTopTabs}">
+      <Border DockPanel.Dock="Top" Classes="ribbon" IsVisible="{Binding MenuPart.HasTopTabs}"
+              Classes.mail="{Binding DrawerPart.RibbonIsMail}" Classes.planner="{Binding DrawerPart.RibbonIsPlanner}" Classes.accounts="{Binding DrawerPart.RibbonIsAccounts}"
+              Classes.computer="{Binding DrawerPart.RibbonIsComputer}" Classes.tools="{Binding DrawerPart.RibbonIsTools}">
         <DockPanel>
           <Button DockPanel.Dock="Right" Classes="ribbonfold" Command="{Binding DrawerPart.ToggleRibbonCommand}" VerticalAlignment="Top"
                   ToolTip.Tip="Fold the ribbon away, or bring it back (Ctrl+F1)">

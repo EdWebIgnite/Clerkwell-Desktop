@@ -86,6 +86,16 @@ public static class ToolCatalogue
         _ => "Tools",
     };
 
+    /// <summary>The palette brush an area's icons are drawn in: "AreaMail", "AreaPlanner", "AreaAccounts", "AreaComputer", "AreaTools".</summary>
+    public static string AreaTint(AppArea area) => area switch
+    {
+        AppArea.Mail => "AreaMail",
+        AppArea.Planner => "AreaPlanner",
+        AppArea.Business => "AreaAccounts",
+        AppArea.Computer => "AreaComputer",
+        _ => "AreaTools",
+    };
+
     public static string AreaIcon(AppArea area) => area switch
     {
         AppArea.Mail => "Mail",

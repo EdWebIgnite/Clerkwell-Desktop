@@ -72,6 +72,19 @@ public sealed partial class MainDrawerPart(MainViewModel main, AppServices servi
     /// <summary>The tab whose pages the ribbon shows.</summary>
     [ObservableProperty] public partial AppArea? RibbonArea { get; private set; }
 
+    /// <summary>Which area the ribbon shows, for its icons' colour: one is true at a time.</summary>
+    public bool RibbonIsMail => RibbonArea == AppArea.Mail;
+    public bool RibbonIsPlanner => RibbonArea == AppArea.Planner;
+    public bool RibbonIsAccounts => RibbonArea == AppArea.Business;
+    public bool RibbonIsComputer => RibbonArea == AppArea.Computer;
+    public bool RibbonIsTools => RibbonArea == AppArea.Tools;
+
+    partial void OnRibbonAreaChanged(AppArea? value)
+    {
+        foreach (var name in new[] { nameof(RibbonIsMail), nameof(RibbonIsPlanner), nameof(RibbonIsAccounts), nameof(RibbonIsComputer), nameof(RibbonIsTools) })
+            OnPropertyChanged(name);
+    }
+
     /// <summary>What the ribbon shows, made when its tab changes.</summary>
     [ObservableProperty] public partial IReadOnlyList<DrawerItem> RibbonItems { get; private set; } = [];
 
