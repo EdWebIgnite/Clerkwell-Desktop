@@ -46,5 +46,7 @@ dotnet run --project tools/Measure --no-build
 - The first release on the Clerkwell repo (0.2.1) was built from Webignite's code before the rename, so it is named Webignite. Clerkwell's updater ignores it; Eddie can delete it under Releases.
 - Dependabot came across with the copy and opened package PRs on Clerkwell. Leave them until step 1 is merged, then let them rebase.
 - Clerkwell needs its own Xero app (Client ID typed in Settings, never in the repo).
-- Next from Eddie's list: sizing on big screens (the add-task box stretches the full width), a darkish muted pastel colour set, Files with tabs like File Explorer, and assistant actions to confirm or decline in the app with Undo (step 17).
+- Big screens: scrolling pages are a centred column (1440 at most, forms 1040), My day's list a reading width.
+- Dusk: a dark look with muted pastels, in Settings, Light and dark.
+- Next from Eddie's list: Files with tabs like File Explorer, and assistant actions to confirm or decline in the app with Undo (step 17).
 - The side tray's own UI is still in `MainWindow.axaml` and its code-behind (the `Nav` and `PlannerNav` lists, Ctrl+B folding it, the pane chips), never shown now. Take it out in a cleanup PR.

@@ -97,6 +97,9 @@ public enum DarkPalette
     Midnight,
     Warm,
     Asana,
+
+    /// <summary>A dusky slate with muted pastels on it (Styles/Palette.Dark.Dusk.axaml).</summary>
+    Dusk,
 }
 
 /// <summary>The light looks: the app's own (Styles/Palette.axaml), or Asana's (Styles/Palette.Light.Asana.axaml).</summary>
