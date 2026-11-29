@@ -76,7 +76,6 @@ public partial class MainViewModel : ViewModelBase
                 "notes" => [Page.Notes],
                 "calendar" => [Page.Calendar, Page.Overview, Page.Home],
                 "time" => [Page.Time, Page.Overview],
-                "renewals" => [Page.Renewals, Page.Calendar, Page.Overview],
                 _ => [],
             });
         }
@@ -298,7 +297,6 @@ public partial class MainViewModel : ViewModelBase
             new Module(Page.Invoices, "Invoices", () => new DocumentsViewModel(DocumentKind.Invoice, services), "Invoices") { Under = Page.Billing },
             new Module(Page.Money, "Money", () => new MoneyViewModel(services), "Money") { Under = Page.Billing },
             new Module(Page.Retainers, "Recurring", () => new RetainersViewModel(services), "Retainers") { Under = Page.Billing },
-            new Module(Page.Studio, "Studio", () => new StudioViewModel(services), "Studio", fullBleed: true),
             new Module(Page.Projects, "Projects", () => new ProjectsViewModel(services), "Projects", fullBleed: true) { InPlanner = true },
             new Module(Page.Calendar, "Calendar", () => new CalendarViewModel(services), "Calendar", fullBleed: true) { InPlanner = true },
             new Module(Page.Time, "Time", () => new TimeViewModel(services), "Time") { InPlanner = true },
@@ -568,19 +566,11 @@ public partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>The sidebar entry for a page.</summary>
-    /// <summary>
-    /// Opens a page. One that was folded into another opens there on its own view: Domains and hosting is a tab
-    /// on Recurring, so going to it shows that tab, and going to Retainers shows the other.
-    /// </summary>
     /// <summary>Ctrl+Z away from a box: undoes the newest change made anywhere. False when there was nothing.</summary>
     public bool UndoLast() => services.UndoLast();
 
-    public void GoTo(Page page)
-    {
-        Selected = this[page];
-        if (page is Page.Renewals or Page.Retainers && Current.Page is RetainersViewModel recurring && recurring.IsListing)
-            recurring.IsRenewals = page == Page.Renewals;
-    }
+    /// <summary>Opens a page. An old link to one taken off (Domains and hosting) opens the page it lived in.</summary>
+    public void GoTo(Page page) => Selected = this[page];
 
     /// <summary>
     /// The page to open for a name. An entry that is several pages in one (Billing) has no page of its own, so its
@@ -724,7 +714,6 @@ public partial class MainViewModel : ViewModelBase
                 services.Go.ShowFile(hit.FilePath!);
                 break;
             default:
-                services.Go.To(Page.Renewals);
                 break;
         }
     }

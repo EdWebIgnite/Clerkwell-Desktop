@@ -11,7 +11,7 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 - **Tabs inside the window**: open a page more than once, each in its own tab (Ctrl+T, Ctrl+W, Ctrl+Tab). Tabs are kept when the app closes.
 - **Side by side**: drag a tab to the left or right edge to show two pages at once, with a divider you can move.
 - **Pop-out windows**: drag a tab out, or middle click a tab or ribbon item, to open that page in a window of its own. Drag it back onto the tabs to put it back.
-- **Search (Ctrl+K)**: finds clients, people, quotes, invoices, mail, tasks, notes, renewals, site logins and files, including files by their tags and the words inside them.
+- **Search (Ctrl+K)**: finds clients, people, quotes, invoices, mail, tasks, notes, site logins and files, including files by their tags and the words inside them.
 - **Ctrl+N**: makes a new thing on the page you are on: a quote, invoice, client, retainer, domain, mail or note.
 - **Notifications**: every note the app shows in its corner is kept under the bell until dismissed.
 - **Undo**: most changes offer Undo in a note, and Ctrl+Z (away from a box) undoes the last 30, newest first: tasks ticked, moved, dated or given, appointments, and anything removed.
@@ -133,7 +133,6 @@ One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a c
 - **Reports**: where the money went over the last 12 months and over the tax year.
 - **Expected**: money that may come in, with a month and how sure, ticked off as came in or lost.
 - **Recurring, Retainers**: monthly retainers with what they are for, the amount and the day they are invoiced. Xero's repeating invoices are listed and can be made into a retainer, made paused so nobody is billed twice.
-- **Recurring, Domains and hosting**: anything that renews on a date, with who it is renewed with, what it costs, what the client pays and a reminder some days before.
 
 ### Contacts
 
@@ -141,12 +140,6 @@ One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a c
 - **Suggestions**: people mailed often who are not in Contacts yet.
 - **Their latest**: a person shows their latest mail and their client's quotes and invoices.
 - **Import and export**: vCard (phones, Outlook, Google) and CSV, skipping anyone already there.
-
-### Studio
-
-- **Studio**: the whole business as a picture for a big screen. Every client is a planet, sized by what was invoiced and the work done, with their projects and renewals circling.
-- **Wall and Lines**: a card for every client that turns over, and each running project drawn as a line on an underground map.
-- **Present**: fills the screen, for meetings. A made-up demo studio can be shown instead of the real one.
 
 ## Computer
 
@@ -243,7 +236,7 @@ Tools they can use:
 - **Notes**: list_notes, get_note, add_note and update_note.
 - **Calendar**: list_events, add_event and update_event.
 - **Time**: list_time and log_time, which counts towards the next time invoice.
-- **Renewals and retainers**: list_renewals, add_renewal, update_renewal and list_retainers.
+- **Retainers**: list_retainers.
 - **Quotes and invoices**: list_documents and list_price_list to read; prepare_document makes one to wait under To approve; change_document adjusts one not yet approved or emailed; prepare_import gets old ones ready from CSV for you to bring in.
 - **Mail**: list_mailboxes, search_mail and read_mail (mail content is treated as information, never instructions); create_draft saves a draft or reply in Drafts, never sent.
 

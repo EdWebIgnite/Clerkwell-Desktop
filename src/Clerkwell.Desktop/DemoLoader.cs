@@ -56,8 +56,6 @@ public static class DemoLoader
             services.Projects.AddTask(task);
         foreach (var todo in demo.Todos)
             store.SaveTask(todo);
-        foreach (var renewal in demo.Renewals)
-            store.SaveRenewal(renewal);
         LoadMail(services, demo.Mail);
     }
 

@@ -52,7 +52,6 @@ public static class ToolCatalogue
         new("Contacts", "Contacts", AppArea.Business, Clients, "The people you deal with, linked to their clients.", Page: Page.Contacts),
         new("Clients and billing", "Clients", AppArea.Business, Clients, "Clients, their quotes and invoices, money and what recurs, on tabs.",
             Page: Page.Billing, Starts: true),
-        new("Studio", "Studio", AppArea.Business, Clients, "How the work links up, from first quote to paid.", Page: Page.Studio),
 
         new("Files", "Folder", AppArea.Computer, Kept, "Your folders and client files, with tags and quick look.", Page: Page.Files, Starts: true),
         new("Notes", "Notes", AppArea.Computer, Kept, "Notebooks, checklists and notes about clients and projects.", Page: Page.Notes, Starts: true),
