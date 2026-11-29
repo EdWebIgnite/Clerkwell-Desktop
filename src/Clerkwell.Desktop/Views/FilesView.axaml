@@ -6,6 +6,29 @@
              xmlns:filesops="using:Clerkwell.Desktop.Files"
              x:Class="Clerkwell.Desktop.Views.FilesView"
              x:DataType="vm:FilesViewModel">
+  <UserControl.Styles>
+    <!-- The row of tabs: a step darker than the page, with the tab on screen in the page's own colour, as in Explorer. -->
+    <Style Selector="Border.foldertabs">
+      <Setter Property="Background" Value="{DynamicResource Surface2}" />
+      <Setter Property="Padding" Value="8,6,8,0" />
+    </Style>
+    <Style Selector="Border.foldertab">
+      <Setter Property="Padding" Value="12,7,8,8" />
+      <Setter Property="CornerRadius" Value="8,8,0,0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="MinWidth" Value="120" />
+    </Style>
+    <Style Selector="Border.foldertab:pointerover">
+      <Setter Property="Background" Value="{DynamicResource TableHead}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="Border.foldertab.on, Border.foldertab.on:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Canvas}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+  </UserControl.Styles>
   <UserControl.Resources>
     <!-- A tag's dot, as in Finder. -->
     <DataTemplate x:Key="TagDot" x:DataType="files:FileTag">
@@ -45,6 +68,47 @@
     </Border>
 
     <DockPanel c:PanelGrid.Pane="files" c:PanelGrid.DefaultWidth="640">
+      <!-- Tabs, as File Explorer has them: each its own place with its own Back and Forward (FilesViewModel.Tabs.cs).
+           The tab on screen joins the bar under it; + opens a new one; a middle click on a tab closes it. -->
+      <Border DockPanel.Dock="Top" Classes="foldertabs">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+          <StackPanel Orientation="Horizontal">
+            <ItemsControl x:Name="FolderTabStrip" ItemsSource="{Binding FolderTabs}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:FolderTabRow">
+                  <Border Classes="foldertab" Classes.on="{Binding IsCurrent}" ToolTip.Tip="{Binding Tip}"
+                          PointerPressed="FolderTabPressed" PointerReleased="FolderTabReleased">
+                    <Border.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="New tab" InputGesture="Ctrl+T" Command="{Binding NewCommand}" />
+                        <MenuItem Header="Duplicate tab" Command="{Binding DuplicateCommand}" />
+                        <Separator />
+                        <MenuItem Header="Close tab" InputGesture="Ctrl+W" Command="{Binding CloseCommand}" IsEnabled="{Binding Owner.CanCloseFolderTab}" />
+                        <MenuItem Header="Close other tabs" Command="{Binding CloseOthersCommand}" IsEnabled="{Binding Owner.CanCloseFolderTab}" />
+                        <MenuItem Header="Close tabs to the right" Command="{Binding CloseToTheRightCommand}" IsEnabled="{Binding Owner.CanCloseFolderTab}" />
+                      </ContextMenu>
+                    </Border.ContextMenu>
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Classes="tabclose" Margin="8,0,0,0" Command="{Binding CloseCommand}"
+                              IsVisible="{Binding Owner.CanCloseFolderTab}" ToolTip.Tip="Close tab (Ctrl+W)">
+                        <c:Icon Data="{StaticResource Icon.Close}" Size="10" />
+                      </Button>
+                      <c:Icon Data="{StaticResource Icon.Folder}" Size="14" Margin="0,0,8,0" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Title}" MaxWidth="160" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Classes="tabplus" Command="{Binding NewFolderTabCommand}" ToolTip.Tip="New tab (Ctrl+T)" VerticalAlignment="Center">
+              <c:Icon Data="{StaticResource Icon.Plus}" Size="14" />
+            </Button>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
       <!-- Back, forward, up, the address bar, and how the folder is shown -->
       <Border DockPanel.Dock="Top" Padding="14,12" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
         <DockPanel>

@@ -1732,6 +1732,22 @@ Save("client-mail");
         Check("Right-click on empty space has View, Refresh and Favourites",
             onSpace.Contains("View") && onSpace.Contains("Refresh") && onSpace.Any(h => h.Contains("Favourites", StringComparison.Ordinal)));
     }
+    {
+        // Tabs along the top, as File Explorer has them: a middle click on a folder opens it in a tab behind, each tab
+        // keeps its own place and Back, and closing one goes back to the other.
+        Check("Files has one tab to start, named after its folder", files.FolderTabs.Count == 1 && files.FolderTabs[0].Title == "Bosveld Builders" && !files.CanCloseFolderTab);
+        files.OpenInNewTab(Path.Combine(site, "Photos"));
+        Check("A middle click on a folder opens it in a tab behind, leaving this one on screen",
+            files.FolderTabs.Count == 2 && files.FolderTabs[1].Title == "Photos" && files.FolderTabs[0].IsCurrent && files.Folder == site);
+        files.NewFolderTabCommand.Execute(null);
+        Check("A new tab opens just right of the one on screen, where Files starts", files.FolderTabs.Count == 3 && files.FolderTabs[1].IsCurrent && files.Folder == projects);
+        files.FolderTabs[2].ShowCommand.Execute(null);
+        Check("Picking a tab shows its folder", files.Folder == Path.Combine(site, "Photos") && !files.BackCommand.CanExecute(null));
+        Save("files-tabs");
+        files.FolderTabs[2].CloseCommand.Execute(null);
+        files.FolderTabs[1].CloseCommand.Execute(null);
+        Check("Closing the tabs goes back to the first, as it was", files.FolderTabs.Count == 1 && files.Folder == site);
+    }
     files.GroupByCommand.Execute(Clerkwell.Core.Files.FileGrouping.Kind);
     Save("files-grouped");
     files.GroupByCommand.Execute(Clerkwell.Core.Files.FileGrouping.None);
