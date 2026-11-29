@@ -381,6 +381,9 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
                 MyRows.Add(new MyMoreRow(title, items.Count - shown.Count, this));
         }
         MySummary = MyWork.Summary(mine.Count, openTodos);
+        ListWaiting();
+        if (MyDayAsMatrix)
+            FillMatrix(mine, names);
         MyTodosPart.MyMessage = "";
         OnPropertyChanged(nameof(MyTasksEmpty));
     }
@@ -569,7 +572,7 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsList), nameof(IsBoard), nameof(IsFiles), nameof(IsOverview), nameof(IsTimeline), nameof(IsCalendar),
-        nameof(IsMessages), nameof(NoProjectFiles), nameof(ShowsTaskTools), nameof(ShowsSortGroup))]
+        nameof(IsMessages), nameof(NoProjectFiles), nameof(ShowsTaskTools), nameof(ShowsSortGroup), nameof(IsMatrix))]
     public partial ProjectTab Tab { get; private set; }
 
     public bool IsList => Tab == ProjectTab.List;
@@ -609,7 +612,7 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     public bool IsCalendar => Tab == ProjectTab.Calendar;
 
     /// <summary>Sort and Group belong to the list and the board; Timeline and Calendar lay tasks out by date.</summary>
-    public bool ShowsSortGroup => !IsTimeline && !IsCalendar;
+    public bool ShowsSortGroup => !IsTimeline && !IsCalendar && !IsMatrix;
 
     [RelayCommand]
     private void TimelineView() => ShowOnly(ProjectTab.Timeline);
@@ -652,7 +655,7 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     private void ShowOnly(ProjectTab tab)
     {
         Tab = tab;
-        if (tab is ProjectTab.Timeline or ProjectTab.Calendar && open is not null)
+        if (tab is ProjectTab.Timeline or ProjectTab.Calendar or ProjectTab.Matrix && open is not null)
             ShowTasks();
     }
 
@@ -758,6 +761,8 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         var priority = FilterPriority?.Value;
         var tag = FilterTag?.Value;
         var shown = tasks.Where(t => t.ParentId is not null || (ProjectRules.Shows(t, priority, tag) && PassesWho(t.For, t.CompanyId))).ToList();
+        if (IsMatrix)
+            FillMatrix(shown);
         var headings = services.Projects.Headings(open.Id);
         var today = DateOnly.FromDateTime(DateTime.Today);
         string? NameOf(string? id) => id is null ? null : People.FirstOrDefault(p => p.Value == id)?.Label;
@@ -1692,7 +1697,7 @@ public sealed partial class AddTaskRow(SectionRow section, ProjectsViewModel pag
 }
 
 /// <summary>The views of an open project: the list, the board, its files, the overview, the timeline, the calendar and its messages.</summary>
-public enum ProjectTab { List, Board, Files, Overview, Timeline, Calendar, Messages }
+public enum ProjectTab { List, Board, Files, Overview, Timeline, Calendar, Messages, Matrix }
 
 /// <summary>Who a task is for and its company, as two coloured dots with names; made only for a row that has either.</summary>
 public sealed record WhoMarks(string ForName, string ForColour, bool HasFor, string CompanyName, string CompanyColour, bool HasCompany)

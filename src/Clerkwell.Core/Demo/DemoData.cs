@@ -315,7 +315,8 @@ public static class DemoData
     {
         var list = new List<ProjectTask>();
         // Each task is for one of the people the assistant works for, and belongs to a company (none for the family).
-        void Add(string project, string title, int? due, string tag, TaskPriority priority = TaskPriority.Normal, bool done = false) =>
+        void Add(string project, string title, int? due, string tag, TaskPriority priority = TaskPriority.Normal, bool done = false,
+            string? waitingFor = null, int waitingDays = 0) =>
             list.Add(new ProjectTask
             {
                 Id = $"demo-t-{list.Count + 1:00}",
@@ -326,14 +327,17 @@ public static class DemoData
                 CompanyId = tag == Studio ? StudioId : tag == Homes ? HomesId : null,
                 Priority = priority,
                 Done = done,
+                WaitingFor = waitingFor,
+                WaitingSince = waitingFor is null ? null : today.AddDays(-waitingDays),
                 Order = list.Count,
             });
 
         Add("demo-proj-studio", "Book Sam's train to London", 1, Studio, TaskPriority.High);
         Add("demo-proj-studio", "Find a time for the Plot 6 snagging walk-round", 2, Studio);
         Add("demo-proj-studio", "Send receipts to Hannah", 3, Studio);
+        Add("demo-proj-studio", "Signed LNER refund form", 6, Studio, waitingFor: "LNER customer services", waitingDays: 5);
         Add("demo-proj-studio", "Friday reconcile", (5 - (int)today.DayOfWeek + 7) % 7, Studio);
-        Add("demo-proj-homes", "Get Alex's decision on the kitchen supplier", 3, Homes, TaskPriority.High);
+        Add("demo-proj-homes", "Get Alex's decision on the kitchen supplier", 3, Homes, TaskPriority.High, waitingFor: "Alex Mercer", waitingDays: 1);
         Add("demo-proj-homes", "Answer Greenway's query on NH-1090", 1, Homes);
         Add("demo-proj-homes", "Add a Zoom link to the planning officer call", 0, Homes);
         Add("demo-proj-homes", "Hotel and drive home for Alex's London trip", 4, Homes);

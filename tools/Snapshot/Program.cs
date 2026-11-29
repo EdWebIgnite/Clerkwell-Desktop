@@ -6145,6 +6145,16 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         Check("My day can show just Alex's tasks", myDayPage.MyRows.OfType<TaskRow>().Any() && myDayPage.MyRows.OfType<TaskRow>().All(r => r.ForName == "Alex"));
         SaveDemo(Page.Home, "demo-my-day-alex");
         myDayPage.FilterFor = myDayPage.ForFilters[0];
+        // Step 6: the matrix on My day, and the tasks waiting on others with a chase once they're overdue for one.
+        Check("My day lists what waits on others, the long wait marked for a chase",
+            myDayPage.WaitingRows.Any(w => w.DueANudge && w.Title.Contains("LNER", StringComparison.Ordinal)) && myDayPage.WaitingRows.Any(w => !w.DueANudge));
+        myDayPage.MyDayMatrixCommand.Execute(null);
+        for (var i = 0; i < 4; i++)
+            Dispatcher.UIThread.RunJobs();
+        Check("My day as a matrix puts high-priority tasks due soon in Do now",
+            myDayPage.MatrixBoxes.Count == 4 && myDayPage.MatrixBoxes[0].Tasks.Any(t => t.Title == "Book Sam's train to London"));
+        SaveDemo(Page.Home, "demo-my-day-matrix");
+        myDayPage.MyDayListCommand.Execute(null);
         demoVm.GoTo(Page.Settings);
         Dispatcher.UIThread.RunJobs();
         ((SettingsViewModel)demoVm[Page.Settings].Main.Page).Open("people");

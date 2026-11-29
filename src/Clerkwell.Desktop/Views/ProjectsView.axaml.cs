@@ -25,6 +25,8 @@ public partial class ProjectsView : FullBleedView
     {
         InitializeComponent();
         Looks.Attach(this, "Projects");
+        AddHandler(DragDrop.DragOverEvent, MatrixDraggedOver);
+        AddHandler(DragDrop.DropEvent, MatrixDropped);
         // Tasks drag by any part of their row or card; headings by their name, in the list or as board columns.
         var tasks = new DragRules
         {
@@ -1100,4 +1102,65 @@ public partial class ProjectsView : FullBleedView
             }
         }
     }
+
+    // The matrix: a click on a card opens the task; dragging it to another box changes its priority.
+    private static readonly DataFormat<string> MatrixDrag = DataFormat.CreateInProcessFormat<string>("clerkwell-matrix-task");
+    private PointerPressedEventArgs? matrixPressed;
+    private Point matrixPressedAt;
+    private TaskRow? matrixDragging;
+
+    private void MatrixCardPressed(object? sender, PointerPressedEventArgs e)
+    {
+        matrixPressed = null;
+        if ((sender as Control)?.DataContext is not TaskRow row || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        matrixDragging = row;
+        matrixPressed = e;
+        matrixPressedAt = e.GetPosition(this);
+        e.Handled = true;
+    }
+
+    private void MatrixCardMoved(object? sender, PointerEventArgs e) => DragMatrixCard(e).Forget("Moving a task in the matrix");
+
+    private async Task DragMatrixCard(PointerEventArgs e)
+    {
+        if (matrixPressed is not { } start || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        var moved = e.GetPosition(this) - matrixPressedAt;
+        if (Math.Abs(moved.X) < 6 && Math.Abs(moved.Y) < 6)
+            return;
+        matrixPressed = null;
+        var data = new DataTransfer();
+        data.Add(DataTransferItem.Create(MatrixDrag, "task"));
+        await DragDrop.DoDragDropAsync(start, data, DragDropEffects.Move);
+        matrixDragging = null;
+    }
+
+    private void MatrixCardReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        // Pressed and let go without dragging: open it.
+        if (matrixPressed is not null && (sender as Control)?.DataContext is TaskRow row && Projects is { } projects)
+            projects.OpenTaskCommand.Execute(row);
+        matrixPressed = null;
+    }
+
+    private void MatrixDraggedOver(object? sender, DragEventArgs e)
+    {
+        if (!e.DataTransfer.Contains(MatrixDrag))
+            return;
+        e.DragEffects = MatrixBoxAt(e) is not null ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void MatrixDropped(object? sender, DragEventArgs e)
+    {
+        if (!e.DataTransfer.Contains(MatrixDrag) || matrixDragging is not { } row || MatrixBoxAt(e) is not { } box || Projects is not { } projects)
+            return;
+        e.Handled = true;
+        projects.MoveToBox(row.Task, box.Box);
+        matrixDragging = null;
+    }
+
+    private static MatrixBoxRow? MatrixBoxAt(DragEventArgs e) =>
+        (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Border>().FirstOrDefault(b => b.Classes.Contains("matrixbox"))?.DataContext as MatrixBoxRow;
 }

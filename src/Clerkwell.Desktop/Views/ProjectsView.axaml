@@ -412,6 +412,33 @@
     <Style Selector="StackPanel.narrowlist StackPanel.fieldcolumns">
       <Setter Property="IsVisible" Value="False" />
     </Style>
+    <!-- The matrix: four boxes, "Do now" edged in the button colour; cards that lift a little under the pointer. -->
+    <Style Selector="Border.matrixbox">
+      <Setter Property="Background" Value="{DynamicResource Surface2}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="MinHeight" Value="160" />
+    </Style>
+    <Style Selector="Border.matrixbox.donow">
+      <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+    </Style>
+    <Style Selector="Border.matrixcard">
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+      <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.matrixcard:pointerover">
+      <Setter Property="BoxShadow" Value="{DynamicResource CardShadowRaised}" />
+    </Style>
+    <Style Selector="Border.matrixcard.open">
+      <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
   </UserControl.Styles>
   <!-- Projects on the left, the open one on the right. The panes move, resize and hide as on Mail. -->
   <c:PanelGrid Layout="{Binding Panels.Layout}" Panels="{Binding Panels}" Resized="PaneResized">
@@ -615,7 +642,73 @@
           <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding MyTodosPart.MyMessage}" IsVisible="{Binding MyTodosPart.HasMyMessage}" />
           <c:EmptyState IsVisible="{Binding MyTasksEmpty}" Icon="{StaticResource Icon.Check}" Title="All clear"
                         Text="Your tasks show here, soonest first: the ones you type above and the ones in your projects. Ones with a date show in the Calendar too." />
-          <ItemsControl ItemsSource="{Binding MyRows}">
+          <!-- Waiting on others: who, how long, a chase once it has been 3 days, and Got it. -->
+          <Border Classes="card" Padding="16,12" IsVisible="{Binding HasWaiting}">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" FontSize="{DynamicResource Text14}" Text="Waiting on others" />
+              <ItemsControl ItemsSource="{Binding WaitingRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WaitingRow">
+                    <DockPanel Margin="0,3">
+                      <Button DockPanel.Dock="Right" Classes="link" Content="Got it" Command="{Binding ReceivedCommand}" Margin="10,0,0,0" VerticalAlignment="Center"
+                              ToolTip.Tip="It came: stop waiting" />
+                      <Button DockPanel.Dock="Right" Classes="quiet" Content="Draft a chase" Command="{Binding ChaseCommand}" IsVisible="{Binding DueANudge}" VerticalAlignment="Center"
+                              ToolTip.Tip="A short follow-up mail, opened for you to check and send" />
+                      <StackPanel>
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="muted" Classes.problem="{Binding DueANudge}" FontSize="{DynamicResource Text12}" Text="{Binding Line}" />
+                      </StackPanel>
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Classes="viewtab" Classes.on="{Binding MyDayAsList}" Content="List" Command="{Binding MyDayListCommand}" />
+            <Button Classes="viewtab" Classes.on="{Binding MyDayAsMatrix}" Content="Matrix" Command="{Binding MyDayMatrixCommand}"
+                    ToolTip.Tip="Your tasks in four boxes by urgent and important" />
+          </StackPanel>
+          <!-- The priority matrix: four boxes by urgent and important. Drag a card to another box to change its priority (ProjectsView.axaml.cs). -->
+          <ItemsControl ItemsSource="{Binding MatrixBoxes}" IsVisible="{Binding MyDayAsMatrix}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:MatrixBoxRow">
+                <Border Classes="matrixbox" Classes.donow="{Binding IsDoNow}" Margin="0,0,10,10" DragDrop.AllowDrop="True">
+                  <StackPanel Spacing="8">
+                    <DockPanel>
+                      <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Count}" VerticalAlignment="Center" />
+                      <StackPanel>
+                        <TextBlock Classes="h2" FontSize="{DynamicResource Text13}" Text="{Binding Title}" />
+                        <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" Text="{Binding Hint}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="Nothing here. Drag a task in." IsVisible="{Binding IsEmpty}" />
+                    <ItemsControl ItemsSource="{Binding Tasks}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TaskRow">
+                          <Border Classes="matrixcard" Classes.open="{Binding IsOpen}" PointerPressed="MatrixCardPressed" PointerMoved="MatrixCardMoved" PointerReleased="MatrixCardReleased">
+                            <StackPanel Spacing="2">
+                              <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                              <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" Text="{Binding DueText}" IsVisible="{Binding HasDue}" />
+                                <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" Text="{Binding ProjectName}" />
+                                <ContentControl Content="{Binding Who}" />
+                              </StackPanel>
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" Text="{Binding More}" IsVisible="{Binding HasMore}" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ItemsControl ItemsSource="{Binding MyRows}" IsVisible="{Binding MyDayAsList}">
             <ItemsControl.DataTemplates>
               <DataTemplate DataType="vm:TodoRow">
                 <Border Background="Transparent" Padding="0,1" Opacity="{Binding Fade}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"
@@ -801,6 +894,8 @@
                       ToolTip.Tip="Conversations about the whole project, with replies" />
               <Button Classes="viewtab" Classes.on="{Binding IsBoard}" Content="Board" Command="{Binding BoardViewCommand}"
                       ToolTip.Tip="Headings as columns; drag cards across and up and down" />
+              <Button Classes="viewtab" Classes.on="{Binding IsMatrix}" Content="Matrix" Command="{Binding MatrixViewCommand}"
+                      ToolTip.Tip="Four boxes by urgent and important; drag a task to another box to change its priority" />
               <Button Classes="viewtab" Classes.on="{Binding IsTimeline}" Content="Timeline" Command="{Binding TimelineViewCommand}"
                       ToolTip.Tip="Tasks as bars from start to due date; drag to move them" />
               <Button Classes="viewtab" Classes.on="{Binding IsCalendar}" Content="Calendar" Command="{Binding CalendarViewCommand}"
@@ -1549,6 +1644,45 @@
 
           <!-- The board, as Asana's: a column per heading with its name, how many tasks, a + and a menu; cards under it,
                "Add task" at its foot, and a column at the end to add a heading. -->
+          <!-- The priority matrix: four boxes by urgent and important. Drag a card to another box to change its priority (ProjectsView.axaml.cs). -->
+          <ItemsControl ItemsSource="{Binding MatrixBoxes}" IsVisible="{Binding IsMatrix}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:MatrixBoxRow">
+                <Border Classes="matrixbox" Classes.donow="{Binding IsDoNow}" Margin="0,0,10,10" DragDrop.AllowDrop="True">
+                  <StackPanel Spacing="8">
+                    <DockPanel>
+                      <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Count}" VerticalAlignment="Center" />
+                      <StackPanel>
+                        <TextBlock Classes="h2" FontSize="{DynamicResource Text13}" Text="{Binding Title}" />
+                        <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" Text="{Binding Hint}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="Nothing here. Drag a task in." IsVisible="{Binding IsEmpty}" />
+                    <ItemsControl ItemsSource="{Binding Tasks}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TaskRow">
+                          <Border Classes="matrixcard" Classes.open="{Binding IsOpen}" PointerPressed="MatrixCardPressed" PointerMoved="MatrixCardMoved" PointerReleased="MatrixCardReleased">
+                            <StackPanel Spacing="2">
+                              <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                              <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" Text="{Binding DueText}" IsVisible="{Binding HasDue}" />
+                                <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" Text="{Binding ProjectName}" />
+                                <ContentControl Content="{Binding Who}" />
+                              </StackPanel>
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" Text="{Binding More}" IsVisible="{Binding HasMore}" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
           <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding IsBoard}">
             <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,0,0,8">
             <ItemsControl x:Name="Board" ItemsSource="{Binding Columns}" DragDrop.AllowDrop="True">
@@ -1730,7 +1864,7 @@
             <TextBlock Classes="problem" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" TextWrapping="Wrap" />
 
             <!-- The fields, as Asana's: name on the left, value on the right -->
-            <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10" Classes="fields">
+            <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10" Classes="fields">
               <TextBlock Classes="field" Text="Assignee" />
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                 <c:Monogram Text="{Binding AssignedTo.Label, FallbackValue=''}" Size="24" IsVisible="{Binding HasAssignee}" VerticalAlignment="Center" />
@@ -1802,7 +1936,7 @@
               <ComboBox Grid.Row="6" Grid.Column="1" ItemsSource="{Binding Repeats}" SelectedItem="{Binding Repeat}" MinWidth="180" HorizontalAlignment="Left"
                         ToolTip.Tip="Ticking it off makes the next one" />
               <!-- Dependencies, as Asana's: the tasks it's waiting on, and the ones it holds up -->
-              <TextBlock Grid.Row="7" Classes="field" Text="Waiting on" VerticalAlignment="Top" Margin="0,7,0,0" />
+              <TextBlock Grid.Row="7" Classes="field" Text="Blocked by" VerticalAlignment="Top" Margin="0,7,0,0" ToolTip.Tip="Tasks in this project that have to be done first" />
               <StackPanel Grid.Row="7" Grid.Column="1" Spacing="4">
                 <ItemsControl ItemsSource="{Binding WaitingOn}">
                   <ItemsControl.ItemTemplate>
@@ -1830,6 +1964,14 @@
                   </Button.Flyout>
                 </Button>
                 <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding BlockingText}" IsVisible="{Binding HasBlocking}" TextWrapping="Wrap" />
+              </StackPanel>
+              <TextBlock Grid.Row="8" Classes="field" Text="Waiting for" ToolTip.Tip="Someone outside it waits on: a reply, a receipt, a signature" />
+              <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <TextBox Text="{Binding WaitingFor, UpdateSourceTrigger=LostFocus}" PlaceholderText="Who, e.g. Hannah Lowe" MinWidth="170"
+                         ToolTip.Tip="After 3 days My day offers a chase" />
+                <TextBlock Classes="muted" Text="since" VerticalAlignment="Center" IsVisible="{Binding WaitingFor, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <c:DateBox SelectedDate="{Binding WaitingSince}" PlaceholderText="Asked on" MinWidth="130"
+                           IsVisible="{Binding WaitingFor, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
               </StackPanel>
             </Grid>
             <!-- The project's custom fields, as Asana's -->

@@ -210,6 +210,10 @@ public sealed partial class TaskDetail : ObservableObject
     /// <summary>Who it is done for, and its company.</summary>
     [ObservableProperty] public partial Choice<string?>? For { get; set; }
     [ObservableProperty] public partial Choice<string?>? Company { get; set; }
+
+    /// <summary>Who it waits on outside, and since when; giving a name starts it today.</summary>
+    [ObservableProperty] public partial string WaitingFor { get; set; } = "";
+    [ObservableProperty] public partial DateTime? WaitingSince { get; set; }
     [ObservableProperty] public partial DateTime? Start { get; set; }
     [ObservableProperty] public partial DateTime? Due { get; set; }
     [ObservableProperty] public partial Choice<string?>? Heading { get; private set; }
@@ -347,6 +351,8 @@ public sealed partial class TaskDetail : ObservableObject
         AssignedTo = People.FirstOrDefault(p => p.Value == Task.AssignedTo) ?? People.FirstOrDefault();
         For = ForChoices.FirstOrDefault(p => p.Value == Task.For) ?? ForChoices.FirstOrDefault();
         Company = CompanyChoices.FirstOrDefault(c => c.Value == Task.CompanyId) ?? CompanyChoices.FirstOrDefault();
+        WaitingFor = Task.WaitingFor ?? "";
+        WaitingSince = Task.WaitingSince?.ToDateTime(TimeOnly.MinValue);
         Start = Task.Start?.ToDateTime(TimeOnly.MinValue);
         Due = Task.Due?.ToDateTime(TimeOnly.MinValue);
         Priority = ProjectsViewModel.Priorities.First(p => p.Value == Task.Priority);
@@ -541,6 +547,24 @@ public sealed partial class TaskDetail : ObservableObject
         OnPropertyChanged(nameof(HasAssignee));
         Change(t => t with { AssignedTo = value?.Value });
     }
+    partial void OnWaitingForChanged(string value)
+    {
+        var who = value.Trim();
+        Change(t => t with
+        {
+            WaitingFor = who.Length > 0 ? who : null,
+            WaitingSince = who.Length == 0 ? null : t.WaitingSince ?? DateOnly.FromDateTime(DateTime.Today),
+        });
+        if (!loading)
+            WaitingSince = who.Length == 0 ? null : (Task.WaitingSince ?? DateOnly.FromDateTime(DateTime.Today)).ToDateTime(TimeOnly.MinValue);
+    }
+
+    partial void OnWaitingSinceChanged(DateTime? value)
+    {
+        if (WaitingFor.Trim().Length > 0)
+            Change(t => t with { WaitingSince = value is { } d ? DateOnly.FromDateTime(d) : DateOnly.FromDateTime(DateTime.Today) });
+    }
+
     partial void OnForChanged(Choice<string?>? value) => Change(t => t with { For = value?.Value });
     partial void OnCompanyChanged(Choice<string?>? value) => Change(t => t with { CompanyId = value?.Value });
     partial void OnStartChanged(DateTime? value) => Change(t => t with { Start = value is { } d ? DateOnly.FromDateTime(d) : null });
