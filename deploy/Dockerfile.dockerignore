@@ -4,7 +4,7 @@
 !.editorconfig
 !Directory.Build.props
 !Directory.Packages.props
-!src/Webignite.Core/
-!src/Webignite.Server/
+!src/Clerkwell.Core/
+!src/Clerkwell.Server/
 **/bin/
 **/obj/

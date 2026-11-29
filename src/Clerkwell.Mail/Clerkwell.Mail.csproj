@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Clerkwell.Mail</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MailKit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Clerkwell.Core\Clerkwell.Core.csproj" />
+    <ProjectReference Include="..\Clerkwell.Data\Clerkwell.Data.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Clerkwell.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Clerkwell.Core.Documents" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Clerkwell.Core\Clerkwell.Core.csproj" />
+    <ProjectReference Include="..\..\src\Clerkwell.Xero\Clerkwell.Xero.csproj" />
+    <ProjectReference Include="..\..\src\Clerkwell.Data\Clerkwell.Data.csproj" />
+    <ProjectReference Include="..\..\src\Clerkwell.Mail\Clerkwell.Mail.csproj" />
+    <ProjectReference Include="..\..\src\Clerkwell.Services\Clerkwell.Services.csproj" />
+    <ProjectReference Include="..\..\src\Clerkwell.Tools\Clerkwell.Tools.csproj" />
+    <ProjectReference Include="..\..\src\Clerkwell.Server\Clerkwell.Server.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Clerkwell.Desktop.ViewModels"
+             xmlns:c="using:Clerkwell.Desktop.Controls"
+             x:Class="Clerkwell.Desktop.Views.PlannerView"
+             x:DataType="vm:PlannerViewModel"
+             x:Name="Root">
+  <StackPanel Spacing="18">
+    <!-- Shown inside Calendar, whose header has the week's dates and the arrows. -->
+    <ItemsControl x:Name="DayRow" ItemsSource="{Binding Days}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:PlannerDayViewModel">
+          <Border Classes="card" Classes.today="{Binding IsToday}" Padding="10" Margin="0,0,8,0" VerticalAlignment="Stretch" ClipToBounds="True"
+                  Height="{Binding #Root.((vm:PlannerViewModel)DataContext).DayHeight}"
+                  MinHeight="{Binding #Root.((vm:PlannerViewModel)DataContext).DayMinHeight}">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" FontSize="14" Text="{Binding Name}" />
+              <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="Free" IsVisible="{Binding IsFree}" />
+              <ItemsControl ItemsSource="{Binding Items}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:AgendaItemViewModel">
+                    <c:AgendaChip Padding="6,4">
+                      <StackPanel>
+                        <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" Text="{Binding Time}" IsVisible="{Binding HasTime}" />
+                        <TextBlock Text="{Binding Title}" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </c:AgendaChip>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            </ScrollViewer>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <!-- Drag to make the days taller or shorter; double-click to fit what's on them again. -->
+    <Border Classes="sizegrip" Margin="0,-12,8,0" PointerPressed="GripPressed" PointerMoved="GripMoved" PointerReleased="GripReleased"
+            DoubleTapped="GripReset" ToolTip.Tip="Drag to make the days taller or shorter. Double-click to fit what's on them.">
+      <Border Classes="sizegripline" />
+    </Border>
+
+    <Border Classes="card" IsVisible="{Binding HasUnplanned}">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="Tasks and to-dos without a day" />
+        <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="Give each one a day this week so it shows up above and on the calendar." />
+        <TextBlock Classes="problem" FontSize="{DynamicResource Text12}" Text="{Binding Message}" TextWrapping="Wrap"
+                   IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <ItemsControl ItemsSource="{Binding Unplanned}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:UnplannedTaskViewModel">
+              <DockPanel Margin="0,0,0,6">
+                <ComboBox DockPanel.Dock="Right" Width="150" PlaceholderText="Plan for…" IsVisible="{Binding CanPlan}"
+                          ItemsSource="{Binding Days}" SelectedItem="{Binding PlanFor}" />
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding About}" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

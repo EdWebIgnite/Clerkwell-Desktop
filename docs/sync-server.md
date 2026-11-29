@@ -1,7 +1,9 @@
-# The Webignite sync server
+# The Clerkwell sync server
 
-The sync server is the one piece of Webignite that doesn't run on the PC: it holds accounts and workspaces, and
-(from phase B step 3) the records the apps sync. It is `src/Webignite.Server`, an ASP.NET Core app with its own
+> Kept from Webignite with the sync server's code. Clerkwell doesn't run a server or sign in to one, so nothing here needs doing for it.
+
+The sync server is the one piece of Clerkwell that doesn't run on the PC: it holds accounts and workspaces, and
+(from phase B step 3) the records the apps sync. It is `src/Clerkwell.Server`, an ASP.NET Core app with its own
 SQLite database. A step-by-step guide to putting it on a server comes with phase B step 6.
 
 ## How accounts stay safe
@@ -39,7 +41,7 @@ SQLite database. A step-by-step guide to putting it on a server comes with phase
 - **No giveaways:** asking for the salt of an email with no account gives a made-up one that's the same every
   time, and signing in to one takes as long as a real check. Signing up with an email that's taken does say so.
 - **Room:** each request is at most 8 MB, each workspace keeps at most 500 MB and 200 000 records, a pull hands back
-  at most 8 MB, and at most 20 new workspaces a day are made (`Webignite:SignUpsPerDay`), so nobody can fill the
+  at most 8 MB, and at most 20 new workspaces a day are made (`Clerkwell:SignUpsPerDay`), so nobody can fill the
   server.
 - **HTTPS only:** the app refuses a server address that isn't `https://` (except one on the same PC, for testing).
   On a real server, Caddy in front of it does HTTPS; the sync server only listens on the machine itself.
@@ -106,7 +108,7 @@ SQLite database. A step-by-step guide to putting it on a server comes with phase
 
 ## Licences
 
-**Not checked for now** (`LicenceKey.Checked` is `false`, since 25 Nov 2026): Webignite is only used by the two of
+**Not checked for now** (`LicenceKey.Checked` is `false`, since 25 Nov 2026): Clerkwell is only used by the two of
 us, so the app doesn't ask the server for a licence, Settings says nothing about one, and nothing is locked.
 Everything below is kept as it was, on the server and in the app, and applies again when that is switched on.
 
@@ -121,21 +123,21 @@ behind the latest time already seen (setting `licence-latest-seen`), so winding 
 
 | Environment variable | What it is |
 | --- | --- |
-| `WEBIGNITE_SERVER_SECRET` | 32 or more random bytes, Base64 (`openssl rand -base64 32`). Required outside Development. It seals two-factor secrets and makes the stand-in salts. **Never put it in the repository**; losing it means everyone sets up two-factor again. |
-| `WEBIGNITE_SERVER_DATA` | The folder for `webignite-server.db` (default `./data`). Back this folder up. |
-| `WEBIGNITE_LICENCE_KEY` | The key licences are signed with (Base64 PKCS#8), from `make-licence-key`. Without it, licences aren't offered. |
+| `CLERKWELL_SERVER_SECRET` | 32 or more random bytes, Base64 (`openssl rand -base64 32`). Required outside Development. It seals two-factor secrets and makes the stand-in salts. **Never put it in the repository**; losing it means everyone sets up two-factor again. |
+| `CLERKWELL_SERVER_DATA` | The folder for `clerkwell-server.db` (default `./data`). Back this folder up. |
+| `CLERKWELL_LICENCE_KEY` | The key licences are signed with (Base64 PKCS#8), from `make-licence-key`. Without it, licences aren't offered. |
 
 ## Trying it on this PC
 
 ```
-ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Webignite.Server --urls http://localhost:5080
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Clerkwell.Server --urls http://localhost:5080
 ```
 
-Then in Webignite, Settings, Account and sync, use `http://localhost:5080` as the sync server.
+Then in Clerkwell, Settings, Account and sync, use `http://localhost:5080` as the sync server.
 
 ## On a real server
 
-On the Synology NAS at home, all in DSM with no commands: [synology-setup.md](synology-setup.md) (`deploy/synology/compose.yaml`, with the ready-made image `ghcr.io/edwebignite/webignite-server`). There the server keeps its own secret and licence key as files in its data folder (`ServerFiles`, readable by the server alone; settings, when given, win) and copies its database every night at 02:30 into `data/backups`, keeping 30 days (`NightlyBackup`).
+On the Synology NAS at home, all in DSM with no commands: [synology-setup.md](synology-setup.md) (`deploy/synology/compose.yaml`, with the ready-made image `ghcr.io/edwebignite/clerkwell-server`). There the server keeps its own secret and licence key as files in its data folder (`ServerFiles`, readable by the server alone; settings, when given, win) and copies its database every night at 02:30 into `data/backups`, keeping 30 days (`NightlyBackup`).
 
 Step by step on a hosted server you fully control (xneelo Cloud, not a managed server), with Docker, Caddy for HTTPS, a firewall, nightly backups and updates: [server-setup.md](server-setup.md). The files for it are in `deploy/`.
 

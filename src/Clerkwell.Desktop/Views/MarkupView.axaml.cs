@@ -1,0 +1,178 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using Clerkwell.Desktop.ViewModels;
+
+using Clerkwell.Desktop.Files;
+
+namespace Clerkwell.Desktop.Views;
+
+public partial class MarkupView : UserControl
+{
+    // The window the Ctrl+V and Ctrl+Z handler went on. Asking for the window again when the page is taken
+    // off screen finds nothing, which left the handler, and the whole page, held by the window for good.
+    private TopLevel? keysOn;
+
+    public MarkupView()
+    {
+        InitializeComponent();
+        SnipButton.IsVisible = OperatingSystem.IsWindows();
+        RecordButton.IsVisible = OperatingSystem.IsWindows();
+        Canvas.MarkDrawn = mark => Markup?.Add(mark);
+        Canvas.TextAsked = AskForText;
+        DragDrop.SetAllowDrop(Canvas, true);
+        Canvas.AddHandler(DragDrop.DragOverEvent, (_, e) => e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None);
+        Canvas.AddHandler(DragDrop.DropEvent, Dropped);
+    }
+
+    private MarkupViewModel? Markup => DataContext as MarkupViewModel;
+
+    protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        Markup?.LoadClients();
+        keysOn = TopLevel.GetTopLevel(this);
+        keysOn?.AddHandler(KeyDownEvent, Keys, RoutingStrategies.Tunnel);
+    }
+
+    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        keysOn?.RemoveHandler(KeyDownEvent, Keys);
+        keysOn = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    // Ctrl+V pastes a screenshot, unless the cursor is in a text box. Ctrl+Z undoes the last mark.
+    private void Keys(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers != KeyModifiers.Control || TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox)
+            return;
+        if (e.Key == Key.V)
+        {
+            PasteImage(null, new RoutedEventArgs());
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Z && Markup?.UndoCommand.CanExecute(null) == true)
+        {
+            Markup.UndoCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private void PasteImage(object? sender, RoutedEventArgs e) => PasteImageAsync(sender, e).Forget("Pasting the picture", tell: true);
+
+    private async Task PasteImageAsync(object? sender, RoutedEventArgs e)
+    {
+        if (Markup is not { } markup || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+            return;
+        if (await clipboard.TryGetBitmapAsync() is { } bitmap)
+            markup.Show(bitmap);
+        else
+            markup.Say("There's no picture to paste. Press Win+Shift+S, drag over the site, then Paste.", problem: true);
+    }
+
+    // Windows: the screen freezes; drag over the part wanted, click a window, or press Enter for all of it.
+    private void TakeScreenshot(object? sender, RoutedEventArgs e) => App.Services?.Go.Screenshot(hideApp: true);
+
+    // A client picked from either list. One-way, as a list being taken down clears its pick, which would
+    // otherwise wipe the client chosen.
+    private void ClientPicked(object? sender, SelectionChangedEventArgs e)
+    {
+        if (Markup is { } markup && (sender as ComboBox)?.SelectedItem is Clerkwell.Core.Clients.Client client)
+            markup.Client = client;
+    }
+
+    private void RecordScreen(object? sender, RoutedEventArgs e) => App.Services?.Go.Record(hideApp: true);
+
+    private void SaveRecordingAs(object? sender, RoutedEventArgs e) => SaveRecordingAsAsync().Forget("Saving the recording", tell: true);
+
+    private async Task SaveRecordingAsAsync()
+    {
+        if (Markup?.Recording is not { } recording)
+            return;
+        if (await Picker.Save(this, "Save the recording", Clerkwell.Core.Tools.Recordings.FileName(Markup.Client?.Name, DateTime.Now), ["*.mp4"], "MP4 video", Markup.SaveFolder()) is { } path)
+            await recording.SaveTo(path);
+    }
+
+    private void OpenImage(object? sender, RoutedEventArgs e) => OpenImageAsync(sender, e).Forget("Opening the picture", tell: true);
+
+    private async Task OpenImageAsync(object? sender, RoutedEventArgs e)
+    {
+        if (Markup is null)
+            return;
+        if ((await Picker.Files(this, "Open a screenshot", ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.gif"], kindName: "Images")).FirstOrDefault() is { } path)
+            Load(path);
+    }
+
+    private void Dropped(object? sender, DragEventArgs e)
+    {
+        if (e.DataTransfer.TryGetFiles()?.FirstOrDefault()?.TryGetLocalPath() is { } path)
+            Load(path);
+    }
+
+    private void Load(string path)
+    {
+        try
+        {
+            Markup?.Show(new Bitmap(path));
+        }
+        catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException)
+        {
+            Markup?.Say("Couldn't open that as a picture.", problem: true);
+        }
+    }
+
+    private void SavePng(object? sender, RoutedEventArgs e) => SavePngAsync(sender, e).Forget("Saving the picture", tell: true);
+
+    private async Task SavePngAsync(object? sender, RoutedEventArgs e)
+    {
+        if (Markup is not { } markup || markup.Png() is not { } png)
+            return;
+        if (await Picker.Save(this, "Save the marked-up picture", markup.FileName, ["*.png"], "PNG image", markup.SaveFolder()) is not { } path)
+            return;
+        await File.WriteAllBytesAsync(path, png);
+        markup.Say($"Saved {System.IO.Path.GetFileName(path)}.");
+    }
+
+    // The Text tool: a box where the picture was clicked; the words go on the picture at that spot.
+    private Clerkwell.Core.Tools.MarkPoint textAt;
+
+    private void AskForText(Clerkwell.Core.Tools.MarkPoint at, Avalonia.Point onCanvas)
+    {
+        textAt = at;
+        TextEntry.Text = "";
+        Avalonia.Controls.Canvas.SetLeft(TextEntry, Math.Min(onCanvas.X, Math.Max(0, Canvas.Bounds.Width - 220)));
+        Avalonia.Controls.Canvas.SetTop(TextEntry, Math.Min(onCanvas.Y, Math.Max(0, Canvas.Bounds.Height - 40)));
+        TextEntry.IsVisible = true;
+        Dispatcher.UIThread.Post(() => TextEntry.Focus(), DispatcherPriority.Input);
+    }
+
+    private void TextEntryKeys(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            KeepText();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            TextEntry.IsVisible = false;
+            e.Handled = true;
+        }
+    }
+
+    private void TextEntryLost(object? sender, RoutedEventArgs e) => KeepText();
+
+    private void KeepText()
+    {
+        if (!TextEntry.IsVisible)
+            return;
+        TextEntry.IsVisible = false;
+        if (!string.IsNullOrWhiteSpace(TextEntry.Text))
+            Markup?.AddText(textAt, TextEntry.Text);
+    }
+}

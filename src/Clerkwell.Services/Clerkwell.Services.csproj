@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Clerkwell.Services</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Clerkwell.Core\Clerkwell.Core.csproj" />
+    <ProjectReference Include="..\Clerkwell.Data\Clerkwell.Data.csproj" />
+    <ProjectReference Include="..\Clerkwell.Xero\Clerkwell.Xero.csproj" />
+  </ItemGroup>
+</Project>

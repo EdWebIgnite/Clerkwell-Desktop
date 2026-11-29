@@ -5,7 +5,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 cd "$here/.."
 git pull --ff-only
 # The backup that runs as root is the installed copy, never the one just pulled; refresh it after a look.
-sudo WEBIGNITE_DEPLOY="$here" /usr/local/sbin/webignite-backup
+sudo CLERKWELL_DEPLOY="$here" /usr/local/sbin/clerkwell-backup
 cd "$here"
 docker compose up -d --build
 docker image prune -f > /dev/null

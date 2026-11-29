@@ -7,7 +7,7 @@
 
 services:
   server:
-    image: webignite-server
+    image: clerkwell-server
     build:
       context: ..
       dockerfile: deploy/Dockerfile

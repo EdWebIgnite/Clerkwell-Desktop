@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Clerkwell.Desktop</RootNamespace>
+    <AssemblyName>Clerkwell</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\clerkwell.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Kept light on memory. Background GC holds extra heap for an app that is mostly idle; without it the app
+         runs about 30 MB smaller, and its pauses are still far too short to notice. ConserveMemory has the GC
+         compact the heap rather than grow it. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Only the window icon is read at run time. clerkwell.ico is the exe icon (above); the logo is for the screenshot tool. -->
+    <AvaloniaResource Include="Assets\icon.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Velopack" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Avalonia.HtmlRenderer" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Clerkwell.Core\Clerkwell.Core.csproj" />
+    <ProjectReference Include="..\Clerkwell.Data\Clerkwell.Data.csproj" />
+    <ProjectReference Include="..\Clerkwell.Xero\Clerkwell.Xero.csproj" />
+    <ProjectReference Include="..\Clerkwell.Mail\Clerkwell.Mail.csproj" />
+    <ProjectReference Include="..\Clerkwell.Services\Clerkwell.Services.csproj" />
+    <ProjectReference Include="..\Clerkwell.Tools\Clerkwell.Tools.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The app's own tests wire what the main window wires (where a prepared mail opens, say), which nothing else should. -->
+    <InternalsVisibleTo Include="Clerkwell.Desktop.Tests" />
+  </ItemGroup>
+</Project>

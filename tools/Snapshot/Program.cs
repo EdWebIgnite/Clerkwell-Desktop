@@ -4,44 +4,36 @@ using Avalonia.Headless;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Webignite.Core.Layout;
-using Webignite.Core.Documents;
-using Webignite.Data;
-using Webignite.Desktop;
-using Webignite.Desktop.Controls;
-using Webignite.Desktop.ViewModels;
-using Webignite.Desktop.Views;
-using Webignite.Xero.Auth;
-using Webignite.Core;
-using Webignite.Core.Accounts;
+using Clerkwell.Core.Layout;
+using Clerkwell.Core.Documents;
+using Clerkwell.Data;
+using Clerkwell.Desktop;
+using Clerkwell.Desktop.Controls;
+using Clerkwell.Desktop.ViewModels;
+using Clerkwell.Desktop.Views;
+using Clerkwell.Xero.Auth;
+using Clerkwell.Core;
+using Clerkwell.Core.Accounts;
 
 // Usage: dotnet run --project tools/Snapshot -- <output folder>
 // Uses a throwaway database with sample documents, never the real one.
 var output = args.Length > 0 ? args[0] : "screenshots";
 Directory.CreateDirectory(output);
-var data = Directory.CreateTempSubdirectory("webignite-snapshot-").FullName;
+var data = Directory.CreateTempSubdirectory("clerkwell-snapshot-").FullName;
 var snapshotKey = RandomNumberGenerator.GetBytes(32);
 var store = new LocalStore(Path.Combine(data, "snapshot.db"), new Vault(snapshotKey));
-// The DNS tool never reaches the network here: what it shows is handed to it below.
-var noDns = new Webignite.Services.DnsClient(
-    (_, _, _) => Task.FromException<byte[]>(new HttpRequestException("Couldn't look that up. Check the internet connection.")),
-    (_, _, _) => Task.FromException<byte[]>(new System.Net.Sockets.SocketException()));
-// Nor does the site crawler: its client answers every address with "no such server".
-var noWeb = new Webignite.Services.SiteCrawler(new HttpClient(new NoWeb()));
 // WebView2 is Windows only, so the web tools get a stand-in browser here, or none at all to see what they say then.
 var browserThere = false;
 StandInBrowser? standInBrowser = null;
-StandInReader? standInReader = null;
 var services = new AppServices(store)
 {
-    TokenStore = new MemoryTokenStore(), VaultKeySource = () => snapshotKey, Dns = noDns, Crawler = noWeb,
+    TokenStore = new MemoryTokenStore(), VaultKeySource = () => snapshotKey,
     NewBrowser = () => browserThere ? standInBrowser = new StandInBrowser() : null,
-    NewPageReader = () => browserThere ? standInReader = new StandInReader() : null,
 };
-services.Settings.Backups = new Webignite.Core.Backups.BackupSettings { Folder = Path.Combine(data, "OneDrive", "Webignite backups") };
+services.Settings.Backups = new Clerkwell.Core.Backups.BackupSettings { Folder = Path.Combine(data, "OneDrive", "Clerkwell backups") };
 // Client folders as on Eddie's PC (C:\Projects), with a few files in them, for Files and the client pages.
 var projects = Path.Combine(data, "Projects");
-services.Settings.Files = new Webignite.Core.Files.FileSettings { ClientRoot = projects };
+services.Settings.Files = new Clerkwell.Core.Files.FileSettings { ClientRoot = projects };
 // Mail is written inside the Mail page for these pictures; its own window is tried once, further down.
 services.Settings.ComposeInWindow = false;
 App.Services = services;
@@ -104,13 +96,13 @@ services.Settings.PriceList = PriceList.Save(PriceList.Save(PriceList.Save([], "
 // A new install opens with the dock. The screens here were drawn with the sidebar, which has the most on it, so this
 // run picks the sidebar; the dock and its open menu get their own screens further down, and the memory check
 // (tools/Measure) starts the app as a new install does, with the dock.
-var startsWithDock = new AppearanceSettings().Menu == Webignite.Core.Layout.MenuKind.Dock;
-services.Settings.Appearance = new AppearanceSettings { Motion = Motion.Off, Menu = Webignite.Core.Layout.MenuKind.Sidebar };
-// WEBIGNITE_SNAPSHOT_STYLE=Airy (and WEBIGNITE_SNAPSHOT_SIDEBAR=Light) draws every screen in that style, to go
+var startsWithDock = new AppearanceSettings().Menu == Clerkwell.Core.Layout.MenuKind.Dock;
+services.Settings.Appearance = new AppearanceSettings { Motion = Motion.Off, Menu = Clerkwell.Core.Layout.MenuKind.Sidebar };
+// CLERKWELL_SNAPSHOT_STYLE=Airy (and CLERKWELL_SNAPSHOT_SIDEBAR=Light) draws every screen in that style, to go
 // through a style page by page. Left unset, as in CI, the screens are Classic.
-if (Enum.TryParse<LookStyle>(Environment.GetEnvironmentVariable("WEBIGNITE_SNAPSHOT_STYLE"), out var wholeRunStyle))
+if (Enum.TryParse<LookStyle>(Environment.GetEnvironmentVariable("CLERKWELL_SNAPSHOT_STYLE"), out var wholeRunStyle))
     services.Settings.Appearance = services.Settings.Appearance with { Style = wholeRunStyle };
-if (Enum.TryParse<SidebarTone>(Environment.GetEnvironmentVariable("WEBIGNITE_SNAPSHOT_SIDEBAR"), out var wholeRunSidebar))
+if (Enum.TryParse<SidebarTone>(Environment.GetEnvironmentVariable("CLERKWELL_SNAPSHOT_SIDEBAR"), out var wholeRunSidebar))
     services.Settings.Appearance = services.Settings.Appearance with { Sidebar = wholeRunSidebar };
 var vm = new MainViewModel(services);
 var window = new MainWindow { DataContext = vm, Width = 1280, Height = 860 };
@@ -139,9 +131,9 @@ void Check(string what, bool ok)
 }
 
 // Methods of their own, so the tools assembly is only read when they run, as in the app.
-static int PdfPageCount(string path) => Webignite.Tools.PdfText.Pages(File.ReadAllBytes(path));
+static int PdfPageCount(string path) => Clerkwell.Tools.PdfText.Pages(File.ReadAllBytes(path));
 
-static string PdfReadText(string path) => Webignite.Tools.PdfText.Read(File.ReadAllBytes(path));
+static string PdfReadText(string path) => Clerkwell.Tools.PdfText.Read(File.ReadAllBytes(path));
 
 // A method of its own, so the tools assembly is only read when this runs, as in the app.
 static void ShrinkPhotos(string photos, ToolsViewModel tools)
@@ -149,7 +141,7 @@ static void ShrinkPhotos(string photos, ToolsViewModel tools)
     long before = 0, after = 0;
     foreach (var photo in Directory.GetFiles(photos).Order())
     {
-        var shrunk = Webignite.Tools.ImageShrinker.Shrink(photo, new Webignite.Core.Tools.ImageJob());
+        var shrunk = Clerkwell.Tools.ImageShrinker.Shrink(photo, new Clerkwell.Core.Tools.ImageJob());
         if (shrunk.Problem is not null)
             throw new InvalidOperationException(shrunk.Problem);
         Console.WriteLine($"Shrunk {Path.GetFileName(photo)} to {shrunk.Output} {shrunk.Width}x{shrunk.Height}");
@@ -158,14 +150,14 @@ static void ShrinkPhotos(string photos, ToolsViewModel tools)
         tools.Images.ImageResults.Add(new ImageResultRow(shrunk));
         tools.Images.ImageFolder = Path.GetDirectoryName(shrunk.Output);
     }
-    tools.Images.ImageMessage = $"2 images saved in the web folder: {Webignite.Core.Tools.ImageRules.Saving(before, after)}.";
+    tools.Images.ImageMessage = $"2 images saved in the web folder: {Clerkwell.Core.Tools.ImageRules.Saving(before, after)}.";
 }
 
 // Light by design: opening the app builds Overview and nothing else, and reads no heavy tool from disk.
 Dispatcher.UIThread.RunJobs();
 Check("Opening the app builds Overview and no other page", vm.Open.Where(h => h.IsBuilt).Select(h => h.Key).SequenceEqual([Page.Overview]));
 {
-    string[] heavy = ["Webignite.Tools", "QRCoder", "HtmlRenderer", "Avalonia.HtmlRenderer"];
+    string[] heavy = ["Clerkwell.Tools", "QRCoder", "HtmlRenderer", "Avalonia.HtmlRenderer"];
     var loaded = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetName().Name ?? "").Where(heavy.Contains).ToList();
     Check("Opening the app loads no heavy tool" + (loaded.Count > 0 ? " (loaded: " + string.Join(", ", loaded) + ")" : ""), loaded.Count == 0);
 }
@@ -338,7 +330,7 @@ Save("overview-start");
 vm.ToggleShortcutsCommand.Execute(null);
 Dispatcher.UIThread.RunJobs();
 Check("F1 lists the shortcuts under headings, with a box to search them",
-    vm.ShortcutsPart.Groups.Count > 5 && window.GetVisualDescendants().OfType<Webignite.Desktop.Views.ShortcutListView>().Any(v => v.IsEffectivelyVisible));
+    vm.ShortcutsPart.Groups.Count > 5 && window.GetVisualDescendants().OfType<Clerkwell.Desktop.Views.ShortcutListView>().Any(v => v.IsEffectivelyVisible));
 Save("shortcuts");
 vm.ShortcutsPart.Search = "recycle";
 Dispatcher.UIThread.RunJobs();
@@ -347,7 +339,7 @@ Save("shortcuts-search");
 vm.HideShortcutsCommand.Execute(null);
 Dispatcher.UIThread.RunJobs();
 Check("Closed, the shortcut list is let go", vm.ShortcutsPart.Groups.Count == 0
-    && !window.GetVisualDescendants().OfType<Webignite.Desktop.Views.ShortcutListView>().Any());
+    && !window.GetVisualDescendants().OfType<Clerkwell.Desktop.Views.ShortcutListView>().Any());
 
 // Working states: a background job in the sidebar and the payments check on Overview.
 using (services.Work.Start("Checking mail"))
@@ -371,7 +363,7 @@ Check("Invoices open on three figures: owed, overdue and paid this month",
 Save("invoices");
 {
     // Old ones from a CSV: what would come in is shown first, a number already here is left out, then they come in.
-    var csvPath = Path.Combine(Path.GetTempPath(), "webignite-old-invoices.csv");
+    var csvPath = Path.Combine(Path.GetTempPath(), "clerkwell-old-invoices.csv");
     var here = store.List(DocumentKind.Invoice).Select(OwnInvoicing.NumberOf).OfType<string>().FirstOrDefault() ?? "INV-0001";
     File.WriteAllText(csvPath, $"Type,Number,Client,Date,Total,Status\nInvoice,{here},Karoo Coffee Roasters,2025-03-01,900,Paid\n"
         + "Invoice,OLD-0050,G3,2025-03-01,1700,Paid\nInvoice,OLD-0051,G3,2025-04-01,1700,Sent\nQuote,OLD-Q-0901,Modics,2025-02-01,4500,Accepted\n,,G3,,10,\n");
@@ -396,10 +388,10 @@ Save("invoices");
 vm.Invoices.Tiles[1].PickCommand.Execute(null);
 Dispatcher.UIThread.RunJobs();
 Check("Clicking a figure shows the rows behind it, and again shows all",
-    vm.Invoices.Show == Webignite.Core.Documents.DocumentShow.Overdue && vm.Invoices.Rows.Count == 1 && vm.Invoices.Tiles[1].IsOn);
+    vm.Invoices.Show == Clerkwell.Core.Documents.DocumentShow.Overdue && vm.Invoices.Rows.Count == 1 && vm.Invoices.Tiles[1].IsOn);
 Save("invoices-overdue-tile");
 vm.Invoices.Tiles[1].PickCommand.Execute(null);
-Check("Clicking it again shows all", vm.Invoices.Show == Webignite.Core.Documents.DocumentShow.All);
+Check("Clicking it again shows all", vm.Invoices.Show == Clerkwell.Core.Documents.DocumentShow.All);
 Wait(vm.Invoices.BringInFromXeroCommand.ExecuteAsync(null), "Bringing quotes and invoices in from Xero by hand");
 Check("Bringing invoices in without Xero says to connect it", vm.Invoices.XeroMessage == "Connect Xero in Settings first.");
 Save("invoices-bring-in-from-xero");
@@ -451,8 +443,8 @@ invoice.Notes = "Please pay by EFT to FNB, account 62xxxxxxx. Thank you!";
 invoice.FieldRows.Single(f => f.Name == "Project").Value = "Coffee shop website";
 invoice.SaveCommand.Execute(null);
 Check("A quote or invoice has Project to fill in, kept on the document and printed for the client",
-    invoice.HasFields && Webignite.Core.Documents.DocumentFields.Value(invoice.Build(), "Project") == "Coffee shop website"
-    && Webignite.Core.Documents.DocumentFields.XeroReference(invoice.Build()) == "Website November · Project: Coffee shop website");
+    invoice.HasFields && Clerkwell.Core.Documents.DocumentFields.Value(invoice.Build(), "Project") == "Coffee shop website"
+    && Clerkwell.Core.Documents.DocumentFields.XeroReference(invoice.Build()) == "Website November · Project: Coffee shop website");
 Save("invoice-editor");
 SaveLooks("invoice-editor");
 // Items for Xero's Item column, a number of our own and a discount on the whole invoice.
@@ -481,7 +473,7 @@ var karoo = store.List(DocumentKind.Invoice).First(d => d.Document.Reference == 
 var uncertain = store.Save(karoo with {
     Xero = karoo.Xero with
     {
-        State = Webignite.Core.Xero.XeroWriteState.Uncertain,
+        State = Clerkwell.Core.Xero.XeroWriteState.Uncertain,
         ContactId = "k1",
         Problems = ["The connection to Xero broke during the write. Use Check Xero."],
     },
@@ -492,7 +484,7 @@ var verified = store.Save(uncertain with {
     Status = DocumentStatus.InXero,
     Xero = uncertain.Xero with
     {
-        State = Webignite.Core.Xero.XeroWriteState.Verified,
+        State = Clerkwell.Core.Xero.XeroWriteState.Verified,
         Id = "3f2a",
         Number = "INV-0111",
         Problems = [],
@@ -507,7 +499,7 @@ vm.Invoices.Editor = null;
     // A draft already in Xero, changed here and then updated in Xero.
     var editor = new DocumentEditorViewModel(verified, services, () => vm.Invoices.Editor = null);
     vm.Invoices.Editor = editor;
-    Check("A draft Webignite put in Xero can be changed", editor.CanChangeDraft && !editor.IsEditable);
+    Check("A draft Clerkwell put in Xero can be changed", editor.CanChangeDraft && !editor.IsEditable);
     editor.ChangeDraftCommand.Execute(null);
     Check("Change this draft unlocks it and offers Update draft in Xero", editor.IsEditable && editor.IsChangingInXero && !editor.ShowCreate);
     Save("invoice-changing-in-xero");
@@ -519,7 +511,7 @@ vm.Invoices.Editor = null;
     var sentQuote = store.Save(DocumentCopies.Copy(verified, DocumentKind.Quote, services.Settings.Documents, DateOnly.FromDateTime(DateTime.Today)) with
     {
         Status = DocumentStatus.InXero,
-        Xero = new() { Id = "q77", Number = "QU-0077", State = Webignite.Core.Xero.XeroWriteState.Verified, Status = "SENT", ContactId = "k1" },
+        Xero = new() { Id = "q77", Number = "QU-0077", State = Clerkwell.Core.Xero.XeroWriteState.Verified, Status = "SENT", ContactId = "k1" },
         Delivery = new() { Emailed = DateTimeOffset.UtcNow.AddDays(-3), EmailedTo = "Thandi Mokoena" },
     });
     var fromQuote = store.Save(DocumentCopies.Copy(sentQuote, DocumentKind.Invoice, services.Settings.Documents, DateOnly.FromDateTime(DateTime.Today)));
@@ -561,7 +553,7 @@ vm.Invoices.Editor = null;
     fixer.CancelVoidCommand.Execute(null);
     Check("An approved invoice with money owed offers Record a payment", fixer.CanRecordPayment);
     Wait(fixer.StartPaymentCommand.ExecuteAsync(null), "Opening Record a payment");
-    fixer.BankAccounts.Add(new Webignite.Core.Xero.XeroBankAccount("b1", "FNB Business Cheque"));
+    fixer.BankAccounts.Add(new Clerkwell.Core.Xero.XeroBankAccount("b1", "FNB Business Cheque"));
     fixer.PaymentAccount = fixer.BankAccounts[0];
     fixer.PaymentAmountText = "1500.00";
     Save("invoice-record-payment");
@@ -627,16 +619,16 @@ settingsPage.DocumentFieldRows.Single(f => f.Name == "PO number").RemoveCommand.
 settingsPage.Open("emails");
 Save("settings-emails");
 // How quote and invoice mails look: the details for the branded layout, below the wording.
-settingsPage.MailBrand.BrandCompany = "Webignite (Pty) Ltd";
+settingsPage.MailBrand.BrandCompany = "Clerkwell (Pty) Ltd";
 settingsPage.MailBrand.BrandPhone = "021 555 0100";
-settingsPage.MailBrand.BrandEmail = "accounts@webignite.co.za";
-settingsPage.MailBrand.BrandWebsite = "www.webignite.co.za";
+settingsPage.MailBrand.BrandEmail = "accounts@clerkwell.co.za";
+settingsPage.MailBrand.BrandWebsite = "www.clerkwell.co.za";
 settingsPage.MailBrand.BrandAddress = "1 Sample Street, Cape Town, 8001";
 settingsPage.MailBrand.BrandBank = "Sample Bank\nCheque account\nAccount number: 0000000000";
-settingsPage.MailBrand.BrandTerms = "https://webignite.co.za/terms/";
+settingsPage.MailBrand.BrandTerms = "https://clerkwell.co.za/terms/";
 settingsPage.MailBrand.SaveBrandCommand.Execute(null);
-Check("The mail layout's details are kept and shared", services.Settings.MailBrand.CompanyName == "Webignite (Pty) Ltd"
-    && Webignite.Core.Sync.SharedSettings.IsShared("mail-brand") && !settingsPage.MailBrand.BrandProblem);
+Check("The mail layout's details are kept and shared", services.Settings.MailBrand.CompanyName == "Clerkwell (Pty) Ltd"
+    && Clerkwell.Core.Sync.SharedSettings.IsShared("mail-brand") && !settingsPage.MailBrand.BrandProblem);
 window.Height = 2900;
 Dispatcher.UIThread.RunJobs();
 Save("settings-mail-brand");
@@ -665,83 +657,32 @@ settingsPage.ChatGpt.ChatGptTunnelId = "tunnel_0123456789abcdef0123456789abcdef"
 settingsPage.ChatGpt.ChatGptStatus = "Not connected yet.";
 settingsPage.ChatGpt.ChatGptProblem = false;
 Dispatcher.UIThread.RunJobs();
-Check("The ChatGPT desktop app's way shows the connector's full path to copy", settingsPage.ChatGpt.ConnectorPath.Contains("Webignite.Connector", StringComparison.Ordinal)
+Check("The ChatGPT desktop app's way shows the connector's full path to copy", settingsPage.ChatGpt.ConnectorPath.Contains("Clerkwell.Connector", StringComparison.Ordinal)
     && settingsPage.ChatGpt.CopyConnectorPathCommand is not null);
 window.Height = 1500;
 Dispatcher.UIThread.RunJobs();
 Save("settings-chatgpt");
 window.Height = 860;
 Dispatcher.UIThread.RunJobs();
-settingsPage.Open("account");
-// Joining needs nothing but the invite: our own sync server is filled in, shown as a line with Change.
-settingsPage.Account.ShowAccountFormCommand.Execute("join");
-Dispatcher.UIThread.RunJobs();
-Check("Our own sync server is filled in and its box is folded away", settingsPage.Account.SyncServer == SyncAddress.Ours && !settingsPage.Account.ShowSyncServerBox);
-Save("settings-account-join");
-settingsPage.Account.ChangeSyncServerCommand.Execute(null);
-Check("Change opens the sync server's box", settingsPage.Account.ShowSyncServerBox);
-settingsPage.Account.ShowAccountFormCommand.Execute("new");
-settingsPage.Account.SyncServer = "http://sync.webignite.co.za";
-Wait(settingsPage.Account.CreateAccountCommand.ExecuteAsync(null), "Creating an account against a plain-http server");
-Check("The sync server must be https", settingsPage.Account.SyncProblem && settingsPage.Account.SyncMessage.Contains("https://", StringComparison.Ordinal));
-settingsPage.Account.SyncServer = "https://sync.webignite.co.za";
-settingsPage.Account.AccountEmail = "eddie@webignite.co.za";
-settingsPage.Account.NewWorkspaceName = "Webignite";
-Dispatcher.UIThread.RunJobs();
-Save("settings-account");
-settingsPage.Account.ShowAccountFormCommand.Execute("recover");
-Dispatcher.UIThread.RunJobs();
-Check("Forgot your password asks for the recovery key and a new password twice", settingsPage.Account.IsRecoverForm && settingsPage.Account.NeedsNewPassword);
-Save("settings-account-recover");
-settingsPage.Account.ShowAccountFormCommand.Execute("sign-in");
-// Signed in needs a running sync server, which the snapshot doesn't have: the screen is shown as it would be.
+// The people in the workspace come from the sync server, which the snapshot doesn't have: they are shown as they would be.
 void SetShown(string property, object value) =>
     typeof(SettingsAccountViewModel).GetProperty(property)!.SetValue(settingsPage.Account, value);
-SetShown(nameof(SettingsAccountViewModel.IsSignedIn), true);
-SetShown(nameof(SettingsAccountViewModel.HasWorkspaceKey), true);
-SetShown(nameof(SettingsAccountViewModel.IsWorkspaceOwner), true);
-SetShown(nameof(SettingsAccountViewModel.SignedInAs), "Signed in as eddie@webignite.co.za, in the workspace Webignite.");
-SetShown(nameof(SettingsAccountViewModel.LastSyncedText), $"Last synced {new DateTime(2026, 11, 8, 14, 32, 0):g}.");
-Dispatcher.UIThread.RunJobs();
-Check("Signed in shows Sync now and when it last synced", settingsPage.Account.SyncNowCommand is not null && settingsPage.Account.LastSyncedText.StartsWith("Last synced", StringComparison.Ordinal));
-Save("settings-account-signed-in");
 // Your organisation: who's in the workspace with their names, emails, roles and status; the owner can take a partner out, after a yes.
 settingsPage.Open("organisation");
-SetShown(nameof(SettingsAccountViewModel.OrganisationText), "Webignite: 2 people");
+SetShown(nameof(SettingsAccountViewModel.OrganisationText), "Clerkwell: 2 people");
 settingsPage.Account.Members.Clear();
-settingsPage.Account.Members.Add(new MemberRowViewModel("Eddie", "eddie@webignite.co.za", "Owner", true, Webignite.Core.Chat.PresenceState.Available, false, settingsPage.Account));
-settingsPage.Account.Members.Add(new MemberRowViewModel("Jaco", "jaco@webignite.co.za", "Member", false, Webignite.Core.Chat.PresenceState.Away, true, settingsPage.Account));
+settingsPage.Account.Members.Add(new MemberRowViewModel("Eddie", "eddie@clerkwell.co.za", "Owner", true, Clerkwell.Core.Chat.PresenceState.Available, false, settingsPage.Account));
+settingsPage.Account.Members.Add(new MemberRowViewModel("Jaco", "jaco@clerkwell.co.za", "Member", false, Clerkwell.Core.Chat.PresenceState.Away, true, settingsPage.Account));
 Dispatcher.UIThread.RunJobs();
 Check("Your organisation lists everyone with their initials, email, role and status", settingsPage.ShowOrganisation && settingsPage.Account.Members.Count == 2
     && settingsPage.Account.Members[1].ShownText == "Away" && settingsPage.Account.Members[0].IsMe);
 Save("settings-organisation");
 settingsPage.Account.Members[1].RemoveCommand.Execute(null);
 Dispatcher.UIThread.RunJobs();
-Check("Taking a partner out asks first", settingsPage.Account.ConfirmingRemove && settingsPage.Account.RemoveQuestion.Contains("jaco@webignite.co.za", StringComparison.Ordinal));
+Check("Taking a partner out asks first", settingsPage.Account.ConfirmingRemove && settingsPage.Account.RemoveQuestion.Contains("jaco@clerkwell.co.za", StringComparison.Ordinal));
 Save("settings-organisation-take-out");
 settingsPage.Account.KeepMemberCommand.Execute(null);
 settingsPage.Account.Members.Clear();
-// A new password, or other PCs signed out.
-settingsPage.Open("account");
-settingsPage.Account.StartChangeAccountPasswordCommand.Execute(null);
-Dispatcher.UIThread.RunJobs();
-Check("Change password asks for the current one and the new one twice", settingsPage.Account.ChangingAccountPassword);
-Save("settings-account-people-and-password");
-settingsPage.Account.CancelChangeAccountPasswordCommand.Execute(null);
-// The invite: one message with the install link, the code and the steps, to copy or send by mail.
-SetShown(nameof(SettingsAccountViewModel.InviteText), "K7QM-2XRT-9WDF-HB4N-PZ6C");
-SetShown(nameof(SettingsAccountViewModel.InviteMessage), Webignite.Core.Accounts.InvitePackage.Message("K7QM-2XRT-9WDF-HB4N-PZ6C",
-    new DateTimeOffset(2026, 11, 17, 12, 0, 0, TimeSpan.Zero), "Eddie", System.Globalization.CultureInfo.GetCultureInfo("en-ZA")));
-window.Height = 1500;
-Dispatcher.UIThread.RunJobs();
-Check("An invite shows the whole message with the install link and the code, to copy or mail",
-    settingsPage.Account.HasInvite && settingsPage.Account.InviteMessage.Contains(Webignite.Core.Accounts.InvitePackage.InstallLink, StringComparison.Ordinal)
-    && settingsPage.Account.CopyInviteCommand is not null && settingsPage.Account.MailInviteCommand is not null);
-Save("settings-account-invite");
-window.Height = 860;
-SetShown(nameof(SettingsAccountViewModel.InviteText), "");
-SetShown(nameof(SettingsAccountViewModel.InviteMessage), "");
-Dispatcher.UIThread.RunJobs();
 SetShown(nameof(SettingsAccountViewModel.IsSignedIn), false);
 // The welcome screen: off while testing, so the app opens straight in; on, it asks to sign in when nobody has.
 Check("While testing, the app opens without asking to sign in", !vm.WelcomePart.ShowingWelcome);
@@ -789,21 +730,21 @@ MainWelcomePart.AskToSignInAtStart = false;
 settingsPage.Open("xero");
 
 var today = DateOnly.FromDateTime(DateTime.Today);
-store.SaveTask(new Webignite.Core.Tasks.TaskItem { Id = "t1", Title = "Send Bosveld the sitemap for sign-off", Due = today, Created = DateTimeOffset.UtcNow });
-store.SaveTask(new Webignite.Core.Tasks.TaskItem { Id = "t2", Title = "Renew webignite.co.za SSL certificate", Due = today.AddDays(3), Created = DateTimeOffset.UtcNow });
-store.SaveTask(new Webignite.Core.Tasks.TaskItem { Id = "t0", Title = "Send Karoo the logo files", Due = today.AddDays(-2), Created = DateTimeOffset.UtcNow });
-store.SaveTask(new Webignite.Core.Tasks.TaskItem { Id = "t3", Title = "Update portfolio with Fynbos Physio site", Created = DateTimeOffset.UtcNow });
-store.SaveTask(new Webignite.Core.Tasks.TaskItem { Id = "t4", Title = "Back up client sites", Due = today.AddDays(-1), Done = true, DoneAt = DateTimeOffset.UtcNow, Created = DateTimeOffset.UtcNow });
+store.SaveTask(new Clerkwell.Core.Tasks.TaskItem { Id = "t1", Title = "Send Bosveld the sitemap for sign-off", Due = today, Created = DateTimeOffset.UtcNow });
+store.SaveTask(new Clerkwell.Core.Tasks.TaskItem { Id = "t2", Title = "Renew clerkwell.co.za SSL certificate", Due = today.AddDays(3), Created = DateTimeOffset.UtcNow });
+store.SaveTask(new Clerkwell.Core.Tasks.TaskItem { Id = "t0", Title = "Send Karoo the logo files", Due = today.AddDays(-2), Created = DateTimeOffset.UtcNow });
+store.SaveTask(new Clerkwell.Core.Tasks.TaskItem { Id = "t3", Title = "Update portfolio with Fynbos Physio site", Created = DateTimeOffset.UtcNow });
+store.SaveTask(new Clerkwell.Core.Tasks.TaskItem { Id = "t4", Title = "Back up client sites", Due = today.AddDays(-1), Done = true, DoneAt = DateTimeOffset.UtcNow, Created = DateTimeOffset.UtcNow });
 var overdue = store.List(DocumentKind.Invoice).First(d => d.Xero.Number is not null);
 store.Save(overdue with { Document = overdue.Document with { Date = today.AddDays(-21), DueOrExpiryDate = today.AddDays(-14) } });
 var quote = store.List(DocumentKind.Quote)[0];
 store.Save(quote with { Status = DocumentStatus.InXero, Xero = quote.Xero with { Number = "QU-0031", Status = "SENT" } });
 Open(Page.Overview);
 
-store.SaveEvent(new Webignite.Core.Calendar.CalendarEvent { Id = "e1", Title = "Kick-off with Bosveld Builders", Date = today, Start = new TimeOnly(10, 0), Location = "Teams" });
-store.SaveEvent(new Webignite.Core.Calendar.CalendarEvent { Id = "e2", Title = "Fynbos Physio photo shoot", Date = today.AddDays(2), Start = new TimeOnly(14, 30) });
-store.SaveEvent(new Webignite.Core.Calendar.CalendarEvent { Id = "e3", Title = "Public holiday", Date = today.AddDays(-5) });
-store.SaveTask(new Webignite.Core.Tasks.TaskItem { Id = "t5", Title = "Write blog post on site speed", Created = DateTimeOffset.UtcNow });
+store.SaveEvent(new Clerkwell.Core.Calendar.CalendarEvent { Id = "e1", Title = "Kick-off with Bosveld Builders", Date = today, Start = new TimeOnly(10, 0), Location = "Teams" });
+store.SaveEvent(new Clerkwell.Core.Calendar.CalendarEvent { Id = "e2", Title = "Fynbos Physio photo shoot", Date = today.AddDays(2), Start = new TimeOnly(14, 30) });
+store.SaveEvent(new Clerkwell.Core.Calendar.CalendarEvent { Id = "e3", Title = "Public holiday", Date = today.AddDays(-5) });
+store.SaveTask(new Clerkwell.Core.Tasks.TaskItem { Id = "t5", Title = "Write blog post on site speed", Created = DateTimeOffset.UtcNow });
 Open(Page.Calendar);
 Save("calendar");
 Check("Calendar opens on its month, with no week built yet", vm.Current.Page is CalendarViewModel { IsWeek: false, Week: null });
@@ -817,7 +758,7 @@ Save("planner");
 MonthAgain();
 // The diary: today and its neighbour open like a book, written from the calendar, the to-dos and the money dates.
 {
-    store.SaveEvent(new Webignite.Core.Calendar.CalendarEvent { Id = "e-teams", Title = "Karoo Coffee monthly catch-up", Date = today, Start = new TimeOnly(14, 0), End = new TimeOnly(14, 45),
+    store.SaveEvent(new Clerkwell.Core.Calendar.CalendarEvent { Id = "e-teams", Title = "Karoo Coffee monthly catch-up", Date = today, Start = new TimeOnly(14, 0), End = new TimeOnly(14, 45),
         Location = "Microsoft Teams", JoinLink = "https://teams.microsoft.com/l/meetup-join/19%3ameeting_demo/0" });
     store.SaveDiaryNote(today, "Ask Pieter about the new product photos.\nBank: check the Fynbos payment came through.");
     Open(Page.Diary);
@@ -883,29 +824,29 @@ MonthAgain();
         store.DeleteTask(t.Id);
     store.SaveDiaryNote(today, "");
 }
-store.SaveClient(new Webignite.Core.Clients.Client
+store.SaveClient(new Clerkwell.Core.Clients.Client
 {
     Id = "c1", Name = "Bosveld Builders", ContactPerson = "Pieter van Wyk", Email = "pieter@bosveldbuilders.co.za",
     Phone = "082 555 0142", Website = "bosveldbuilders.co.za", Notes = "Prefers WhatsApp. Site on our xneelo server.",
 });
-store.SaveClient(new Webignite.Core.Clients.Client { Id = "c2", Name = "Fynbos Physio", Email = "admin@fynbosphysio.co.za" });
-store.SaveTask(new Webignite.Core.Tasks.TaskItem { Id = "t6", Title = "Get photos of finished projects", Customer = "Bosveld Builders", Due = today.AddDays(4), Created = DateTimeOffset.UtcNow });
-store.SaveEvent(new Webignite.Core.Calendar.CalendarEvent { Id = "e4", Title = "Sitemap review", Date = today.AddDays(1), Start = new TimeOnly(9, 0), Customer = "Bosveld Builders" });
+store.SaveClient(new Clerkwell.Core.Clients.Client { Id = "c2", Name = "Fynbos Physio", Email = "admin@fynbosphysio.co.za" });
+store.SaveTask(new Clerkwell.Core.Tasks.TaskItem { Id = "t6", Title = "Get photos of finished projects", Customer = "Bosveld Builders", Due = today.AddDays(4), Created = DateTimeOffset.UtcNow });
+store.SaveEvent(new Clerkwell.Core.Calendar.CalendarEvent { Id = "e4", Title = "Sitemap review", Date = today.AddDays(1), Start = new TimeOnly(9, 0), Customer = "Bosveld Builders" });
 var bosveld = store.ListClients().First(c => c.Name == "Bosveld Builders");
-bosveld = Webignite.Core.Clients.Onboarding.Start(bosveld, today.AddDays(-12));
+bosveld = Clerkwell.Core.Clients.Onboarding.Start(bosveld, today.AddDays(-12));
 foreach (var item in new[] { "Deposit paid", "Logo (SVG or large PNG)", "Brand colours and fonts", "Sitemap signed off" })
-    bosveld = Webignite.Core.Clients.Onboarding.Tick(bosveld, item, true, today.AddDays(-9));
+    bosveld = Clerkwell.Core.Clients.Onboarding.Tick(bosveld, item, true, today.AddDays(-9));
 var brief = Path.Combine(data, "Bosveld website brief.pdf");
 File.WriteAllText(brief, "brief");
-bosveld = Webignite.Core.Clients.ClientRecords.AddFiles(bosveld, [brief, Path.Combine(data, "Old contract.docx")], today.AddDays(-12));
-bosveld = Webignite.Core.Clients.ClientRecords.AddNote(bosveld, "Kick-off with Pieter. Six pages to start, online booking for site visits in phase two. Budget agreed at R 17 700.", today.AddDays(-12));
-bosveld = Webignite.Core.Clients.ClientRecords.AddNote(bosveld, "Pieter sent the logo on WhatsApp. Asked for the photos again.", today.AddDays(-1));
+bosveld = Clerkwell.Core.Clients.ClientRecords.AddFiles(bosveld, [brief, Path.Combine(data, "Old contract.docx")], today.AddDays(-12));
+bosveld = Clerkwell.Core.Clients.ClientRecords.AddNote(bosveld, "Kick-off with Pieter. Six pages to start, online booking for site visits in phase two. Budget agreed at R 17 700.", today.AddDays(-12));
+bosveld = Clerkwell.Core.Clients.ClientRecords.AddNote(bosveld, "Pieter sent the logo on WhatsApp. Asked for the photos again.", today.AddDays(-1));
 bosveld = bosveld with { HourlyRate = 650m, Projects = [new() { Id = "p1", Name = "New website" }, new() { Id = "p2", Name = "Logo refresh", Finished = true, HourlyRate = 800m }] };
 store.SaveClient(bosveld);
 
 // Time: a few days of entries, for a client, a project and nobody, then a running timer.
 void Time(DateOnly date, int minutes, string note, string? client = null, string? project = null) =>
-    store.SaveTime(new Webignite.Core.Time.TimeEntry { Id = Webignite.Core.Time.TimeEntry.NewId(), Date = date, Minutes = minutes, Note = note,
+    store.SaveTime(new Clerkwell.Core.Time.TimeEntry { Id = Clerkwell.Core.Time.TimeEntry.NewId(), Date = date, Minutes = minutes, Note = note,
         ClientId = client, ProjectId = project, Created = DateTimeOffset.Now.AddMinutes(-minutes) });
 var weekStart = Dates.WeekStart(today);
 Time(today, 95, "Homepage layout", "c1", "p1");
@@ -989,7 +930,7 @@ Check("A saved client's details show as a short list to read, not a form",
     !vm.Clients.Detail!.EditingDetails && vm.Clients.Detail.Facts.Any(f => f.Label == "Phone") && vm.Clients.Detail.HasShownNotes);
 Save("client");
 Check("A client's page opens on their money: what they owe, what they paid and were invoiced this tax year",
-    vm.Clients.Detail!.ShowMoney && vm.Clients.Detail.OwesText == Webignite.Core.Documents.Money.Rand(0) && vm.Clients.Detail.PaidThisYearText == Webignite.Core.Documents.Money.Rand(7250m)
+    vm.Clients.Detail!.ShowMoney && vm.Clients.Detail.OwesText == Clerkwell.Core.Documents.Money.Rand(0) && vm.Clients.Detail.PaidThisYearText == Clerkwell.Core.Documents.Money.Rand(7250m)
     && vm.Clients.Detail.TaxYearText.StartsWith("Since 1 ", StringComparison.Ordinal));
 SaveLooks("client");
 {
@@ -1006,7 +947,7 @@ SaveLooks("client");
     // Claude suggests a new email and phone: nothing changes until Eddie accepts, one change or all of them.
     var shown = vm.Clients.Detail!;
     var name = vm.Clients.Rows[0].Client.Name;
-    var connector = new Webignite.Services.AssistantBusiness(services.Store);
+    var connector = new Clerkwell.Services.AssistantBusiness(services.Store);
     var before = services.Clients.Find(name)!;
     connector.UpdateClient(name, email: "accounts@bosveldbuilders.co.za", phone: "082 555 0199");
     shown.Refresh();
@@ -1026,7 +967,7 @@ SaveLooks("client");
     // The client page: Details, and everything else as rows that fold open, in an order that's remembered.
     var detail = vm.Clients.Detail!;
     Dispatcher.UIThread.RunJobs();
-    var rows = window.GetVisualDescendants().OfType<Webignite.Desktop.Controls.FoldSection>().ToList();
+    var rows = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Controls.FoldSection>().ToList();
     Check("A client's page has its details and eight rows that fold, with To-do and Quotes open at first",
         rows.Count == 8 && rows.Where(r => r.IsOpen).Select(r => r.Key).SequenceEqual(["todo", "documents"]) && rows.All(r => !string.IsNullOrEmpty(r.Summary)));
     var mailRow = rows.First(r => r.Key == "mail");
@@ -1037,8 +978,8 @@ SaveLooks("client");
     header.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
     detail.Sections.MoveTo("logins", 0);
     Dispatcher.UIThread.RunJobs();
-    var list = window.GetVisualDescendants().OfType<Webignite.Desktop.Controls.FoldList>().First();
-    Check("A row moved to the top shows there", list.Children.OfType<Webignite.Desktop.Controls.FoldSection>().First().Key == "logins");
+    var list = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Controls.FoldList>().First();
+    Check("A row moved to the top shows there", list.Children.OfType<Clerkwell.Desktop.Controls.FoldSection>().First().Key == "logins");
     vm.Clients.OpenCommand.Execute(vm.Clients.Rows[1]);
     Dispatcher.UIThread.RunJobs();
     Check("The order and what's open are the same for the next client", vm.Clients.Detail!.Sections.Layout.Order[0] == "logins"
@@ -1091,7 +1032,7 @@ vm.Clients.Detail!.BackCommand.Execute(null);
     Open(Page.Mail);
     Check("The sidebar goes to a tab already showing that page", vm.Current == vm.Tabs[1] && vm.Tabs[3].Key == Page.Retainers);
     var saved = vm.TabState();
-    vm.RestoreTabs(new Webignite.Core.Layout.TabSettings());
+    vm.RestoreTabs(new Clerkwell.Core.Layout.TabSettings());
     Check("With nothing saved the app opens on one Overview tab", vm.Tabs.Count == 1 && vm.Current.Key == Page.Overview && !vm.ShowTabs);
     vm.RestoreTabs(saved);
     Check("Tabs come back as they were, on the same tab", vm.Tabs.Select(t => t.Key).SequenceEqual([Page.Overview, Page.Mail, Page.Clients, Page.Retainers]) && vm.Current == vm.Tabs[1]);
@@ -1136,16 +1077,16 @@ vm.Clients.Detail!.BackCommand.Execute(null);
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     void OwnInvoicePdf()
     {
-        // Webignite's own invoice PDF: a company addressed attention the person, enough lines to run onto a second page.
-        var sample = new Webignite.Core.Documents.StoredDocument
+        // Clerkwell's own invoice PDF: a company addressed attention the person, enough lines to run onto a second page.
+        var sample = new Clerkwell.Core.Documents.StoredDocument
         {
             Id = "sample",
-            Xero = new Webignite.Core.Documents.XeroLink { Number = "INV-0112", AmountPaid = 1000 },
-            Document = new Webignite.Core.Documents.Document
+            Xero = new Clerkwell.Core.Documents.XeroLink { Number = "INV-0112", AmountPaid = 1000 },
+            Document = new Clerkwell.Core.Documents.Document
             {
-                Kind = Webignite.Core.Documents.DocumentKind.Invoice,
-                Origin = Webignite.Core.Documents.DocumentOrigin.New,
-                Customer = new Webignite.Core.Documents.Customer { Name = "Francois Booysens" },
+                Kind = Clerkwell.Core.Documents.DocumentKind.Invoice,
+                Origin = Clerkwell.Core.Documents.DocumentOrigin.New,
+                Customer = new Clerkwell.Core.Documents.Customer { Name = "Francois Booysens" },
                 Date = new DateOnly(2026, 11, 18),
                 DueOrExpiryDate = new DateOnly(2026, 11, 25),
                 Reference = "November care",
@@ -1154,26 +1095,26 @@ vm.Clients.Detail!.BackCommand.Execute(null);
                     new() { Product = "Website care plan", Description = "Updates, backups and security checks for g3.co.za, with a monthly report of what was done and what needs attention next.", Quantity = 1, UnitPrice = 1850 },
                     new() { Description = "Extra changes: new team page and gallery", Quantity = 3.5m, UnitPrice = 650, DiscountPercent = 10 },
                     new() { Description = "Work done in November 2026" },
-                    .. Enumerable.Range(1, 28).Select(n => new Webignite.Core.Documents.Line { Description = $"Product photo retouch, batch {n}", Quantity = 4, UnitPrice = 85 }),
+                    .. Enumerable.Range(1, 28).Select(n => new Clerkwell.Core.Documents.Line { Description = $"Product photo retouch, batch {n}", Quantity = 4, UnitPrice = 85 }),
                 ],
                 DocumentDiscountPercent = 5,
                 Notes = "Thank you for the quick sign-off on the proofs.",
-                Fields = [new Webignite.Core.Documents.DocumentField("Project", "Paarl Wine Route website")],
+                Fields = [new Clerkwell.Core.Documents.DocumentField("Project", "Paarl Wine Route website")],
             },
         };
-        sample = sample with { Document = Webignite.Core.Documents.DocumentDefaults.Complete(sample.Document, new Webignite.Core.Documents.DocumentSettings(), new DateOnly(2026, 11, 18)) };
-        var sampleBrand = new Webignite.Core.Documents.MailBrand
+        sample = sample with { Document = Clerkwell.Core.Documents.DocumentDefaults.Complete(sample.Document, new Clerkwell.Core.Documents.DocumentSettings(), new DateOnly(2026, 11, 18)) };
+        var sampleBrand = new Clerkwell.Core.Documents.MailBrand
         {
-            CompanyName = "Webignite (Pty) Ltd", Address = "1 Sample Street\nCape Town, 8001", Phone = "021 555 0100", Email = "accounts@webignite.co.za",
-            Website = "www.webignite.co.za", BankDetails = "FNB Business Account\nAccount number 62 000 000 000\nBranch code 250655\nUse the invoice number as reference",
-            TermsLink = "https://www.webignite.co.za/terms", PayFastMerchantId = "10012345",
+            CompanyName = "Clerkwell (Pty) Ltd", Address = "1 Sample Street\nCape Town, 8001", Phone = "021 555 0100", Email = "accounts@clerkwell.co.za",
+            Website = "www.clerkwell.co.za", BankDetails = "FNB Business Account\nAccount number 62 000 000 000\nBranch code 250655\nUse the invoice number as reference",
+            TermsLink = "https://www.clerkwell.co.za/terms", PayFastMerchantId = "10012345",
         };
-        var sampleSheet = Webignite.Core.Documents.DocumentSheets.Build(sample, sampleBrand,
-            new Webignite.Core.Clients.Client { Id = "g3", Name = "Francois Booysens", Company = "G3", Address = "12 Main Road\nPaarl, 7646" });
+        var sampleSheet = Clerkwell.Core.Documents.DocumentSheets.Build(sample, sampleBrand,
+            new Clerkwell.Core.Clients.Client { Id = "g3", Name = "Francois Booysens", Company = "G3", Address = "12 Main Road\nPaarl, 7646" });
         Check("The project prints among the invoice's details", sampleSheet.Facts.Any(f => f.Label == "Project" && f.Value == "Paarl Wine Route website"));
-        var samplePdf = Webignite.Tools.DocumentPdfMaker.Make(sampleSheet);
-        var (samplePages, samplePageCount) = Webignite.Tools.PdfPages.Render(samplePdf, 1190, 2);
-        Check("Webignite's own invoice PDF runs onto a second page when the lines need it", samplePageCount == 2 && samplePages.Count == 2);
+        var samplePdf = Clerkwell.Tools.DocumentPdfMaker.Make(sampleSheet);
+        var (samplePages, samplePageCount) = Clerkwell.Tools.PdfPages.Render(samplePdf, 1190, 2);
+        Check("Clerkwell's own invoice PDF runs onto a second page when the lines need it", samplePageCount == 2 && samplePages.Count == 2);
         for (var n = 0; n < samplePages.Count; n++)
         {
             samplePages[n].Save(Path.Combine(output, $"own-invoice-pdf-{n + 1}.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
@@ -1192,11 +1133,11 @@ vm.Clients.Detail!.BackCommand.Execute(null);
     window.PopOutWindows.Single().Close();
     Dispatcher.UIThread.RunJobs();
     Check("Closing a popped-out window with a client open puts it back instead", vm.Tabs.Contains(clientTab) && !vm.PoppedOut.Contains(clientTab));
-    var state = vm.TabState(h => new Webignite.Core.Layout.PopOutPlacement(h.Key.ToString(), 1, 2, 3, 4));
+    var state = vm.TabState(h => new Clerkwell.Core.Layout.PopOutPlacement(h.Key.ToString(), 1, 2, 3, 4));
     ((ClientsViewModel)clientTab.Page).Detail!.BackCommand.Execute(null);
     vm.PopOut(clientTab);
     Dispatcher.UIThread.RunJobs();
-    var saved = vm.TabState(h => new Webignite.Core.Layout.PopOutPlacement(h.Key.ToString(), 100, 80, 900, 700));
+    var saved = vm.TabState(h => new Clerkwell.Core.Layout.PopOutPlacement(h.Key.ToString(), 100, 80, 900, 700));
     Check("A popped-out window is saved with where it is", saved.PoppedOut.SingleOrDefault() is { Page: "Clients", X: 100, Width: 900 } && state.PoppedOut.Count == 0);
     window.PopOutWindows.Single().Close();
     Dispatcher.UIThread.RunJobs();
@@ -1263,10 +1204,10 @@ vm.Clients.Detail!.BackCommand.Execute(null);
     vm.CloseOtherTabsCommand.Execute(vm.Tabs[0]);
 }
 var month = Dates.MonthStart(today);
-void Entry(Webignite.Core.Finance.EntryKind kind, DateOnly date, decimal amount, string party, string? category = null, string? note = null) =>
-    store.SaveEntry(new Webignite.Core.Finance.MoneyEntry { Id = Webignite.Core.Finance.MoneyEntry.NewId(), Kind = kind, Date = date, Amount = amount, Party = party, Category = category, Note = note });
-var received = Webignite.Core.Finance.EntryKind.Received;
-var expense = Webignite.Core.Finance.EntryKind.Expense;
+void Entry(Clerkwell.Core.Finance.EntryKind kind, DateOnly date, decimal amount, string party, string? category = null, string? note = null) =>
+    store.SaveEntry(new Clerkwell.Core.Finance.MoneyEntry { Id = Clerkwell.Core.Finance.MoneyEntry.NewId(), Kind = kind, Date = date, Amount = amount, Party = party, Category = category, Note = note });
+var received = Clerkwell.Core.Finance.EntryKind.Received;
+var expense = Clerkwell.Core.Finance.EntryKind.Expense;
 for (var i = 1; i <= 11; i++)
 {
     var m = month.AddMonths(-i);
@@ -1280,11 +1221,11 @@ for (var i = 1; i <= 11; i++)
 Entry(received, month.AddDays(2), 2800m, "Fynbos Physio", note: "INV-0104");
 Entry(received, month.AddDays(5), 7250m, "Bosveld Builders", note: "Deposit, QU-0031");
 Entry(expense, month.AddDays(6), 349.99m, "Takealot", "Equipment", "USB-C hub");
-store.SaveRecurring(new Webignite.Core.Finance.RecurringExpense { Id = "r1", Name = "xneelo dedicated server", Amount = 1899m, DayOfMonth = 1, Category = "Hosting and servers", Starts = month.AddMonths(-11) });
-store.SaveRecurring(new Webignite.Core.Finance.RecurringExpense { Id = "r2", Name = "Adobe Creative Cloud", Amount = 1150m, DayOfMonth = 15, Category = "Software and subscriptions", Starts = month.AddMonths(-11) });
-store.SaveRecurring(new Webignite.Core.Finance.RecurringExpense { Id = "r3", Name = "Fibre", Amount = 899m, DayOfMonth = 31, Category = "Internet and phone", Starts = month.AddMonths(-11) });
+store.SaveRecurring(new Clerkwell.Core.Finance.RecurringExpense { Id = "r1", Name = "xneelo dedicated server", Amount = 1899m, DayOfMonth = 1, Category = "Hosting and servers", Starts = month.AddMonths(-11) });
+store.SaveRecurring(new Clerkwell.Core.Finance.RecurringExpense { Id = "r2", Name = "Adobe Creative Cloud", Amount = 1150m, DayOfMonth = 15, Category = "Software and subscriptions", Starts = month.AddMonths(-11) });
+store.SaveRecurring(new Clerkwell.Core.Finance.RecurringExpense { Id = "r3", Name = "Fibre", Amount = 899m, DayOfMonth = 31, Category = "Internet and phone", Starts = month.AddMonths(-11) });
 // Bills to pay, as read from Xero.
-store.SetSetting("xero-bills", new Webignite.Core.Finance.BillsState
+store.SetSetting("xero-bills", new Clerkwell.Core.Finance.BillsState
 {
     Read = DateTimeOffset.UtcNow,
     Open =
@@ -1308,7 +1249,7 @@ Check("Money shows the bills to pay from Xero", window.GetVisualDescendants().Of
     Wait(billPage!.StartBillAsync(billFile), "Reading a supplier's PDF bill");
     Check("A supplier's PDF is read into the bill boxes", billPage.BillSupplier == "xneelo (Pty) Ltd" && billPage.BillNumber == "INV-7781"
         && billPage.BillTotal.StartsWith("1899", StringComparison.Ordinal) && billPage.BillDue == new DateTime(2026, 11, 8));
-    billPage.ExpenseAccounts.Add(new Webignite.Core.Xero.XeroSalesAccount("441", "Hosting and servers"));
+    billPage.ExpenseAccounts.Add(new Clerkwell.Core.Xero.XeroSalesAccount("441", "Hosting and servers"));
     billPage.BillAccount = billPage.ExpenseAccounts[0];
     Save("money-bill-from-pdf");
     billPage.CancelBillCommand.Execute(null);
@@ -1352,7 +1293,7 @@ Check("Money shows the bills to pay from Xero", window.GetVisualDescendants().Of
     var d = month;
     string Fnb(DateOnly day) => day.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture);
     File.WriteAllText(statementFile, string.Join("\n",
-        "2,Name,WEBIGNITE (PTY) LTD",
+        "2,Name,CLERKWELL (PTY) LTD",
         "3,Account,62000000000,Gold Business Account",
         "5,Number,Date,Description1,Description2,Description3,Amount,Balance,Accrued Charges",
         $"5,1,{Fnb(d.AddDays(6))},POS Purchase,Takealot,,-349.99,18034.56,0.00",
@@ -1362,7 +1303,7 @@ Check("Money shows the bills to pay from Xero", window.GetVisualDescendants().Of
     Wait(bankPage.StartBankAsync(statementFile), "Reading a bank statement");
     Check("A statement's new lines show with what each most likely is",
         bankPage.ShowingBank && bankPage.BankLines.Count == 4
-        && bankPage.BankLines.Single(l => l.Description.Contains("Takealot", StringComparison.Ordinal)).Match.Kind == Webignite.Core.Finance.BankMatchKind.AlreadyEntered
+        && bankPage.BankLines.Single(l => l.Description.Contains("Takealot", StringComparison.Ordinal)).Match.Kind == Clerkwell.Core.Finance.BankMatchKind.AlreadyEntered
         && bankPage.BankLines.Single(l => l.Description.Contains("Fee", StringComparison.Ordinal)).Category == "Bank fees");
     window.Height = 1250;
     Dispatcher.UIThread.RunJobs();
@@ -1372,18 +1313,18 @@ Check("Money shows the bills to pay from Xero", window.GetVisualDescendants().Of
     Check("Cancel adds nothing and remembers nothing", !bankPage.ShowingBank && services.Settings.Bank.Seen.Count == 0);
 }
 
-Webignite.Core.Documents.Line Priced(string description, decimal price) => new() { Description = description, Quantity = 1, UnitPrice = price };
-var seo = store.SaveRetainer(new Webignite.Core.Retainers.Retainer
+Clerkwell.Core.Documents.Line Priced(string description, decimal price) => new() { Description = description, Quantity = 1, UnitPrice = price };
+var seo = store.SaveRetainer(new Clerkwell.Core.Retainers.Retainer
 {
     Id = "ret1", ClientName = "Fynbos Physio", Title = "Monthly SEO", DayOfMonth = 1, Starts = month.AddMonths(1),
     Lines = [Priced("SEO and Google Business updates, [Month]", 2800m), Priced("Website hosting, [Month]", 450m)],
 });
-store.SaveRetainer(new Webignite.Core.Retainers.Retainer
+store.SaveRetainer(new Clerkwell.Core.Retainers.Retainer
 {
     Id = "ret2", ClientName = "Karoo Coffee Roasters", Title = "Hosting", DayOfMonth = 25, Starts = month.AddMonths(1),
     Lines = [Priced("Website hosting and backups, [Month]", 450m)],
 });
-store.SaveRetainer(new Webignite.Core.Retainers.Retainer
+store.SaveRetainer(new Clerkwell.Core.Retainers.Retainer
 {
     Id = "ret3", ClientName = "Kalahari Kitchens", Title = "Social media", DayOfMonth = 31, Starts = month, Paused = true,
     Lines = [Priced("Social media posts, [Month]", 3500m)],
@@ -1396,7 +1337,7 @@ Save("retainer-editor");
 retainersPage.Editor!.CancelCommand.Execute(null);
 {
     // Xero's repeating invoices, each able to become a retainer, made paused so nobody is billed twice.
-    Webignite.Core.Retainers.XeroRepeatingInvoice Repeating(string id, string client, string reference, decimal amount, string unit = "MONTHLY") => new()
+    Clerkwell.Core.Retainers.XeroRepeatingInvoice Repeating(string id, string client, string reference, decimal amount, string unit = "MONTHLY") => new()
     {
         Id = id, ContactName = client, Reference = reference, Total = amount, Unit = unit, Status = "AUTHORISED", NextDate = today.AddDays(22),
         Lines = [Priced(reference, amount)],
@@ -1415,13 +1356,13 @@ retainersPage.Editor!.CancelCommand.Execute(null);
     retainersPage.Refresh();
 }
 
-Webignite.Core.Renewals.Renewal Renewal(string id, string name, Webignite.Core.Renewals.RenewalKind kind, string? client, string provider, DateOnly on, decimal? cost, decimal? price) =>
-    store.SaveRenewal(new Webignite.Core.Renewals.Renewal { Id = id, Name = name, Kind = kind, ClientName = client, Provider = provider, RenewsOn = on, Cost = cost, Price = price });
-var domain = Webignite.Core.Renewals.RenewalKind.Domain;
+Clerkwell.Core.Renewals.Renewal Renewal(string id, string name, Clerkwell.Core.Renewals.RenewalKind kind, string? client, string provider, DateOnly on, decimal? cost, decimal? price) =>
+    store.SaveRenewal(new Clerkwell.Core.Renewals.Renewal { Id = id, Name = name, Kind = kind, ClientName = client, Provider = provider, RenewsOn = on, Cost = cost, Price = price });
+var domain = Clerkwell.Core.Renewals.RenewalKind.Domain;
 Renewal("n1", "karoocoffee.co.za", domain, "Karoo Coffee Roasters", "domains.co.za", today.AddDays(12), 99m, 250m);
 Renewal("n2", "bosveldbuilders.co.za", domain, "Bosveld Builders", "domains.co.za", today.AddDays(-2), 99m, 250m);
-Renewal("n3", "webignite.co.za", domain, null, "xneelo", today.AddDays(140), 99m, null);
-Renewal("n4", "Fynbos Physio hosting", Webignite.Core.Renewals.RenewalKind.Hosting, "Fynbos Physio", "xneelo", today.AddDays(75), null, 1800m);
+Renewal("n3", "clerkwell.co.za", domain, null, "xneelo", today.AddDays(140), 99m, null);
+Renewal("n4", "Fynbos Physio hosting", Clerkwell.Core.Renewals.RenewalKind.Hosting, "Fynbos Physio", "xneelo", today.AddDays(75), null, 1800m);
 Renewal("n5", "fynbosphysio.co.za", domain, "Fynbos Physio", "domains.co.za", today.AddDays(200), 99m, 250m);
 Open(Page.Renewals);
 Save("domains");
@@ -1432,9 +1373,9 @@ var moneyPage = (MoneyViewModel)vm.Current.Page;
 moneyPage.Refresh();
 window.Height = 1180;
 Save("income-default"); // Lines until a style is picked
-moneyPage.ShowChartCommand.Execute(Webignite.Core.Finance.ChartStyle.Bars);
+moneyPage.ShowChartCommand.Execute(Clerkwell.Core.Finance.ChartStyle.Bars);
 Save("income-bars");
-moneyPage.ShowChartCommand.Execute(Webignite.Core.Finance.ChartStyle.Filled);
+moneyPage.ShowChartCommand.Execute(Clerkwell.Core.Finance.ChartStyle.Filled);
 Save("income-filled");
 // The whole Money page at once, wide and tall, to see that nothing runs under anything else.
 {
@@ -1447,14 +1388,14 @@ Save("income-filled");
     window.Height = tall;
     Dispatcher.UIThread.RunJobs();
 }
-moneyPage.ShowChartCommand.Execute(Webignite.Core.Finance.ChartStyle.Lines);
+moneyPage.ShowChartCommand.Execute(Clerkwell.Core.Finance.ChartStyle.Lines);
 Save("income-lines");
 moneyPage.UseManualCommand.Execute(null);
 foreach (var row in moneyPage.IncomeRows.Take(10))
     row.ManualText = "16000";
 Save("income-manual");
 moneyPage.UseAutoCommand.Execute(null);
-moneyPage.ShowChartCommand.Execute(Webignite.Core.Finance.ChartStyle.Bars);
+moneyPage.ShowChartCommand.Execute(Clerkwell.Core.Finance.ChartStyle.Bars);
 window.Height = 860;
 
 // A short window scrolled down Invoices: the column titles stay at the top with a shadow under them.
@@ -1521,15 +1462,15 @@ Open(Page.Money);
     Hope("Bosveld Builders", "Second phase of the site", "14500", 1, "50");
     Hope("A referral from Pieter", "Logo and stationery", "9000", 2, "25");
     Hope("Fynbos Physio", "Hosting for the year", "1800", 0, "100");
-    Check("Each month adds up what is likely and what is possible", hoped.Months.Count == 3 && hoped.Likely == Webignite.Core.Documents.Money.Rand(32300m) && hoped.Possible == Webignite.Core.Documents.Money.Rand(53300m)
+    Check("Each month adds up what is likely and what is possible", hoped.Months.Count == 3 && hoped.Likely == Clerkwell.Core.Documents.Money.Rand(32300m) && hoped.Possible == Clerkwell.Core.Documents.Money.Rand(53300m)
         && hoped.Months[1].Rows.Count == 2 && hoped.Months[1].Rows[0].Sure == "Likely, 75%");
     hoped.Months[0].Rows[0].MarkCameInCommand.Execute(null);
     Check("Ticking a line off moves it to Ticked off and out of the totals", hoped.Months.Count == 2 && hoped.Settled.Count == 1 && hoped.Settled[0].CameIn
-        && hoped.Possible == Webignite.Core.Documents.Money.Rand(51500m) && hoped.CameIn == Webignite.Core.Documents.Money.Rand(1800m));
+        && hoped.Possible == Clerkwell.Core.Documents.Money.Rand(51500m) && hoped.CameIn == Clerkwell.Core.Documents.Money.Rand(1800m));
     hoped.Months[1].Rows[0].ChangeCommand.Execute(null);
     Check("Change loads a line back into the form", hoped.IsChanging && hoped.Amount == "9000" && hoped.PercentLabel == "Long shot");
     hoped.CancelChangeCommand.Execute(null);
-    Check("The list is this PC's own, not a shared setting", services.Settings.ExpectedIncome.Count == 4 && !Webignite.Core.Sync.SharedSettings.IsShared("expected-income"));
+    Check("The list is this PC's own, not a shared setting", services.Settings.ExpectedIncome.Count == 4 && !Clerkwell.Core.Sync.SharedSettings.IsShared("expected-income"));
     window.Height = 1000;
     Save("money-expected");
     window.Height = 860;
@@ -1539,8 +1480,8 @@ Open(Page.Money);
 
 // Mail: the first-time setup, then two mailboxes with a few messages kept on this PC. No network is used.
 Open(Page.Mail);
-vm.Mail.Setup.Address = "eddie@webignite.co.za";
-vm.Mail.Setup.DisplayName = "Eddie, Webignite";
+vm.Mail.Setup.Address = "eddie@clerkwell.co.za";
+vm.Mail.Setup.DisplayName = "Eddie, Clerkwell";
 vm.Mail.Setup.ShowServers = true;
 Save("mail-setup");
 SeedMail();
@@ -1602,7 +1543,7 @@ services.Settings.Appearance = services.Settings.Appearance with { Theme = Theme
     Dispatcher.UIThread.RunJobs();
     Check("A folded mailbox shows only its name, Inbox and the folder open, and stays folded",
         foldedBox.IsFolded && foldedBox.Folders.Any(f => f.IsHidden)
-        && foldedBox.Folders.Where(f => !f.IsHidden).All(f => f.Role == Webignite.Core.Mail.FolderRole.Inbox || f.IsCurrent)
+        && foldedBox.Folders.Where(f => !f.IsHidden).All(f => f.Role == Clerkwell.Core.Mail.FolderRole.Inbox || f.IsCurrent)
         && services.Settings.FoldedMailboxes.Contains(foldedBox.Account!.Id));
     Save("dark-mail-asana");
     foldedBox.ToggleFoldCommand.Execute(null);
@@ -1627,7 +1568,7 @@ var unreadMail = vm.Mail.Messages.FirstOrDefault(m => !m.Summary.Seen && m.Summa
 if (unreadMail is not null)
     Wait(vm.Mail.Select(unreadMail), "An unread mail opened");
 Dispatcher.UIThread.RunJobs();
-var inboxesUnread = vm.Mail.Mailboxes.SelectMany(m => m.Folders).Where(f => f.Kind == FolderKind.Folder && f.Role == Webignite.Core.Mail.FolderRole.Inbox).Sum(f => f.Unread);
+var inboxesUnread = vm.Mail.Mailboxes.SelectMany(m => m.Folders).Where(f => f.Kind == FolderKind.Folder && f.Role == Clerkwell.Core.Mail.FolderRole.Inbox).Sum(f => f.Unread);
 Check("Mail in the sidebar counts the same as the inboxes as soon as a mail is read", unreadMail is not null && vm[Page.Mail].Badge == inboxesUnread);
 Wait(vm.Mail.Select(vm.Mail.Messages.First(m => m.Summary.Uid == 41)), "The booking mail opened");
 
@@ -1639,19 +1580,19 @@ vm.Mail.SnoozePart.CancelSnoozePickCommand.Execute(null);
 // Mail rules: two rules, then the page with the form.
 {
     var work = services.Store.ListMailAccounts().First(a => a.Address.StartsWith("eddie", StringComparison.Ordinal));
-    services.Settings.MailRules = new Webignite.Core.Mail.MailRuleSettings
+    services.Settings.MailRules = new Clerkwell.Core.Mail.MailRuleSettings
     {
         Rules =
         [
-            new() { Id = "r1", AccountId = work.Id, Match = Webignite.Core.Mail.RuleMatch.Domain, Text = "karoocoffee.co.za", MoveTo = "INBOX.Clients.Karoo", Category = "clients" },
-            new() { Id = "r2", Match = Webignite.Core.Mail.RuleMatch.Subject, Text = "Proof of payment", Category = "accounts", MarkImportant = true },
+            new() { Id = "r1", AccountId = work.Id, Match = Clerkwell.Core.Mail.RuleMatch.Domain, Text = "karoocoffee.co.za", MoveTo = "INBOX.Clients.Karoo", Category = "clients" },
+            new() { Id = "r2", Match = Clerkwell.Core.Mail.RuleMatch.Subject, Text = "Proof of payment", Category = "accounts", MarkImportant = true },
         ],
     };
     vm.Mail.RulesPart.ManageRulesCommand.Execute(null);
     vm.Mail.RulesPart.RulesPage.Text = "fnb.co.za";
     Save("mail-rules");
     vm.Mail.RulesPart.RulesPage.CloseCommand.Execute(null);
-    services.Settings.MailRules = new Webignite.Core.Mail.MailRuleSettings();
+    services.Settings.MailRules = new Clerkwell.Core.Mail.MailRuleSettings();
 }
 vm.Mail.Reader!.ReplyCommand.Execute(null);
 Check("A reply has the earlier message under it, folded away and not loaded until it's asked for",
@@ -1659,12 +1600,12 @@ Check("A reply has the earlier message under it, folded away and not loaded unti
 // The reply's opening comes from a saved reply, with Lerato's name filled in.
 services.Settings.SavedReplies =
 [
-    new Webignite.Core.Mail.SavedReply("sr1", "Looking into it", "Hi {name},\n\nThanks for letting me know. I'm looking at it now and will come back to you before lunch."),
-    new Webignite.Core.Mail.SavedReply("sr2", "Payment received", "Hi {name},\n\nThank you, the payment from {client} came through."),
+    new Clerkwell.Core.Mail.SavedReply("sr1", "Looking into it", "Hi {name},\n\nThanks for letting me know. I'm looking at it now and will come back to you before lunch."),
+    new Clerkwell.Core.Mail.SavedReply("sr2", "Payment received", "Hi {name},\n\nThank you, the payment from {client} came through."),
 ];
 {
     Dispatcher.UIThread.RunJobs();
-    var editor = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<Webignite.Desktop.Controls.RichTextEditor>().First();
+    var editor = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<Clerkwell.Desktop.Controls.RichTextEditor>().First();
     editor.StartTyping();
     editor.InsertDocument(vm.Mail.Composer!.Writing(services.Settings.SavedReplies[0]));
     Dispatcher.UIThread.RunJobs();
@@ -1693,9 +1634,9 @@ foreach (var i in new[] { 3, 4, 5 })
     vm.Mail.Selection.Select(i);
 Save("mail-many-picked");
 vm.Mail.Selection.Clear();
-vm.Mail.Filter = Webignite.Core.Mail.MailFilter.Unread;
+vm.Mail.Filter = Clerkwell.Core.Mail.MailFilter.Unread;
 Save("mail-filter-unread");
-vm.Mail.Filter = Webignite.Core.Mail.MailFilter.All;
+vm.Mail.Filter = Clerkwell.Core.Mail.MailFilter.All;
 vm.Mail.EditorsPart.StartNewCategory([]);
 vm.Mail.EditorsPart.CategoryEditor!.Name = "Later";
 Save("mail-new-category");
@@ -1715,7 +1656,7 @@ vm.Mail.Panels.ResetCommand.Execute(null);
 {
     var invite = new MimeKit.MimeMessage { Subject = "Website kick-off", MessageId = "kickoff@bosveldbuilders.co.za" };
     invite.From.Add(new MimeKit.MailboxAddress("Pieter van Wyk", "pieter@bosveldbuilders.co.za"));
-    invite.To.Add(new MimeKit.MailboxAddress(null, "eddie@webignite.co.za"));
+    invite.To.Add(new MimeKit.MailboxAddress(null, "eddie@clerkwell.co.za"));
     var meetingDay = today.AddDays(4);
     var ics = "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nSUMMARY:Website kick-off\r\n"
         + $"DTSTART:{meetingDay:yyyyMMdd}T100000\r\nDTEND:{meetingDay:yyyyMMdd}T104500\r\nLOCATION:Microsoft Teams Meeting\r\n"
@@ -1728,10 +1669,10 @@ vm.Mail.Panels.ResetCommand.Execute(null);
     invite.Body = forms;
     using var raw = new MemoryStream();
     invite.WriteTo(raw);
-    store.SaveMailSummaries([new Webignite.Core.Mail.MailSummary
+    store.SaveMailSummaries([new Clerkwell.Core.Mail.MailSummary
     {
         AccountId = "m1", Folder = "INBOX.Clients", Uid = 70, Date = DateTimeOffset.Now.AddHours(-3), MessageId = "kickoff@bosveldbuilders.co.za",
-        From = new("Pieter van Wyk", "pieter@bosveldbuilders.co.za"), To = [new(null, "eddie@webignite.co.za")], Subject = "Website kick-off",
+        From = new("Pieter van Wyk", "pieter@bosveldbuilders.co.za"), To = [new(null, "eddie@clerkwell.co.za")], Subject = "Website kick-off",
         Preview = "Hi Eddie, let's kick the new website off on Teams.", Seen = true,
     }]);
     store.SaveMailBody("m1", "INBOX.Clients", 70, raw.ToArray());
@@ -1791,7 +1732,7 @@ Save("client-mail");
     File.WriteAllBytes(Path.Combine(site, "Quote QU-0042.pdf"), SamplePdf("Quote QU-0042", "R 17 700.00"));
     File.WriteAllText(Path.Combine(site, "Sitemap.docx"), "sitemap");
     File.WriteAllText(Path.Combine(site, "Copy for the home page.txt"), "Building the Bosveld since 1998.");
-    var logoPng = Path.Combine(RepoRoot(), "src", "Webignite.Desktop", "Assets", "webignite-logo.png");
+    var logoPng = Path.Combine(RepoRoot(), "src", "Clerkwell.Desktop", "Assets", "clerkwell-logo.png");
     foreach (var picture in new[] { "Site visit 1.png", "Site visit 2.png", "Finished house.png" })
         File.Copy(logoPng, Path.Combine(site, picture));
     File.SetLastWriteTime(Path.Combine(site, "Sitemap.docx"), DateTime.Now.AddDays(-20));
@@ -1802,7 +1743,7 @@ Save("client-mail");
     Check("Client folders are listed by client in the side list", files.Places[0].Places.Any(p => p.Name == "Bosveld Builders" && p.Path == site));
     files.GoTo(site);
     Check("Folders come first, then files by name", files.Items.OfType<FileRowViewModel>().Select(r => r.Name).Take(3).SequenceEqual(["Logo", "Photos", "Bosveld website brief.pdf"]));
-    files.ShowAsCommand.Execute(Webignite.Core.Files.FileView.Details);
+    files.ShowAsCommand.Execute(Clerkwell.Core.Files.FileView.Details);
     Save("files-details");
     {
         // The right-click menus: on a picture, on a folder, and on empty space.
@@ -1821,12 +1762,12 @@ Save("client-mail");
         Check("Right-click on empty space has View, Refresh and Favourites",
             onSpace.Contains("View") && onSpace.Contains("Refresh") && onSpace.Any(h => h.Contains("Favourites", StringComparison.Ordinal)));
     }
-    files.GroupByCommand.Execute(Webignite.Core.Files.FileGrouping.Kind);
+    files.GroupByCommand.Execute(Clerkwell.Core.Files.FileGrouping.Kind);
     Save("files-grouped");
-    files.GroupByCommand.Execute(Webignite.Core.Files.FileGrouping.None);
-    files.ShowAsCommand.Execute(Webignite.Core.Files.FileView.List);
+    files.GroupByCommand.Execute(Clerkwell.Core.Files.FileGrouping.None);
+    files.ShowAsCommand.Execute(Clerkwell.Core.Files.FileView.List);
     Save("files-list");
-    files.ShowAsCommand.Execute(Webignite.Core.Files.FileView.Thumbnails);
+    files.ShowAsCommand.Execute(Clerkwell.Core.Files.FileView.Thumbnails);
     var until = DateTime.UtcNow.AddSeconds(5);
     while (files.Items.OfType<FileRowViewModel>().Any(r => r.IsPicture && !r.HasThumbnail) && DateTime.UtcNow < until)
     {
@@ -1835,7 +1776,7 @@ Save("client-mail");
     }
     Check("Pictures show as thumbnails", files.Items.OfType<FileRowViewModel>().Where(r => r.IsPicture).All(r => r.HasThumbnail));
     Save("files-thumbnails");
-    files.ShowAsCommand.Execute(Webignite.Core.Files.FileView.Details);
+    files.ShowAsCommand.Execute(Clerkwell.Core.Files.FileView.Details);
 
     FileRowViewModel Row(string name) => files.Items.OfType<FileRowViewModel>().First(r => r.Name == name);
     files.NewFolderCommand.Execute(null);
@@ -1925,11 +1866,11 @@ Save("client-mail");
 
     files.Selected = [Row("Site visit 1.png")];
     files.ToggleTagCommand.Execute(needsOk);
-    files.GroupByCommand.Execute(Webignite.Core.Files.FileGrouping.Tag);
+    files.GroupByCommand.Execute(Clerkwell.Core.Files.FileGrouping.Tag);
     Check("Grouping by tag follows the tag list, untagged last",
-        files.Items.OfType<FileHeaderRow>().Select(h => h.Heading).SequenceEqual(["Final", "Needs client OK", Webignite.Core.Files.FileLists.NoTag]));
+        files.Items.OfType<FileHeaderRow>().Select(h => h.Heading).SequenceEqual(["Final", "Needs client OK", Clerkwell.Core.Files.FileLists.NoTag]));
     Save("files-by-tag");
-    files.GroupByCommand.Execute(Webignite.Core.Files.FileGrouping.None);
+    files.GroupByCommand.Execute(Clerkwell.Core.Files.FileGrouping.None);
     files.FilterByCommand.Execute(final);
     Check("The Tags button shows only files with that tag", files.Items.OfType<FileRowViewModel>().Select(r => r.Name).SequenceEqual(["Logo", "Quote QU-0042.pdf", "Website brief v2.pdf"]));
     files.FilterByCommand.Execute(null);
@@ -2010,14 +1951,14 @@ Save("client-mail");
     Check("Space again closes it", files.QuickLook is null);
     files.ShowDetails = false;
 
-    files.ShowAsCommand.Execute(Webignite.Core.Files.FileView.Columns);
+    files.ShowAsCommand.Execute(Clerkwell.Core.Files.FileView.Columns);
     files.GoTo(Path.Combine(site, "Logo"));
     Check("Column view shows each folder on the way in a column", files.Columns.Select(c => Path.GetFileName(c.Folder)).SequenceEqual(["Projects", "Bosveld Builders"])
         && files.Columns[1].Rows.Single(r => r.IsOnPath).Name == "Logo");
     Save("files-columns");
     files.UpAndPick();
     Check("Left goes back a column with the folder picked", files.Folder == site && files.Selected.Single().Name == "Logo");
-    files.ShowAsCommand.Execute(Webignite.Core.Files.FileView.Details);
+    files.ShowAsCommand.Execute(Clerkwell.Core.Files.FileView.Details);
 
     files.AddFavourite(Path.Combine(site, "Photos"));
     Check("A folder can be added to Favourites", files.Places.First(g => g.Title == "FAVOURITES").Places.Any(p => p.Name == "Photos" && p.IsFavourite));
@@ -2061,9 +2002,9 @@ Save("client-mail");
     files.GoTo(site);
     File.SetLastWriteTime(Path.Combine(site, "Finished house.png"), DateTime.Now.AddYears(-2));
     files.Refresh();
-    files.ShowOnlyCommand.Execute(Webignite.Core.Files.KindFilter.Pictures);
+    files.ShowOnlyCommand.Execute(Clerkwell.Core.Files.KindFilter.Pictures);
     Check("Show, Pictures keeps only the pictures", files.Items.OfType<FileRowViewModel>().All(r => r.IsPicture) && files.Items.OfType<FileRowViewModel>().Count() == 3);
-    files.ShowFromCommand.Execute(Webignite.Core.Files.DateFilter.OlderThanAYear);
+    files.ShowFromCommand.Execute(Clerkwell.Core.Files.DateFilter.OlderThanAYear);
     Check("And older than a year keeps the old one", files.Items.OfType<FileRowViewModel>().Select(r => r.Name).SequenceEqual(["Finished house.png"])
         && files.FilterLabel == "Pictures, older than a year");
     Save("files-show-filter");
@@ -2105,11 +2046,11 @@ Save("client-mail");
     // A folder moved onto another disk: /dev/shm is a disk of its own on Linux, like a second drive.
     if (Directory.Exists("/dev/shm"))
     {
-        var elsewhere = Path.Combine("/dev/shm", "webignite-snapshot-" + Guid.NewGuid().ToString("N"));
+        var elsewhere = Path.Combine("/dev/shm", "clerkwell-snapshot-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(elsewhere, "Drafts"));
         File.WriteAllText(Path.Combine(elsewhere, "Drafts", "brief.txt"), "Two pages, warm colours");
         var landed = Path.Combine(data, "From another disk");
-        Webignite.Desktop.Files.FileOps.MoveOne(elsewhere, landed);
+        Clerkwell.Desktop.Files.FileOps.MoveOne(elsewhere, landed);
         Check("A folder moves onto another disk with what's in it", !Directory.Exists(elsewhere)
             && File.ReadAllText(Path.Combine(landed, "Drafts", "brief.txt")) == "Two pages, warm colours");
     }
@@ -2129,7 +2070,7 @@ Save("client-mail");
     job = files.CopyJobs.Last();
     job.PauseCommand.Execute(null);
     job.StopCommand.Execute(null);
-    Check("Stop ends it and drops the half-copied file", Until(() => job.State == Webignite.Desktop.Files.CopyState.Stopped) && !File.Exists(Path.Combine(fynbosFolder, "Walkthrough.mp4")));
+    Check("Stop ends it and drops the half-copied file", Until(() => job.State == Clerkwell.Desktop.Files.CopyState.Stopped) && !File.Exists(Path.Combine(fynbosFolder, "Walkthrough.mp4")));
     job.DismissCommand.Execute(null);
     File.Delete(big);
 
@@ -2155,7 +2096,7 @@ Save("client-mail");
     var fill = pdf.Filling!;
     var typed = fill.PlaceAt(0.12, 0.3)!;
     typed.Text = "Approved by Pieter van Wyk";
-    fill.UseCommand.Execute(Webignite.Desktop.ViewModels.FillTool.Date);
+    fill.UseCommand.Execute(Clerkwell.Desktop.ViewModels.FillTool.Date);
     fill.PlaceAt(0.12, 0.34);
     var pad = new Avalonia.Controls.Canvas { Width = 520, Height = 180 };
     var line = new Avalonia.Controls.Shapes.Polyline { Stroke = Avalonia.Media.Brushes.Navy, StrokeThickness = 2.5 };
@@ -2221,30 +2162,30 @@ Save("client-mail");
 }
 
 // An invoice email as Approve and email prepares it, from accounts@ with the signature picture.
-var logo = File.ReadAllBytes(Path.Combine(RepoRoot(), "src", "Webignite.Desktop", "Assets", "webignite-logo.png"));
+var logo = File.ReadAllBytes(Path.Combine(RepoRoot(), "src", "Clerkwell.Desktop", "Assets", "clerkwell-logo.png"));
 var invoiceBox = store.SaveMailAccount(store.ListMailAccounts().Single(a => a.SendsInvoices) with
 {
-    Signature = "Webignite Accounts\naccounts@webignite.co.za", SignatureImage = logo, SignatureImageType = "image/png",
+    Signature = "Clerkwell Accounts\naccounts@clerkwell.co.za", SignatureImage = logo, SignatureImageType = "image/png",
 });
 var pdfPath = Path.Combine(data, "Invoice INV-0111.pdf");
 File.WriteAllBytes(pdfPath, new byte[48_000]);
 var filled = DocumentEmail.Fill(new EmailTemplates().Invoice, new DocumentEmailValues
 {
     Kind = DocumentKind.Invoice, ContactName = "Karoo Coffee Roasters", FirstName = "Thandi", Number = "INV-0111", Total = 2725m, AmountDue = 2725m,
-    DueOrExpiryDate = DateOnly.FromDateTime(DateTime.Today.AddDays(7)), OnlineLink = "https://in.xero.com/7Hx2kQ", TradingName = "Webignite",
+    DueOrExpiryDate = DateOnly.FromDateTime(DateTime.Today.AddDays(7)), OnlineLink = "https://in.xero.com/7Hx2kQ", TradingName = "Clerkwell",
 });
-services.Go.ComposeMail(new Webignite.Core.Mail.OutgoingMail
+services.Go.ComposeMail(new Clerkwell.Core.Mail.OutgoingMail
 {
     AccountId = invoiceBox.Id,
     To = [new("Thandi Mokoena", "accounts@karoocoffee.co.za")],
     Subject = filled.Subject,
     Body = filled.Body,
-    Attachments = [new Webignite.Core.Mail.OutgoingAttachment("Invoice INV-0111.pdf", 48_000, FilePath: pdfPath)],
+    Attachments = [new Clerkwell.Core.Mail.OutgoingAttachment("Invoice INV-0111.pdf", 48_000, FilePath: pdfPath)],
 }, null, null);
 Save("invoice-email");
 Check("The signature is in the mail once, picture and all",
-    vm.Mail.Composer!.Document.Blocks.Count(b => b.IsSignature && b is Webignite.Core.Writing.PictureBlock) == 1
-    && vm.Mail.Composer.Body.Split("Webignite Accounts").Length == 2);
+    vm.Mail.Composer!.Document.Blocks.Count(b => b.IsSignature && b is Clerkwell.Core.Writing.PictureBlock) == 1
+    && vm.Mail.Composer.Body.Split("Clerkwell Accounts").Length == 2);
 // Address suggestions: type in To and check the list fills in.
 {
     var toAddress = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<AddressBox>().First(b => b.Name == "ToBox");
@@ -2264,9 +2205,9 @@ Check("The signature is in the mail once, picture and all",
     Dispatcher.UIThread.RunJobs();
     Check("Picking a suggestion fills it in, as a chip of its own", vm.Mail.Composer.To.Contains("pieter", StringComparison.OrdinalIgnoreCase)
         && toAddress.Chips.Count == 2 && toAddress.Box.Text == "");
-    toBox.Text = "leon@trimax.co.za, jaco@webignite";
+    toBox.Text = "leon@trimax.co.za, jaco@clerkwell";
     Dispatcher.UIThread.RunJobs();
-    Check("A comma makes what was typed a chip", toAddress.Chips.Count == 3 && toAddress.Box.Text == "jaco@webignite");
+    Check("A comma makes what was typed a chip", toAddress.Chips.Count == 3 && toAddress.Box.Text == "jaco@clerkwell");
     toBox.Text = "";
     toBox.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Back });
     Dispatcher.UIThread.RunJobs();
@@ -2293,11 +2234,11 @@ Check("The signature is in the mail once, picture and all",
 }
 // A reply an assistant drafted (a draft from elsewhere, plain text) gets the signature right after the writing.
 {
-    var drafted = new Webignite.Core.Mail.OutgoingMail
+    var drafted = new Clerkwell.Core.Mail.OutgoingMail
     {
         AccountId = invoiceBox.Id,
         To = [new(null, "accounts@karoocoffee.co.za")],
-        Cc = [new(null, "leon@trimax.co.za"), new(null, "jaco@webignite.co.za")],
+        Cc = [new(null, "leon@trimax.co.za"), new(null, "jaco@clerkwell.co.za")],
         Subject = "Re: WEBSITE FEEDBACK",
         Body = "Hi Derek,\n\nEk volg net graag op oor die veranderinge.\n\nBaie dankie!",
         DraftUid = 77,
@@ -2315,8 +2256,8 @@ Check("The signature is in the mail once, picture and all",
     Check("A chip for someone known from mail or Contacts shows just their name", vm.Mail.Composer.KnownNames?.Count > 0
         && Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<AddressBox>().First(b => b.Name == "ToBox")
             .GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().Any(t => !t.Text!.Contains('@') && t.Text.Length > 0));
-    Check("A drafted reply gets the signature right after the writing", body.Contains("Baie dankie!\n\nWebignite Accounts", StringComparison.Ordinal)
-        && body.Split("Webignite Accounts").Length == 2);
+    Check("A drafted reply gets the signature right after the writing", body.Contains("Baie dankie!\n\nClerkwell Accounts", StringComparison.Ordinal)
+        && body.Split("Clerkwell Accounts").Length == 2);
     Check("A mail opens with any earlier message folded away and not loaded until it's asked for",
         !vm.Mail.Composer.ShowQuote && vm.Mail.Composer.ShownQuoteHtml.Length == 0);
     vm.Mail.Composer.ToggleQuoteCommand.Execute(null);
@@ -2326,27 +2267,27 @@ Check("The signature is in the mail once, picture and all",
 }
 // Formatting: a mail using the format bar's styles, typed straight onto the paper.
 {
-    var writing = Webignite.Core.Writing.RichText.Starting(
-        "Hi Thandi,\n\nHere's what I still need **before Friday**:\n- your logo\n- three photos of the shop\n- the *new* opening hours\n\nThe draft site is up at [this link](https://karoo.webignite.co.za).",
-        Webignite.Core.Writing.RichText.Signature(invoiceBox.Signature, invoiceBox.SignatureImage, invoiceBox.SignatureImageType));
-    var hi = (Webignite.Core.Writing.TextBlock)writing.Blocks[0];
-    hi.Style = Webignite.Core.Writing.BlockStyle.Heading2;
-    var friday = (Webignite.Core.Writing.TextBlock)writing.Blocks[2];
+    var writing = Clerkwell.Core.Writing.RichText.Starting(
+        "Hi Thandi,\n\nHere's what I still need **before Friday**:\n- your logo\n- three photos of the shop\n- the *new* opening hours\n\nThe draft site is up at [this link](https://karoo.clerkwell.co.za).",
+        Clerkwell.Core.Writing.RichText.Signature(invoiceBox.Signature, invoiceBox.SignatureImage, invoiceBox.SignatureImageType));
+    var hi = (Clerkwell.Core.Writing.TextBlock)writing.Blocks[0];
+    hi.Style = Clerkwell.Core.Writing.BlockStyle.Heading2;
+    var friday = (Clerkwell.Core.Writing.TextBlock)writing.Blocks[2];
     friday.Format(25, 38, f => f with { Colour = "#c0392b", Highlight = "#fff3a0" });
-    var table = Webignite.Core.Writing.TableBlock.Empty(2, 2);
+    var table = Clerkwell.Core.Writing.TableBlock.Empty(2, 2);
     table.Rows[0][0].Insert(0, "Hosting", default);
     table.Rows[0][1].Insert(0, "R 450 a month", default);
     table.Rows[1][0].Insert(0, "Domain", default);
     table.Rows[1][1].Insert(0, "R 150 a year", new(Bold: true));
     writing.Blocks.Insert(7, table);
-    writing.Blocks.Insert(8, new Webignite.Core.Writing.TextBlock("Pricing as agreed on the call.") { Style = Webignite.Core.Writing.BlockStyle.Quote });
+    writing.Blocks.Insert(8, new Clerkwell.Core.Writing.TextBlock("Pricing as agreed on the call.") { Style = Clerkwell.Core.Writing.BlockStyle.Quote });
     vm.Mail.Composer!.Document = writing;
 }
 Save("mail-format");
 // Typing goes into the editor, at the caret.
 {
     Dispatcher.UIThread.RunJobs();
-    var editor = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<Webignite.Desktop.Controls.RichTextEditor>().First();
+    var editor = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<Clerkwell.Desktop.Controls.RichTextEditor>().First();
     editor.StartTyping();
     Dispatcher.UIThread.RunJobs();
     window.KeyTextInput("Morning! ");
@@ -2363,8 +2304,8 @@ Save("mail-format");
     {
         vm.Mail.Composer.From = other;
         Dispatcher.UIThread.RunJobs();
-        Check("Changing From swaps the signature", !vm.Mail.Composer.Body.Contains("Webignite Accounts", StringComparison.Ordinal)
-            && !vm.Mail.Composer.Document.Blocks.Any(b => b is Webignite.Core.Writing.PictureBlock));
+        Check("Changing From swaps the signature", !vm.Mail.Composer.Body.Contains("Clerkwell Accounts", StringComparison.Ordinal)
+            && !vm.Mail.Composer.Document.Blocks.Any(b => b is Clerkwell.Core.Writing.PictureBlock));
         vm.Mail.Composer.From = vm.Mail.Composer.Accounts.First(a => a.Id == invoiceBox.Id);
         Dispatcher.UIThread.RunJobs();
     }
@@ -2376,7 +2317,7 @@ Save("mail-signature-picture");
 vm.Mail.Setup.CancelCommand.Execute(null);
 vm.Clients.Detail!.BackCommand.Execute(null);
 // To approve: a quote Claude prepared, alongside the Xero drafts from earlier.
-var assistant = new Webignite.Data.AssistantDocuments(store);
+var assistant = new Clerkwell.Data.AssistantDocuments(store);
 assistant.Draft("quote", "Fynbos Physio", [new("Booking page rebuild", 1, 6500m), new("Mobile testing and fixes (hours)", 4, 650m)],
     DocumentSource.Claude, reference: "Booking page");
 assistant.Draft("invoice", "Bosveld Builders", [new("Deposit: new website, 50%", 1, 7250m)], DocumentSource.ChatGpt, reference: "Website deposit");
@@ -2388,7 +2329,7 @@ assistant.Draft("invoice", "Bosveld Builders", [new("Deposit: new website, 50%",
         [new("Booking page rebuild", 1, 6900m), new("Mobile testing and fixes (hours)", 4, 650m)], notes: "Half up front, the rest on going live.");
     Check("An assistant changes a quote not yet in Xero in place: no second one, new total, marked as changed",
         store.List(null).Count == countBefore && store.Get(prepared.Id) is { Document.Total: 9500m, ChangedByAssistant: not null } changedQuote
-        && Webignite.Core.Documents.Approvals.Why(changedQuote)!.Reason.StartsWith("Claude changed this quote", StringComparison.Ordinal));
+        && Clerkwell.Core.Documents.Approvals.Why(changedQuote)!.Reason.StartsWith("Claude changed this quote", StringComparison.Ordinal));
     Open(Page.Quotes);
     vm.Quotes.Refresh();
     var localRow = vm.Quotes.Rows.First(r => r.Stored.Id == prepared.Id);
@@ -2496,7 +2437,7 @@ void SaveWindow(Avalonia.Controls.Window shown, string name)
 }
 Check("A new install opens with the dock as its menu", startsWithDock);
 Check("Tools pinned to the sidebar sit under Computer and Web tools, beside Files and Notes",
-    vm.Sidebar.Items.OfType<ToolLink>().Select(t => t.Group?.Key).SequenceEqual(["computer", "computer", "computer", "computer", "computer", "computer", "computer", "web-tools", "web-tools", "web-tools", "web-tools", "web-tools", "web-tools", "web-tools", "web-tools", "web-tools"])
+    vm.Sidebar.Items.OfType<ToolLink>().Select(t => t.Group?.Key).SequenceEqual(["computer", "computer", "computer", "computer", "computer", "computer", "computer", "web-tools", "web-tools", "web-tools", "web-tools", "web-tools", "web-tools"])
     && vm[Page.Files].Group?.Key == "computer" && vm[Page.Notes].Group?.Key == "computer");
 vm.SelectedNav = vm.Sidebar.Items.OfType<ToolLink>().First(t => t.Kind == ToolKind.Calculator);
 var calculatorWindow = window.ShowTool(ToolKind.Calculator, services);
@@ -2513,87 +2454,6 @@ var qrWindow = window.ShowTool(ToolKind.Qr, services);
 qrWindow.Tools.Qr.QrInput = "karoocoffee.co.za/menu";
 SaveWindow(qrWindow, "tools-qr");
 qrWindow.Close();
-var helpersWindow = window.ShowTool(ToolKind.WebHelpers, services);
-var helpers = helpersWindow.Tools;
-Check("Web helpers opens on filler text, three paragraphs starting the usual way",
-    helpers.WebHelpers.IsLorem && helpers.WebHelpers.LoremText.StartsWith("Lorem ipsum dolor sit amet", StringComparison.Ordinal) && helpers.WebHelpers.LoremText.Split("\n\n").Length == 3);
-SaveWindow(helpersWindow, "tools-web-lorem");
-helpers.WebHelpers.ShowHelperCommand.Execute(WebHelper.Placeholder);
-Check("A placeholder picture is drawn at the size asked for",
-    helpers.WebHelpers.PlaceholderLabel == "1200 × 630" && helpers.WebHelpers.PlaceholderPng() is { Length: > 100 } placeholderPng
-    && new Avalonia.Media.Imaging.Bitmap(new MemoryStream(placeholderPng)).PixelSize == new Avalonia.PixelSize(1200, 630));
-SaveWindow(helpersWindow, "tools-web-placeholder");
-helpers.WebHelpers.ShowHelperCommand.Execute(WebHelper.Units);
-Check("px and rem answers as it's typed", helpers.WebHelpers.UnitSum == "24px = 1.5rem");
-SaveWindow(helpersWindow, "tools-web-units");
-helpers.WebHelpers.ShowHelperCommand.Execute(WebHelper.Minify);
-helpers.WebHelpers.MinifyInput = "/* The header */\n.site-header {\n    color: #333;\n    margin: 0 auto;\n}\n\n.site-header a:hover {\n    text-decoration: underline;\n}\n";
-Check("Minify makes a stylesheet smaller", helpers.WebHelpers.MinifyOutput == ".site-header{color:#333;margin:0 auto}.site-header a:hover{text-decoration:underline}");
-SaveWindow(helpersWindow, "tools-web-minify");
-helpers.WebHelpers.ShowHelperCommand.Execute(WebHelper.Json);
-helpers.WebHelpers.JsonInput = "{\"name\":\"Karoo Coffee\",\"open\":true,\"tags\":[\"coffee\",\"bakery\"]}";
-Check("JSON is laid out", helpers.WebHelpers.JsonOutput.StartsWith("{\n  \"name\": \"Karoo Coffee\"", StringComparison.Ordinal) && !helpers.WebHelpers.HasJsonProblem);
-SaveWindow(helpersWindow, "tools-web-json");
-helpers.WebHelpers.JsonInput = "{\"name\": oops}";
-Check("Broken JSON says so and shows nothing to copy", helpers.WebHelpers.HasJsonProblem && !helpers.WebHelpers.HasJsonOutput);
-helpers.WebHelpers.ShowHelperCommand.Execute(WebHelper.Cases);
-helpers.WebHelpers.CaseInput = "Karoo Coffee: Our Menu & Prices";
-Check("A heading becomes a slug", helpers.WebHelpers.Cases.First().Text == "karoo-coffee-our-menu-prices" && helpers.WebHelpers.Cases.Count == 9);
-SaveWindow(helpersWindow, "tools-web-cases");
-helpers.WebHelpers.ShowHelperCommand.Execute(WebHelper.Utm);
-helpers.WebHelpers.UtmAddress = "karoocoffee.co.za/specials";
-Check("A campaign link asks for its source", helpers.WebHelpers.HasUtmProblem && !helpers.WebHelpers.HasUtmLink);
-helpers.WebHelpers.UtmSource = "newsletter";
-helpers.WebHelpers.UtmMedium = "email";
-helpers.WebHelpers.UtmCampaign = "spring-sale";
-Check("A campaign link is built as it's typed",
-    helpers.WebHelpers.UtmLink == "https://karoocoffee.co.za/specials?utm_source=newsletter&utm_medium=email&utm_campaign=spring-sale");
-SaveWindow(helpersWindow, "tools-web-utm");
-helpersWindow.Close();
-var dnsWindow = window.ShowTool(ToolKind.Dns, services);
-var dns = dnsWindow.Tools;
-dns.Dns.LookUpDnsCommand.Execute(null);
-Check("A lookup with nothing typed asks for a domain", dns.Dns.DnsProblem && dns.Dns.DnsNote.StartsWith("Type a domain", StringComparison.Ordinal));
-dns.Dns.DnsName = "karoocoffee.co.za";
-dns.Dns.DnsTypeChoice = Webignite.Core.Web.DnsType.MX;
-Wait(dns.Dns.LookUpDnsCommand.ExecuteAsync(null), "The lookup finished");
-Check("With no internet a lookup says so and the tool carries on", dns.Dns.DnsProblem && dns.Dns.DnsNote.StartsWith("Couldn't look that up", StringComparison.Ordinal) && !dns.Dns.DnsBusy);
-dns.Dns.ShowDnsAnswer("karoocoffee.co.za", new Webignite.Core.Web.DnsAnswer(
-    [new("karoocoffee.co.za", Webignite.Core.Web.DnsType.MX, 7200, "10 mail.karoocoffee.co.za"), new("karoocoffee.co.za", Webignite.Core.Web.DnsType.MX, 7200, "20 mail2.karoocoffee.co.za")], 0, false));
-Check("A lookup lists its records with how long each is kept", dns.Dns.DnsRows.Count == 2 && dns.Dns.DnsRows[0].Kept == "kept 2 hours" && dns.Dns.DnsNote.Length == 0);
-SaveWindow(dnsWindow, "tools-dns-lookup");
-dns.Dns.ShowDnsAnswer("nothere.karoocoffee.co.za", new Webignite.Core.Web.DnsAnswer([], 3, false));
-Check("A name that doesn't exist says so", dns.Dns.DnsProblem && !dns.Dns.HasDnsRows && dns.Dns.DnsNote.Contains("doesn't exist", StringComparison.Ordinal));
-dns.Dns.ShowDnsPartCommand.Execute(DnsPart.Spread);
-dns.Dns.DnsName = "www.karoocoffee.co.za";
-dns.Dns.DnsTypeChoice = Webignite.Core.Web.DnsType.A;
-dns.Dns.ShowSpread(
-[
-    new("ns1.host-h.net", true, ["41.203.18.99"]),
-    new("ns2.dns-h.com", true, ["41.203.18.99"]),
-    new("Cloudflare (1.1.1.1)", false, ["41.203.18.99"]),
-    new("Google (8.8.8.8)", false, ["41.203.18.10"]),
-    new("Quad9 (9.9.9.9)", false, ["41.203.18.99"]),
-    new("OpenDNS", false, ["41.203.18.10"]),
-    new("AdGuard", false, [], "No answer."),
-], 3600);
-Check("The spread check says who is behind and how long it can take",
-    dns.Dns.SpreadVerdict.StartsWith("Still spreading: 2 of 4 resolvers", StringComparison.Ordinal) && dns.Dns.SpreadVerdict.Contains("1 hour", StringComparison.Ordinal)
-    && dns.Dns.SpreadRows.Count(r => r.Behind) == 2 && dns.Dns.SpreadRows.Count(r => r.State == "Up to date") == 2);
-SaveWindow(dnsWindow, "tools-dns-spread");
-dns.Dns.ShowDnsPartCommand.Execute(DnsPart.Mail);
-dns.Dns.MailDomain = "karoocoffee.co.za";
-dns.Dns.ShowMailNow(Webignite.Core.Web.MailRecords.Now(["v=spf1 include:spf.host-h.net ~all"], [], hasMail: true));
-dns.Dns.SpfSenders.First(s => s.Name == "xneelo").IsOn = true;
-dns.Dns.SpfSenders.First(s => s.Name == "Mailchimp").IsOn = true;
-dns.Dns.SpfWebServer = true;
-dns.Dns.DmarcReports = "dmarc@karoocoffee.co.za";
-dns.Dns.DkimSelector = "default";
-Check("The SPF record follows the ticks", dns.Dns.SpfRecord.Value == "v=spf1 mx a include:spf.host-h.net include:servers.mcsv.net ~all");
-Check("The DMARC record starts by watching, with where reports go", dns.Dns.DmarcRecord.Value == "v=DMARC1; p=none; rua=mailto:dmarc@karoocoffee.co.za");
-Check("What the domain has now is shown, with what's missing marked", dns.Dns.MailNow.Count == 2 && dns.Dns.MailNow[1].Problem && dns.Dns.DkimHost == "default._domainkey");
-SaveWindow(dnsWindow, "tools-dns-mail");
-dnsWindow.Close();
 // Page to PDF or picture, first on a PC with no browser to draw with, then with the stand-in.
 var noBrowserWindow = window.ShowTool(ToolKind.PageCapture, services);
 Check("Without a browser the page tool says why and offers nothing to save",
@@ -2634,7 +2494,7 @@ SaveWindow(captureWindow, "tools-page-capture");
     capture.PageCapture.PdfSideways = true;
     Wait(capture.PageCapture.SavePagePdfToAsync(Path.Combine(saved, "menu.pdf")), "The PDF was made");
     Check("The page is saved as a PDF with the paper chosen",
-        File.Exists(Path.Combine(saved, "menu.pdf")) && capture.PageCapture.CaptureNote == "Saved as menu.pdf." && standInBrowser.Pdf is { Paper: Webignite.Core.Web.PaperSize.A4, Sideways: true, Backgrounds: true });
+        File.Exists(Path.Combine(saved, "menu.pdf")) && capture.PageCapture.CaptureNote == "Saved as menu.pdf." && standInBrowser.Pdf is { Paper: Clerkwell.Core.Web.PaperSize.A4, Sideways: true, Backgrounds: true });
     SaveWindow(captureWindow, "tools-page-capture-saved");
     standInBrowser.FailNext = true;
     Wait(capture.PageCapture.SavePagePdfToAsync(Path.Combine(saved, "again.pdf")), "The PDF was tried");
@@ -2741,7 +2601,7 @@ snippets.Snippets.SaveSnippetCommand.Execute(null);
 Check("A snippet without a name isn't saved", snippets.Snippets.SnippetProblem && snippets.Snippets.IsEditingSnippet);
 snippets.Snippets.SnippetName = "Banking details";
 snippets.Snippets.SnippetCode = "bank";
-snippets.Snippets.SnippetText = "Webignite (Pty) Ltd\nFNB cheque account 62000000000\nBranch 250655\nReference: your invoice number";
+snippets.Snippets.SnippetText = "Clerkwell (Pty) Ltd\nFNB cheque account 62000000000\nBranch 250655\nReference: your invoice number";
 SaveWindow(snippetWindow, "tools-snippets-new");
 snippets.Snippets.SaveSnippetCommand.Execute(null);
 snippets.Snippets.NewSnippetCommand.Execute(null);
@@ -2845,13 +2705,6 @@ screenTextWindow.Tools.ScreenText.ScreenTextRead = "Karoo Coffee Roasters" + Env
 Check("What was read is shown to check and copy from", screenTextWindow.Tools.ScreenText.HasScreenText);
 SaveWindow(screenTextWindow, "tools-screen-text");
 screenTextWindow.Close();
-var rulerWindow = window.ShowTool(ToolKind.Ruler, services);
-rulerWindow.Tools.Ruler.AddMeasurement("480 × 270 px (320 × 180 at 100%)");
-rulerWindow.Tools.Ruler.AddMeasurement("24 × 1080 px");
-Check("The ruler's window lists what was measured, newest first, and names its shortcut",
-    rulerWindow.Tools.Ruler.Measurements[0] == "24 × 1080 px" && rulerWindow.Tools.Ruler.HasMeasurements && rulerWindow.Tools.Ruler.RulerHint.StartsWith("Ctrl+Alt+M", StringComparison.Ordinal));
-SaveWindow(rulerWindow, "tools-ruler");
-rulerWindow.Close();
 var passwordWindow = window.ShowTool(ToolKind.Passwords, services);
 Check("The password generator makes a word password by default, like RedVelvetLantern47$",
     passwordWindow.Tools.Passwords.UseWords && System.Text.RegularExpressions.Regex.IsMatch(passwordWindow.Tools.Passwords.Password, "^([A-Z][a-z]+){3}[0-9]{2}[!@#$%&*?]$"));
@@ -2902,7 +2755,7 @@ SaveWindow(colourWindow, "tools-colours");
     colours.Colours.PaletteRows[2].Name = "Paper";
     Check("Names are kept as they are typed", services.Settings.Palette.Swatches.Select(s => s.Name).Take(3).SequenceEqual(["Primary", "Ink", "Paper"]));
     Check("The palette is written out as CSS variables",
-        Webignite.Core.Tools.ColourPalettes.CssVariables(services.Settings.Palette.Swatches).StartsWith(":root {\n  --primary: #E8590C;\n  --ink: #3D2B1F;\n  --paper: #F8F5F0;\n  --colour-4: #1B6CA8;", StringComparison.Ordinal));
+        Clerkwell.Core.Tools.ColourPalettes.CssVariables(services.Settings.Palette.Swatches).StartsWith(":root {\n  --primary: #E8590C;\n  --ink: #3D2B1F;\n  --paper: #F8F5F0;\n  --colour-4: #1B6CA8;", StringComparison.Ordinal));
     SaveWindow(colourWindow, "tools-colours-palette");
     colours.Colours.PaletteRows[4].RemoveCommand.Execute(null);
     Check("A colour can be taken out", colours.Colours.PaletteRows.Count == 4 && services.Settings.Palette.Swatches.Count == 4);
@@ -2935,7 +2788,7 @@ colourWindow.Close();
     logos.Logos.LogoName = "Karoo Coffee";
     var made = Path.Combine(data, "logo-made");
     Directory.CreateDirectory(made);
-    var zipPath = Path.Combine(made, Webignite.Core.Tools.LogoPack.ZipName(logos.Logos.LogoName));
+    var zipPath = Path.Combine(made, Clerkwell.Core.Tools.LogoPack.ZipName(logos.Logos.LogoName));
     Wait(logos.Logos.SaveLogoPackToCommand.ExecuteAsync(zipPath), "The logo pack was made");
     using (var zip = System.IO.Compression.ZipFile.OpenRead(zipPath))
         Check("The logo pack is one zip with every version, the SVG and the note",
@@ -2955,7 +2808,7 @@ colourWindow.Close();
     Check("The brand sheet shows the palette from Colours and who it is from", logos.Logos.BrandColours.Count == 4 && logos.Logos.BrandColours[0].Tip == "Primary #E8590C");
     logos.Logos.BrandHeadingFont = "A Typeface Nobody Has";
     logos.Logos.BrandBodyFont = "";
-    logos.Logos.BrandPreparedBy = "Webignite";
+    logos.Logos.BrandPreparedBy = "Clerkwell";
     var sheet = Path.Combine(output, "brand-sheet.pdf");
     Wait(logos.Logos.SaveBrandSheetToCommand.ExecuteAsync(sheet), "The brand sheet was made");
     Check("The brand sheet is one page with the name and the colour codes as real text, and names the missing typeface",
@@ -3006,15 +2859,15 @@ colourWindow.Close();
     Wait(social.Social.SaveSocialToCommand.ExecuteAsync(socialOut), "The social pictures were saved");
     Check("Every ticked size is saved at its exact size, named for where it goes",
         Directory.GetFiles(socialOut).Length == 6 && social.Social.SocialMessage.StartsWith("6 pictures saved. One had to be enlarged", StringComparison.Ordinal) && social.Social.HasSocialMade
-        && Until(() => Webignite.Tools.PictureTools.Size(Path.Combine(socialOut, "opening-day-instagram-story-or-reel-1080x1920.jpg")) == (1080, 1920)
-            && Webignite.Tools.PictureTools.Size(Path.Combine(socialOut, "opening-day-linkedin-page-cover-1128x191.jpg")) == (1128, 191)));
+        && Until(() => Clerkwell.Tools.PictureTools.Size(Path.Combine(socialOut, "opening-day-instagram-story-or-reel-1080x1920.jpg")) == (1080, 1920)
+            && Clerkwell.Tools.PictureTools.Size(Path.Combine(socialOut, "opening-day-linkedin-page-cover-1128x191.jpg")) == (1128, 191)));
     Wait(social.Social.OpenSocialAsync(Path.Combine(data, "logos", "sign.png")), "A small picture was opened");
     Check("A picture too small for a size says it will be enlarged", Until(() => social.Social.SocialPreviews.Count == 6 && social.Social.SocialPreviews.All(p => p.Soft)));
     socialWindow.Close();
     Check("Closing the window lets the small pictures go", social.Social.SocialPreviews.Count == 0);
 }
 Check("Clipboard history is gone from the tools and the widgets", vm.Sidebar.OnMenus().OfType<ToolLink>().All(t => t.Title != "Clipboard history")
-    && Webignite.Core.Layout.MyPages.IsGone(Webignite.Core.Layout.WidgetKind.Clipboard));
+    && Clerkwell.Core.Layout.MyPages.IsGone(Clerkwell.Core.Layout.WidgetKind.Clipboard));
 // Chat with your partner: words, a screenshot and a file, in a small window. Signed in only for the shot.
 {
     var me = services.Team().Me!.Id;
@@ -3027,27 +2880,27 @@ Check("Clipboard history is gone from the tools and the widgets", vm.Sidebar.OnM
         shot.Save(shotStream, new PngBitmapEncoderOptions());
         chatShot = shotStream.ToArray();
     }
-    var (shotFile, shotParts) = Webignite.Core.Chat.ChatRules.Split("Karoo Coffee menu page.png", chatShot);
+    var (shotFile, shotParts) = Clerkwell.Core.Chat.ChatRules.Split("Karoo Coffee menu page.png", chatShot);
     foreach (var part in shotParts)
         services.Store.SaveChatPart(part);
     var pdf = System.Text.Encoding.UTF8.GetBytes("%PDF-1.4 sample");
-    var (pdfFile, pdfParts) = Webignite.Core.Chat.ChatRules.Split("Karoo Coffee quote QU-0042.pdf", pdf);
+    var (pdfFile, pdfParts) = Clerkwell.Core.Chat.ChatRules.Split("Karoo Coffee quote QU-0042.pdf", pdf);
     foreach (var part in pdfParts)
         services.Store.SaveChatPart(part);
-    services.Store.SaveChatMessage(new Webignite.Core.Chat.ChatMessage { Id = "snap-chat-1", From = partnerId, Text = "Morning! Did Pieter come back on the menu page?", Sent = chatStart });
-    services.Store.SaveChatMessage(new Webignite.Core.Chat.ChatMessage { Id = "snap-chat-2", From = me, Text = "Yes, he likes it. Just wants the prices bigger. This is how it looks now:", Files = [shotFile], Sent = chatStart.AddMinutes(4) });
-    services.Store.SaveChatMessage(new Webignite.Core.Chat.ChatMessage { Id = "snap-chat-3", From = partnerId, Text = "Looks good. Here's the quote for the extra pages, can you approve it when you're happy?", Files = [pdfFile], Sent = chatStart.AddMinutes(9) });
-    services.Secrets.Write("webignite-sync-refresh", "snapshot");
+    services.Store.SaveChatMessage(new Clerkwell.Core.Chat.ChatMessage { Id = "snap-chat-1", From = partnerId, Text = "Morning! Did Pieter come back on the menu page?", Sent = chatStart });
+    services.Store.SaveChatMessage(new Clerkwell.Core.Chat.ChatMessage { Id = "snap-chat-2", From = me, Text = "Yes, he likes it. Just wants the prices bigger. This is how it looks now:", Files = [shotFile], Sent = chatStart.AddMinutes(4) });
+    services.Store.SaveChatMessage(new Clerkwell.Core.Chat.ChatMessage { Id = "snap-chat-3", From = partnerId, Text = "Looks good. Here's the quote for the extra pages, can you approve it when you're happy?", Files = [pdfFile], Sent = chatStart.AddMinutes(9) });
+    services.Secrets.Write("clerkwell-sync-refresh", "snapshot");
     // Jaco's PC synced a moment ago and he's been using it: he shows Available, and he's read my message.
-    services.Store.MarkSent([(Webignite.Core.Sync.SyncKinds.Chat, "snap-chat-2", "snapshot")]);
-    services.Chat.TakeIn(new Webignite.Core.Chat.Presence(partnerId, Webignite.Core.Chat.PresenceState.Available, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow,
+    services.Store.MarkSent([(Clerkwell.Core.Sync.SyncKinds.Chat, "snap-chat-2", "snapshot")]);
+    services.Chat.TakeIn(new Clerkwell.Core.Chat.Presence(partnerId, Clerkwell.Core.Chat.PresenceState.Available, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow,
         chatStart.AddMinutes(5)));
     var chatWindow = window.ShowChat(services);
     Check("With the chat open, messages are looked for every few seconds", services.ChatOpen);
     Check("The chat reads as WhatsApp's: a day chip, his name with online under it, two ticks on what he's read",
         chatWindow.Chat.Messages[0].Day == "Today" && !chatWindow.Chat.Messages[1].HasDay && chatWindow.Chat.PartnerName == "Jaco"
-        && chatWindow.Chat.PartnerLine == "online" && chatWindow.Chat.Messages[1].Tick == Webignite.Core.Chat.ChatTick.Read);
-    Check("The chat shows my partner's status and lets me pick mine", chatWindow.Chat.PartnerShown == Webignite.Core.Chat.PresenceState.Available
+        && chatWindow.Chat.PartnerLine == "online" && chatWindow.Chat.Messages[1].Tick == Clerkwell.Core.Chat.ChatTick.Read);
+    Check("The chat shows my partner's status and lets me pick mine", chatWindow.Chat.PartnerShown == Clerkwell.Core.Chat.PresenceState.Available
         && chatWindow.Chat.PartnerStatusText == "Jaco is available" && chatWindow.Chat.StatusChoices.Count == 3);
     Check("The chat shows both of you, the screenshot as a picture and the file to open",
         chatWindow.Chat.Messages.Count == 3 && chatWindow.Chat.CanChat && chatWindow.Chat.Messages[1].Files.Single().Picture is not null
@@ -3081,7 +2934,7 @@ Check("Clipboard history is gone from the tools and the widgets", vm.Sidebar.OnM
     {
         Check("While sync works the chat says nothing about it", !chatWindow.Chat.HasSyncTrouble && services.SyncTrouble is null);
         var noted = typeof(AppServices).GetField("syncTrouble", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
-        noted.SetValue(services, new Webignite.Core.Sync.SyncTrouble("Sign in again.", DateTimeOffset.UtcNow.AddDays(-5)));
+        noted.SetValue(services, new Clerkwell.Core.Sync.SyncTrouble("Sign in again.", DateTimeOffset.UtcNow.AddDays(-5)));
         chatWindow.Chat.ShowPresence();
         Dispatcher.UIThread.RunJobs();
         Check("With sync stopped, the chat says since when and why, with a way to Account and sync",
@@ -3111,7 +2964,7 @@ Check("Clipboard history is gone from the tools and the widgets", vm.Sidebar.OnM
     Check("The Chat button opens the chat, and clicked again closes it", chatOpened && !services.ChatOpen);
     Dispatcher.UIThread.RunJobs();
     Check("Closing the chat goes back to looking every minute", !services.ChatOpen);
-    services.Secrets.Delete("webignite-sync-refresh");
+    services.Secrets.Delete("clerkwell-sync-refresh");
 }
 // Website images: two made-up photos, shrunk for real so the sizes are true.
 var photos = Path.Combine(data, "photos");
@@ -3149,7 +3002,7 @@ imagesWindow.Close();
     var noteBeforeTurn = services.ShowNote;
     services.ShowNote = null; // the Undo note would stay in every picture after this one
     viewer.Picture.TurnRightCommand.Execute(null);
-    Check("Turn saves the picture turned", Until(() => Webignite.Tools.PictureTools.Size(Path.Combine(photos, "Shop Front (1).jpg")) == (3024, 4032)
+    Check("Turn saves the picture turned", Until(() => Clerkwell.Tools.PictureTools.Size(Path.Combine(photos, "Shop Front (1).jpg")) == (3024, 4032)
         && viewer.Picture.FullWidth == 3024));
     services.ShowNote = noteBeforeTurn;
     viewer.Picture.AskDeleteCommand.Execute(null);
@@ -3179,16 +3032,16 @@ imagesWindow.Close();
     Dispatcher.UIThread.RunJobs();
     SaveWindow(tools, "picture-crop");
     pic.ApplyCropCommand.Execute(null);
-    Check("Crop keeps only the part dragged over", Until(() => Webignite.Tools.PictureTools.Size(team) == (1200, 800) && pic.FullWidth == 1200));
+    Check("Crop keeps only the part dragged over", Until(() => Clerkwell.Tools.PictureTools.Size(team) == (1200, 800) && pic.FullWidth == 1200));
     Check("Cropping offers Undo", undo is not null);
     undo?.Invoke();
-    Check("Undo puts the picture back as it was", Until(() => Webignite.Tools.PictureTools.Size(team) == (2400, 1600) && pic.FullWidth == 2400));
+    Check("Undo puts the picture back as it was", Until(() => Clerkwell.Tools.PictureTools.Size(team) == (2400, 1600) && pic.FullWidth == 2400));
 
     pic.StartResizeCommand.Execute(null);
     pic.ResizeWidth = "600";
     Check("Resize fills in the height to keep the shape", pic.ResizeHeight == "400");
     pic.ApplyResizeCommand.Execute(null);
-    Check("Resize saves the new size", Until(() => Webignite.Tools.PictureTools.Size(team) == (600, 400)));
+    Check("Resize saves the new size", Until(() => Clerkwell.Tools.PictureTools.Size(team) == (600, 400)));
 
     pic.FlipAcrossCommand.Execute(null);
     Check("Flip saves the picture flipped", Until(() => !pic.Busy && pic.Picture is not null && pic.FullWidth == 600));
@@ -3210,15 +3063,15 @@ imagesWindow.Close();
     services.ShowNote = showNote;
     tools.Close();
 }
-// Webignite opened again, e.g. from a picture in Explorer, hands over to the copy running and stops.
+// Clerkwell opened again, e.g. from a picture in Explorer, hands over to the copy running and stops.
 {
-    Check("The first copy of the app keeps it", Webignite.Desktop.SingleCopy.Claim([]));
+    Check("The first copy of the app keeps it", Clerkwell.Desktop.SingleCopy.Claim([]));
     string? handed = null;
-    Webignite.Desktop.SingleCopy.Listen(opening => handed = opening);
+    Clerkwell.Desktop.SingleCopy.Listen(opening => handed = opening);
     var given = Path.Combine(photos, "Team photo.png");
-    var carriedOn = Task.Run(() => Webignite.Desktop.SingleCopy.Claim([given])).GetAwaiter().GetResult();
+    var carriedOn = Task.Run(() => Clerkwell.Desktop.SingleCopy.Claim([given])).GetAwaiter().GetResult();
     Check("A second start hands its picture to the running copy and stops", !carriedOn && Until(() => handed == given));
-    Webignite.Desktop.SingleCopy.Release();
+    Clerkwell.Desktop.SingleCopy.Release();
 }
 calc.Calculator.AddToInvoiceCommand.Execute(null);
 calculatorWindow.Close();
@@ -3507,158 +3360,6 @@ Save("invoice-sum");
     services.Settings.Appearance = was;
     Dispatcher.UIThread.RunJobs();
 }
-Open(Page.Crawler);
-{
-    var crawler = (CrawlerViewModel)vm[Page.Crawler].Main.Page;
-    Check("The crawler waits for a website before it can start", !crawler.StartCommand.CanExecute(null));
-    crawler.Address = "karoocoffee.co.za";
-    Wait(crawler.StartCommand.ExecuteAsync(null), "The crawl finished");
-    Check("With no internet the crawl says the site didn't answer, and is ready to go again",
-        crawler.MessageIsProblem && crawler.Message.StartsWith("The site didn't answer", StringComparison.Ordinal) && !crawler.IsCrawling && crawler.StartCommand.CanExecute(null));
-    // For a site built by JavaScript, with no browser to read it with and then with the stand-in.
-    crawler.RunScripts = true;
-    browserThere = false;
-    Wait(crawler.StartCommand.ExecuteAsync(null), "The crawl was tried without a browser");
-    Check("Without a browser a JavaScript crawl says what it needs and doesn't start",
-        crawler.MessageIsProblem && crawler.Message.Contains("WebView2", StringComparison.Ordinal) && !crawler.IsCrawling && crawler.StartCommand.CanExecute(null));
-    browserThere = true;
-    Wait(crawler.StartCommand.ExecuteAsync(null), "The crawl with a browser finished");
-    Check("A JavaScript crawl starts a browser for itself and shuts it down when it ends", standInReader is { Started: true, Disposed: true } && !crawler.IsCrawling);
-    crawler.RunScripts = false;
-    static Webignite.Core.Web.CrawledPage Found(string path, Webignite.Core.Web.PageFacts? facts = null, int status = 200, string? to = null, string? on = "/") => new()
-    {
-        Url = new Uri("https://karoocoffee.co.za" + path), Status = status, Facts = facts,
-        RedirectedTo = to is null ? null : new Uri("https://karoocoffee.co.za" + to), FoundOn = on is null ? null : new Uri("https://karoocoffee.co.za" + on),
-    };
-    var good = new Webignite.Core.Web.PageFacts { Title = "Karoo Coffee Roasters", Description = "Fresh roasts and rusks, baked daily in Graaff-Reinet.", Headings = ["Karoo Coffee"], Images = ["/cup.jpg"] };
-    var pages = new[]
-    {
-        Found("/", good, on: null),
-        Found("/menu", good with { Title = "Menu, prices and opening hours for the Karoo Coffee Roasters café in Graaff-Reinet", Description = "" , ImagesWithoutAlt = ["/a.jpg", "/b.jpg", "/c.jpg"] }),
-        Found("/about", good with { Title = "About us" }),
-        Found("/specials-2024", status: 404, on: "/menu"),
-        Found("/shop", status: 301, to: "/menu"),
-        Found("/contact", good with { Title = "Karoo Coffee Roasters", Headings = [] }),
-        Found("/thanks", good with { Title = "Thank you", NoIndex = true }),
-    };
-    var gone = new Webignite.Core.Web.CheckedLink(new Uri("https://karoocoffee.co.za/specials-2024"), 404, null);
-    var dead = new Webignite.Core.Web.CheckedLink(new Uri("https://oldsupplier.example/"), 0, "there is no such server");
-    var same = Webignite.Core.Web.SiteCrawl.SameTitles(pages);
-    var rows = pages.Select(p =>
-    {
-        IReadOnlyList<Webignite.Core.Web.CheckedLink> broken = p.Url.AbsolutePath == "/menu" ? [gone, dead] : [];
-        var problems = Webignite.Core.Web.SiteCrawl.Problems(p, broken).ToList();
-        if (same.Contains(p.Url))
-            problems.Add("Another page has the same title.");
-        return new Webignite.Core.Web.CrawlRow(p, problems, broken);
-    }).ToList();
-    crawler.ShowResult(new Webignite.Services.CrawlResult(rows, false, false));
-    Check("The crawl opens on the pages with something to fix, and counts them",
-        crawler.ShowsToFix && crawler.Rows.Count == 6 && crawler.Summary == "7 pages, 6 with something to fix, 2 broken links.");
-    Save("crawler");
-    crawler.ShowOnlyCommand.Execute(CrawlFilter.BrokenLinks);
-    Check("Broken links shows only the page that has them", crawler.Rows.Count == 1 && crawler.Rows[0].Path == "/menu");
-    crawler.ShowOnlyCommand.Execute(CrawlFilter.All);
-    Check("Every page shows them all, the good one included", crawler.Rows.Count == 7 && crawler.Rows[2].IsFine);
-    Check("The spreadsheet has a line for each page under its headings", crawler.Csv.Split("\r\n").Length == 10 && crawler.CsvName.StartsWith("karoocoffee.co.za crawl ", StringComparison.Ordinal));
-    crawler.ShowOnlyCommand.Execute(CrawlFilter.ToFix);
-}
-Open(Page.SiteCheck);
-services.Settings.SpeedHistory = new Dictionary<string, IReadOnlyList<Webignite.Core.Web.SpeedRun>>
-{
-    ["karoocoffee.co.za"] = [new(DateOnly.FromDateTime(DateTime.Today.AddDays(-29)), 38, "7.9 s")],
-};
-vm.SiteCheck.Show("karoocoffee.co.za", Webignite.Core.Web.DomainReport.Build(new Webignite.Core.Web.DomainLookup
-{
-    Domain = "karoocoffee.co.za",
-    Today = DateOnly.FromDateTime(DateTime.Today),
-    Addresses = ["41.203.18.10"],
-    NameServers = ["ns1.host-h.net", "ns2.dns-h.com"],
-    MailServers = ["10 karoocoffee-co-za.mail.host-h.net"],
-    Txt = ["v=spf1 include:spf.host-h.net ~all"],
-    CertificateExpires = DateTimeOffset.Now.AddDays(9),
-    CertificateIssuer = "Let's Encrypt",
-    Dkim = new Dictionary<string, IReadOnlyList<string>> { ["default"] = ["v=DKIM1; k=rsa; p=MIIBIjANBg"], ["google"] = [] },
-    RdapJson = $$"""{"events":[{"eventAction":"expiration","eventDate":"{{DateTime.Today.AddDays(200):yyyy-MM-dd}}T00:00:00Z"}],"entities":[{"roles":["registrar"],"vcardArray":["vcard",[["fn",{},"text","xneelo (Pty) Ltd"]]]}]}""",
-}), "https://karoocoffee.co.za/", Webignite.Core.Web.SpeedReport.Parse("""
-    {"lighthouseResult":{"categories":{"performance":{"score":0.47}},"audits":{
-      "largest-contentful-paint":{"displayValue":"5.8 s","numericValue":5800},
-      "first-contentful-paint":{"displayValue":"1.6 s","numericValue":1600},
-      "total-blocking-time":{"displayValue":"280 ms","numericValue":280},
-      "cumulative-layout-shift":{"displayValue":"0.04","numericValue":0.04},
-      "speed-index":{"displayValue":"3.9 s","numericValue":3900},
-      "modern-image-formats":{"title":"Serve images in modern formats","details":{"type":"opportunity","overallSavingsMs":2400}},
-      "offscreen-images":{"title":"Defer offscreen images","details":{"type":"opportunity","overallSavingsMs":1100}},
-      "render-blocking-resources":{"title":"Eliminate render-blocking resources","details":{"type":"opportunity","overallSavingsMs":620}}}}}
-    """));
-Save("site-check");
-// Watched sites, with made-up visits.
-{
-    var now = DateTimeOffset.Now;
-    var day = DateOnly.FromDateTime(DateTime.Today);
-    var watch = services.Settings.Uptime with { Extra = ["webignite.co.za", "fynbosphysio.co.za", "karoocoffee.co.za"] };
-    var sites = new Dictionary<string, Webignite.Core.Web.WatchedSite>();
-    void Visit(string domain, params Webignite.Core.Web.UptimePing[] pings)
-    {
-        Webignite.Core.Web.WatchedSite? site = new() { Domain = domain, Days = [new(day.AddDays(-3), 96, 96), new(day.AddDays(-2), 96, 95), new(day.AddDays(-1), 96, 96)] };
-        foreach (var ping in pings)
-            site = Webignite.Core.Web.Uptime.Record(site, domain, ping, day).Site;
-        sites[domain] = site!;
-    }
-    Visit("bosveldbuilders.co.za", new Webignite.Core.Web.UptimePing(now, true, 200, 380, now.AddDays(71)));
-    Visit("webignite.co.za", new Webignite.Core.Web.UptimePing(now, true, 200, 290, now.AddDays(44)));
-    Visit("fynbosphysio.co.za", new Webignite.Core.Web.UptimePing(now.AddMinutes(-30), false, 503, 900, now.AddDays(40), "The site answered with a server error (503)."),
-        new(now.AddMinutes(-15), false, null, 20000, null, "The site took longer than 20 seconds to answer."));
-    Visit("karoocoffee.co.za", new Webignite.Core.Web.UptimePing(now, true, 200, 6100, now.AddDays(9)));
-    services.Settings.Uptime = watch with { Sites = sites };
-    vm.SiteCheck.RefreshWatched();
-    window.Height = 1500;
-    Save("site-watch");
-    window.Height = 860;
-}
-
-// Is a domain free? What the page shows for a name tried with the usual endings.
-{
-    Open(Page.SiteCheck);
-    vm.SiteCheck.WantedName = "Karoo Coffee";
-    foreach (var check in new Webignite.Core.Web.DomainCheck[]
-    {
-        new("karoocoffee.co.za", Webignite.Core.Web.DomainState.Taken, "Somebody has it: it has name servers. Its registry doesn't publish who or until when."),
-        new("karoocoffee.com", Webignite.Core.Web.DomainState.Taken, "Registered through GoDaddy.com, LLC until 14 March 2027 (122 days left)."),
-        new("karoocoffee.africa", Webignite.Core.Web.DomainState.Free, "The registry has no such name, so it can be registered."),
-        new("karoocoffee.org.za", Webignite.Core.Web.DomainState.LooksFree, "DNS has never heard of it, so it is almost certainly free. The registrar confirms when you order."),
-    })
-        vm.SiteCheck.FreeResults.Add(check);
-    vm.SiteCheck.FreeMessage = "2 of these are free.";
-    vm.SiteCheck.Refreshed();
-    Dispatcher.UIThread.RunJobs();
-    Check("A name is tried with .co.za first, then .com and the rest",
-        Webignite.Core.Web.DomainAvailability.Names("Karoo Coffee").Take(2).SequenceEqual(["karoocoffee.co.za", "karoocoffee.com"]) && vm.SiteCheck.HasFreeResults);
-    Save("site-domain-free");
-    vm.SiteCheck.FreeResults.Clear();
-    vm.SiteCheck.WantedName = vm.SiteCheck.FreeMessage = "";
-    vm.SiteCheck.Refreshed();
-}
-
-// The speed test out of Google's shared allowance: the reason, and where to put a free key of your own.
-{
-    Open(Page.SiteCheck);
-    vm.SiteCheck.SpeedTitle = "https://www.webignite.co.za/";
-    vm.SiteCheck.SpeedMessage = "Google only allows a few tests without a key, shared between everyone, and they are used up. Add a free key of your own below and it will work every time.";
-    vm.SiteCheck.SpeedMessageProblem = true;
-    vm.SiteCheck.AsksForSpeedKey = true;
-    Dispatcher.UIThread.RunJobs();
-    Check("Out of Google's allowance, the speed test asks for a key and offers where to get one",
-        vm.SiteCheck.AsksForSpeedKey && !vm.SiteCheck.HasSpeedKey && vm.SiteCheck.SpeedKeyLink == "Use my own Google key");
-    Save("site-speed-key");
-    vm.SiteCheck.SpeedKeyTyped = " AIzaExample ";
-    vm.SiteCheck.AsksForSpeedKey = false;
-    services.Settings.SpeedKey = vm.SiteCheck.SpeedKeyTyped;
-    Check("A saved key is kept trimmed", services.Settings.SpeedKey == "AIzaExample");
-    services.Settings.SpeedKey = "";
-    vm.SiteCheck.SpeedTitle = vm.SiteCheck.SpeedMessage = "";
-    vm.SiteCheck.SpeedMessageProblem = false;
-}
 
 // Mark-up: a made-up client home page with notes on it
 {
@@ -3689,13 +3390,13 @@ Save("site-check");
     using var siteStream = new MemoryStream(encoded.ToArray());
     Open(Page.Markup);
     vm.Markup.Show(new Avalonia.Media.Imaging.Bitmap(siteStream));
-    var R = Webignite.Core.Tools.MarkColour.Red;
-    vm.Markup.Add(new Webignite.Core.Tools.Mark(Webignite.Core.Tools.MarkKind.Box, R, [new(60, 220), new(720, 360)]));
-    vm.Markup.Add(new Webignite.Core.Tools.Mark(Webignite.Core.Tools.MarkKind.Pin, R, [new(730, 215)]));
-    vm.Markup.Add(new Webignite.Core.Tools.Mark(Webignite.Core.Tools.MarkKind.Arrow, R, [new(560, 520), new(360, 445)]));
-    vm.Markup.Add(new Webignite.Core.Tools.Mark(Webignite.Core.Tools.MarkKind.Pin, R, [new(580, 530)]));
-    vm.Markup.Add(new Webignite.Core.Tools.Mark(Webignite.Core.Tools.MarkKind.Highlight, Webignite.Core.Tools.MarkColour.Yellow, [new(880, 20), new(1400, 75)]));
-    vm.Markup.Add(new Webignite.Core.Tools.Mark(Webignite.Core.Tools.MarkKind.Pin, Webignite.Core.Tools.MarkColour.Blue, [new(860, 50)]));
+    var R = Clerkwell.Core.Tools.MarkColour.Red;
+    vm.Markup.Add(new Clerkwell.Core.Tools.Mark(Clerkwell.Core.Tools.MarkKind.Box, R, [new(60, 220), new(720, 360)]));
+    vm.Markup.Add(new Clerkwell.Core.Tools.Mark(Clerkwell.Core.Tools.MarkKind.Pin, R, [new(730, 215)]));
+    vm.Markup.Add(new Clerkwell.Core.Tools.Mark(Clerkwell.Core.Tools.MarkKind.Arrow, R, [new(560, 520), new(360, 445)]));
+    vm.Markup.Add(new Clerkwell.Core.Tools.Mark(Clerkwell.Core.Tools.MarkKind.Pin, R, [new(580, 530)]));
+    vm.Markup.Add(new Clerkwell.Core.Tools.Mark(Clerkwell.Core.Tools.MarkKind.Highlight, Clerkwell.Core.Tools.MarkColour.Yellow, [new(880, 20), new(1400, 75)]));
+    vm.Markup.Add(new Clerkwell.Core.Tools.Mark(Clerkwell.Core.Tools.MarkKind.Pin, Clerkwell.Core.Tools.MarkColour.Blue, [new(860, 50)]));
     vm.Markup.Pins[0].Comment = "Make the heading one line on phones";
     vm.Markup.Pins[1].Comment = "Button should go to the shop, not the menu";
     vm.Markup.Pins[2].Comment = "Add WhatsApp to the top menu";
@@ -3704,12 +3405,12 @@ Save("site-check");
     vm.Markup.Page = "the home page";
     Save("markup");
     File.WriteAllBytes(Path.Combine(output, "markup-export.png"), vm.Markup.Png()!);
-    Console.WriteLine(Webignite.Core.Tools.Markup.Mail("Karoo Coffee Roasters", "Thandi", "the home page", vm.Markup.Marks, "Webignite").Body);
+    Console.WriteLine(Clerkwell.Core.Tools.Markup.Mail("Karoo Coffee Roasters", "Thandi", "the home page", vm.Markup.Marks, "Clerkwell").Body);
 
     // Screenshots: the screen frozen under a picker, an area dragged or a window clicked, then text and blur in Mark-up.
     var frozen = window.CaptureRenderedFrame()!;
     var screenArea = new PixelRect(0, 0, frozen.PixelSize.Width, frozen.PixelSize.Height);
-    Webignite.Core.Tools.ScreenGrab.Area[] openWindows = [new(232, 0, 600, 400)];
+    Clerkwell.Core.Tools.ScreenGrab.Area[] openWindows = [new(232, 0, 600, 400)];
     var picker = new ScreenGrabWindow(frozen, screenArea, 1, openWindows);
     picker.Show();
     picker.Canvas.Press(new Point(300, 150));
@@ -3719,7 +3420,7 @@ Save("site-check");
     using (var pickFile = File.Create(Path.Combine(output, "screenshot-picking.png")))
         pickFrame?.Save(pickFile, new PngBitmapEncoderOptions());
     picker.Canvas.Release(new Point(900, 600));
-    Check("Dragging over the frozen screen picks that area", picker.Picked.IsCompletedSuccessfully && picker.Picked.Result == new Webignite.Core.Tools.ScreenGrab.Area(300, 150, 600, 450));
+    Check("Dragging over the frozen screen picks that area", picker.Picked.IsCompletedSuccessfully && picker.Picked.Result == new Clerkwell.Core.Tools.ScreenGrab.Area(300, 150, 600, 450));
     var clicker = new ScreenGrabWindow(frozen, screenArea, 1, openWindows);
     clicker.Show();
     clicker.Canvas.Press(new Point(400, 200));
@@ -3746,37 +3447,14 @@ Save("site-check");
     dropStop.Canvas.Stop();
     Check("Esc stops the colour picker without a colour", dropStop.Picked.IsCompletedSuccessfully && dropStop.Picked.Result is null);
 
-    // The ruler over the same frozen screen: pointing measures the stretch under the pointer, dragging a box.
-    var ruler = new RulerWindow(frozen, screenArea, 1);
-    ruler.Show();
-    ruler.Canvas.Hover(new Point(370, 668));
-    Dispatcher.UIThread.RunJobs();
-    Check("Pointing measures across and down from the pointer", ruler.Canvas.Now is { Width: > 0, Height: > 0 });
-    using (var rulerFrame = ruler.CaptureRenderedFrame())
-    using (var rulerFile = File.Create(Path.Combine(output, "ruler-pointing.png")))
-        rulerFrame?.Save(rulerFile, new PngBitmapEncoderOptions());
-    ruler.Canvas.Press(new Point(100, 100));
-    ruler.Canvas.Hover(new Point(300, 220));
-    Dispatcher.UIThread.RunJobs();
-    Check("Dragging measures the box dragged", ruler.Canvas.Now == new Webignite.Core.Tools.Measured(201, 121));
-    using (var rulerFrame = ruler.CaptureRenderedFrame())
-    using (var rulerFile = File.Create(Path.Combine(output, "ruler-box.png")))
-        rulerFrame?.Save(rulerFile, new PngBitmapEncoderOptions());
-    ruler.Canvas.Release(new Point(300, 220));
-    Check("Letting go keeps the size", ruler.Kept.IsCompletedSuccessfully && ruler.Kept.Result == new Webignite.Core.Tools.Measured(201, 121));
-    var rulerStop = new RulerWindow(frozen, screenArea, 1);
-    rulerStop.Show();
-    rulerStop.Canvas.Stop();
-    Check("Esc stops the ruler without a size", rulerStop.Kept.IsCompletedSuccessfully && rulerStop.Kept.Result is null);
-
     var grabbed = ScreenGrabWindow.Crop(frozen, picker.Picked.Result!.Value);
     frozen.Dispose();
     vm.Markup.Show(grabbed);
     Check("The picked area opens in Mark-up at its own size", vm.Markup.ImageSize == "600 × 450");
-    vm.Markup.Add(new Webignite.Core.Tools.Mark(Webignite.Core.Tools.MarkKind.Blur, R, [new(20, 20), new(200, 120)]));
-    vm.Markup.AddText(new Webignite.Core.Tools.MarkPoint(240, 40), "Password hidden");
-    vm.Markup.Add(new Webignite.Core.Tools.Mark(Webignite.Core.Tools.MarkKind.Arrow, R, [new(380, 80), new(210, 70)]));
-    Check("Text and blur are kept as marks", vm.Markup.Marks.Select(m => m.Kind).SequenceEqual([Webignite.Core.Tools.MarkKind.Blur, Webignite.Core.Tools.MarkKind.Text, Webignite.Core.Tools.MarkKind.Arrow]));
+    vm.Markup.Add(new Clerkwell.Core.Tools.Mark(Clerkwell.Core.Tools.MarkKind.Blur, R, [new(20, 20), new(200, 120)]));
+    vm.Markup.AddText(new Clerkwell.Core.Tools.MarkPoint(240, 40), "Password hidden");
+    vm.Markup.Add(new Clerkwell.Core.Tools.Mark(Clerkwell.Core.Tools.MarkKind.Arrow, R, [new(380, 80), new(210, 70)]));
+    Check("Text and blur are kept as marks", vm.Markup.Marks.Select(m => m.Kind).SequenceEqual([Clerkwell.Core.Tools.MarkKind.Blur, Clerkwell.Core.Tools.MarkKind.Text, Clerkwell.Core.Tools.MarkKind.Arrow]));
     Save("markup-screenshot");
     using (var saved = new Bitmap(new MemoryStream(vm.Markup.Png()!)))
     {
@@ -3801,15 +3479,15 @@ Save("site-check");
         store.ListTasks().Any(t => t.Customer == "Bosveld Builders" && t.Notes?.Contains(vm.Markup.SavedPath!, StringComparison.Ordinal) == true));
 
     var shortcutSettings = (SettingsViewModel)vm[Page.Settings].Main.Page;
-    shortcutSettings.SetShortcut(Webignite.Core.Tools.GlobalShortcut.Screenshot, "Shift+S");
+    shortcutSettings.SetShortcut(Clerkwell.Core.Tools.GlobalShortcut.Screenshot, "Shift+S");
     Check("A shortcut that would fire while typing is refused", shortcutSettings.ShortcutProblem && services.Settings.Screenshots.Shortcut == "Ctrl+Alt+S");
-    shortcutSettings.SetShortcut(Webignite.Core.Tools.GlobalShortcut.Screenshot, "Ctrl+Alt+P");
+    shortcutSettings.SetShortcut(Clerkwell.Core.Tools.GlobalShortcut.Screenshot, "Ctrl+Alt+P");
     Check("Another shortcut is kept", services.Settings.Screenshots.Shortcut == "Ctrl+Alt+P" && !shortcutSettings.ShortcutProblem);
     shortcutSettings.Open("screenshots");
     Open(Page.Settings);
     Save("settings-screenshots");
-    shortcutSettings.ShortcutBackCommand.Execute(Webignite.Core.Tools.GlobalShortcut.Screenshot);
-    shortcutSettings.SetShortcut(Webignite.Core.Tools.GlobalShortcut.Recording, "Ctrl+Alt+S");
+    shortcutSettings.ShortcutBackCommand.Execute(Clerkwell.Core.Tools.GlobalShortcut.Screenshot);
+    shortcutSettings.SetShortcut(Clerkwell.Core.Tools.GlobalShortcut.Recording, "Ctrl+Alt+S");
     Check("The recording shortcut can't be the screenshot one", shortcutSettings.ShortcutProblem && services.Settings.Screenshots.RecordShortcut == "Ctrl+Alt+R");
     Open(Page.Markup);
 
@@ -3852,13 +3530,13 @@ Save("site-check");
     notes.AddFolder(mine.Id, "Ideas");
     var personal = notes.AddNotebook();
     notes.RenameNotebook(personal.Id, "Personal");
-    Webignite.Core.Writing.RichDocument Writing(string html) => Webignite.Core.Writing.RichHtml.Read(html);
+    Clerkwell.Core.Writing.RichDocument Writing(string html) => Clerkwell.Core.Writing.RichHtml.Read(html);
     var kickoff = notes.New(mine.Id, "Meetings", clientId: "c1");
     notes.Save(kickoff.Id, "Bosveld Builders website kick-off", Writing(
         "<h2>What Pieter wants</h2><ul><li>A gallery of finished houses, by area</li><li>A quote request form that asks for the plot size</li>"
         + "<li>Their xneelo hosting kept as it is</li></ul><h2>Next steps</h2>"
         + "<ul data-check><li data-checked>Send the sitemap</li><li data-checked>Ask for the logo files</li><li>Get photos of finished projects</li><li>Quote for phase two</li></ul>"
-        + "<h3>Pages</h3><table><tr><th>Page</th><th>Who writes it</th></tr><tr><td>Home</td><td>Webignite</td></tr><tr><td>Gallery</td><td>Pieter sends photos</td></tr></table>"
+        + "<h3>Pages</h3><table><tr><th>Page</th><th>Who writes it</th></tr><tr><td>Home</td><td>Clerkwell</td></tr><tr><td>Gallery</td><td>Pieter sends photos</td></tr></table>"
         + "<p>Their current site: <a href=\"https://bosveldbuilders.co.za\">bosveldbuilders.co.za</a></p>"));
     var plan = notes.New(mine.Id);
     notes.Save(plan.Id, "This week", Writing("<ul data-check><li data-checked>Invoices out</li><li>Fynbos booking page on phones</li><li>Back up the laptop</li></ul>"));
@@ -3873,8 +3551,8 @@ Save("site-check");
     Check("Notes opens on the first notebook with its notes, pinned first", page.Place?.Title == "My notes" && page.Rows.Count == 3 && page.Rows[0].Name == "This week");
     page.OpenNote(kickoff.Id);
     Check("A note opens with its title, checklist and table", page.Title == "Bosveld Builders website kick-off"
-        && page.Document!.Blocks.OfType<Webignite.Core.Writing.TextBlock>().Count(b => b.List == Webignite.Core.Writing.ListKind.Check) == 4
-        && page.Document.Blocks.OfType<Webignite.Core.Writing.TableBlock>().Any());
+        && page.Document!.Blocks.OfType<Clerkwell.Core.Writing.TextBlock>().Count(b => b.List == Clerkwell.Core.Writing.ListKind.Check) == 4
+        && page.Document.Blocks.OfType<Clerkwell.Core.Writing.TableBlock>().Any());
     Check("The list says how much of a checklist is done", page.Rows.Any(r => r.Note.Id == kickoff.Id && r.Detail.Contains("2 of 4 done", StringComparison.Ordinal)));
     Check("A note about a client says who", page.OpenClient?.Name == "Bosveld Builders");
     Save("notes");
@@ -3887,7 +3565,7 @@ Save("site-check");
     // Typing is saved: on switching notes, and when the app closes.
     page.OpenNote(portfolio.Id);
     page.Title = "Portfolio page";
-    page.Document!.Blocks.Add(new Webignite.Core.Writing.TextBlock("Ask Lerato for a quote we can show."));
+    page.Document!.Blocks.Add(new Clerkwell.Core.Writing.TextBlock("Ask Lerato for a quote we can show."));
     page.Revision++;
     Check("Something typed holds the page open", page.HoldsWork);
     page.OpenNote(plan.Id);
@@ -3901,11 +3579,11 @@ Save("site-check");
     page.DeleteOpenCommand.Execute(null);
     services.ShowNote = showNote;
     Check("A deleted note waits in Deleted", notes.Get(plan.Id)!.Deleted is not null && page.Rows.All(r => r.Note.Id != plan.Id));
-    page.PickPlace(page.Places.First(p => p.Kind == Webignite.Core.Notes.NotePlace.Deleted));
+    page.PickPlace(page.Places.First(p => p.Kind == Clerkwell.Core.Notes.NotePlace.Deleted));
     page.OpenNote(plan.Id);
     Check("It can be read there but not changed", page.OpenIsDeleted && !page.CanEdit);
     page.RestoreOpenCommand.Execute(null);
-    Check("Put it back and it's in its notebook again", notes.Get(plan.Id)!.Deleted is null && page.Place?.Kind == Webignite.Core.Notes.NotePlace.Notebook);
+    Check("Put it back and it's in its notebook again", notes.Get(plan.Id)!.Deleted is null && page.Place?.Kind == Clerkwell.Core.Notes.NotePlace.Notebook);
 
     // On the client's page.
     Open(Page.Clients);
@@ -3913,7 +3591,7 @@ Save("site-check");
     Check("Notes about a client show on their page", vm.Clients.Detail!.NoteLinks.Any(l => l.Name == "Bosveld Builders website kick-off"));
     Dispatcher.UIThread.RunJobs();
     OpenSection("files");
-    if (window.GetVisualDescendants().OfType<Webignite.Desktop.Controls.FoldSection>().FirstOrDefault(f => f.Key == "files") is { } filesRow)
+    if (window.GetVisualDescendants().OfType<Clerkwell.Desktop.Controls.FoldSection>().FirstOrDefault(f => f.Key == "files") is { } filesRow)
         Avalonia.Controls.ControlExtensions.BringIntoView(filesRow);
     Dispatcher.UIThread.RunJobs();
     Save("client-notes");
@@ -3932,9 +3610,9 @@ Save("site-check");
     withLogins.SaveLoginCommand.Execute(null);
     Check("Several logins sit under one client, A to Z", withLogins.Logins.Select(l => l.Site).SequenceEqual(["Afrihost cPanel", "WordPress admin"])
         && services.Clients.Logins(services.Clients.Find("Bosveld Builders")!.Id).Count == 2);
-    Check("Passwords show as dots until Show is clicked", withLogins.Logins.All(l => l.PasswordText == Webignite.Core.Clients.SiteLogins.Hidden));
+    Check("Passwords show as dots until Show is clicked", withLogins.Logins.All(l => l.PasswordText == Clerkwell.Core.Clients.SiteLogins.Hidden));
     withLogins.Logins[1].RevealCommand.Execute(null);
-    Check("Show reveals that one password only", withLogins.Logins[1].PasswordText == "Bosveld#2026!" && withLogins.Logins[0].PasswordText == Webignite.Core.Clients.SiteLogins.Hidden);
+    Check("Show reveals that one password only", withLogins.Logins[1].PasswordText == "Bosveld#2026!" && withLogins.Logins[0].PasswordText == Clerkwell.Core.Clients.SiteLogins.Hidden);
     withLogins.AddLoginCommand.Execute(null);
     (withLogins.LoginSite, withLogins.LoginAddress, withLogins.LoginUser) = ("Domain at domains.co.za", "javascript:alert(1)", "pieter@bosveldbuilders.co.za");
     withLogins.SaveLoginCommand.Execute(null);
@@ -3945,7 +3623,7 @@ Save("site-check");
     Check("Make one fills in a strong password", withLogins.LoginPassword.Length == 20);
     Dispatcher.UIThread.RunJobs();
     OpenSection("logins");
-    if (window.GetVisualDescendants().OfType<Webignite.Desktop.Controls.FoldSection>().FirstOrDefault(f => f.Key == "logins") is { } loginsRow)
+    if (window.GetVisualDescendants().OfType<Clerkwell.Desktop.Controls.FoldSection>().FirstOrDefault(f => f.Key == "logins") is { } loginsRow)
         Avalonia.Controls.ControlExtensions.BringIntoView(loginsRow);
     Dispatcher.UIThread.RunJobs();
     Save("client-logins");
@@ -3983,7 +3661,7 @@ Save("site-check");
     Check("The contact person's new number shows on the client", services.Clients.Get(bosveldId)!.Phone == "083 444 5555");
     {
         // Pieter only looked at while Claude adds him to a group: leaving him doesn't put the old copy back.
-        var connector = new Webignite.Services.AssistantBusiness(services.Store);
+        var connector = new Clerkwell.Services.AssistantBusiness(services.Store);
         connector.UpdateContact(pieter.Id, groups: ["Builders"]);
         vm.Jobs.LookForAssistants();
         Dispatcher.UIThread.RunJobs();
@@ -4000,7 +3678,7 @@ Save("site-check");
         && withPeople.Email.StartsWith("accounts@bosveldbuilders.co.za", StringComparison.Ordinal));
     Dispatcher.UIThread.RunJobs();
     OpenSection("people");
-    if (window.GetVisualDescendants().OfType<Webignite.Desktop.Controls.FoldSection>().FirstOrDefault(f => f.Key == "people") is { } peopleRow)
+    if (window.GetVisualDescendants().OfType<Clerkwell.Desktop.Controls.FoldSection>().FirstOrDefault(f => f.Key == "people") is { } peopleRow)
         Avalonia.Controls.ControlExtensions.BringIntoView(peopleRow);
     Dispatcher.UIThread.RunJobs();
     Save("client-people");
@@ -4010,10 +3688,10 @@ Save("site-check");
 
     // Contacts in Mail: groups in To, a sender added with a right-click, and a person's mail and documents.
     var bookWithGroups = Task.Run(() => services.AddressBookAsync()).GetAwaiter().GetResult();
-    var hosting = Webignite.Core.Mail.AddressBook.Match(bookWithGroups, "hosting").FirstOrDefault();
+    var hosting = Clerkwell.Core.Mail.AddressBook.Match(bookWithGroups, "hosting").FirstOrDefault();
     Check("Typing a group in To offers the whole group", hosting is { IsGroup: true } && hosting.Members!.Any(m => m.Address == "accounts@bosveldbuilders.co.za"));
     Open(Page.Mail);
-    var menuMail = vm.Mail.Messages.FirstOrDefault(m => m.Summary.From?.Address is { } a && Webignite.Core.Clients.ContactRules.WithEmail(services.Contacts.List(), a) is null);
+    var menuMail = vm.Mail.Messages.FirstOrDefault(m => m.Summary.From?.Address is { } a && Clerkwell.Core.Clients.ContactRules.WithEmail(services.Contacts.List(), a) is null);
     if (menuMail is not null)
     {
         Wait(vm.Mail.Select(menuMail), "The mail opened");
@@ -4022,7 +3700,7 @@ Save("site-check");
         add?.Run?.Invoke().GetAwaiter().GetResult();
         Dispatcher.UIThread.RunJobs();
         Check("Adding the sender opens them in Contacts", vm.Current.Key == Page.Contacts && people.IsOpen
-            && Webignite.Core.Clients.ContactRules.WithEmail(services.Contacts.List(), menuMail.Summary.From!.Address) is not null);
+            && Clerkwell.Core.Clients.ContactRules.WithEmail(services.Contacts.List(), menuMail.Summary.From!.Address) is not null);
         Check("Once they're in Contacts, the right-click opens them there", vm.Mail.MessageMenu().Any(i => i.Header.EndsWith("in Contacts", StringComparison.Ordinal)));
     }
     Open(Page.Contacts);
@@ -4062,8 +3740,8 @@ Save("site-check");
     writer.PeopleSearch = "";
     services.Settings.MailTemplates =
     [
-        Webignite.Core.Mail.MailTemplates.From("Monthly maintenance report", "", "", "Your {client} site this month",
-            Webignite.Core.Writing.RichText.FromText("Hi {name},\n\nHere is what we did on your site this month:\n\n- Plugins and WordPress updated\n- Backups checked\n- Uptime 99.9%"), "mt1"),
+        Clerkwell.Core.Mail.MailTemplates.From("Monthly maintenance report", "", "", "Your {client} site this month",
+            Clerkwell.Core.Writing.RichText.FromText("Hi {name},\n\nHere is what we did on your site this month:\n\n- Plugins and WordPress updated\n- Backups checked\n- Uptime 99.9%"), "mt1"),
     ];
     var inserted = writer.UseTemplate(services.Settings.MailTemplates[0]);
     Dispatcher.UIThread.RunJobs();
@@ -4082,7 +3760,7 @@ Save("site-check");
     writer.TemplateName = "Monthly report, short";
     writer.SaveTemplateCommand.Execute(null);
     Check("Saving a mail as a template keeps it without the signature", services.Settings.MailTemplates.Count == 2
-        && !services.Settings.MailTemplates[1].Html.Contains("Webignite", StringComparison.OrdinalIgnoreCase) && !writer.AskingTemplateName);
+        && !services.Settings.MailTemplates[1].Html.Contains("Clerkwell", StringComparison.OrdinalIgnoreCase) && !writer.AskingTemplateName);
     services.Settings.MailTemplates = [];
     writer.DiscardCommand.Execute(null);
 
@@ -4091,10 +3769,10 @@ Save("site-check");
     vm.Mail.WriteCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
     var speller = vm.Mail.Composer!;
-    var spellEditor = window.GetVisualDescendants().OfType<Webignite.Desktop.Controls.RichTextEditor>().First();
+    var spellEditor = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Controls.RichTextEditor>().First();
     spellEditor.Spelling = services.Spelling;
     spellEditor.StartTyping();
-    spellEditor.InsertDocument(Webignite.Core.Writing.RichText.FromText("Thanks for teh paymnet"));
+    spellEditor.InsertDocument(Clerkwell.Core.Writing.RichText.FromText("Thanks for teh paymnet"));
     Dispatcher.UIThread.RunJobs();
     var spellMenu = spellEditor.SpellingMenu().OfType<Avalonia.Controls.MenuItem>().ToList();
     Check("A misspelt word offers the right spelling, adding it and ignoring it", spellMenu.Count == 3 && Equals(spellMenu[0].Header, "payment")
@@ -4110,14 +3788,14 @@ Save("site-check");
     // Projects: a shared website build with headings and tasks, and a personal one.
     {
         var team = services.Team();
-        var site = services.Projects.Add(new Webignite.Core.Projects.Project { Id = "snap-site", Name = "Bosveld Builders website", Shared = true, ClientId = bosveldId,
+        var site = services.Projects.Add(new Clerkwell.Core.Projects.Project { Id = "snap-site", Name = "Bosveld Builders website", Shared = true, ClientId = bosveldId,
             Due = new DateOnly(2026, 12, 4) }).Saved!;
-        services.Projects.Add(new Webignite.Core.Projects.Project { Id = "snap-seo", Name = "Webignite SEO month" });
+        services.Projects.Add(new Clerkwell.Core.Projects.Project { Id = "snap-seo", Name = "Clerkwell SEO month" });
         var design = services.Projects.AddHeading(site.Id, "Design").Saved!;
         var build = services.Projects.AddHeading(site.Id, "Build").Saved!;
         services.Projects.AddHeading(site.Id, "Launch");
-        Webignite.Core.Projects.ProjectTask Add(string title, string? heading, string? who = null, DateOnly? due = null, bool done = false, string? parent = null) =>
-            services.Projects.AddTask(new Webignite.Core.Projects.ProjectTask { Id = Webignite.Core.Projects.ProjectRules.NewId(), ProjectId = site.Id, HeadingId = heading,
+        Clerkwell.Core.Projects.ProjectTask Add(string title, string? heading, string? who = null, DateOnly? due = null, bool done = false, string? parent = null) =>
+            services.Projects.AddTask(new Clerkwell.Core.Projects.ProjectTask { Id = Clerkwell.Core.Projects.ProjectRules.NewId(), ProjectId = site.Id, HeadingId = heading,
                 Title = title, AssignedTo = who, Due = due, Done = done, ParentId = parent }).Saved!;
         Add("Get the logo and photos from Pieter", null, team.Me!.Id, new DateOnly(2026, 11, 10));
         var wire = Add("Wireframes for the home page", design.Id, team.Me.Id, new DateOnly(2026, 11, 12), done: true);
@@ -4130,7 +3808,7 @@ Save("site-check");
             // As at start-up: the older projects on the client move into the Planner, with their time.
             Check("The older projects on a client move into the Planner once, keeping their ids",
                 services.Projects.MergeClientProjects(services.Clients.List()) == 2 && services.Projects.Get("p1") is { ClientId: var movedTo } && movedTo == bosveldId
-                && services.Projects.Get("p2") is { Status: Webignite.Core.Projects.ProjectStatus.Done, HourlyRate: 800m }
+                && services.Projects.Get("p2") is { Status: Clerkwell.Core.Projects.ProjectStatus.Done, HourlyRate: 800m }
                 && services.Projects.MergeClientProjects(services.Clients.List()) == 0);
             // The client's page lists their projects in the Planner, and one click opens the project there.
             Open(Page.Clients);
@@ -4152,7 +3830,7 @@ Save("site-check");
             Check("A project added on the client's page is in the Planner, under the client, with who it's for",
                 services.Projects.Projects().FirstOrDefault(p => p.Name == "Homepage build") is { For: "Karoo Coffee" } added && added.ClientId == bosveldId
                 && hubClient.ProjectRows.Any(r => r.Name == "Homepage build" && r.For == "For Karoo Coffee"));
-            if (window.GetVisualDescendants().OfType<Webignite.Desktop.Controls.FoldSection>().FirstOrDefault(r => r.Key == "projects") is { } projectsRow)
+            if (window.GetVisualDescendants().OfType<Clerkwell.Desktop.Controls.FoldSection>().FirstOrDefault(r => r.Key == "projects") is { } projectsRow)
                 Avalonia.Controls.ControlExtensions.BringIntoView(projectsRow);
             Dispatcher.UIThread.RunJobs();
             Save("client-planner-projects");
@@ -4168,7 +3846,7 @@ Save("site-check");
         {
             // Mail filed under a project: it stays in its folder, and the project in Mail's sidebar lists it.
             var filedQuote = store.ListMailSummaries("m1", "INBOX").First(m => m.Uid == 43);
-            store.SaveMailSummaries([Webignite.Core.Mail.MailCategories.With(filedQuote, Webignite.Core.Mail.MailProjects.Keyword(site.Id), true)]);
+            store.SaveMailSummaries([Clerkwell.Core.Mail.MailCategories.With(filedQuote, Clerkwell.Core.Mail.MailProjects.Keyword(site.Id), true)]);
             Open(Page.Mail);
             vm.Mail.Reload();
             Dispatcher.UIThread.RunJobs();
@@ -4254,7 +3932,7 @@ SaveLooks("projects");
         Check("A task's notes are saved once typing stops", services.Projects.GetTask(wire.Id)!.Notes.StartsWith("Use the photos", StringComparison.Ordinal));
         Check("The Subtasks heading counts how many are done, as Asana's", taskPage.SubtaskTally == "2/3" && taskPage.ShowSubtaskBox);
         // A description with formatting keeps it, and its plain words stay for search and templates.
-        var described = Webignite.Core.Writing.RichText.FromText("Use the photos Pieter sent.\n**Keep the home page short.**");
+        var described = Clerkwell.Core.Writing.RichText.FromText("Use the photos Pieter sent.\n**Keep the home page short.**");
         taskPage.Description = described;
         taskPage.DescriptionRevision++;
         projectsPage.Keep();
@@ -4264,7 +3942,7 @@ SaveLooks("projects");
         projectsPage.OpenTaskById(wire.Id);
         Dispatcher.UIThread.RunJobs();
         taskPage = projectsPage.Detail!;
-        Check("Opened again, the description comes back formatted", taskPage.Description.Blocks.OfType<Webignite.Core.Writing.TextBlock>()
+        Check("Opened again, the description comes back formatted", taskPage.Description.Blocks.OfType<Clerkwell.Core.Writing.TextBlock>()
             .Any(b => b.Runs.Any(r => r.Format.Bold)));
         taskPage.PickClient(taskPage.Clients.First(c => c.Value?.Id == bosveldId));
         Check("A task can be about a client", services.Projects.GetTask(wire.Id)!.ClientId == bosveldId);
@@ -4287,18 +3965,18 @@ SaveLooks("projects");
         // as pop-ups can't be drawn here.
         {
             taskPage.Due = new DateTime(2026, 11, 2);
-            taskPage.Repeat = taskPage.Repeats.First(r => r.Value == Webignite.Core.Projects.TaskRepeat.Monthly);
+            taskPage.Repeat = taskPage.Repeats.First(r => r.Value == Clerkwell.Core.Projects.TaskRepeat.Monthly);
             taskPage.RepeatOnWeekdayCommand.Execute(null);
             taskPage.DueTimeText = "14:00";
             Dispatcher.UIThread.RunJobs();
             var maintenance = services.Projects.GetTask(wire.Id)!;
             Check("A task can repeat on a weekday of the month, with a time, set from its due date",
-                maintenance.Repeat == Webignite.Core.Projects.TaskRepeat.Monthly && maintenance.RepeatOn == new Webignite.Core.Projects.MonthDay(1, DayOfWeek.Monday)
+                maintenance.Repeat == Clerkwell.Core.Projects.TaskRepeat.Monthly && maintenance.RepeatOn == new Clerkwell.Core.Projects.MonthDay(1, DayOfWeek.Monday)
                 && maintenance.DueTime == new TimeOnly(14, 0) && taskPage.RepeatWords == "Every month on the 1st Monday" && taskPage.DueNote.Contains("every month on the 1st monday", StringComparison.Ordinal));
             taskPage.RepeatEvery = 2;
             Check("And every so many: every 2 months", services.Projects.GetTask(wire.Id)!.RepeatEvery == 2 && taskPage.RepeatUnit == "months");
             taskPage.Due = new DateTime(2026, 11, 12);
-            Check("Moved to another day, a weekday repeat follows it", services.Projects.GetTask(wire.Id)!.RepeatOn == new Webignite.Core.Projects.MonthDay(2, DayOfWeek.Thursday));
+            Check("Moved to another day, a weekday repeat follows it", services.Projects.GetTask(wire.Id)!.RepeatOn == new Clerkwell.Core.Projects.MonthDay(2, DayOfWeek.Thursday));
             taskPage.RepeatEvery = 1;
             taskPage.Due = new DateTime(2026, 11, 2);
             Dispatcher.UIThread.RunJobs();
@@ -4318,7 +3996,7 @@ SaveLooks("projects");
             SaveWindow(plainWindow, "date-pop-up");
             plainWindow.Close();
             Save("projects-task-repeating");
-            taskPage.Repeat = taskPage.Repeats.First(r => r.Value == Webignite.Core.Projects.TaskRepeat.None);
+            taskPage.Repeat = taskPage.Repeats.First(r => r.Value == Clerkwell.Core.Projects.TaskRepeat.None);
             taskPage.DueTimeText = "";
             Dispatcher.UIThread.RunJobs();
         }
@@ -4335,7 +4013,7 @@ SaveLooks("projects");
         {
             var launchCard = projectsPage.Columns.First(c => c.Section.Name == "Launch").Cards[0];
             var repeatTitle = launchCard.Title;
-            services.Projects.ChangeTask(launchCard.Task.Id, t => t with { Repeat = Webignite.Core.Projects.TaskRepeat.Monthly, Due = today });
+            services.Projects.ChangeTask(launchCard.Task.Id, t => t with { Repeat = Clerkwell.Core.Projects.TaskRepeat.Monthly, Due = today });
             projectsPage.Refresh();
             Dispatcher.UIThread.RunJobs();
             // True when there is still just the one task, done for now, due a month on and back a week before.
@@ -4383,14 +4061,14 @@ SaveLooks("projects");
             var fromPane = Copies();
             Check("Ticking a repeating task keeps the one task, done until a week before its next date, wherever it is ticked", fromBoard && fromList && fromPane);
             Check("And each time it was ticked is in its history",
-                services.Projects.Activity(launchCard.Task.Id).Count(a => a.Kind == Webignite.Core.Projects.ActivityKind.DoneThisTime) == 3);
+                services.Projects.Activity(launchCard.Task.Id).Count(a => a.Kind == Clerkwell.Core.Projects.ActivityKind.DoneThisTime) == 3);
             Save("projects-task-repeating-ticked");
             projectsPage.CloseTaskCommand.Execute(null);
             projectsPage.BoardViewCommand.Execute(null);
             Settle();
             foreach (var made in services.Projects.AllTasks(launchCard.Task.ProjectId).Where(t => t.Title == repeatTitle && t.Id != launchCard.Task.Id).ToList())
                 services.Projects.DeleteTask(made.Id);
-            services.Projects.ChangeTask(launchCard.Task.Id, t => t with { Repeat = Webignite.Core.Projects.TaskRepeat.None, Due = null, Done = false });
+            services.Projects.ChangeTask(launchCard.Task.Id, t => t with { Repeat = Clerkwell.Core.Projects.TaskRepeat.None, Due = null, Done = false });
             projectsPage.Refresh();
             Dispatcher.UIThread.RunJobs();
         }
@@ -4436,7 +4114,7 @@ SaveLooks("projects");
         projectsPage.OverviewViewCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         Check("The Overview tab shows, and the task tools hide", projectsPage.IsOverview && !projectsPage.IsList && !projectsPage.ShowsTaskTools);
-        projectsPage.OverviewPart.ProjectDescription = Webignite.Core.Writing.RichText.FromText("Six pages to start, with online booking for site visits in phase two. Pieter signs off each page before it goes live.");
+        projectsPage.OverviewPart.ProjectDescription = Clerkwell.Core.Writing.RichText.FromText("Six pages to start, with online booking for site visits in phase two. Pieter signs off each page before it goes live.");
         projectsPage.OverviewPart.ProjectDescriptionRevision++;
         projectsPage.Keep();
         Check("The project description is kept once typing stops", services.Projects.Get(site.Id)!.Notes.StartsWith("Six pages", StringComparison.Ordinal));
@@ -4453,11 +4131,11 @@ SaveLooks("projects");
         Check("Milestones show on the Overview, in their order when none has a date",
             projectsPage.OverviewPart.Milestones.Select(m => m.Title).SequenceEqual(["Point the domain at the new site", "Client sign-off"]));
         Check("A task marked as a milestone shows a diamond in the list", projectsPage.Rows.OfType<TaskRow>().Any(r => r.IsMilestone));
-        projectsPage.OverviewPart.StartUpdateCommand.Execute(Webignite.Core.Projects.ProjectHealth.AtRisk);
+        projectsPage.OverviewPart.StartUpdateCommand.Execute(Clerkwell.Core.Projects.ProjectHealth.AtRisk);
         projectsPage.OverviewPart.UpdateText = "Home page is signed off. Waiting on photos from Pieter before the gallery can go in.";
         projectsPage.OverviewPart.PostUpdateCommand.Execute(null);
         Check("A status update posted goes on the Overview and sets the header's status",
-            projectsPage.OverviewPart.Updates.Count == 1 && projectsPage.EditHealth == Webignite.Core.Projects.ProjectHealth.AtRisk && !projectsPage.OverviewPart.IsWritingUpdate);
+            projectsPage.OverviewPart.Updates.Count == 1 && projectsPage.EditHealth == Clerkwell.Core.Projects.ProjectHealth.AtRisk && !projectsPage.OverviewPart.IsWritingUpdate);
         window.Width = 1900;
         Dispatcher.UIThread.RunJobs();
         Save("projects-overview");
@@ -4542,7 +4220,7 @@ SaveLooks("projects");
         }
         var paneGrid = window.GetVisualDescendants().OfType<PanelGrid>().First(g => g.IsEffectivelyVisible && g.DataContext == projectsPage);
         Check("Panes dragged wide on a big screen fit a small window", paneGrid.Children.Where(c => c.IsVisible && PanelGrid.GetPane(c) is not null)
-            .All(c => c.Bounds.Right <= paneGrid.Bounds.Width + 1 && c.Bounds.Width >= Webignite.Core.Layout.Panels.MinWidth - 1)
+            .All(c => c.Bounds.Right <= paneGrid.Bounds.Width + 1 && c.Bounds.Width >= Clerkwell.Core.Layout.Panels.MinWidth - 1)
             && paneGrid.Children.Count(c => c.IsVisible && PanelGrid.GetPane(c) is not null) == 3);
         Save("projects-small-window");
         projectsPage.Panels.Reset();
@@ -4556,7 +4234,7 @@ SaveLooks("projects");
         // Claude or ChatGPT adds a task through the connector (another process, the same database): the open page
         // shows it at the next look, every 3 seconds, without the app being told. (The headless screen runs no timers.)
         {
-            var connector = new Webignite.Services.AssistantPlanner(services.Store);
+            var connector = new Clerkwell.Services.AssistantPlanner(services.Store);
             var fromClaude = connector.AddTask(site.Id, "Check the contact form on a phone", assignee: "me");
             vm.Jobs.LookForAssistants();
             var seen = Until(() => projectsPage.Rows.OfType<TaskRow>().Any(r => r.Title == "Check the contact form on a phone"));
@@ -4567,7 +4245,7 @@ SaveLooks("projects");
 
         // Typing in an open task while Claude changes the same task: neither is lost.
         {
-            var connector = new Webignite.Services.AssistantPlanner(services.Store);
+            var connector = new Clerkwell.Services.AssistantPlanner(services.Store);
             var target = services.Projects.AllTasks(site.Id).First(t => t.ParentId is null && !t.Done);
             projectsPage.OpenTaskById(target.Id);
             Dispatcher.UIThread.RunJobs();
@@ -4579,7 +4257,7 @@ SaveLooks("projects");
             projectsPage.Keep();
             var after = services.Projects.GetTask(target.Id)!;
             Check("Saving the typing keeps Claude's change to the same task", after.Title == target.Title + " (typed)" && after.Notes == "Notes from Claude"
-                && after.Priority == Webignite.Core.Projects.TaskPriority.High);
+                && after.Priority == Clerkwell.Core.Projects.TaskPriority.High);
             services.Projects.ChangeTask(target.Id, t => t with { Title = target.Title, Notes = target.Notes, NotesHtml = target.NotesHtml, Priority = target.Priority });
             projectsPage.CloseTaskCommand.Execute(null);
             projectsPage.Refresh();
@@ -4613,11 +4291,11 @@ SaveLooks("projects");
 
         // Custom fields, as Asana's: a choice with coloured options and a number, as list columns, card pills and pane rows.
         projectsPage.FieldsPart.NewFieldName = "Stage";
-        projectsPage.FieldsPart.NewFieldKind = ProjectFieldsPart.FieldKinds.First(k => k.Value == Webignite.Core.Projects.FieldKind.Choice);
+        projectsPage.FieldsPart.NewFieldKind = ProjectFieldsPart.FieldKinds.First(k => k.Value == Clerkwell.Core.Projects.FieldKind.Choice);
         projectsPage.FieldsPart.NewFieldOptions = "Not started, Doing, Waiting on client, Done";
         projectsPage.FieldsPart.AddFieldCommand.Execute(null);
         projectsPage.FieldsPart.NewFieldName = "Hours";
-        projectsPage.FieldsPart.NewFieldKind = ProjectFieldsPart.FieldKinds.First(k => k.Value == Webignite.Core.Projects.FieldKind.Number);
+        projectsPage.FieldsPart.NewFieldKind = ProjectFieldsPart.FieldKinds.First(k => k.Value == Clerkwell.Core.Projects.FieldKind.Number);
         projectsPage.FieldsPart.AddFieldCommand.Execute(null);
         var stageField = services.Projects.Get(site.Id)!.CustomFields.First(f => f.Name == "Stage");
         var hoursField = services.Projects.Get(site.Id)!.CustomFields.First(f => f.Name == "Hours");
@@ -4658,10 +4336,10 @@ SaveLooks("projects");
         // Priority and tags: set on the task page, shown on rows, and filtered by.
         projectsPage.OpenTaskById(pages.Id);
         var tagged = projectsPage.Detail!;
-        tagged.Priority = ProjectsViewModel.Priorities.First(p => p.Value == Webignite.Core.Projects.TaskPriority.High);
+        tagged.Priority = ProjectsViewModel.Priorities.First(p => p.Value == Clerkwell.Core.Projects.TaskPriority.High);
         tagged.TagsText = "Build, hosting";
         projectsPage.Keep();
-        Check("A task's priority and tags are saved", services.Projects.GetTask(pages.Id) is { Priority: Webignite.Core.Projects.TaskPriority.High } withTags
+        Check("A task's priority and tags are saved", services.Projects.GetTask(pages.Id) is { Priority: Clerkwell.Core.Projects.TaskPriority.High } withTags
             && withTags.Tags.SequenceEqual(["Build", "hosting"]));
         projectsPage.CloseTaskCommand.Execute(null);
         projectsPage.OpenTaskById(contactForm.Task.Id);
@@ -4670,7 +4348,7 @@ SaveLooks("projects");
         projectsPage.CloseTaskCommand.Execute(null);
         projectsPage.PickTagFilter(projectsPage.TagFilters.First(t => t.Value == "Build"));
         Check("Filtering by a tag shows only its tasks", projectsPage.Rows.OfType<TaskRow>().Count() == 2 && projectsPage.HasFilter);
-        projectsPage.PickPriorityFilter(ProjectsViewModel.PriorityFilters.First(p => p.Value == Webignite.Core.Projects.TaskPriority.High));
+        projectsPage.PickPriorityFilter(ProjectsViewModel.PriorityFilters.First(p => p.Value == Clerkwell.Core.Projects.TaskPriority.High));
         Check("Filtering by priority as well narrows it again", projectsPage.Rows.OfType<TaskRow>().Single().Task.Id == pages.Id);
         var filteredAdd = projectsPage.Rows.OfType<AddTaskRow>().First(r => r.Section.Name == "Build");
         filteredAdd.Title = "Speed test the pages";
@@ -4722,7 +4400,7 @@ SaveLooks("projects");
             planner.PreviousWeekCommand.Execute(null);
         while (planner.Days[^1].Date < dated.Due)
             planner.NextWeekCommand.Execute(null);
-        Check("My dated project tasks show in Planner", planner.Days.SelectMany(d => d.Items).Any(i => i.Item.Kind == Webignite.Core.Calendar.AgendaKind.ProjectTask
+        Check("My dated project tasks show in Planner", planner.Days.SelectMany(d => d.Items).Any(i => i.Item.Kind == Clerkwell.Core.Calendar.AgendaKind.ProjectTask
             && i.Title.StartsWith(dated.Title, StringComparison.Ordinal)));
         planner.ThisWeekCommand.Execute(null);
         MonthAgain();
@@ -4744,10 +4422,10 @@ SaveLooks("projects");
             Open(Page.Studio);
             var studio = (StudioViewModel)vm.Current.Page;
             Dispatcher.UIThread.RunJobs();
-            var map = window.GetVisualDescendants().OfType<Webignite.Desktop.Views.StudioView>().First().Canvas;
+            var map = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Views.StudioView>().First().Canvas;
             map.Settle();
             Check("Studio has a dot for every client, and what is done for them around it",
-                studio.Stars.Count(p => p.Star.ParentId is null) >= services.Clients.List().Count && studio.Stars.Any(p => p.Star.Kind == Webignite.Core.Studio.StarKind.Project));
+                studio.Stars.Count(p => p.Star.ParentId is null) >= services.Clients.List().Count && studio.Stars.Any(p => p.Star.Kind == Clerkwell.Core.Studio.StarKind.Project));
             Save("studio-map");
             var biggest = studio.Stars.Where(p => p.Star.ParentId is null).OrderByDescending(p => studio.Stars.Count(q => q.Star.ParentId == p.Star.Id)).First();
             studio.SelectedId = biggest.Star.Id;
@@ -4767,12 +4445,12 @@ SaveLooks("projects");
             Save("studio-map-demo-client");
             studio.ShowLinesCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
-            window.GetVisualDescendants().OfType<Webignite.Desktop.Views.StudioView>().First().LinesCanvas?.Settle();
+            window.GetVisualDescendants().OfType<Clerkwell.Desktop.Views.StudioView>().First().LinesCanvas?.Settle();
             Save("studio-lines-demo");
             // Wall: a card for every client; the first turned over to show its back.
             studio.ShowWallCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
-            var wallPanel = window.GetVisualDescendants().OfType<Webignite.Desktop.Views.StudioView>().First().WallPanel;
+            var wallPanel = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Views.StudioView>().First().WallPanel;
             wallPanel?.Settle();
             wallPanel?.Turn(0, toBack: true);
             Dispatcher.UIThread.RunJobs();
@@ -4839,7 +4517,7 @@ SaveLooks("projects");
             // Present: a copy filling the screen. Esc lets go of a picked client first, then closes it; so does Close.
             {
                 studio.ShowMapCommand.Execute(null);
-                var presenting = Webignite.Desktop.Views.StudioView.PresentingWindow(services, studio);
+                var presenting = Clerkwell.Desktop.Views.StudioView.PresentingWindow(services, studio);
                 var presentingClosed = false;
                 presenting.Closed += (_, _) => presentingClosed = true;
                 presenting.WindowState = Avalonia.Controls.WindowState.Normal;
@@ -4847,8 +4525,8 @@ SaveLooks("projects");
                 presenting.Height = 760;
                 presenting.Show();
                 Dispatcher.UIThread.RunJobs();
-                var shownPage = (StudioViewModel)((Webignite.Desktop.Views.StudioView)presenting.Content!).DataContext!;
-                ((Webignite.Desktop.Views.StudioView)presenting.Content!).Canvas.Settle();
+                var shownPage = (StudioViewModel)((Clerkwell.Desktop.Views.StudioView)presenting.Content!).DataContext!;
+                ((Clerkwell.Desktop.Views.StudioView)presenting.Content!).Canvas.Settle();
                 Check("Presenting shows the same picture, with the demo studio kept", shownPage.Presenting && shownPage.Demo && shownPage.IsMap);
                 SaveWindow(presenting, "studio-present");
                 void Esc() => presenting.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Escape });
@@ -4859,7 +4537,7 @@ SaveLooks("projects");
                 Esc();
                 Dispatcher.UIThread.RunJobs();
                 Check("While presenting, Esc with nothing picked closes the window", presentingClosed);
-                var again = Webignite.Desktop.Views.StudioView.PresentingWindow(services, studio);
+                var again = Clerkwell.Desktop.Views.StudioView.PresentingWindow(services, studio);
                 var againClosed = false;
                 again.Closed += (_, _) => againClosed = true;
                 again.WindowState = Avalonia.Controls.WindowState.Normal;
@@ -4877,7 +4555,7 @@ SaveLooks("projects");
             // Lines: each running project as a line, a stop for each heading, a marker where the work has got to.
             studio.ShowLinesCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
-            var studioView = window.GetVisualDescendants().OfType<Webignite.Desktop.Views.StudioView>().First();
+            var studioView = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Views.StudioView>().First();
             studioView.LinesCanvas?.Settle();
             Check("Lines draws each running project with its headings as stops",
                 studio.Lines.Count >= 1 && studio.Lines.Any(l => l.Stops.Count >= 4 && l.Stops[^1].Name == "Done")
@@ -4893,7 +4571,7 @@ SaveLooks("projects");
         projectsPage.OpenProject(site.Id);
         var repeating = projectsPage.Rows.OfType<TaskRow>().First(r => r.Title == "Get the logo and photos from Pieter");
         projectsPage.OpenTaskById(repeating.Task.Id);
-        projectsPage.Detail!.Repeat = ProjectsViewModel.Repeats.First(r => r.Value == Webignite.Core.Projects.TaskRepeat.Weekly);
+        projectsPage.Detail!.Repeat = ProjectsViewModel.Repeats.First(r => r.Value == Clerkwell.Core.Projects.TaskRepeat.Weekly);
         projectsPage.CloseTaskCommand.Execute(null);
         projectsPage.Rows.OfType<TaskRow>().First(r => r.Task.Id == repeating.Task.Id).Done = true;
         Check("Ticking off a weekly task keeps the one task, done until its next week", projectsPage.Rows.OfType<TaskRow>().Count(r => r.Title == repeating.Title) == 1
@@ -4916,7 +4594,7 @@ SaveLooks("projects");
         // The sidebar's Projects group: My tasks, each running project by name, All projects and Templates.
         var links = vm.Sidebar.PlannerItems.OfType<ProjectLink>().ToList();
         Check("The sidebar lists My tasks, each running project and Templates under Projects",
-            links.Select(l => l.Title).SequenceEqual(["My tasks", "Bosveld Builders new website", "Webignite SEO month", "Karoo Coffee website", "Templates"])
+            links.Select(l => l.Title).SequenceEqual(["My tasks", "Bosveld Builders new website", "Clerkwell SEO month", "Karoo Coffee website", "Templates"])
             || (links.First().Kind == ProjectLinkKind.MyTasks && links.Last().Kind == ProjectLinkKind.Templates
                 && links.Any(l => l.Title == "Karoo Coffee website") && links.Any(l => l.Title == "Bosveld Builders new website")));
         Check("The project open on the page is the one marked in the sidebar", vm.SelectedNav is ProjectLink { Title: "Karoo Coffee website" });
@@ -4930,13 +4608,13 @@ SaveLooks("projects");
         vm.SelectedNav = links.First(l => l.Kind == ProjectLinkKind.Templates);
         Dispatcher.UIThread.RunJobs();
         Check("Templates in the sidebar opens the gallery: my templates and the ones that come with the app", projectsPage.GalleryPart.IsGallery
-            && projectsPage.GalleryPart.GalleryCards.Count == projectsPage.Templates.Count + Webignite.Core.Projects.BuiltInTemplates.All.Count
+            && projectsPage.GalleryPart.GalleryCards.Count == projectsPage.Templates.Count + Clerkwell.Core.Projects.BuiltInTemplates.All.Count
             && vm.SelectedNav is ProjectLink { Kind: ProjectLinkKind.Templates });
         window.Width = 1920;
         window.Height = 1080;
         Dispatcher.UIThread.RunJobs();
         Save("template-gallery");
-        projectsPage.GalleryPart.ShowCategory(Webignite.Core.Projects.BuiltInTemplates.Marketing);
+        projectsPage.GalleryPart.ShowCategory(Clerkwell.Core.Projects.BuiltInTemplates.Marketing);
         Check("A category shows only its templates, its chip picked", projectsPage.GalleryPart.GalleryCards.All(c => c.Category == "Marketing")
             && projectsPage.GalleryPart.GalleryChips.Single(c => c.IsOn).Name == "Marketing");
         projectsPage.GalleryPart.ShowCategory(ProjectGalleryPart.AllTemplates);
@@ -5016,13 +4694,13 @@ SaveLooks("planner-home");
         Dispatcher.UIThread.RunJobs();
 
         // Home's widgets, as Asana's Customise: add a notepad, people, status updates and milestones; resize and move them.
-        Check("Home starts with My tasks and Projects", homePage.Widgets.Select(w => w.Kind).SequenceEqual([Webignite.Core.Projects.HomeWidgetKind.MyTasks, Webignite.Core.Projects.HomeWidgetKind.Projects]));
+        Check("Home starts with My tasks and Projects", homePage.Widgets.Select(w => w.Kind).SequenceEqual([Clerkwell.Core.Projects.HomeWidgetKind.MyTasks, Clerkwell.Core.Projects.HomeWidgetKind.Projects]));
         var homeHealth = services.Projects.Get(site.Id)!.Health;
-        services.Projects.PostStatus(site.Id, Webignite.Core.Projects.ProjectHealth.AtRisk, "Waiting on photos from Pieter before the gallery goes in.");
+        services.Projects.PostStatus(site.Id, Clerkwell.Core.Projects.ProjectHealth.AtRisk, "Waiting on photos from Pieter before the gallery goes in.");
         var launchMilestone = services.Projects.AllTasks(site.Id).First(t => t.Title == "Contact form to info@");
         services.Projects.ChangeTask(launchMilestone.Id, t => t with { Milestone = true });
-        foreach (var kind in new[] { Webignite.Core.Projects.HomeWidgetKind.People, Webignite.Core.Projects.HomeWidgetKind.StatusUpdates,
-            Webignite.Core.Projects.HomeWidgetKind.Milestones, Webignite.Core.Projects.HomeWidgetKind.Notepad })
+        foreach (var kind in new[] { Clerkwell.Core.Projects.HomeWidgetKind.People, Clerkwell.Core.Projects.HomeWidgetKind.StatusUpdates,
+            Clerkwell.Core.Projects.HomeWidgetKind.Milestones, Clerkwell.Core.Projects.HomeWidgetKind.Notepad })
             homePage.WidgetChoices.First(c => c.Kind == kind).IsOn = true;
         homePage.Notepad = "Call Pieter after 10 about the photos.\nQuote for the Karoo shop: R 8 500.";
         homePage.KeepNotepad();
@@ -5032,12 +4710,12 @@ SaveLooks("planner-home");
         Check("People, status updates and milestones show what's going on", homePage.People.Count == 2
             && homePage.StatusUpdates.Any(u => u.Text.StartsWith("Waiting on photos", StringComparison.Ordinal))
             && homePage.Milestones.Any(m => m.Title == "Contact form to info@"));
-        homePage.Widgets.First(w => w.Kind == Webignite.Core.Projects.HomeWidgetKind.Notepad).ResizeCommand.Execute(null);
-        homePage.MoveWidget(homePage.Widgets.First(w => w.Kind == Webignite.Core.Projects.HomeWidgetKind.StatusUpdates),
-            homePage.Widgets.First(w => w.Kind == Webignite.Core.Projects.HomeWidgetKind.MyTasks), after: true);
+        homePage.Widgets.First(w => w.Kind == Clerkwell.Core.Projects.HomeWidgetKind.Notepad).ResizeCommand.Execute(null);
+        homePage.MoveWidget(homePage.Widgets.First(w => w.Kind == Clerkwell.Core.Projects.HomeWidgetKind.StatusUpdates),
+            homePage.Widgets.First(w => w.Kind == Clerkwell.Core.Projects.HomeWidgetKind.MyTasks), after: true);
         Check("A widget goes full width from its menu, and drags after another",
-            homePage.Widgets.First(w => w.Kind == Webignite.Core.Projects.HomeWidgetKind.Notepad).Full
-            && homePage.Widgets[1].Kind == Webignite.Core.Projects.HomeWidgetKind.StatusUpdates);
+            homePage.Widgets.First(w => w.Kind == Clerkwell.Core.Projects.HomeWidgetKind.Notepad).Full
+            && homePage.Widgets[1].Kind == Clerkwell.Core.Projects.HomeWidgetKind.StatusUpdates);
         window.Height = 1600;
         for (var tick = 0; tick < 10; tick++)
         {
@@ -5047,9 +4725,9 @@ SaveLooks("planner-home");
         }
         Save("planner-home-widgets");
         window.Height = 1080;
-        homePage.Widgets.First(w => w.Kind == Webignite.Core.Projects.HomeWidgetKind.People).RemoveCommand.Execute(null);
-        Check("A widget comes off Home from its menu", homePage.Widgets.All(w => w.Kind != Webignite.Core.Projects.HomeWidgetKind.People)
-            && !homePage.WidgetChoices.First(c => c.Kind == Webignite.Core.Projects.HomeWidgetKind.People).IsOn);
+        homePage.Widgets.First(w => w.Kind == Clerkwell.Core.Projects.HomeWidgetKind.People).RemoveCommand.Execute(null);
+        Check("A widget comes off Home from its menu", homePage.Widgets.All(w => w.Kind != Clerkwell.Core.Projects.HomeWidgetKind.People)
+            && !homePage.WidgetChoices.First(c => c.Kind == Clerkwell.Core.Projects.HomeWidgetKind.People).IsOn);
         // Back to Home as it started, for the pictures after.
         services.Settings.Home = services.Settings.Home with { Widgets = null };
         services.Projects.ChangeTask(launchMilestone.Id, t => t with { Milestone = false });
@@ -5090,17 +4768,17 @@ SaveLooks("planner-home");
         Open(Page.Projects);
         projectsPage.PickColourCommand.Execute("Aqua");
         projectsPage.PickIconCommand.Execute("Star");
-        projectsPage.SetHealthCommand.Execute(Webignite.Core.Projects.ProjectHealth.AtRisk);
-        var webignite = services.Projects.Projects().First(p => p.Name == "Webignite SEO month");
-        projectsPage.OpenProject(webignite.Id);
+        projectsPage.SetHealthCommand.Execute(Clerkwell.Core.Projects.ProjectHealth.AtRisk);
+        var clerkwell = services.Projects.Projects().First(p => p.Name == "Clerkwell SEO month");
+        projectsPage.OpenProject(clerkwell.Id);
         projectsPage.ToggleFavouriteCommand.Execute(null);
         projectsPage.OpenProject(site.Id);
         Dispatcher.UIThread.RunJobs();
         var stored = services.Projects.Get(site.Id)!;
-        Check("A project keeps the colour, icon and status picked in its header", stored is { Colour: "Aqua", Icon: "Star", Health: Webignite.Core.Projects.ProjectHealth.AtRisk }
+        Check("A project keeps the colour, icon and status picked in its header", stored is { Colour: "Aqua", Icon: "Star", Health: Clerkwell.Core.Projects.ProjectHealth.AtRisk }
             && projectsPage.HealthText == "At risk");
         var projectLinks = vm.Sidebar.PlannerItems.OfType<ProjectLink>().Where(l => l.Kind == ProjectLinkKind.Project).ToList();
-        Check("The sidebar shows each project's coloured square, starred ones first", projectLinks.First().Title == "Webignite SEO month"
+        Check("The sidebar shows each project's coloured square, starred ones first", projectLinks.First().Title == "Clerkwell SEO month"
             && projectLinks.Single(l => l.Id == site.Id) is { TileColour: "Aqua", TileIcon: "Star", HasTile: true });
         window.Width = 1920;
         window.Height = 1080;
@@ -5159,7 +4837,7 @@ SaveLooks("planner-home");
             Check("A click without a drag still opens the page", vm.Selected.Key == Page.Calendar);
 
             // A task dragged out of a project's list onto another project in the sidebar moves there.
-            var dragMe = services.Projects.AddTask(new Webignite.Core.Projects.ProjectTask { Id = "snap-drag", ProjectId = site.Id, Title = "Drag me to SEO" }).Saved!;
+            var dragMe = services.Projects.AddTask(new Clerkwell.Core.Projects.ProjectTask { Id = "snap-drag", ProjectId = site.Id, Title = "Drag me to SEO" }).Saved!;
             Open(Page.Projects);
             projectsPage.OpenProject(site.Id);
             Dispatcher.UIThread.RunJobs();
@@ -5169,7 +4847,7 @@ SaveLooks("planner-home");
             DragOnto(Row(taskList, dragRow), Row(taskList, firstRow), 0.2);
             Check("A task dragged above the first task lands first", projectsPage.Rows.OfType<TaskRow>().First().Task.Id == dragMe.Id);
             dragRow = projectsPage.Rows.OfType<TaskRow>().First(r => r.Task.Id == dragMe.Id);
-            var seoLink = vm.Sidebar.PlannerItems.OfType<ProjectLink>().First(l => l.Title == "Webignite SEO month");
+            var seoLink = vm.Sidebar.PlannerItems.OfType<ProjectLink>().First(l => l.Title == "Clerkwell SEO month");
             start = Centre(Row(taskList, dragRow));
             Press(start);
             MoveTo(start, Centre(Row(plannerList, seoLink)));
@@ -5268,15 +4946,15 @@ SaveLooks("planner-home");
             window.Width = 1920;
             Dispatcher.UIThread.RunJobs();
             Save("list-tab");
-            projectsPage.SortByCommand.Execute(Webignite.Core.Projects.TaskSort.DueDate);
+            projectsPage.SortByCommand.Execute(Clerkwell.Core.Projects.TaskSort.DueDate);
             Check("Sorting by due date orders each heading and turns dragging into order off", !projectsPage.CanReorder && projectsPage.SortText == "Sort: Due date");
-            projectsPage.GroupByCommand.Execute(Webignite.Core.Projects.TaskGroup.Assignee);
+            projectsPage.GroupByCommand.Execute(Clerkwell.Core.Projects.TaskGroup.Assignee);
             Dispatcher.UIThread.RunJobs();
             Check("Grouping by assignee makes a group per person", projectsPage.Rows.OfType<SectionRow>().Select(r => r.Title).Contains("No one")
                 && projectsPage.Rows.OfType<SectionRow>().All(r => r.IsMadeGroup) && projectsPage.Columns.All(c => c.Section.IsSection));
             Save("list-grouped");
-            projectsPage.GroupByCommand.Execute(Webignite.Core.Projects.TaskGroup.Sections);
-            projectsPage.SortByCommand.Execute(Webignite.Core.Projects.TaskSort.None);
+            projectsPage.GroupByCommand.Execute(Clerkwell.Core.Projects.TaskGroup.Sections);
+            projectsPage.SortByCommand.Execute(Clerkwell.Core.Projects.TaskSort.None);
             withSubs = projectsPage.Rows.OfType<TaskRow>().First(r => r.HasSubtasks);
             withSubs.ExpandCommand.Execute(null);
             projectsPage.BoardViewCommand.Execute(null);
@@ -5403,7 +5081,7 @@ SaveLooks("planner-home");
 
             // Home: in my order, a project's tile drags before another, and the sidebar follows.
             Open(Page.Home);
-            homePage.ShowProjectsCommand.Execute(Webignite.Core.Projects.HomeProjects.Ordered);
+            homePage.ShowProjectsCommand.Execute(Clerkwell.Core.Projects.HomeProjects.Ordered);
             Dispatcher.UIThread.RunJobs();
             var tilesHost = window.GetVisualDescendants().OfType<Avalonia.Controls.ItemsControl>().First(c => c.Name == "ProjectTiles");
             var tiles = homePage.Projects.OfType<HomeProjectTile>().ToList();
@@ -5417,12 +5095,12 @@ SaveLooks("planner-home");
             Let(before);
             Check("In my order, a Home tile dragged before the first one moves there, and the sidebar follows",
                 homePage.Projects.OfType<HomeProjectTile>().First().Name == lastTile.Name && ProjectTitles()[0] == lastTile.Name);
-            homePage.ShowProjectsCommand.Execute(Webignite.Core.Projects.HomeProjects.Recent);
+            homePage.ShowProjectsCommand.Execute(Clerkwell.Core.Projects.HomeProjects.Recent);
         }
 
         // Asana's own looks, light and dark: Home, a project, and its colour and icon picker.
-        Check("Asana's 16 colours and 32 icons each have a brush and a drawing", Webignite.Core.Projects.ProjectLooks.Colours.All(c => ProjectColours.Brush.Convert(c, typeof(object), null, System.Globalization.CultureInfo.InvariantCulture) is not null)
-            && Webignite.Core.Projects.ProjectLooks.Icons.All(i => ProjectColours.Icon.Convert(i, typeof(object), null, System.Globalization.CultureInfo.InvariantCulture) is not null));
+        Check("Asana's 16 colours and 32 icons each have a brush and a drawing", Clerkwell.Core.Projects.ProjectLooks.Colours.All(c => ProjectColours.Brush.Convert(c, typeof(object), null, System.Globalization.CultureInfo.InvariantCulture) is not null)
+            && Clerkwell.Core.Projects.ProjectLooks.Icons.All(i => ProjectColours.Icon.Convert(i, typeof(object), null, System.Globalization.CultureInfo.InvariantCulture) is not null));
         foreach (var (theme, name) in new[] { (Theme.Light, "light"), (Theme.Dark, "dark") })
         {
             services.Settings.Appearance = services.Settings.Appearance with { Theme = theme, LightPalette = LightPalette.Asana, DarkPalette = DarkPalette.Asana };
@@ -5532,7 +5210,7 @@ SaveLooks("planner-home");
             var was = longNote.Text;
             longNote.Text = string.Join("\n", Enumerable.Range(1, 60).Select(i => $"Line {i} of a long note"));
             Dispatcher.UIThread.RunJobs();
-            var noteScroll = window.GetVisualDescendants().OfType<Webignite.Desktop.Views.NoteWidgetView>().First()
+            var noteScroll = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Views.NoteWidgetView>().First()
                 .GetVisualDescendants().OfType<Avalonia.Controls.ScrollViewer>().First();
             Check("A long note scrolls inside its widget", noteScroll.Extent.Height > noteScroll.Viewport.Height + 100 && noteScroll.Viewport.Height > 40);
             noteScroll.Offset = new Avalonia.Vector(0, 400);
@@ -5540,8 +5218,8 @@ SaveLooks("planner-home");
             Save("my-pages-long-note");
             // Ctrl+B in a note makes bold and leaves the sidebar alone; the same key anywhere else folds the sidebar.
             {
-                var noteEditor = window.GetVisualDescendants().OfType<Webignite.Desktop.Views.NoteWidgetView>().First()
-                    .GetVisualDescendants().OfType<Webignite.Desktop.Controls.RichTextEditor>().First();
+                var noteEditor = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Views.NoteWidgetView>().First()
+                    .GetVisualDescendants().OfType<Clerkwell.Desktop.Controls.RichTextEditor>().First();
                 noteEditor.Focus();
                 Dispatcher.UIThread.RunJobs();
                 var sidebarChanges = 0;
@@ -5555,7 +5233,7 @@ SaveLooks("planner-home");
                 window.KeyPress(Avalonia.Input.Key.B, Avalonia.Input.RawInputModifiers.Control, Avalonia.Input.PhysicalKey.B, null);
                 Dispatcher.UIThread.RunJobs();
                 // Bullets by the keyboard: Ctrl+Shift+8 turns the line into a bullet, and again turns it back.
-                bool Bulleted() => longNote.Document.Blocks.OfType<Webignite.Core.Writing.TextBlock>().Any(b => b.List == Webignite.Core.Writing.ListKind.Bullet);
+                bool Bulleted() => longNote.Document.Blocks.OfType<Clerkwell.Core.Writing.TextBlock>().Any(b => b.List == Clerkwell.Core.Writing.ListKind.Bullet);
                 window.KeyPress(Avalonia.Input.Key.D8, Avalonia.Input.RawInputModifiers.Control | Avalonia.Input.RawInputModifiers.Shift, Avalonia.Input.PhysicalKey.Digit8, null);
                 Dispatcher.UIThread.RunJobs();
                 var bulleted = Bulleted();
@@ -5637,7 +5315,7 @@ SaveLooks("planner-home");
             Check("A widget's heading, body and line colours and their intensity are kept with the page",
                 kept.Single(w => w.Kind == WidgetKind.Mail).Look is { Head: "#C6E3F7", Body: null, Line: null, Strength: WidgetLooks.UsualStrength }
                 && kept.Single(w => w.Kind == WidgetKind.ClientMail).Look is { Head: "#CFE3CC", Body: "#C5ECDB", Line: "#C2EBEB", Strength: 100 });
-            var parts = window.GetVisualDescendants().OfType<Webignite.Desktop.Controls.TintedPart>().ToList();
+            var parts = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Controls.TintedPart>().ToList();
             Avalonia.Media.Color Resource(string key)
             {
                 Avalonia.Controls.ResourceNodeExtensions.TryFindResource(window, key, window.ActualThemeVariant, out var brush);
@@ -5648,31 +5326,31 @@ SaveLooks("planner-home");
             bool Readable(Avalonia.Media.Color on)
             {
                 var text = Resource("Muted");
-                return Webignite.Core.Tools.Colours.Contrast(new(on.R, on.G, on.B), new(text.R, text.G, text.B)) >= WidgetLooks.LeastContrast;
+                return Clerkwell.Core.Tools.Colours.Contrast(new(on.R, on.G, on.B), new(text.R, text.G, text.B)) >= WidgetLooks.LeastContrast;
             }
-            IEnumerable<Avalonia.Media.Color> Painted(WidgetKind kind, Webignite.Desktop.Controls.TintPart part) =>
+            IEnumerable<Avalonia.Media.Color> Painted(WidgetKind kind, Clerkwell.Desktop.Controls.TintPart part) =>
                 parts.Where(t => t.Part == part && ReferenceEquals(t.DataContext, Of(kind))).Select(t => t.Background).OfType<Avalonia.Media.ISolidColorBrush>().Select(b => b.Color);
-            var (needsHead, needsBody) = (Painted(WidgetKind.NeedsYou, Webignite.Desktop.Controls.TintPart.Head).Single(), Painted(WidgetKind.NeedsYou, Webignite.Desktop.Controls.TintPart.Card).Single());
+            var (needsHead, needsBody) = (Painted(WidgetKind.NeedsYou, Clerkwell.Desktop.Controls.TintPart.Head).Single(), Painted(WidgetKind.NeedsYou, Clerkwell.Desktop.Controls.TintPart.Card).Single());
             Check("A widget's heading and body show their own colours, and the writing on both can be read",
                 needsHead != needsBody && needsHead != surface && needsBody != surface && Readable(needsHead) && Readable(needsBody));
             Check("A widget with only its heading coloured has a plain body",
-                Painted(WidgetKind.Mail, Webignite.Desktop.Controls.TintPart.Head).Single() != surface && Painted(WidgetKind.Mail, Webignite.Desktop.Controls.TintPart.Card).Single() == surface);
+                Painted(WidgetKind.Mail, Clerkwell.Desktop.Controls.TintPart.Head).Single() != surface && Painted(WidgetKind.Mail, Clerkwell.Desktop.Controls.TintPart.Card).Single() == surface);
             Of(WidgetKind.NeedsYou).Wear(new TileLook { Head = "#2B1A66", Body = "#102040", Strength = 100 });
             Dispatcher.UIThread.RunJobs();
             Check("Dark colours set to full are held back to tints the writing can be read on",
-                Painted(WidgetKind.NeedsYou, Webignite.Desktop.Controls.TintPart.Head).All(Readable) && Painted(WidgetKind.NeedsYou, Webignite.Desktop.Controls.TintPart.Card).All(Readable));
+                Painted(WidgetKind.NeedsYou, Clerkwell.Desktop.Controls.TintPart.Head).All(Readable) && Painted(WidgetKind.NeedsYou, Clerkwell.Desktop.Controls.TintPart.Card).All(Readable));
             Of(WidgetKind.NeedsYou).Wear(new TileLook { Head = "#FBCFC0", Body = "#FDDDBE" });
             Dispatcher.UIThread.RunJobs();
             Save("my-pages-colours");
             // A narrow window: the widgets go under each other at a readable width, in place of being squeezed.
             {
                 var wideWindow = window.Width;
-                var board = window.GetVisualDescendants().OfType<Webignite.Desktop.Controls.WidgetGrid>().First();
+                var board = window.GetVisualDescendants().OfType<Clerkwell.Desktop.Controls.WidgetGrid>().First();
                 Check("With room, widgets sit where they were put", !board.IsReflowed);
                 window.Width = 900;
                 Dispatcher.UIThread.RunJobs();
                 Check("On a narrow window the widgets stack, none narrower than a quarter of a full page",
-                    board.IsReflowed && board.Children.All(c => c.Bounds.Width >= 12 * Webignite.Core.Layout.MyPages.LeastColumnPitch - board.Gap - 1)
+                    board.IsReflowed && board.Children.All(c => c.Bounds.Width >= 12 * Clerkwell.Core.Layout.MyPages.LeastColumnPitch - board.Gap - 1)
                     && board.Children.All(c => c.Bounds.Right <= board.Bounds.Width + 1));
                 Save("my-pages-narrow");
                 window.Width = wideWindow;
@@ -5689,13 +5367,13 @@ SaveLooks("planner-home");
                 bool ReadableOnDark(Avalonia.Media.Color on)
                 {
                     var (text, faint) = (Resource("Text"), Resource("Muted"));
-                    var rgb = new Webignite.Core.Tools.Rgb(on.R, on.G, on.B);
-                    return Webignite.Core.Tools.Colours.Contrast(rgb, new(text.R, text.G, text.B)) >= WidgetLooks.LeastContrast
-                        && Webignite.Core.Tools.Colours.Contrast(rgb, new(faint.R, faint.G, faint.B)) >= WidgetLooks.LeastFaintOnDark;
+                    var rgb = new Clerkwell.Core.Tools.Rgb(on.R, on.G, on.B);
+                    return Clerkwell.Core.Tools.Colours.Contrast(rgb, new(text.R, text.G, text.B)) >= WidgetLooks.LeastContrast
+                        && Clerkwell.Core.Tools.Colours.Contrast(rgb, new(faint.R, faint.G, faint.B)) >= WidgetLooks.LeastFaintOnDark;
                 }
                 Check("In a dark look the same pastels are deep shades of their own colour, and the writing can be read on them",
-                    Painted(WidgetKind.NeedsYou, Webignite.Desktop.Controls.TintPart.Card).All(c => c != needsBody && ReadableOnDark(c)
-                        && Webignite.Core.Tools.Colours.ToHsl(new(c.R, c.G, c.B)).S > 0.3));
+                    Painted(WidgetKind.NeedsYou, Clerkwell.Desktop.Controls.TintPart.Card).All(c => c != needsBody && ReadableOnDark(c)
+                        && Clerkwell.Core.Tools.Colours.ToHsl(new(c.R, c.G, c.B)).S > 0.3));
                 Save("my-pages-colours-dark");
                 services.Settings.Appearance = light;
                 Dispatcher.UIThread.RunJobs();
@@ -5707,42 +5385,42 @@ SaveLooks("planner-home");
             picker.Close();
             Of(WidgetKind.Mail).Wear(null);
             Dispatcher.UIThread.RunJobs();
-            Check("No colours at all makes a widget plain again", !Painted(WidgetKind.Mail, Webignite.Desktop.Controls.TintPart.Head).Any(c => c != surface)
+            Check("No colours at all makes a widget plain again", !Painted(WidgetKind.Mail, Clerkwell.Desktop.Controls.TintPart.Head).Any(c => c != surface)
                 && services.Settings.MyPages.Single(p => p.Name == "Morning").Widgets.Single(w => w.Kind == WidgetKind.Mail).Look is null);
         }
         // Any card in the app can be coloured the same way, by a right-click on its heading.
         {
-            Webignite.Desktop.Controls.TileColours.Watch();
-            Open(Page.SiteCheck);
+            Clerkwell.Desktop.Controls.TileColours.Watch();
+            Open(Page.Reports);
             Dispatcher.UIThread.RunJobs();
             Avalonia.Controls.Border Card(string heading) => window.GetVisualDescendants().OfType<Avalonia.Controls.Border>()
                 .First(b => b.Classes.Contains("card") && b.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().Any(t => t.Classes.Contains("h2") && t.Text == heading));
-            var free = Card("Is a domain free?");
+            var free = Card("Month by month");
             var before = free.Background;
             Avalonia.Controls.ResourceNodeExtensions.TryFindResource(window, "Surface", window.ActualThemeVariant, out var surfaceBrushNow);
             var surfaceNow = ((Avalonia.Media.ISolidColorBrush)surfaceBrushNow!).Color;
             bool Plain(Avalonia.Controls.Border card) => card.Background is Avalonia.Media.ISolidColorBrush b && b.Color == surfaceNow && ReferenceEquals(card.Background, before);
-            Check("A card nobody coloured is left exactly as its style draws it", Webignite.Desktop.Controls.TileColours.LookOf(free) is null && Plain(free));
-            Webignite.Desktop.Controls.TileColours.Wear(free, new TileLook { Head = "#C6E3F7", Body = "#E2D2F5", Line = "#CBD8F7", Strength = 90 });
+            Check("A card nobody coloured is left exactly as its style draws it", Clerkwell.Desktop.Controls.TileColours.LookOf(free) is null && Plain(free));
+            Clerkwell.Desktop.Controls.TileColours.Wear(free, new TileLook { Head = "#C6E3F7", Body = "#E2D2F5", Line = "#CBD8F7", Strength = 90 });
             Dispatcher.UIThread.RunJobs();
             Check("A coloured card has its heading's colour above its body's, painted as one background, and is kept",
                 free.Background is Avalonia.Media.LinearGradientBrush { GradientStops.Count: >= 4 } && services.Settings.TileLooks.Count == 1
-                && Webignite.Desktop.Controls.TileColours.LookOf(free) is { Head: "#C6E3F7", Body: "#E2D2F5", Strength: 90 });
+                && Clerkwell.Desktop.Controls.TileColours.LookOf(free) is { Head: "#C6E3F7", Body: "#E2D2F5", Strength: 90 });
             Save("card-colours");
-            var cardPicker = new Avalonia.Controls.Window { Width = 360, SizeToContent = Avalonia.Controls.SizeToContent.Height, Padding = new Avalonia.Thickness(14), Content = Webignite.Desktop.Controls.TileColours.Picker(free, () => { }) };
+            var cardPicker = new Avalonia.Controls.Window { Width = 360, SizeToContent = Avalonia.Controls.SizeToContent.Height, Padding = new Avalonia.Thickness(14), Content = Clerkwell.Desktop.Controls.TileColours.Picker(free, () => { }) };
             cardPicker.Show();
             SaveWindow(cardPicker, "card-colour-picker");
             cardPicker.Close();
             // Left and come back to: the page is built again and the card is painted as it comes on screen.
-            var name = Webignite.Desktop.Controls.TileColours.Key(free);
+            var name = Clerkwell.Desktop.Controls.TileColours.Key(free);
             Open(Page.Overview);
-            Open(Page.SiteCheck);
+            Open(Page.Reports);
             Dispatcher.UIThread.RunJobs();
-            var again = Card("Is a domain free?");
+            var again = Card("Month by month");
             Check("The card is known by the same name each time its page is opened, and is painted again",
-                Webignite.Desktop.Controls.TileColours.Key(again) == name && again.Background is Avalonia.Media.LinearGradientBrush
+                Clerkwell.Desktop.Controls.TileColours.Key(again) == name && again.Background is Avalonia.Media.LinearGradientBrush
                 && window.GetVisualDescendants().OfType<Avalonia.Controls.Border>().Count(b => b.Classes.Contains("card") && b.Background is Avalonia.Media.LinearGradientBrush) == 1);
-            Webignite.Desktop.Controls.TileColours.Wear(again, null);
+            Clerkwell.Desktop.Controls.TileColours.Wear(again, null);
             Dispatcher.UIThread.RunJobs();
             Check("No colours at all makes the card plain again and nothing is kept",
                 again.Background is Avalonia.Media.ISolidColorBrush plain && plain.Color == surfaceNow && services.Settings.TileLooks.Count == 0);
@@ -5765,8 +5443,8 @@ SaveLooks("planner-home");
 
     // The same box makes a to-do or an event.
     var quickTodo = new QuickNoteWindow(services) { Typed = "Send Bosveld the sitemap\nThe PDF from Friday's meeting" };
-    quickTodo.Show(Webignite.Core.Tools.CaptureKind.Todo);
-    quickTodo.Due = Webignite.Core.Tools.CaptureDue.Tomorrow;
+    quickTodo.Show(Clerkwell.Core.Tools.CaptureKind.Todo);
+    quickTodo.Due = Clerkwell.Core.Tools.CaptureDue.Tomorrow;
     quickTodo.Show();
     Dispatcher.UIThread.RunJobs();
     using (var todoFrame = quickTodo.CaptureRenderedFrame())
@@ -5777,7 +5455,7 @@ SaveLooks("planner-home");
         && todoSaved.Due == DateOnly.FromDateTime(DateTime.Today).AddDays(1) && store.ListTasks().Any(t => t.Id == todoSaved.Id));
 
     var quickEvent = new QuickNoteWindow(services) { Typed = "Site walk-through with Pieter" };
-    quickEvent.Show(Webignite.Core.Tools.CaptureKind.Event);
+    quickEvent.Show(Clerkwell.Core.Tools.CaptureKind.Event);
     quickEvent.Time = "after lunch";
     quickEvent.Show();
     quickEvent.SaveAndClose();
@@ -5792,7 +5470,7 @@ SaveLooks("planner-home");
         && eventSaved.Start == new TimeOnly(14, 0) && eventSaved.End == new TimeOnly(15, 30) && store.GetEvent(eventSaved.Id) is not null);
 
     var quickLost = new QuickNoteWindow(services) { Typed = "Dentist" };
-    quickLost.Show(Webignite.Core.Tools.CaptureKind.Event);
+    quickLost.Show(Clerkwell.Core.Tools.CaptureKind.Event);
     quickLost.Time = "sometime";
     quickLost.Show();
     quickLost.Close();
@@ -5802,7 +5480,7 @@ SaveLooks("planner-home");
     notesSettings.Open("notes");
     Open(Page.Settings);
     Save("settings-notes");
-    notesSettings.SetShortcut(Webignite.Core.Tools.GlobalShortcut.QuickNote, "Ctrl+Alt+S");
+    notesSettings.SetShortcut(Clerkwell.Core.Tools.GlobalShortcut.QuickNote, "Ctrl+Alt+S");
     Check("The quick-note shortcut can't be the screenshot one", notesSettings.QuickNoteProblem && services.Settings.Notes.QuickShortcut == "Ctrl+Alt+N");
     Open(Page.Notes);
 }
@@ -5839,24 +5517,24 @@ Save("search");
 Wait(vm.Search.FilesLoaded, "Search read the file names");
 vm.Search.Query = "bosveld";
 var kinds = vm.Search.Results.Select(r => r.Kind).ToHashSet();
-Check("Ctrl+K finds notes, site logins and files too", kinds.Contains(Webignite.Core.Search.HitKind.Note)
-    && kinds.Contains(Webignite.Core.Search.HitKind.Login) && kinds.Contains(Webignite.Core.Search.HitKind.File));
+Check("Ctrl+K finds notes, site logins and files too", kinds.Contains(Clerkwell.Core.Search.HitKind.Note)
+    && kinds.Contains(Clerkwell.Core.Search.HitKind.Login) && kinds.Contains(Clerkwell.Core.Search.HitKind.File));
 File.WriteAllText(Path.Combine(projects, "Bosveld Builders", "brief-notes.txt"), "Pieter wants the retaining wall along the back done first.");
 vm.Search.Query = "retaining wall";
 Wait(vm.Search.InsideLoaded, "Search looked inside the files");
-Check("Ctrl+K finds a file by the words inside it", vm.Search.Results.Any(r => r.Kind == Webignite.Core.Search.HitKind.File && r.Title == "brief-notes.txt"));
+Check("Ctrl+K finds a file by the words inside it", vm.Search.Results.Any(r => r.Kind == Clerkwell.Core.Search.HitKind.File && r.Title == "brief-notes.txt"));
 Save("search-inside");
 var tagName = services.FileTags.Tags.First(t => services.FileTags.Count(t.Id) > 0).Name;
 vm.Search.Hide();
 vm.Search.Show();
 vm.Search.Query = tagName;
-Check("Ctrl+K finds files by their tag", vm.Search.Results.Any(r => r.Kind == Webignite.Core.Search.HitKind.File && r.Detail.Contains(tagName, StringComparison.Ordinal)));
+Check("Ctrl+K finds files by their tag", vm.Search.Results.Any(r => r.Kind == Clerkwell.Core.Search.HitKind.File && r.Detail.Contains(tagName, StringComparison.Ordinal)));
 vm.Search.Query = "bosveld";
-Check("A site login in Ctrl+K never shows its password", vm.Search.Results.Where(r => r.Kind == Webignite.Core.Search.HitKind.Login)
+Check("A site login in Ctrl+K never shows its password", vm.Search.Results.Where(r => r.Kind == Clerkwell.Core.Search.HitKind.Login)
     .All(r => !(r.Title + r.Detail).Contains("Bosveld#2026!", StringComparison.Ordinal)));
 Save("search-more");
 vm.Search.Query = "marlene";
-Check("Ctrl+K finds people in Contacts", vm.Search.Results.Any(r => r.Kind == Webignite.Core.Search.HitKind.Person && r.Title == "Marlene Botha"));
+Check("Ctrl+K finds people in Contacts", vm.Search.Results.Any(r => r.Kind == Clerkwell.Core.Search.HitKind.Person && r.Title == "Marlene Botha"));
 vm.Search.Query = "wordpress";
 vm.Search.OpenChosen();
 Check("Opening a site login opens its client", vm.Clients.Detail?.Title == "Bosveld Builders" && !vm.Search.IsOpen);
@@ -5864,7 +5542,7 @@ vm.Clients.Detail?.BackCommand.Execute(null);
 
 // New mail while another page is open: a count beside Mail and a note in the corner.
 var mailIds = store.ListMailAccounts().Select(a => a.Id).ToList();
-services.Settings.MailCheck = new Webignite.Core.Mail.MailCheckSettings { Announced = mailIds.ToDictionary(id => id, _ => 0u) };
+services.Settings.MailCheck = new Clerkwell.Core.Mail.MailCheckSettings { Announced = mailIds.ToDictionary(id => id, _ => 0u) };
 var mailCheck = vm.CheckMailAsync();
 // Let the note's fade-in finish before the picture.
 for (var tick = 0; tick < 40; tick++)
@@ -5878,38 +5556,38 @@ Save("mail-new-note");
 void SeedMail()
 {
     var now = DateTimeOffset.Now;
-    var work = store.SaveMailAccount(new Webignite.Core.Mail.MailAccount
+    var work = store.SaveMailAccount(new Clerkwell.Core.Mail.MailAccount
     {
-        Id = "m1", DisplayName = "Eddie, Webignite", Address = "eddie@webignite.co.za",
-        ImapHost = "mail.webignite.co.za", SmtpHost = "smtp.webignite.co.za", Created = now,
-        Signature = "Eddie Teichert\nWebignite  ·  webignite.co.za",
+        Id = "m1", DisplayName = "Eddie, Clerkwell", Address = "eddie@clerkwell.co.za",
+        ImapHost = "mail.clerkwell.co.za", SmtpHost = "smtp.clerkwell.co.za", Created = now,
+        Signature = "Eddie Teichert\nClerkwell  ·  clerkwell.co.za",
     });
-    var accounts = store.SaveMailAccount(new Webignite.Core.Mail.MailAccount
+    var accounts = store.SaveMailAccount(new Clerkwell.Core.Mail.MailAccount
     {
-        Id = "m2", DisplayName = "Webignite Accounts", Address = "accounts@webignite.co.za",
-        ImapHost = "mail.webignite.co.za", SmtpHost = "smtp.webignite.co.za", SendsInvoices = true, Created = now,
+        Id = "m2", DisplayName = "Clerkwell Accounts", Address = "accounts@clerkwell.co.za",
+        ImapHost = "mail.clerkwell.co.za", SmtpHost = "smtp.clerkwell.co.za", SendsInvoices = true, Created = now,
     });
-    void Folder(string account, string path, string name, Webignite.Core.Mail.FolderRole role, int unread = 0) =>
-        store.SaveMailFolder(new Webignite.Core.Mail.MailFolder { AccountId = account, Path = path, Name = name, Role = role, Unread = unread });
+    void Folder(string account, string path, string name, Clerkwell.Core.Mail.FolderRole role, int unread = 0) =>
+        store.SaveMailFolder(new Clerkwell.Core.Mail.MailFolder { AccountId = account, Path = path, Name = name, Role = role, Unread = unread });
     foreach (var id in new[] { work.Id, accounts.Id })
     {
-        Folder(id, "INBOX", "Inbox", Webignite.Core.Mail.FolderRole.Inbox, id == work.Id ? 2 : 1);
-        Folder(id, "INBOX.Drafts", "Drafts", Webignite.Core.Mail.FolderRole.Drafts);
-        Folder(id, "INBOX.Sent", "Sent", Webignite.Core.Mail.FolderRole.Sent);
-        Folder(id, "INBOX.Archive", "Archive", Webignite.Core.Mail.FolderRole.Archive);
-        Folder(id, "INBOX.Junk", "Junk", Webignite.Core.Mail.FolderRole.Junk);
-        Folder(id, "INBOX.Trash", "Trash", Webignite.Core.Mail.FolderRole.Trash);
+        Folder(id, "INBOX", "Inbox", Clerkwell.Core.Mail.FolderRole.Inbox, id == work.Id ? 2 : 1);
+        Folder(id, "INBOX.Drafts", "Drafts", Clerkwell.Core.Mail.FolderRole.Drafts);
+        Folder(id, "INBOX.Sent", "Sent", Clerkwell.Core.Mail.FolderRole.Sent);
+        Folder(id, "INBOX.Archive", "Archive", Clerkwell.Core.Mail.FolderRole.Archive);
+        Folder(id, "INBOX.Junk", "Junk", Clerkwell.Core.Mail.FolderRole.Junk);
+        Folder(id, "INBOX.Trash", "Trash", Clerkwell.Core.Mail.FolderRole.Trash);
     }
-    Folder(work.Id, "INBOX.Clients", "Clients", Webignite.Core.Mail.FolderRole.Other);
-    Folder(work.Id, "INBOX.Clients.Karoo", "Karoo", Webignite.Core.Mail.FolderRole.Other);
+    Folder(work.Id, "INBOX.Clients", "Clients", Clerkwell.Core.Mail.FolderRole.Other);
+    Folder(work.Id, "INBOX.Clients.Karoo", "Karoo", Clerkwell.Core.Mail.FolderRole.Other);
 
     services.Settings.MailCategories =
     [
-        new Webignite.Core.Mail.MailCategory("clients", "Clients", "blue"),
-        new Webignite.Core.Mail.MailCategory("waiting", "Waiting on someone", "purple"),
-        new Webignite.Core.Mail.MailCategory("accounts", "Accounts", "orange"),
+        new Clerkwell.Core.Mail.MailCategory("clients", "Clients", "blue"),
+        new Clerkwell.Core.Mail.MailCategory("waiting", "Waiting on someone", "purple"),
+        new Clerkwell.Core.Mail.MailCategory("accounts", "Accounts", "orange"),
     ];
-    Webignite.Core.Mail.MailSummary Mail(string account, uint uid, string fromName, string from, string subject, string preview, TimeSpan ago, bool seen, bool attachments = false, bool flagged = false, string[]? categories = null) => new()
+    Clerkwell.Core.Mail.MailSummary Mail(string account, uint uid, string fromName, string from, string subject, string preview, TimeSpan ago, bool seen, bool attachments = false, bool flagged = false, string[]? categories = null) => new()
     {
         AccountId = account, Folder = "INBOX", Uid = uid, Date = now - ago,
         From = new(fromName, from), To = [new(null, account == work.Id ? work.Address : accounts.Address)],
@@ -5923,9 +5601,9 @@ void SeedMail()
             with { MessageId = "<b2@fynbosphysio.co.za>", InReplyTo = "<b1@fynbosphysio.co.za>" },
         // The first mail in Lerato's conversation, so the reader shows the stack.
         Mail(work.Id, 38, "Lerato Dlamini", "lerato@fynbosphysio.co.za", "Booking page slow",
-            "Hi Eddie, is the booking page slow for you too? It took ages this morning, and two patients phoned to say they gave up halfway through choosing a time, which has never happened before. From: Eddie <eddie@webignite.co.za> Sent: Monday", TimeSpan.FromDays(1), true)
+            "Hi Eddie, is the booking page slow for you too? It took ages this morning, and two patients phoned to say they gave up halfway through choosing a time, which has never happened before. From: Eddie <eddie@clerkwell.co.za> Sent: Monday", TimeSpan.FromDays(1), true)
             with { MessageId = "<b1@fynbosphysio.co.za>" },
-        Mail(work.Id, 40, "xneelo", "noreply@xneelo.co.za", "Your hosting renewal for webignite.co.za", "Your hosting package renews on 15 December 2026.", TimeSpan.FromDays(2), true),
+        Mail(work.Id, 40, "xneelo", "noreply@xneelo.co.za", "Your hosting renewal for clerkwell.co.za", "Your hosting package renews on 15 December 2026.", TimeSpan.FromDays(2), true),
         Mail(work.Id, 39, "Google Search Console", "sc-noreply@google.com", "New coverage issue for fynbosphysio.co.za", "Search Console has found a new issue on your site.", TimeSpan.FromDays(4), true),
         Mail(accounts.Id, 12, "Karoo Coffee Roasters", "accounts@karoocoffee.co.za", "Proof of payment INV-0107", "Good day, please find attached proof of payment for INV-0107.", TimeSpan.FromHours(1), false, attachments: true, categories: ["accounts"]),
         Mail(accounts.Id, 11, "FNB", "inContact@fnb.co.za", "Your statement is ready", "Your monthly statement for account ending 4410 is ready.", TimeSpan.FromDays(3), true),
@@ -5966,7 +5644,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
 
 // Nothing typed is lost: an invoice replaced by another one, and one left open when the app closes, are both saved.
 {
-    var invoices = store.List(DocumentKind.Invoice).Where(d => d.Xero.State == Webignite.Core.Xero.XeroWriteState.None).Take(2).ToList();
+    var invoices = store.List(DocumentKind.Invoice).Where(d => d.Xero.State == Clerkwell.Core.Xero.XeroWriteState.None).Take(2).ToList();
     vm.Invoices.OpenDocument(invoices[0]);
     vm.Invoices.Editor!.Reference = "Typed before another opened";
     vm.Invoices.OpenDocument(invoices[1]);
@@ -6042,12 +5720,12 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     var project = services.Projects.Projects().First(p => p.Shared);
     var me = services.Me().Id;
     var partner = services.Team().Partner!;
-    var asPartner = new Webignite.Services.ProjectService(services.Store, () => partner.Id);
-    var mine = services.Projects.AddTask(new Webignite.Core.Projects.ProjectTask { Id = Webignite.Core.Projects.ProjectRules.NewId(), ProjectId = project.Id, Title = "Ask the client for their logo files" }).Saved!;
+    var asPartner = new Clerkwell.Services.ProjectService(services.Store, () => partner.Id);
+    var mine = services.Projects.AddTask(new Clerkwell.Core.Projects.ProjectTask { Id = Clerkwell.Core.Projects.ProjectRules.NewId(), ProjectId = project.Id, Title = "Ask the client for their logo files" }).Saved!;
     asPartner.AddComment(mine.Id, $"@{services.Me().Name} they sent them through. They're in the shared folder now.");
     asPartner.LikeTask(mine.Id, true);
     asPartner.ChangeTask(mine.Id, t => t with { Done = true });
-    var given = asPartner.AddTask(new Webignite.Core.Projects.ProjectTask { Id = Webignite.Core.Projects.ProjectRules.NewId(), ProjectId = project.Id, Title = "Send the client the colour options" }).Saved!;
+    var given = asPartner.AddTask(new Clerkwell.Core.Projects.ProjectTask { Id = Clerkwell.Core.Projects.ProjectRules.NewId(), ProjectId = project.Id, Title = "Send the client the colour options" }).Saved!;
     asPartner.ChangeTask(given.Id, t => t with { AssignedTo = me });
     Open(Page.Inbox);
     Dispatcher.UIThread.RunJobs();
@@ -6074,7 +5752,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
 {
     var project = services.Projects.Projects().First(p => p.Shared);
     var partner = services.Team().Partner!;
-    var asPartner = new Webignite.Services.ProjectService(services.Store, () => partner.Id);
+    var asPartner = new Clerkwell.Services.ProjectService(services.Store, () => partner.Id);
     services.Go.ProjectMessages(project.Id);
     Dispatcher.UIThread.RunJobs();
     var projectsPage = (ProjectsViewModel)vm[Page.Projects].Main.Page;
@@ -6097,12 +5775,12 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
 
 // An error on the screen's thread is logged and shown as a note; the app keeps going. Exits with an error if not.
 {
-    Webignite.Data.AppLog.UseRoot(data);
+    Clerkwell.Data.AppLog.UseRoot(data);
     Background.CatchUnhandled();
     Dispatcher.UIThread.Post(() => throw new InvalidOperationException("A test problem from the snapshot tool."));
     Dispatcher.UIThread.RunJobs();
-    var logged = File.Exists(Webignite.Data.AppLog.CurrentFile(DateTimeOffset.Now))
-        && File.ReadAllText(Webignite.Data.AppLog.CurrentFile(DateTimeOffset.Now)).Contains("A test problem from the snapshot tool.");
+    var logged = File.Exists(Clerkwell.Data.AppLog.CurrentFile(DateTimeOffset.Now))
+        && File.ReadAllText(Clerkwell.Data.AppLog.CurrentFile(DateTimeOffset.Now)).Contains("A test problem from the snapshot tool.");
     Check("An error on the screen's thread was caught and logged", logged);
     Save("problem-note");
 }
@@ -6113,24 +5791,24 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     var noteBefore = services.ShowNote;
     services.ShowNote = (title, text, act) => offered.Add((title, text, act));
     var g3 = services.Clients.Change(services.Clients.Add("Francois Booyse").Id, c => c with { Company = "G3" })!;
-    Webignite.Desktop.Files.FolderOffers.Offer(services, g3);
+    Clerkwell.Desktop.Files.FolderOffers.Offer(services, g3);
     Check("No folder is offered until that is switched on", offered.Count == 0 && !services.Settings.Files.OfferFolders);
     var template = Path.Combine(projects, "_TEMPLATE-new-site");
     Directory.CreateDirectory(Path.Combine(template, "Design"));
     File.WriteAllText(Path.Combine(template, "Brief.txt"), "What the site is for");
     services.Settings.Files = services.Settings.Files with { OfferFolders = true, ProjectTemplate = template };
-    Webignite.Desktop.Files.FolderOffers.Offer(services, g3);
+    Clerkwell.Desktop.Files.FolderOffers.Offer(services, g3);
     Check("A new client's folder is offered under the company's name", offered.Count == 1 && offered[0].Text.EndsWith(Path.Combine("Projects", "G3") + ".", StringComparison.Ordinal)
         && !Directory.Exists(Path.Combine(projects, "G3")));
     offered[0].Act!();
     Check("A click makes it and keeps it on the client", Directory.Exists(Path.Combine(projects, "G3")) && services.Clients.Get(g3.Id)!.Folder == Path.Combine(projects, "G3"));
     var trimax = services.Clients.Change(services.Clients.Add("Trimax").Id, c => c with { Direct = true })!;
     offered.Clear();
-    Webignite.Desktop.Files.FolderOffers.Offer(services, trimax);
-    Check("A client we work with directly goes with the other direct clients", offered.Count == 1 && offered[0].Text.EndsWith(Path.Combine("Projects", "Webignite", "Trimax") + ".", StringComparison.Ordinal));
+    Clerkwell.Desktop.Files.FolderOffers.Offer(services, trimax);
+    Check("A client we work with directly goes with the other direct clients", offered.Count == 1 && offered[0].Text.EndsWith(Path.Combine("Projects", "Clerkwell", "Trimax") + ".", StringComparison.Ordinal));
 
     // A project gets its client: its folder is offered inside the client's, started from the template.
-    var (amos, _) = services.Projects.Add(new Webignite.Core.Projects.Project { Id = Webignite.Core.Projects.ProjectRules.NewId(), Name = "Amos website" });
+    var (amos, _) = services.Projects.Add(new Clerkwell.Core.Projects.Project { Id = Clerkwell.Core.Projects.ProjectRules.NewId(), Name = "Amos website" });
     Open(Page.Projects);
     var folderPage = (ProjectsViewModel)vm[Page.Projects].Main.Page;
     folderPage.Refresh();
@@ -6160,7 +5838,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     folderPage.Refresh();
     Check("The project's Overview lists its notes", folderPage.ProjectNotes.Count == 1 && folderPage.ProjectNotes[0].Name == "Kick-off meeting");
     services.Go.ProjectNotes(amos.Id, amos.Name);
-    Check("Notes can show only a project's notes", vm.Notes.Place is { Kind: Webignite.Core.Notes.NotePlace.Project } && vm.Notes.Rows.Count == 1);
+    Check("Notes can show only a project's notes", vm.Notes.Place is { Kind: Clerkwell.Core.Notes.NotePlace.Project } && vm.Notes.Rows.Count == 1);
     Open(Page.Projects);
     folderPage.OverviewViewCommand.Execute(null);
     Save("project-folder");
@@ -6168,7 +5846,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     // A rename offers to rename the folder; the project's folder inside follows.
     offered.Clear();
     var renamed = services.Clients.Change(g3.Id, c => c with { Company = "G3 Creative" })!;
-    Webignite.Desktop.Files.FolderOffers.OfferRename(services, services.Clients.Get(g3.Id)! with { Company = "G3" }, renamed);
+    Clerkwell.Desktop.Files.FolderOffers.OfferRename(services, services.Clients.Get(g3.Id)! with { Company = "G3" }, renamed);
     Check("A client's new name offers to rename their folder", offered.Count == 1 && Directory.Exists(Path.Combine(projects, "G3")));
     offered[0].Act!();
     Check("A click renames it, and the project's folder is still found", Directory.Exists(Path.Combine(projects, "G3 Creative", "Amos website")) && !Directory.Exists(Path.Combine(projects, "G3"))
@@ -6191,9 +5869,9 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
 {
     Action? undo = null;
     var noteWas = services.ShowNote;
-    services.ShowNote = (_, text, act) => { if (text == Webignite.Core.Overview.NoteHistory.UndoText) undo = act; };
-    store.SaveTask(new Webignite.Core.Tasks.TaskItem { Id = "today-1", Title = "Phone the printer", Due = DateOnly.FromDateTime(DateTime.Today), Created = DateTimeOffset.UtcNow });
-    store.SaveEvent(new Webignite.Core.Calendar.CalendarEvent { Id = "today-e", Title = "Coffee with Thandi", Date = DateOnly.FromDateTime(DateTime.Today), Start = new TimeOnly(15, 0) });
+    services.ShowNote = (_, text, act) => { if (text == Clerkwell.Core.Overview.NoteHistory.UndoText) undo = act; };
+    store.SaveTask(new Clerkwell.Core.Tasks.TaskItem { Id = "today-1", Title = "Phone the printer", Due = DateOnly.FromDateTime(DateTime.Today), Created = DateTimeOffset.UtcNow });
+    store.SaveEvent(new Clerkwell.Core.Calendar.CalendarEvent { Id = "today-e", Title = "Coffee with Thandi", Date = DateOnly.FromDateTime(DateTime.Today), Start = new TimeOnly(15, 0) });
     Open(Page.Overview);
     vm.Overview.Refresh();
     if (vm.Overview.HasMoreSummary)
@@ -6231,7 +5909,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         vm.Overview.Refresh();
         var before = vm.Overview.TodayRows.All.Count;
         for (var i = 1; i <= 20; i++)
-            store.SaveTask(new Webignite.Core.Tasks.TaskItem { Id = $"long-{i}", Title = $"Check site {i} after the update", Due = DateOnly.FromDateTime(DateTime.Today), Created = DateTimeOffset.UtcNow });
+            store.SaveTask(new Clerkwell.Core.Tasks.TaskItem { Id = $"long-{i}", Title = $"Check site {i} after the update", Due = DateOnly.FromDateTime(DateTime.Today), Created = DateTimeOffset.UtcNow });
         vm.Overview.Refresh();
         Dispatcher.UIThread.RunJobs();
         Check("A long day shows its first 12 things, with Show more for the rest",
@@ -6262,7 +5940,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     vm.ShowNotifications();
     var noteOpened = false;
     vm.KeepNote("karoocoffee.co.za is down", "It stopped answering at 10:41.", () => noteOpened = true);
-    vm.KeepNote("Deleted the quote", Webignite.Core.Overview.NoteHistory.UndoText, () => { });
+    vm.KeepNote("Deleted the quote", Clerkwell.Core.Overview.NoteHistory.UndoText, () => { });
     vm.KeepNote("Payment received", "Karoo Coffee Roasters paid INV-0107.", null);
     Check("Notes are kept under the bell, newest first, without the offers to undo", vm.Notifications.Count == 2 && vm.UnseenNotifications == 2
         && vm.Notifications[0].Title == "Payment received" && vm.Notifications[1].CanOpen && !vm.Notifications[0].CanOpen);
@@ -6314,9 +5992,9 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     services.Settings.ComposeInWindow = false;
 }
 
-// Quotes and invoices made in Webignite instead of Xero: numbered here, locked, paid off here.
+// Quotes and invoices made in Clerkwell instead of Xero: numbered here, locked, paid off here.
 {
-    services.Settings.Documents = services.Settings.Documents with { MakeInWebignite = true };
+    services.Settings.Documents = services.Settings.Documents with { MakeInClerkwell = true };
     Open(Page.Invoices);
     vm.Invoices.NewCommand.Execute(null);
     var own = vm.Invoices.Editor!;
@@ -6324,10 +6002,10 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     own.Lines[0].Description = "Booking page changes";
     own.Lines[0].Price = "1800";
     Dispatcher.UIThread.RunJobs();
-    Check("With invoices made in Webignite, a draft offers Approve and email instead of Create draft in Xero",
+    Check("With invoices made in Clerkwell, a draft offers Approve and email instead of Create draft in Xero",
         own.ShowIssue && !own.ShowCreate && own.IssueButtonText == "Approve and email");
     Save("own-invoice-draft");
-    Wait(own.IssueOnlyCommand.ExecuteAsync(null), "Making an invoice final in Webignite");
+    Wait(own.IssueOnlyCommand.ExecuteAsync(null), "Making an invoice final in Clerkwell");
     Dispatcher.UIThread.RunJobs();
     var ownNumber = own.Title;
     Check("Made final, it carries on from the numbers there are and can't be changed",
@@ -6345,13 +6023,13 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     own.CreditReason = "Second round of changes not needed";
     Wait(own.DraftCreditCommand.ExecuteAsync(null), "Making a credit note for the rest");
     Dispatcher.UIThread.RunJobs();
-    var credited = services.Documents.List(Webignite.Core.Documents.DocumentKind.Invoice).Single(d => d.Own?.Number == ownNumber);
+    var credited = services.Documents.List(Clerkwell.Core.Documents.DocumentKind.Invoice).Single(d => d.Own?.Number == ownNumber);
     Check("A credit note for the rest gets its own number and leaves nothing owed",
         credited.Own!.Credits.Count == 1 && credited.Own.Credits[0].Number.StartsWith("CN-", StringComparison.Ordinal)
-        && Webignite.Core.Documents.OwnInvoicing.Due(credited) == 0 && credited.Settled?.As == Webignite.Core.Documents.Settlement.Paid);
-    var books = Webignite.Core.Books.Postings.All(services.Documents.List(), Webignite.Core.Books.ChartOfAccounts.Default);
+        && Clerkwell.Core.Documents.OwnInvoicing.Due(credited) == 0 && credited.Settled?.As == Clerkwell.Core.Documents.Settlement.Paid);
+    var books = Clerkwell.Core.Books.Postings.All(services.Documents.List(), Clerkwell.Core.Books.ChartOfAccounts.Default);
     Check("Its invoice, payment and credit note are in the books, and they balance",
-        books.Count(e => e.SourceId == credited.Id) == 3 && Webignite.Core.Books.BookReports.Trial(Webignite.Core.Books.ChartOfAccounts.Default, books, DateOnly.MaxValue).Balances);
+        books.Count(e => e.SourceId == credited.Id) == 3 && Clerkwell.Core.Books.BookReports.Trial(Clerkwell.Core.Books.ChartOfAccounts.Default, books, DateOnly.MaxValue).Balances);
     Save("own-invoice-credited");
     own.BackCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
@@ -6380,13 +6058,13 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         Dispatcher.UIThread.RunJobs();
         var paidBill = store.GetSupplierBill(keptBill!.Id);
         Check("Marking it paid adds the expense to the month, linked to the bill, and nothing is owed",
-            paidBill is { Paid: not null } && ownBillsPage.ExpenseRows.Any(r => r.Party == "xneelo (Pty) Ltd" && r.Amount == Webignite.Core.Documents.Money.Rand(1899m))
+            paidBill is { Paid: not null } && ownBillsPage.ExpenseRows.Any(r => r.Party == "xneelo (Pty) Ltd" && r.Amount == Clerkwell.Core.Documents.Money.Rand(1899m))
             && ownBillsPage.BillsSummary == "No bills to pay." && !ownBillsPage.OwnBillRows.Single().IsOwed);
         if (paidBill?.PaidEntryId is { } paidEntry)
             store.DeleteEntry(paidEntry);
         store.DeleteSupplierBill(keptBill.Id);
     }
-    services.Settings.Documents = services.Settings.Documents with { MakeInWebignite = false };
+    services.Settings.Documents = services.Settings.Documents with { MakeInClerkwell = false };
 }
 
 Check("The new-mail check finished", mailCheck.IsCompletedSuccessfully);
@@ -6401,9 +6079,9 @@ static string RepoRoot()
 {
     foreach (var start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
         for (var dir = new DirectoryInfo(start); dir is not null; dir = dir.Parent)
-            if (File.Exists(Path.Combine(dir.FullName, "Webignite.slnx")))
+            if (File.Exists(Path.Combine(dir.FullName, "Clerkwell.slnx")))
                 return dir.FullName;
-    throw new DirectoryNotFoundException("Run the screenshot tool from inside the Webignite repository.");
+    throw new DirectoryNotFoundException("Run the screenshot tool from inside the Clerkwell repository.");
 }
 
 // A small, real PDF for the attachment preview: one A4 page with three lines of text.
@@ -6435,7 +6113,7 @@ static byte[] SamplePdf(params string[] lines)
 
 // Stands in for Windows' Media Foundation in the screenshots: frames from a picture, and a note of what was trimmed.
 /// <summary>Stands in for Windows' spell checker: two known misspellings and their fixes.</summary>
-sealed class StandInSpelling : Webignite.Core.Writing.ISpelling
+sealed class StandInSpelling : Clerkwell.Core.Writing.ISpelling
 {
     private readonly Dictionary<string, string> fixes = new() { ["teh"] = "the", ["paymnet"] = "payment" };
     public string Language => "en-ZA";
@@ -6452,25 +6130,8 @@ sealed class StandInSpelling : Webignite.Core.Writing.ISpelling
     public void Ignore(string word) => Add(word);
 }
 
-/// <summary>A page reader with no browser behind it: it notes that it was started and shut down.</summary>
-sealed class StandInReader : Webignite.Desktop.Web.IPageReader
-{
-    public bool Started { get; private set; }
-    public bool Disposed { get; private set; }
-
-    public Task StartAsync()
-    {
-        Started = true;
-        return Task.CompletedTask;
-    }
-
-    public Task<string?> ReadAsync(Uri address, CancellationToken cancel) => Task.FromResult<string?>(null);
-
-    public void Dispose() => Disposed = true;
-}
-
 /// <summary>A browser that opens nothing: it says a page opened, hands back a small picture, and notes what it was asked.</summary>
-sealed class StandInBrowser : Webignite.Desktop.Web.IWebEngine
+sealed class StandInBrowser : Clerkwell.Desktop.Web.IWebEngine
 {
     // The smallest PNG there is: one clear pixel.
     private const string Pixel = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
@@ -6496,10 +6157,10 @@ sealed class StandInBrowser : Webignite.Desktop.Web.IWebEngine
     public bool FailNext { get; set; }
     public List<string> Calls { get; } = [];
     public List<string> Asked { get; } = [];
-    public Webignite.Core.Web.PdfChoices? Pdf { get; private set; }
+    public Clerkwell.Core.Web.PdfChoices? Pdf { get; private set; }
 
     public event Action<Uri>? Loading;
-    public event Action<Webignite.Core.Web.PageOpened>? Opened;
+    public event Action<Clerkwell.Core.Web.PageOpened>? Opened;
 
     public Task StartAsync()
     {
@@ -6511,8 +6172,8 @@ sealed class StandInBrowser : Webignite.Desktop.Web.IWebEngine
     {
         Loading?.Invoke(address);
         var there = !address.Host.StartsWith("nothere.", StringComparison.Ordinal);
-        Opened?.Invoke(new Webignite.Core.Web.PageOpened(address, there, there ? 200 : 0, there ? "Menu | Karoo Coffee" : "",
-            there ? "" : Webignite.Core.Web.PageCapture.Problem(0, "HostNameNotResolved")));
+        Opened?.Invoke(new Clerkwell.Core.Web.PageOpened(address, there, there ? 200 : 0, there ? "Menu | Karoo Coffee" : "",
+            there ? "" : Clerkwell.Core.Web.PageCapture.Problem(0, "HostNameNotResolved")));
     }
 
     public Task<string> DevToolsAsync(string method, string parametersJson)
@@ -6527,7 +6188,7 @@ sealed class StandInBrowser : Webignite.Desktop.Web.IWebEngine
         });
     }
 
-    public Task<bool> SavePdfAsync(string path, Webignite.Core.Web.PdfChoices choices)
+    public Task<bool> SavePdfAsync(string path, Clerkwell.Core.Web.PdfChoices choices)
     {
         if (FailNext)
         {
@@ -6559,11 +6220,4 @@ sealed class StandInVideo(SkiaSharp.SKBitmap picture) : IVideoTools
         Trimmed = (start, end);
         File.Copy(path, output, overwrite: true);
     }
-}
-
-/// <summary>A web with nothing on it: every request fails as it would with no internet.</summary>
-sealed class NoWeb : HttpMessageHandler
-{
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-        Task.FromException<HttpResponseMessage>(new HttpRequestException(HttpRequestError.NameResolutionError));
 }

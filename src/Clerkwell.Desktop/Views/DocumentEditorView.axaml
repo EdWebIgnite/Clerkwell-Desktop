@@ -1,0 +1,349 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Clerkwell.Desktop.Controls"
+             xmlns:v="using:Clerkwell.Desktop.Views"
+             xmlns:vm="using:Clerkwell.Desktop.ViewModels"
+             xmlns:xero="using:Clerkwell.Core.Xero"
+             xmlns:sys="using:System"
+             x:Class="Clerkwell.Desktop.Views.DocumentEditorView"
+             x:DataType="vm:DocumentEditorViewModel"
+             x:Name="Root">
+  <StackPanel Spacing="18">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+        <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding SaveState}" VerticalAlignment="Center" />
+        <Button Classes="quiet" Content="Make invoice" Command="{Binding MakeInvoiceCommand}" IsVisible="{Binding IsQuote}"
+                IsEnabled="{Binding CanCopy}" ToolTip.Tip="Starts a draft invoice with this quote's customer and lines." />
+        <Button Classes="quiet" Content="Make a copy" Command="{Binding CopyCommand}" IsEnabled="{Binding CanCopy}"
+                ToolTip.Tip="Starts a new draft with the same customer, lines and notes." />
+
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <Button Classes="link" Content="← Back to the list" Command="{Binding BackCommand}" Padding="0,2" Margin="0,0,0,6" />
+        <TextBlock Classes="h1" Text="{Binding Title}" />
+        <TextBlock Classes="muted" Text="{Binding NumberNote}" />
+        <ItemsControl ItemsSource="{Binding Links}" IsVisible="{Binding HasLinks}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="12" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:DocumentEditorViewModel+DocumentLink">
+              <Button Classes="link" Padding="0,2" Content="{Binding Text}"
+                      Command="{Binding #Root.((vm:DocumentEditorViewModel)DataContext).OpenLinkedCommand}" CommandParameter="{Binding}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DockPanel>
+
+    <!-- Customer and dates -->
+    <Border Classes="card" IsEnabled="{Binding CanType}">
+      <Grid ColumnDefinitions="2*,16,*,16,*,16,*,16,*" RowDefinitions="Auto,Auto">
+        <StackPanel Grid.Column="0">
+          <TextBlock Classes="label" Text="Customer" />
+          <AutoCompleteBox Text="{Binding CustomerName}" ItemsSource="{Binding ClientNames}" FilterMode="ContainsOrdinal" MinimumPrefixLength="1"
+                           PlaceholderText="Start typing a client's name" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+            <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding CustomerHint}" VerticalAlignment="Center" />
+            <Button Classes="link" Padding="0" FontSize="{DynamicResource Text12}" Content="Save as a client" Command="{Binding SaveAsClientCommand}"
+                    IsVisible="{Binding CanSaveAsClient}" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Classes="label" Text="Number" />
+          <TextBox Text="{Binding NumberText}" PlaceholderText="{Binding NumberPlaceholder}" MaxLength="255"
+                   ToolTip.Tip="Leave empty for the next number, or type your own, e.g. WEB-2026-014" />
+        </StackPanel>
+        <StackPanel Grid.Column="4">
+          <TextBlock Classes="label" Text="Reference" />
+          <TextBox Text="{Binding Reference}" PlaceholderText="Optional" />
+        </StackPanel>
+        <StackPanel Grid.Column="6">
+          <TextBlock Classes="label" Text="Date" />
+          <c:DateBox SelectedDate="{Binding DateValue}" IsVisible="{Binding CanPickDates}" HorizontalAlignment="Stretch" />
+          <TextBlock Text="{Binding DateText}" Margin="0,7,0,0" IsVisible="{Binding !CanPickDates}" />
+        </StackPanel>
+        <StackPanel Grid.Column="8">
+          <TextBlock Classes="label" Text="{Binding DueLabel}" />
+          <c:DateBox SelectedDate="{Binding DueValue}" IsVisible="{Binding CanPickDates}" HorizontalAlignment="Stretch" />
+          <TextBlock Text="{Binding DueText}" Margin="0,7,0,0" IsVisible="{Binding !CanPickDates}" />
+        </StackPanel>
+        <!-- Fields of Eddie's own (Project to begin with), as set up in Settings, Quotes and invoices. -->
+        <ItemsControl Grid.Row="1" Grid.ColumnSpan="9" ItemsSource="{Binding FieldRows}" IsVisible="{Binding HasFields}" Margin="0,12,0,0">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:DocumentFieldRow">
+              <StackPanel Width="320" Margin="0,0,16,0" ToolTip.Tip="{Binding Tip}">
+                <TextBlock Classes="label" Text="{Binding Name}" />
+                <AutoCompleteBox Text="{Binding Value}" ItemsSource="{Binding Choices}" FilterMode="ContainsOrdinal" MinimumPrefixLength="0"
+                                 PlaceholderText="{Binding Placeholder}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Grid>
+    </Border>
+
+    <!-- Lines -->
+    <Border Classes="card" Padding="0" IsEnabled="{Binding CanType}">
+      <StackPanel>
+        <v:LinesEditor Lines="{Binding Lines}" RemoveCommand="{Binding RemoveLineCommand}" Placeholder="What was done or sold" />
+
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,12,12,16">
+          <Button Classes="quiet" Content="+ Add line" Command="{Binding AddLineCommand}" />
+          <ComboBox ItemsSource="{Binding PriceChoices}" SelectedItem="{Binding ChosenPrice}" MinWidth="240"
+                    PlaceholderText="Add from price list" IsVisible="{Binding HasPriceList}" />
+          <Button Classes="link" Content="Save these lines to the price list" Command="{Binding StartSavePackageCommand}"
+                  IsVisible="{Binding !SavingPackage}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding SavingPackage}">
+            <TextBox Text="{Binding PackageName}" Width="220" PlaceholderText="Name, e.g. Website, 6 pages" />
+            <Button Classes="primary" Content="Save" Command="{Binding SavePackageCommand}" />
+            <Button Classes="link" Content="Cancel" Command="{Binding CancelSavePackageCommand}" />
+          </StackPanel>
+        </StackPanel>
+        <TextBlock FontSize="{DynamicResource Text12}" Classes="muted" Classes.problem="{Binding PackageProblem}" Text="{Binding PackageMessage}" Margin="20,0,20,14"
+                   IsVisible="{Binding PackageMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </Border>
+
+    <!-- Notes, checks and totals -->
+    <Grid ColumnDefinitions="*,24,320">
+      <StackPanel Grid.Column="0" Spacing="14">
+        <StackPanel>
+          <TextBlock Classes="label" Text="Notes for the client" />
+          <TextBox Text="{Binding Notes}" IsReadOnly="{Binding !CanType}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72"
+                   PlaceholderText="Banking details, thank you note, anything else" />
+        </StackPanel>
+
+        <Border Classes="pending" IsVisible="{Binding !IsReady}">
+          <StackPanel Spacing="4">
+            <TextBlock FontWeight="SemiBold" Text="Still needed" />
+            <ItemsControl ItemsSource="{Binding Problems}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Classes="muted" Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Classes="pending" IsVisible="{Binding HasContactQuestion}">
+          <StackPanel Spacing="8">
+            <TextBlock FontWeight="SemiBold" Text="Which Xero contact?" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding ContactQuestion}" />
+            <ItemsControl ItemsSource="{Binding ContactChoices}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="xero:XeroContact">
+                  <Button Classes="quiet" Margin="0,0,8,8"
+                          Command="{Binding #Root.((vm:DocumentEditorViewModel)DataContext).UseContactCommand}" CommandParameter="{Binding}">
+                    <StackPanel>
+                      <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
+                      <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Email}" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBox Text="{Binding ContactSearch}" PlaceholderText="Search Xero contacts" />
+            <Button Classes="quiet" Content="Add as a new contact in Xero" Command="{Binding AddNewContactCommand}"
+                    IsVisible="{Binding OfferNewContact}" IsEnabled="{Binding !XeroBusy}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="pending" IsVisible="{Binding ConfirmingApprove}">
+          <StackPanel Spacing="8">
+            <TextBlock FontWeight="SemiBold" Text="Approve it in Xero?" />
+            <TextBlock TextWrapping="Wrap" Text="{Binding ApproveQuestion}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Content="Approve and write the email" Command="{Binding ConfirmApproveCommand}" />
+              <Button Classes="quiet" Content="Not yet" Command="{Binding CancelApproveCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Classes="pending" IsVisible="{Binding ConfirmingVoid}">
+          <StackPanel Spacing="8">
+            <TextBlock FontWeight="SemiBold" Text="{Binding VoidLabel}" />
+            <TextBlock TextWrapping="Wrap" Text="{Binding VoidQuestion}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="quiet" Content="{Binding VoidLabel}" Command="{Binding ConfirmVoidCommand}" />
+              <Button Classes="quiet" Content="Keep it" Command="{Binding CancelVoidCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Classes="pending" IsVisible="{Binding RecordingPayment}">
+          <StackPanel Spacing="8">
+            <TextBlock FontWeight="SemiBold" Text="{Binding PaymentTitle}" />
+            <TextBlock TextWrapping="Wrap" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding PaymentHint}" />
+            <Grid ColumnDefinitions="140,12,170,12,*">
+              <TextBox Text="{Binding PaymentAmountText}" PlaceholderText="Amount (R)" />
+              <c:DateBox Grid.Column="2" SelectedDate="{Binding PaymentDay}" Latest="{x:Static sys:DateTime.Today}" HorizontalAlignment="Stretch" />
+              <TextBox Grid.Column="4" Text="{Binding PaymentNote}" PlaceholderText="Note, e.g. EFT or PayFast" IsVisible="{Binding IsIssued}" />
+              <ComboBox Grid.Column="4" ItemsSource="{Binding BankAccounts}" SelectedItem="{Binding PaymentAccount}" IsVisible="{Binding !IsIssued}"
+                        PlaceholderText="Bank account it went into" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="xero:XeroBankAccount">
+                    <TextBlock Text="{Binding Name}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Content="Record payment" Command="{Binding RecordPaymentCommand}" />
+              <Button Classes="quiet" Content="Cancel" Command="{Binding CancelPaymentCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Classes="pending" IsVisible="{Binding Crediting}">
+          <StackPanel Spacing="8">
+            <TextBlock FontWeight="SemiBold" Text="{Binding CreditTitle}" />
+            <TextBlock TextWrapping="Wrap" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding CreditHint}" />
+            <Grid ColumnDefinitions="140,12,*">
+              <TextBox Text="{Binding CreditAmountText}" PlaceholderText="Amount (R)" />
+              <TextBox Grid.Column="2" Text="{Binding CreditReason}" PlaceholderText="Reason, e.g. Hosting cancelled for December" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Content="{Binding CreditButtonText}" Command="{Binding DraftCreditCommand}" />
+              <Button Classes="quiet" Content="Cancel" Command="{Binding CancelCreditCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <ItemsControl ItemsSource="{Binding AttachmentsText}" IsVisible="{Binding HasAttachments}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" Text="{Binding}" Margin="0,2" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ItemsControl ItemsSource="{Binding CreditNotesText}" IsVisible="{Binding HasCreditNotes}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" Text="{Binding}" Margin="0,2" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Border Classes="pending" IsVisible="{Binding HasXeroMessage}">
+          <DockPanel>
+            <c:Spinner DockPanel.Dock="Left" IsVisible="{Binding XeroBusy}" Foreground="{DynamicResource Text}" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <TextBlock TextWrapping="Wrap" Text="{Binding XeroMessage}" Classes.problem="{Binding XeroMessageIsProblem}" />
+          </DockPanel>
+        </Border>
+        <Border Classes="pending">
+          <Border.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="HasXeroStatus" />
+              <Binding Path="!IsVerified" />
+            </MultiBinding>
+          </Border.IsVisible>
+          <TextBlock TextWrapping="Wrap" Text="{Binding XeroStatus}" Classes.problem="{Binding XeroStatusIsProblem}" />
+        </Border>
+        <Border Classes="ready" IsVisible="{Binding IsVerified}">
+          <TextBlock Foreground="{DynamicResource Ok}" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding XeroStatus}" />
+        </Border>
+        <Border Classes="ready">
+          <Border.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="IsReady" />
+              <Binding Path="IsEditable" />
+            </MultiBinding>
+          </Border.IsVisible>
+          <TextBlock Foreground="{DynamicResource Ok}" FontWeight="SemiBold" Text="Everything adds up. Ready for Xero." />
+        </Border>
+      </StackPanel>
+
+      <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
+        <StackPanel Spacing="10">
+          <DockPanel>
+            <TextBlock Classes="muted" Text="Subtotal" />
+            <TextBlock Classes="amount" Text="{Binding Subtotal}" />
+          </DockPanel>
+          <DockPanel IsEnabled="{Binding CanType}">
+            <TextBlock Classes="muted" Text="Discount" VerticalAlignment="Center" />
+            <TextBox Text="{Binding DiscountText}" PlaceholderText="10% or R" Width="110" HorizontalAlignment="Right" HorizontalContentAlignment="Right"
+                     ToolTip.Tip="A discount on the whole quote or invoice: type 10% or an amount in Rand. It shows as a discount line before the total." />
+          </DockPanel>
+          <TextBlock Classes="amount muted" Text="{Binding DiscountShown}" IsVisible="{Binding HasDiscount}" HorizontalAlignment="Right" Margin="0,-6,0,0"
+                     ToolTip.Tip="{Binding DiscountLabel}" />
+          <Border Height="1" Background="{DynamicResource Line}" />
+          <DockPanel>
+            <TextBlock FontWeight="SemiBold" Text="Total" />
+            <TextBlock Classes="amount" FontSize="20" FontWeight="SemiBold" Text="{Binding Total}" />
+          </DockPanel>
+          <!-- Made final here (Settings, Quotes and invoices): numbered and mailed with Clerkwell's own PDF. -->
+          <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,6,0,0"
+                  Content="{Binding IssueButtonText}" Command="{Binding IssueCommand}" IsVisible="{Binding ShowIssue}" IsEnabled="{Binding CanIssue}" />
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" Text="{Binding IssueHint}" IsVisible="{Binding ShowIssue}" />
+          <Button Classes="link" HorizontalAlignment="Left" Padding="0" Content="Make it final without emailing" Command="{Binding IssueOnlyCommand}"
+                  IsVisible="{Binding ShowIssue}" IsEnabled="{Binding CanIssue}" FontSize="{DynamicResource Text12}"
+                  ToolTip.Tip="Gives it its number and counts it, for when it goes to the client another way." />
+          <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,6,0,0"
+                  Content="Create draft in Xero" Command="{Binding CreateInXeroCommand}"
+                  IsVisible="{Binding ShowCreate}" IsEnabled="{Binding CanCreate}" />
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" Text="{Binding XeroHint}"
+                     IsVisible="{Binding ShowCreate}" />
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" IsVisible="{Binding ShowCreate}"
+                     Text="It goes in as a draft. Approving and sending stay with you." />
+          <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,6,0,0"
+                  Content="Update draft in Xero" Command="{Binding UpdateInXeroCommand}"
+                  IsVisible="{Binding IsChangingInXero}" IsEnabled="{Binding CanUpdate}" />
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" Text="{Binding XeroHint}"
+                     IsVisible="{Binding IsChangingInXero}" />
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" IsVisible="{Binding IsChangingInXero}"
+                     Text="It stays a draft. Approving and sending stay with you." />
+          <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="Discard changes" Command="{Binding DiscardChangeCommand}" IsVisible="{Binding IsChangingInXero}" IsEnabled="{Binding !XeroBusy}"
+                  ToolTip.Tip="Puts the change aside: it goes back to how Xero has it." />
+          <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="Check Xero" Command="{Binding CheckXeroCommand}" IsVisible="{Binding ShowCheck}" IsEnabled="{Binding !XeroBusy}" />
+          <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="Start over (only if it isn't in Xero)" Command="{Binding StartOverCommand}" IsVisible="{Binding ShowStartOver}" IsEnabled="{Binding !XeroBusy}" />
+          <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="{Binding EmailButtonText}" Command="{Binding StartEmailCommand}" IsVisible="{Binding ShowEmail}" IsEnabled="{Binding !XeroBusy}" />
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding EmailedText}" IsVisible="{Binding HasEmailedText}" />
+          <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="See as PDF" Command="{Binding SeePdfCommand}"
+                  ToolTip.Tip="Clerkwell's own PDF of this, with your logo, banking details and PayFast link. Nothing is sent." />
+          <Grid ColumnDefinitions="*,8,*" IsVisible="{Binding CanDecideQuote}">
+            <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Content="Client accepted" Command="{Binding AcceptQuoteCommand}"
+                    ToolTip.Tip="Marks the quote accepted. Make invoice then starts the invoice." />
+            <Button Grid.Column="2" Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Content="Client declined" Command="{Binding DeclineQuoteCommand}"
+                    ToolTip.Tip="Marks the quote declined, so it isn't followed up." />
+          </Grid>
+          <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="Record a payment" Command="{Binding StartPaymentCommand}" IsVisible="{Binding CanRecordPayment}"
+                  ToolTip.Tip="Records money the client paid against this invoice in Xero." />
+          <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="{Binding CreditStartText}" Command="{Binding StartCreditCommand}" IsVisible="{Binding CanCredit}"
+                  ToolTip.Tip="A credit note against this invoice, taking its amount off what is owed." />
+          <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="{Binding VoidLabel}" Command="{Binding StartVoidCommand}" IsVisible="{Binding CanVoid}" />
+          <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="Delete" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}"
+                  ToolTip.Tip="It has not gone to Xero, so it is only deleted here. A note lets you put it back." />
+          <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="Change this draft" Command="{Binding ChangeDraftCommand}" IsVisible="{Binding CanChangeDraft}"
+                  ToolTip.Tip="Unlocks it to change here. Update draft in Xero then puts the change in Xero." />
+          <StackPanel Spacing="4" IsVisible="{Binding CanAttach}">
+            <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Content="Attach a file in Xero" Click="PickAttachment"
+                    ToolTip.Tip="Attaches a file, such as a timesheet or signed proposal, to this one in Xero." />
+            <CheckBox Content="Show it on the online invoice" IsChecked="{Binding AttachOnline}" IsVisible="{Binding !IsQuote}" FontSize="{DynamicResource Text12}" />
+          </StackPanel>
+          <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="Open in Xero" Command="{Binding OpenInXeroCommand}" IsVisible="{Binding HasXeroLink}" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </StackPanel>
+</UserControl>

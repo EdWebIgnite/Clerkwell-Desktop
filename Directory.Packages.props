@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Avalonia" Version="12.1.5" />
-    <!-- PDFium, the PDF library (not a browser), called directly from Webignite.Tools/Pdfium.cs. Linux is for tests and screenshots. -->
+    <!-- PDFium, the PDF library (not a browser), called directly from Clerkwell.Tools/Pdfium.cs. Linux is for tests and screenshots. -->
     <PackageVersion Include="bblanchon.PDFium.Win32" Version="159.0.8138" />
     <PackageVersion Include="bblanchon.PDFium.Linux" Version="159.0.8138" />
     <!-- Talks to the WebView2 that Windows already has; no browser is shipped. Only the web tools use it (docs/roadmap.md). -->

@@ -1,4 +1,4 @@
-# The Webignite sync server on a Synology NAS, for Container Manager (docs/synology-setup.md). Paste all of this
+# The Clerkwell sync server on a Synology NAS, for Container Manager (docs/synology-setup.md). Paste all of this
 # into a new project, after making a folder called data in the project's folder. Nothing in it needs changing:
 # the server makes its own secret and licence key the first time and keeps them, with the database and the
 # nightly backups, in that data folder.
@@ -12,12 +12,12 @@
 
 services:
   server:
-    image: ghcr.io/edwebignite/webignite-server:latest
+    image: ghcr.io/edwebignite/clerkwell-server:latest
     user: "0:0"
     network_mode: host
     restart: unless-stopped
     environment:
-      WEBIGNITE_NIGHTLY_BACKUP: "true"
-      Logging__LogLevel__Webignite.Server.NightlyBackup: Information
+      CLERKWELL_NIGHTLY_BACKUP: "true"
+      Logging__LogLevel__Clerkwell.Server.NightlyBackup: Information
     volumes:
       - ./data:/data

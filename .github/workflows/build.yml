@@ -23,8 +23,8 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj') }}
           restore-keys: nuget-${{ runner.os }}-
-      - run: dotnet build Webignite.slnx -c Release
-      - run: dotnet test --solution Webignite.slnx -c Release --no-build
+      - run: dotnet build Clerkwell.slnx -c Release
+      - run: dotnet test --solution Clerkwell.slnx -c Release --no-build
 
   # The tests again on Linux, then every screen drawn by the screenshot tool. A screen that fails to load,
   # or a check in the tool that fails, fails the run. The pictures are kept with the run to look at.
@@ -40,8 +40,8 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj') }}
           restore-keys: nuget-${{ runner.os }}-
-      - run: dotnet build Webignite.slnx -c Release
-      - run: dotnet test --solution Webignite.slnx -c Release --no-build
+      - run: dotnet build Clerkwell.slnx -c Release
+      - run: dotnet test --solution Clerkwell.slnx -c Release --no-build
       - run: dotnet run --project tools/Snapshot -c Release --no-build -- screenshots
       # Light by design: start-up time and memory against tools/Measure/limits.json, and every page must give
       # its memory back when let go. The numbers go in the run's summary.

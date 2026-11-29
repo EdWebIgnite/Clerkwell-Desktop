@@ -1,10 +1,12 @@
 # Setting up the sync server on xneelo
 
+> Kept from Webignite with the sync server's code. Clerkwell doesn't run a server or sign in to one, so nothing here needs doing for it.
+
 > Setting it up on the Synology NAS at home instead? Use [synology-setup.md](synology-setup.md). This guide needs
 > a server you fully control (xneelo Cloud or a Self-Managed Server). A xneelo **Managed** Server can't run it,
 > as it doesn't allow installing Docker.
 
-This walks you through putting the Webignite sync server on a small xneelo Cloud server in Johannesburg, from
+This walks you through putting the Clerkwell sync server on a small xneelo Cloud server in Johannesburg, from
 nothing to both PCs syncing. Plan on an hour or two the first time. You'll type commands into PowerShell on your
 PC and into the server once you're logged in to it; copy them as they are.
 
@@ -12,7 +14,7 @@ What you end up with:
 
 - An Ubuntu server at xneelo running two things in Docker: the sync server, and Caddy in front of it, which does
   HTTPS and renews its own certificate.
-- `https://sync.webignite.co.za` (or whichever name you pick) for the apps to use.
+- `https://sync.clerkwell.co.za` (or whichever name you pick) for the apps to use.
 - Nightly backups of the database, security updates installed by themselves, and a firewall that only lets in
   SSH and HTTPS.
 
@@ -27,7 +29,7 @@ the same.
 You log in to the server with a key instead of a password. In **PowerShell** on your PC:
 
 ```
-ssh-keygen -t ed25519 -C "eddie@webignite"
+ssh-keygen -t ed25519 -C "eddie@clerkwell"
 ```
 
 Press Enter to keep the suggested file. Type a passphrase when asked (it protects the key if your PC is ever
@@ -53,7 +55,7 @@ When it's running, note its **public IP address**.
 
 ## 3. Point a name at it
 
-Add a DNS record for the name the apps will use. If webignite.co.za's DNS is at xneelo, it's in the control
+Add a DNS record for the name the apps will use. If clerkwell.co.za's DNS is at xneelo, it's in the control
 panel under DNS for that domain:
 
 - Type **A**, name **sync**, value **the server's public IP**.
@@ -61,7 +63,7 @@ panel under DNS for that domain:
 It can take a few minutes to an hour to reach everyone. In PowerShell, this shows the IP once it has:
 
 ```
-Resolve-DnsName sync.webignite.co.za
+Resolve-DnsName sync.clerkwell.co.za
 ```
 
 ## 4. Log in and lock it down
@@ -69,7 +71,7 @@ Resolve-DnsName sync.webignite.co.za
 In PowerShell (use the user name xneelo gives for the Ubuntu image, usually `ubuntu`):
 
 ```
-ssh ubuntu@sync.webignite.co.za
+ssh ubuntu@sync.clerkwell.co.za
 ```
 
 Say yes to the fingerprint the first time. You're now typing on the server. Bring it up to date and add what's
@@ -99,7 +101,7 @@ echo "PasswordAuthentication no" | sudo tee /etc/ssh/sshd_config.d/90-keys-only.
 sudo systemctl restart ssh
 ```
 
-Before you close this window, open a **second** PowerShell window and check that `ssh ubuntu@sync.webignite.co.za`
+Before you close this window, open a **second** PowerShell window and check that `ssh ubuntu@sync.clerkwell.co.za`
 still logs you in. If it does, you're safe to carry on.
 
 ## 5. Install Docker
@@ -114,15 +116,15 @@ Log out (`exit`) and back in, so the second line takes effect. `docker ps` shoul
 ## 6. Get the server's code
 
 ```
-sudo mkdir -p /opt/webignite && sudo chown $USER /opt/webignite
-git clone https://github.com/EdWebIgnite/Webignite-Desktop.git /opt/webignite
-cd /opt/webignite/deploy
+sudo mkdir -p /opt/clerkwell && sudo chown $USER /opt/clerkwell
+git clone https://github.com/EdWebIgnite/Clerkwell-Desktop.git /opt/clerkwell
+cd /opt/clerkwell/deploy
 ```
 
 When the repository is made private (before selling), the server needs its own read-only key to fetch it. Make one
-with `ssh-keygen -t ed25519 -f ~/.ssh/webignite_deploy`, add the `.pub` half on GitHub under the repository's
+with `ssh-keygen -t ed25519 -f ~/.ssh/clerkwell_deploy`, add the `.pub` half on GitHub under the repository's
 Settings, Deploy keys (read-only), and change the address with
-`git remote set-url origin git@github.com:EdWebIgnite/Webignite-Desktop.git`.
+`git remote set-url origin git@github.com:EdWebIgnite/Clerkwell-Desktop.git`.
 
 ## 7. Settings and the server's secret
 
@@ -138,8 +140,8 @@ the settings file:
 nano .env
 ```
 
-Set `SYNC_DOMAIN` to your name (`sync.webignite.co.za`, without `https://`) and paste the secret after
-`WEBIGNITE_SERVER_SECRET=`. Save with Ctrl+O, Enter, and leave with Ctrl+X. Then make it readable by you alone:
+Set `SYNC_DOMAIN` to your name (`sync.clerkwell.co.za`, without `https://`) and paste the secret after
+`CLERKWELL_SERVER_SECRET=`. Save with Ctrl+O, Enter, and leave with Ctrl+X. Then make it readable by you alone:
 
 ```
 chmod 600 .env
@@ -158,18 +160,18 @@ The first build takes a few minutes. Then check, on the server and from your PC:
 
 ```
 curl http://127.0.0.1:5080/health
-curl https://sync.webignite.co.za/health
+curl https://sync.clerkwell.co.za/health
 ```
 
 Both should say `{"status":"ok"}`. If the second one fails, give Caddy a minute to get its certificate, and see
 Troubleshooting below.
 
-## 9. Sign up in Webignite
+## 9. Sign up in Clerkwell
 
-On your PC, in Webignite, open **Settings, Account and sync**:
+On your PC, in Clerkwell, open **Settings, Account and sync**:
 
-1. Sync server: `https://sync.webignite.co.za`.
-2. **Create an account** with your email, a long password and the workspace name (Webignite).
+1. Sync server: `https://sync.clerkwell.co.za`.
+2. **Create an account** with your email, a long password and the workspace name (Clerkwell).
 3. Write down or print the **recovery key** it shows, and keep it away from the PC. It's the only way back in
    if you forget your password.
 4. **Turn on two-factor** with your authenticator app, and keep the recovery codes with the recovery key.
@@ -186,25 +188,25 @@ Have the server back up its database every night at 02:30. First install a copy 
 root can change, so nothing in the repository's folder can change what runs as root:
 
 ```
-sudo install -m 700 -o root -g root /opt/webignite/deploy/backup.sh /usr/local/sbin/webignite-backup
+sudo install -m 700 -o root -g root /opt/clerkwell/deploy/backup.sh /usr/local/sbin/clerkwell-backup
 sudo crontab -e
 ```
 
 Pick nano if it asks, and add this line at the end:
 
 ```
-30 2 * * * WEBIGNITE_DEPLOY=/opt/webignite/deploy /usr/local/sbin/webignite-backup >> /var/log/webignite-backup.log 2>&1
+30 2 * * * CLERKWELL_DEPLOY=/opt/clerkwell/deploy /usr/local/sbin/clerkwell-backup >> /var/log/clerkwell-backup.log 2>&1
 ```
 
 When `backup.sh` changes in a later version, look at what changed and run the `install` line again.
 
-Backups go to `/opt/webignite/deploy/backups`, readable by root only, and are kept for 30 days. A backup on the
+Backups go to `/opt/clerkwell/deploy/backups`, readable by root only, and are kept for 30 days. A backup on the
 same server doesn't help if the server is lost, so copy them off now and then. From PowerShell on your PC:
 
 ```
-ssh ubuntu@sync.webignite.co.za "sudo install -d -o ubuntu -m 700 ~/backup-copies && sudo install -o ubuntu -m 600 /opt/webignite/deploy/backups/*.gz ~/backup-copies/"
-scp "ubuntu@sync.webignite.co.za:backup-copies/*.gz" "$env:USERPROFILE\Documents\Webignite server backups\"
-ssh ubuntu@sync.webignite.co.za "rm -rf ~/backup-copies"
+ssh ubuntu@sync.clerkwell.co.za "sudo install -d -o ubuntu -m 700 ~/backup-copies && sudo install -o ubuntu -m 600 /opt/clerkwell/deploy/backups/*.gz ~/backup-copies/"
+scp "ubuntu@sync.clerkwell.co.za:backup-copies/*.gz" "$env:USERPROFILE\Documents\Clerkwell server backups\"
+ssh ubuntu@sync.clerkwell.co.za "rm -rf ~/backup-copies"
 ```
 
 (Make that folder first.) If xneelo offers snapshots of the server, a weekly one is a good extra.
@@ -213,29 +215,29 @@ ssh ubuntu@sync.webignite.co.za "rm -rf ~/backup-copies"
 
 Each workspace gets a 30-day free trial when it's made. The server signs every licence with its own licence key,
 and the app checks it with the public half built into the app, so it works offline and can't be made up. After
-a licence runs out there are 14 days' grace, then Webignite will lock until it's renewed (the lock is switched
+a licence runs out there are 14 days' grace, then Clerkwell will lock until it's renewed (the lock is switched
 off until payments are set up). Payments through PayFast come later.
 
 To set it up, once, on the server:
 
 ```
-cd /opt/webignite/deploy
+cd /opt/clerkwell/deploy
 docker compose run --rm server make-licence-key
 ```
 
-Put the **private key** it prints after `WEBIGNITE_LICENCE_KEY=` in `.env` (and in your password manager), then
+Put the **private key** it prints after `CLERKWELL_LICENCE_KEY=` in `.env` (and in your password manager), then
 `docker compose up -d`. Send me the **public key**: it goes into the app (`LicenceKey.Public`), and from that
 build on Settings, Account and sync shows each workspace's licence.
 
 To set a workspace's plan by hand, by the owner's email:
 
 ```
-docker compose run --rm server set-plan eddie@webignite.co.za complimentary
+docker compose run --rm server set-plan eddie@clerkwell.co.za complimentary
 docker compose run --rm server set-plan client@example.co.za active 2026-12-31
 docker compose run --rm server set-plan client@example.co.za trial
 ```
 
-`complimentary` is free for good (Webignite's own workspace), `active` is paid until the day given.
+`complimentary` is free for good (Clerkwell's own workspace), `active` is paid until the day given.
 
 ## Keeping it up to date
 
@@ -244,7 +246,7 @@ docker compose run --rm server set-plan client@example.co.za trial
 - **A new version of the sync server:** when a change to the server is merged, log in and run:
 
   ```
-  /opt/webignite/deploy/update.sh
+  /opt/clerkwell/deploy/update.sh
   ```
 
   It takes a backup first (with the installed copy of the backup script), rebuilds, restarts and checks that the
@@ -255,12 +257,12 @@ docker compose run --rm server set-plan client@example.co.za trial
 Only if the database is lost or damaged. On the server:
 
 ```
-cd /opt/webignite/deploy
+cd /opt/clerkwell/deploy
 docker compose stop server
 ls backups
-gunzip -c backups/webignite-server-2026-11-08-0230.db.gz > data/webignite-server.db
-rm -f data/webignite-server.db-wal data/webignite-server.db-shm
-sudo chown 1654:1654 data/webignite-server.db
+gunzip -c backups/clerkwell-server-2026-11-08-0230.db.gz > data/clerkwell-server.db
+rm -f data/clerkwell-server.db-wal data/clerkwell-server.db-shm
+sudo chown 1654:1654 data/clerkwell-server.db
 docker compose start server
 ```
 
@@ -269,23 +271,23 @@ their next sync, as they still have it.
 
 ## Troubleshooting
 
-- **See what's happening:** `cd /opt/webignite/deploy && docker compose logs --tail 100`.
+- **See what's happening:** `cd /opt/clerkwell/deploy && docker compose logs --tail 100`.
 - **HTTPS doesn't work:** the name must point at this server (step 3) and ports 80 and 443 must be open both in
   xneelo's firewall and in `ufw`. `docker compose logs caddy` says what Let's Encrypt answered.
-- **The server stops straight away:** `docker compose logs server`. "Set WEBIGNITE_SERVER_SECRET" means `.env`
+- **The server stops straight away:** `docker compose logs server`. "Set CLERKWELL_SERVER_SECRET" means `.env`
   is missing the secret.
-- **Webignite says it couldn't reach the sync server:** check `https://sync.webignite.co.za/health` in a browser.
+- **Clerkwell says it couldn't reach the sync server:** check `https://sync.clerkwell.co.za/health` in a browser.
 - **Locked out of SSH:** use the console in the xneelo control panel to log in and fix it.
 
 ## What's on the server
 
 | Where | What |
 | --- | --- |
-| `/opt/webignite` | This repository. |
-| `/opt/webignite/deploy/.env` | The domain and the server's secret. Never shared, never in the repository. |
-| `/opt/webignite/deploy/data` | The database (`webignite-server.db`). |
-| `/opt/webignite/deploy/backups` | Nightly copies of it, 30 days. |
-| `/opt/webignite/deploy/caddy-data` | Caddy's certificates. |
+| `/opt/clerkwell` | This repository. |
+| `/opt/clerkwell/deploy/.env` | The domain and the server's secret. Never shared, never in the repository. |
+| `/opt/clerkwell/deploy/data` | The database (`clerkwell-server.db`). |
+| `/opt/clerkwell/deploy/backups` | Nightly copies of it, 30 days. |
+| `/opt/clerkwell/deploy/caddy-data` | Caddy's certificates. |
 
 The files that make this up are in the repository's `deploy` folder: `Dockerfile` (the server's image),
 `compose.yaml` (the server and Caddy, both on the server's own network so the sync server only listens on

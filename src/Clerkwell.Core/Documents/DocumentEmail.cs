@@ -1,0 +1,176 @@
+using System.Text.RegularExpressions;
+
+namespace Clerkwell.Core.Documents;
+
+/// <summary>The subject and text of the email that goes with an invoice or quote, with Xero-style [placeholders].</summary>
+public sealed record EmailTemplate(string Subject, string Body);
+
+/// <summary>The templates pasted from Xero, kept in Settings.</summary>
+public sealed record EmailTemplates
+{
+    public EmailTemplate Invoice { get; init; } = new(
+        "Invoice [Invoice Number] from [Trading Name] for [Contact Name]",
+        """
+        Hi [Contact First Name],
+
+        Here's invoice [Invoice Number] for [Currency Code] [Invoice Total].
+
+        The amount outstanding of [Currency Code] [Amount Due] is due on [Due Date].
+
+        View and pay your bill online: [Online Invoice Link]
+
+        If you have any questions, please let us know.
+
+        Thanks,
+        [Trading Name]
+        """);
+
+    public EmailTemplate Quote { get; init; } = new(
+        "Quote [Quote Number] from [Trading Name] for [Contact Name]",
+        """
+        Hi [Contact First Name],
+
+        Thank you for your enquiry.
+
+        Here's quote [Quote Number] for [Currency Code] [Quote Total].
+
+        If you have any questions, please let us know.
+
+        Thanks,
+        [Trading Name]
+        """);
+
+    public EmailTemplate FollowUp { get; init; } = new(
+        "Following up: quote [Quote Number] from [Trading Name]",
+        """
+        Hi [Contact First Name],
+
+        I'm following up on quote [Quote Number] for [Quote Total]. Do you have any questions, or would you like to go ahead?
+
+        The quote is valid until [Expiry Date].
+
+        Thanks,
+        [Trading Name]
+        """);
+
+    public EmailTemplate Reminder { get; init; } = new(
+        "Reminder: invoice [Invoice Number] is overdue",
+        """
+        Hi [Contact First Name],
+
+        A friendly reminder that invoice [Invoice Number] for [Amount Due] was due on [Due Date], and is now [Days Overdue] overdue.
+
+        You can view and pay it online: [Online Invoice Link]
+
+        If you've already paid, please ignore this mail, and thank you.
+
+        Thanks,
+        [Trading Name]
+        """);
+
+    public EmailTemplate Statement { get; init; } = new(
+        "Statement from [Trading Name] for [Contact Name]",
+        """
+        Hi [Contact First Name],
+
+        Here's your statement as at [Statement Date]. [Amount Due] is outstanding:
+
+        [Statement Lines]
+
+        If you've already paid, thank you, and please ignore this.
+
+        Thanks,
+        [Trading Name]
+        """);
+
+    public EmailTemplate For(DocumentKind kind) => kind == DocumentKind.Quote ? Quote : Invoice;
+
+    /// <summary>The follow-up for a quote, or the reminder for an invoice.</summary>
+    public EmailTemplate ChaserFor(DocumentKind kind) => kind == DocumentKind.Quote ? FollowUp : Reminder;
+}
+
+/// <summary>What fills the placeholders, mostly read back from Xero so the email matches the PDF.</summary>
+public sealed record DocumentEmailValues
+{
+    public required DocumentKind Kind { get; init; }
+    public required string ContactName { get; init; }
+
+    /// <summary>The contact person's first name in Xero. When Xero has none, the contact name is used.</summary>
+    public string? FirstName { get; init; }
+    public required string Number { get; init; }
+    public required decimal Total { get; init; }
+    public decimal? AmountDue { get; init; }
+    public DateOnly? DueOrExpiryDate { get; init; }
+    public string? Reference { get; init; }
+    public string? OnlineLink { get; init; }
+    public required string TradingName { get; init; }
+
+    /// <summary>For reminders: how many days past the due date.</summary>
+    public int? DaysOverdue { get; init; }
+
+    /// <summary>For statements: the unpaid invoices as text, and the date it's made.</summary>
+    public string? StatementLines { get; init; }
+    public DateOnly? StatementDate { get; init; }
+}
+
+/// <summary>A filled-in email, and any placeholder that couldn't be filled.</summary>
+public sealed record FilledEmail(string Subject, string Body, IReadOnlyList<string> Unfilled);
+
+public static partial class DocumentEmail
+{
+    /// <summary>
+    /// The placeholders offered for quote and invoice mail, as Xero names them. Replace also accepts a few more:
+    /// [Organisation Name] (the same as [Trading Name]), [Online Quote Link], and [Statement Lines] and
+    /// [Statement Date] for statement mail.
+    /// </summary>
+    public static IReadOnlyList<string> Placeholders(DocumentKind kind) => kind == DocumentKind.Quote
+        ? ["[Contact Name]", "[Contact First Name]", "[Quote Number]", "[Quote Total]", "[Expiry Date]", "[Reference]", "[Trading Name]"]
+        : ["[Contact Name]", "[Contact First Name]", "[Invoice Number]", "[Invoice Total]", "[Amount Due]", "[Due Date]", "[Reference]",
+            "[Online Invoice Link]", "[Days Overdue]", "[Trading Name]"];
+
+    public static FilledEmail Fill(EmailTemplate template, DocumentEmailValues values)
+    {
+        var unfilled = new List<string>();
+        var subject = Replace(template.Subject, values, unfilled);
+        var body = Replace(template.Body.Replace("\r", ""), values, unfilled);
+        return new FilledEmail(subject.Trim(), body.Trim(), unfilled.Distinct().ToList());
+    }
+
+    private static string Replace(string text, DocumentEmailValues v, List<string> unfilled)
+    {
+        // Rand amounts already carry "R", so Xero's [Currency Code] in front of an amount is dropped.
+        text = CurrencyCode().Replace(text, "");
+        return Placeholder().Replace(text, match =>
+        {
+            var name = match.Groups[1].Value.Trim().ToLowerInvariant();
+            string? value = name switch
+            {
+                "contact name" => v.ContactName,
+                "contact first name" => string.IsNullOrWhiteSpace(v.FirstName) ? v.ContactName : v.FirstName.Trim(),
+                "invoice number" or "quote number" or "document number" => v.Number,
+                "invoice total" or "quote total" or "total" => Money.Rand(v.Total),
+                "amount due" => Money.Rand(v.AmountDue ?? v.Total),
+                "due date" or "expiry date" => v.DueOrExpiryDate?.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture),
+                "reference" => v.Reference ?? "",
+                "online invoice link" or "online quote link" => v.OnlineLink,
+                "trading name" or "organisation name" => v.TradingName,
+                "statement lines" => v.StatementLines,
+                "statement date" => v.StatementDate?.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture),
+                "days overdue" => v.DaysOverdue is { } days ? (days == 1 ? "1 day" : $"{days} days") : null,
+                _ => null,
+            };
+            if (value is null)
+            {
+                unfilled.Add(match.Value);
+                return match.Value;
+            }
+            return value;
+        });
+    }
+
+    [GeneratedRegex(@"\[([A-Za-z ]{2,40})\]")]
+    private static partial Regex Placeholder();
+
+    [GeneratedRegex(@"\[Currency Code\]\s*", RegexOptions.IgnoreCase)]
+    private static partial Regex CurrencyCode();
+}

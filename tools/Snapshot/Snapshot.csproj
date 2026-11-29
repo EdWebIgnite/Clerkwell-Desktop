@@ -8,7 +8,7 @@
     <PackageReference Include="Avalonia.Skia" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Webignite.Desktop\Webignite.Desktop.csproj" />
-    <ProjectReference Include="..\..\src\Webignite.Data\Webignite.Data.csproj" />
+    <ProjectReference Include="..\..\src\Clerkwell.Desktop\Clerkwell.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\Clerkwell.Data\Clerkwell.Data.csproj" />
   </ItemGroup>
 </Project>
