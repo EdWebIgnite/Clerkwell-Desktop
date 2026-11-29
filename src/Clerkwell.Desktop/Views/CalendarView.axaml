@@ -11,19 +11,25 @@
     <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,18">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
         <Button Classes="viewtab" Classes.on="{Binding IsMonth}" Content="Month" Command="{Binding ShowMonthCommand}" ToolTip.Tip="The whole month" />
-        <Button Classes="viewtab" Classes.on="{Binding IsWeek}" Content="Week" Command="{Binding ShowWeekCommand}" Margin="0,0,10,0"
+        <Button Classes="viewtab" Classes.on="{Binding IsWeek}" Content="Week" Command="{Binding ShowWeekCommand}"
                 ToolTip.Tip="One week, with the tasks that have no day yet" />
-        <Button Classes="quiet" Content="{Binding TodayLabel}" Command="{Binding GoToTodayCommand}" />
-        <Button Classes="quiet" Content="‹" Command="{Binding PreviousMonthCommand}" ToolTip.Tip="Back" />
-        <Button Classes="quiet" Content="›" Command="{Binding NextMonthCommand}" ToolTip.Tip="Forward" />
+        <Button Classes="viewtab" Classes.on="{Binding IsDiary}" Content="Diary" Command="{Binding ShowDiaryViewCommand}" Margin="0,0,10,0"
+                ToolTip.Tip="Two days as a book, with their hours, tasks and notes" />
+        <Button Classes="quiet" Content="{Binding TodayLabel}" Command="{Binding GoToTodayCommand}" IsVisible="{Binding ShowsOwnHeader}" />
+        <Button Classes="quiet" Content="‹" Command="{Binding PreviousMonthCommand}" ToolTip.Tip="Back" IsVisible="{Binding ShowsOwnHeader}" />
+        <Button Classes="quiet" Content="›" Command="{Binding NextMonthCommand}" ToolTip.Tip="Forward" IsVisible="{Binding ShowsOwnHeader}" />
       </StackPanel>
-      <TextBlock Classes="h1" Text="{Binding Title}" />
+      <TextBlock Classes="h1" Text="{Binding Title}" IsVisible="{Binding ShowsOwnHeader}" />
     </DockPanel>
 
     <!-- Month grid, with a handle under it to make it shorter or taller -->
     <!-- The week, in place of the month and the day panel -->
     <ScrollViewer Grid.Row="1" Grid.ColumnSpan="3" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsWeek}">
       <ContentControl Content="{Binding Week}" />
+    </ScrollViewer>
+    <!-- The diary, in place of the month: it has its own day picker and turns its pages itself. -->
+    <ScrollViewer Grid.Row="1" Grid.ColumnSpan="3" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsDiary}">
+      <ContentControl Content="{Binding Diary}" />
     </ScrollViewer>
 
     <Grid x:Name="MonthArea" Grid.Row="1" Grid.Column="0" RowDefinitions="*,14" IsVisible="{Binding IsMonth}">

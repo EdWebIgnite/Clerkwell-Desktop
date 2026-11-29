@@ -31,9 +31,14 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     private bool ours;
     internal bool loading;
 
-    public ProjectsViewModel(AppServices services)
+    /// <param name="myDay">
+    /// The Planner's My day: this page held on My tasks, headed with the day and today's meetings. A project opened
+    /// from it opens on the Projects page.
+    /// </param>
+    public ProjectsViewModel(AppServices services, bool myDay = false)
     {
         this.services = services;
+        IsMyDay = myDay;
         OverviewPart = new(services, this);
         TimelinePart = new(services, this);
         FieldsPart = new(services, this);
@@ -41,7 +46,7 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         FilesPart = new(services, this);
         GalleryPart = new(services, this);
         MyTodosPart = new(services, this);
-        Panels = new PanelsViewModel(services.Settings, "projects", [("list", "Projects"), ("project", "Open project"), ("task", "Open task")]);
+        Panels = new PanelsViewModel(services.Settings, myDay ? "my-day" : "projects", [("list", "Projects"), ("project", "Open project"), ("task", "Open task")]);
         typing.Tick += (_, _) => SaveTyped();
         services.Projects.Changed += ElsewhereChanged;
         Tab = services.Settings.ProjectView.Board ? ProjectTab.Board : ProjectTab.List;
@@ -49,6 +54,33 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         if (Panels.CanHide("task"))
             Panels["task"].IsShown = false;
         Refresh();
+        if (myDay)
+            ShowMine();
+    }
+
+    /// <summary>This page is the Planner's My day (see the constructor).</summary>
+    public bool IsMyDay { get; }
+
+    /// <summary>"My day" on My day, "My tasks" when the Projects page shows them.</summary>
+    public string MyHeading => IsMyDay ? "My day" : "My tasks";
+
+    /// <summary>"Good morning, Sunday 29 November", in the PC's own way of writing the day.</summary>
+    public string MyDayLine => $"{Clerkwell.Core.Projects.PlannerHome.Greeting(DateTime.Now.Hour)}. {DateTime.Today.ToString("dddd d MMMM", System.Globalization.CultureInfo.CurrentCulture)}.";
+
+    /// <summary>Today's meetings, in time order, on My day.</summary>
+    public ObservableCollection<MyDayMeeting> TodayMeetings { get; } = [];
+
+    public bool HasTodayMeetings => TodayMeetings.Count > 0;
+
+    private void ListTodayMeetings()
+    {
+        TodayMeetings.Clear();
+        if (!IsMyDay)
+            return;
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        foreach (var meeting in services.Store.ListEvents(today, today).Where(e => e.Date == today).OrderBy(e => e.Start is null ? 0 : 1).ThenBy(e => e.Start))
+            TodayMeetings.Add(new MyDayMeeting(meeting));
+        OnPropertyChanged(nameof(HasTodayMeetings));
     }
 
     public PanelsViewModel Panels { get; }
@@ -76,7 +108,7 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
             Panels["list"].IsShown = true;
     }
 
-    public string? TabTitle => IsMyTasks ? "My tasks" : IsTemplates ? "Templates" : open is null ? null : EditName.Trim().Length > 0 ? EditName.Trim() : "Project";
+    public string? TabTitle => IsMyTasks ? MyHeading : IsTemplates ? "Templates" : open is null ? null : EditName.Trim().Length > 0 ? EditName.Trim() : "Project";
 
     public const string ShowingMine = "#mine";
     public const string ShowingTemplates = "#templates";
@@ -248,6 +280,11 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     /// <summary>Opens a project by id, e.g. from Ctrl+K or a client's page later.</summary>
     public void OpenProject(string id)
     {
+        if (IsMyDay)
+        {
+            services.Go.Project(id);
+            return;
+        }
         SaveTyped();
         if (services.Projects.Get(id) is { } project)
         {
@@ -277,6 +314,10 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
 
     public bool MyTasksEmpty => IsMyTasks && MyRows.Count == 0;
 
+    /// <summary>The My tasks row on the list of projects: opens My day.</summary>
+    [RelayCommand]
+    private void GoToMyDay() => services.Go.MyTasks();
+
     [RelayCommand]
     public void ShowMine()
     {
@@ -290,8 +331,21 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         TuckList();
     }
 
+    /// <summary>How many of a group's tasks show before Show more.</summary>
+    public const int GroupFirst = 8;
+
+    private readonly HashSet<string> shownGroups = [];
+
+    /// <summary>Show more under a group: the whole group shows, until the page is let go.</summary>
+    internal void ShowWholeGroup(string title)
+    {
+        shownGroups.Add(title);
+        ShowMyTasks();
+    }
+
     internal void ShowMyTasks()
     {
+        ListTodayMeetings();
         MyRows.Clear();
         var me = services.Me().Id;
         var mine = services.Projects.Mine(me);
@@ -304,7 +358,10 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         foreach (var (title, items) in MyWork.ByWhen(mine, todos, today, System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek))
         {
             MyRows.Add(new MyGroupRow(title, items.Count, title == "Overdue"));
-            foreach (var item in items)
+            // A long group shows its first few, with Show more for the rest: a row drawn for each of hundreds of
+            // tasks costs a lot of memory and makes the page slow to open.
+            var shown = shownGroups.Contains(title) ? items : items.Take(GroupFirst).ToList();
+            foreach (var item in shown)
             {
                 if (item.Todo is { } todo)
                 {
@@ -319,6 +376,8 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
                     IsOpen = task.Id == Detail?.Task.Id,
                 });
             }
+            if (items.Count > shown.Count)
+                MyRows.Add(new MyMoreRow(title, items.Count - shown.Count, this));
         }
         MySummary = MyWork.Summary(mine.Count, openTodos);
         MyTodosPart.MyMessage = "";
@@ -1474,6 +1533,15 @@ public sealed partial class TaskRow : ObservableObject
 }
 
 /// <summary>A group in My tasks: Overdue, Today, This week, Later or No due date.</summary>
+/// <summary>"Show 23 more" under a long group in My tasks.</summary>
+public sealed partial class MyMoreRow(string group, int hidden, ProjectsViewModel page)
+{
+    public string Text => hidden == 1 ? "Show 1 more" : $"Show {hidden.ToString(System.Globalization.CultureInfo.CurrentCulture)} more";
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void ShowAll() => page.ShowWholeGroup(group);
+}
+
 public sealed class MyGroupRow(string title, int count, bool overdue)
 {
     public string Title { get; } = title;

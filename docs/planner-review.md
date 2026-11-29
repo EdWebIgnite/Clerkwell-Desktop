@@ -90,7 +90,7 @@ The pictures come from the screenshot tool (`tools/Snapshot`, the "Planner as a 
 ## What step 4 should do, from this list
 
 1. **One kind of thing to do, shown everywhere.** (Done in step 4b: tasks given to nobody are yours, and the screens say "task" throughout.) A task with or without a project. A task nobody was given is the person's own, so it shows in My day, the Calendar and the lists. To-dos keep working, shown and added as tasks with no project, so nothing saved is lost.
-2. **Fewer pages.** Home and My tasks become one page, **My day**: today's meetings, what is due and overdue, and one add box. Calendar becomes one page with Month, Week and Day views, Day being today's Diary. The Planner Inbox goes from the sidebar until there is activity to show. Templates moves under Projects. Old links and saved settings keep working.
+2. **Fewer pages.** (My day done in step 4c.) Home and My tasks become one page, **My day**: today's meetings, what is due and overdue, and one add box. Calendar becomes one page with Month, Week and Diary views (done in step 4d: Diary is a view of the Calendar, as Eddie asked). The Planner Inbox goes from the sidebar until there is activity to show. Templates moves under Projects. Old links and saved settings keep working.
 3. **One add box.** "Call the school Friday @Sam #Family" fills in the title, the day, the person and the project. The same box on My day, the Calendar, a project and from a shortcut anywhere.
 4. **The same task panel and right-click menu** wherever a task is opened.
 5. **Week starts from today**, with hours so overlaps show, and a way to add on a day.

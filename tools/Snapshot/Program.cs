@@ -761,9 +761,10 @@ MonthAgain();
     store.SaveEvent(new Clerkwell.Core.Calendar.CalendarEvent { Id = "e-teams", Title = "Karoo Coffee monthly catch-up", Date = today, Start = new TimeOnly(14, 0), End = new TimeOnly(14, 45),
         Location = "Microsoft Teams", JoinLink = "https://teams.microsoft.com/l/meetup-join/19%3ameeting_demo/0" });
     store.SaveDiaryNote(today, "Ask Pieter about the new product photos.\nBank: check the Fynbos payment came through.");
-    Open(Page.Diary);
-    var diary = (DiaryViewModel)vm.Current.Page;
-    diary.Show(today);
+    Open(Page.Calendar);
+    var diaryCalendar = (CalendarViewModel)vm.Current.Page;
+    diaryCalendar.ShowDiary(today);
+    var diary = diaryCalendar.Diary!;
     Dispatcher.UIThread.RunJobs();
     var page = diary.Left.Date == today ? diary.Left : diary.Right;
     Check("The diary opens at today, a day to a page, with tomorrow or yesterday beside it",
@@ -1695,7 +1696,7 @@ vm.Mail.Panels.ResetCommand.Execute(null);
     vm.Mail.Reader.ShowMeetingInDiaryCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
     Check("Show in the diary opens the diary at the meeting's day",
-        vm.Selected.Key == Page.Diary && vm.Current.Page is DiaryViewModel at && (at.Left.Date == meetingDay || at.Right.Date == meetingDay));
+        vm.Selected.Key == Page.Calendar && vm.Current.Page is CalendarViewModel { IsDiary: true, Diary: { } at } && (at.Left.Date == meetingDay || at.Right.Date == meetingDay));
     if (kept is not null)
         store.DeleteEvent(kept.Id);
     Open(Page.Mail);
@@ -3162,9 +3163,9 @@ Save("invoice-sum");
     Dispatcher.UIThread.RunJobs();
     {
         var plannerButton = vm.MenuPart.Dock.Single(e => e.PageKey == "Home");
-        Check("Planner's button on the dock opens Planner's own menu above it, with the diary in it",
+        Check("Planner's button on the dock opens Planner's own menu above it, with the Calendar (and its diary) in it",
             plannerButton.OpensList && !plannerButton.IsGroup && plannerButton.Inside[0].PageKey == "Home"
-            && plannerButton.Inside.Any(e => e.PageKey == "Diary") && plannerButton.Inside.Any(e => e.PageKey == "Calendar"));
+            && plannerButton.Inside.All(e => e.PageKey != "Diary") && plannerButton.Inside.Any(e => e.PageKey == "Calendar"));
         Check("A page with nothing under it still just opens", vm.MenuPart.Dock.Single(e => e.PageKey == "Mail") is { OpensList: false });
         var dockView = window.GetVisualDescendants().OfType<DockView>().First();
         var holder = new Avalonia.Controls.Window { Width = 320, Height = 620, Content = dockView.GroupPicture(plannerButton) };
@@ -4592,20 +4593,22 @@ SaveLooks("projects");
             projectsPage.Rows.OfType<TaskRow>().Count(r => r.Title == repeating.Title) == 1);
         Save("projects-template");
 
-        // The sidebar's Projects group: My tasks, each running project by name, All projects and Templates.
+        // The sidebar's Projects group: each running project by name, then Templates. My tasks are My day, above.
         var links = vm.Sidebar.PlannerItems.OfType<ProjectLink>().ToList();
-        Check("The sidebar lists My tasks, each running project and Templates under Projects",
-            links.Select(l => l.Title).SequenceEqual(["My tasks", "Bosveld Builders new website", "Clerkwell SEO month", "Karoo Coffee website", "Templates"])
-            || (links.First().Kind == ProjectLinkKind.MyTasks && links.Last().Kind == ProjectLinkKind.Templates
+        Check("The sidebar lists each running project and Templates under Projects, and no My tasks of its own",
+            links.Select(l => l.Title).SequenceEqual(["Bosveld Builders new website", "Clerkwell SEO month", "Karoo Coffee website", "Templates"])
+            || (links.All(l => l.Kind != ProjectLinkKind.MyTasks) && links.Last().Kind == ProjectLinkKind.Templates
                 && links.Any(l => l.Title == "Karoo Coffee website") && links.Any(l => l.Title == "Bosveld Builders new website")));
         Check("The project open on the page is the one marked in the sidebar", vm.SelectedNav is ProjectLink { Title: "Karoo Coffee website" });
         Save("projects-sidebar");
         vm.SelectedNav = links.First(l => l.Title == "Bosveld Builders new website");
         Dispatcher.UIThread.RunJobs();
         Check("A project in the sidebar opens it", projectsPage.EditName == "Bosveld Builders new website" && vm.SelectedNav is ProjectLink { Title: "Bosveld Builders new website" });
-        vm.SelectedNav = links.First(l => l.Kind == ProjectLinkKind.MyTasks);
+        projectsPage.GoToMyDayCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        Check("My tasks in the sidebar shows my tasks", projectsPage.IsMyTasks && vm.SelectedNav is ProjectLink { Kind: ProjectLinkKind.MyTasks });
+        Check("My tasks on the list of projects opens My day", vm.Selected.Key == Page.Home && vm.Current.Page is ProjectsViewModel { IsMyDay: true, IsMyTasks: true });
+        Open(Page.Projects);
+        Dispatcher.UIThread.RunJobs();
         vm.SelectedNav = links.First(l => l.Kind == ProjectLinkKind.Templates);
         Dispatcher.UIThread.RunJobs();
         Check("Templates in the sidebar opens the gallery: my templates and the ones that come with the app", projectsPage.GalleryPart.IsGallery
@@ -4646,11 +4649,11 @@ SaveLooks("projects");
             && !vm.Sidebar.Items.OfType<NavGroup>().Any(g => g.Key is "projects" or "planning"));
         vm.SelectedNav = vm.Sidebar.Items.OfType<SectionLink>().First();
         Dispatcher.UIThread.RunJobs();
-        var homePage = (PlannerHomeViewModel)vm.Current.Page;
-        Check("Clicking Planner opens Home and swaps the sidebar for Planner's", vm.Sidebar.IsPlanner && vm.Selected.Key == Page.Home
-            && vm.Sidebar.PlannerItems.First() is SidebarBack
-            && vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Title).SequenceEqual(["Home", "Inbox", "Projects", "Calendar", "Diary", "Time"])
-            && vm.Sidebar.PlannerItems.OfType<ProjectLink>().Any(l => l.Kind == ProjectLinkKind.MyTasks));
+        var myDayPage = (ProjectsViewModel)vm.Current.Page;
+        Check("Clicking Planner opens My day and swaps the sidebar for Planner's", vm.Sidebar.IsPlanner && vm.Selected.Key == Page.Home
+            && myDayPage.IsMyDay && myDayPage.IsMyTasks && vm.Sidebar.PlannerItems.First() is SidebarBack
+            && vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Title).SequenceEqual(["My day", "Inbox", "Projects", "Calendar", "Time"])
+            && !vm.Sidebar.PlannerItems.OfType<ProjectLink>().Any(l => l.Kind == ProjectLinkKind.MyTasks));
         // Back to the main sidebar, then a real click on Planner again: it goes straight back in.
         vm.SelectedNav = vm.Sidebar.PlannerBack;
         Dispatcher.UIThread.RunJobs();
@@ -4662,78 +4665,24 @@ SaveLooks("projects");
         window.MouseUp(plannerAt, Avalonia.Input.MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
         Check("Clicking Planner again goes back into it, on the Planner page that was open", vm.Sidebar.IsPlanner && vm.Selected.Key == Page.Home);
-        Check("Home greets, counts the week and lists my tasks and recent projects", homePage.Greeting.Contains(services.Me().Name, StringComparison.Ordinal)
-            && homePage.CompletedText.EndsWith("completed", StringComparison.Ordinal)
-            && homePage.Projects.OfType<HomeProjectTile>().Any() && homePage.Projects.First() is HomeCreateTile);
-        homePage.ShowTabCommand.Execute(HomeTab.Completed);
-        Check("Home's Completed tab shows tasks I ticked off lately", homePage.IsCompleted && homePage.Tasks.Count > 0);
-        homePage.ShowTabCommand.Execute(HomeTab.Upcoming);
-        Check("Home's My tasks has my to-dos too, as the My tasks page does", homePage.Tasks.Any(t => t.Item.Todo is not null) && homePage.Tasks.Any(t => t.Item.Task is not null));
+        Check("My day says the day, then lists my tasks by when they're due, with nothing of the old Home left", myDayPage.MyHeading == "My day"
+            && myDayPage.MyDayLine.EndsWith(DateTime.Today.ToString("dddd d MMMM", System.Globalization.CultureInfo.CurrentCulture) + ".", StringComparison.Ordinal)
+            && myDayPage.MyRows.OfType<MyGroupRow>().Any() && myDayPage.TabTitle == "My day");
+        services.Store.SaveEvent(new Clerkwell.Core.Calendar.CalendarEvent { Id = "myday-call", Title = "Call with Pieter about the gallery", Date = DateOnly.FromDateTime(DateTime.Today),
+            Start = new TimeOnly(15, 0), End = new TimeOnly(15, 30), Location = "Zoom", JoinLink = "https://zoom.us/j/5550100300" });
+        myDayPage.Refresh();
+        myDayPage.ShowMine();
+        Check("My day lists today's meetings above the tasks, with Join for one held online",
+            myDayPage.TodayMeetings.Any(m => m.Title == "Call with Pieter about the gallery" && m.CanJoin) && myDayPage.HasTodayMeetings);
         window.Width = 1920;
         window.Height = 1080;
         Dispatcher.UIThread.RunJobs();
         Save("planner-home");
 SaveLooks("planner-home");
-        // The same with the sidebar folded to icons, wide and narrow: the cards share the width and never overlap.
-        vm.Sidebar.Toggle();
-        Dispatcher.UIThread.RunJobs();
-        Save("planner-home-icons");
-        {
-            // Each card starts where its box does and the second starts after the first: no card hangs over another.
-            var cards = window.GetVisualDescendants().OfType<PlannerHomeView>().First().GetVisualDescendants()
-                .OfType<Avalonia.Controls.Border>().Where(b => b.Classes.Contains("card")).ToList();
-            var lefts = cards.Select(c => c.TranslatePoint(default, window)!.Value.X).ToList();
-            Check("Home's cards sit side by side with the sidebar folded, none cut off or over another",
-                cards.Count == 2 && cards.All(c => c.Bounds.X == 0) && lefts[1] >= lefts[0] + cards[0].Bounds.Width);
-        }
+        services.Store.DeleteEvent("myday-call");
         window.Width = 1280;
+        window.Height = 860;
         Dispatcher.UIThread.RunJobs();
-        Save("planner-home-icons-narrow");
-        window.Width = 1920;
-        vm.Sidebar.Toggle();
-        vm.Sidebar.Toggle();
-        Dispatcher.UIThread.RunJobs();
-
-        // Home's widgets, as Asana's Customise: add a notepad, people, status updates and milestones; resize and move them.
-        Check("Home starts with My tasks and Projects", homePage.Widgets.Select(w => w.Kind).SequenceEqual([Clerkwell.Core.Projects.HomeWidgetKind.MyTasks, Clerkwell.Core.Projects.HomeWidgetKind.Projects]));
-        var homeHealth = services.Projects.Get(site.Id)!.Health;
-        services.Projects.PostStatus(site.Id, Clerkwell.Core.Projects.ProjectHealth.AtRisk, "Waiting on photos from Pieter before the gallery goes in.");
-        var launchMilestone = services.Projects.AllTasks(site.Id).First(t => t.Title == "Contact form to info@");
-        services.Projects.ChangeTask(launchMilestone.Id, t => t with { Milestone = true });
-        foreach (var kind in new[] { Clerkwell.Core.Projects.HomeWidgetKind.People, Clerkwell.Core.Projects.HomeWidgetKind.StatusUpdates,
-            Clerkwell.Core.Projects.HomeWidgetKind.Milestones, Clerkwell.Core.Projects.HomeWidgetKind.Notepad })
-            homePage.WidgetChoices.First(c => c.Kind == kind).IsOn = true;
-        homePage.Notepad = "Call Pieter after 10 about the photos.\nQuote for the Karoo shop: R 8 500.";
-        homePage.KeepNotepad();
-        homePage.Refresh();
-        Check("Customise adds widgets, kept with Home, and the notepad keeps its words",
-            homePage.Widgets.Count == 6 && services.Settings.Home.Widgets!.Count == 6 && services.Settings.Home.Notepad.StartsWith("Call Pieter", StringComparison.Ordinal));
-        Check("People, status updates and milestones show what's going on", homePage.People.Count == 2
-            && homePage.StatusUpdates.Any(u => u.Text.StartsWith("Waiting on photos", StringComparison.Ordinal))
-            && homePage.Milestones.Any(m => m.Title == "Contact form to info@"));
-        homePage.Widgets.First(w => w.Kind == Clerkwell.Core.Projects.HomeWidgetKind.Notepad).ResizeCommand.Execute(null);
-        homePage.MoveWidget(homePage.Widgets.First(w => w.Kind == Clerkwell.Core.Projects.HomeWidgetKind.StatusUpdates),
-            homePage.Widgets.First(w => w.Kind == Clerkwell.Core.Projects.HomeWidgetKind.MyTasks), after: true);
-        Check("A widget goes full width from its menu, and drags after another",
-            homePage.Widgets.First(w => w.Kind == Clerkwell.Core.Projects.HomeWidgetKind.Notepad).Full
-            && homePage.Widgets[1].Kind == Clerkwell.Core.Projects.HomeWidgetKind.StatusUpdates);
-        window.Height = 1600;
-        for (var tick = 0; tick < 10; tick++)
-        {
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(15);
-        }
-        Save("planner-home-widgets");
-        window.Height = 1080;
-        homePage.Widgets.First(w => w.Kind == Clerkwell.Core.Projects.HomeWidgetKind.People).RemoveCommand.Execute(null);
-        Check("A widget comes off Home from its menu", homePage.Widgets.All(w => w.Kind != Clerkwell.Core.Projects.HomeWidgetKind.People)
-            && !homePage.WidgetChoices.First(c => c.Kind == Clerkwell.Core.Projects.HomeWidgetKind.People).IsOn);
-        // Back to Home as it started, for the pictures after.
-        services.Settings.Home = services.Settings.Home with { Widgets = null };
-        services.Projects.ChangeTask(launchMilestone.Id, t => t with { Milestone = false });
-        services.Projects.Change(site.Id, p => p with { Health = homeHealth, Updates = [] });
-        homePage.Refresh();
         var weekInCalendar = WeekPage();
         Check("The week is inside Calendar, in Planner", vm.Selected.Title == "Calendar" && vm.Sidebar.IsPlanner
             && vm.Sidebar.PlannerItems.OfType<Module>().All(m => m.Title != "Week"));
@@ -4825,10 +4774,11 @@ SaveLooks("planner-home");
                 && services.Projects.Projects().First(p => p.Name == "Karoo Coffee website").Favourite);
 
             var time = vm.Sidebar.PlannerItems.OfType<Module>().First(m => m.Key == Page.Time);
-            var week = vm.Sidebar.PlannerItems.OfType<Module>().First(m => m.Key == Page.Diary);
+            var week = vm.Sidebar.PlannerItems.OfType<Module>().First(m => m.Key == Page.Calendar);
             DragOnto(Row(plannerList, time), Row(plannerList, week), 0.2);
             var planKeys = vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Key).ToList();
-            Check("A page under Plan dragged above another moves there", planKeys.IndexOf(Page.Time) == planKeys.IndexOf(Page.Diary) - 1);
+            Check("A page under Plan dragged above another moves there", planKeys.IndexOf(Page.Time) == planKeys.IndexOf(Page.Calendar) - 1);
+            Check("Diary isn't in the Planner sidebar: it's a view of the Calendar", vm.Sidebar.PlannerItems.OfType<Module>().All(m => m.Key != Page.Diary));
             Check("To-do isn't in the Planner sidebar: its to-dos show in My tasks", vm.Sidebar.PlannerItems.OfType<Module>().All(m => m.Title != "To-do"));
 
             var calendar = vm.Sidebar.PlannerItems.OfType<Module>().First(m => m.Key == Page.Calendar);
@@ -5080,23 +5030,6 @@ SaveLooks("planner-home");
             vm.Sidebar.ResetCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
 
-            // Home: in my order, a project's tile drags before another, and the sidebar follows.
-            Open(Page.Home);
-            homePage.ShowProjectsCommand.Execute(Clerkwell.Core.Projects.HomeProjects.Ordered);
-            Dispatcher.UIThread.RunJobs();
-            var tilesHost = window.GetVisualDescendants().OfType<Avalonia.Controls.ItemsControl>().First(c => c.Name == "ProjectTiles");
-            var tiles = homePage.Projects.OfType<HomeProjectTile>().ToList();
-            var lastTile = tiles[^1];
-            start = Centre(Row(tilesHost, lastTile));
-            var firstTile = Row(tilesHost, tiles[0]);
-            var before = firstTile.TranslatePoint(new Point(4, firstTile.Bounds.Height / 2), window) ?? default;
-            Press(start);
-            MoveTo(start, before);
-            Save("drag-home-tile");
-            Let(before);
-            Check("In my order, a Home tile dragged before the first one moves there, and the sidebar follows",
-                homePage.Projects.OfType<HomeProjectTile>().First().Name == lastTile.Name && ProjectTitles()[0] == lastTile.Name);
-            homePage.ShowProjectsCommand.Execute(Clerkwell.Core.Projects.HomeProjects.Recent);
         }
 
         // Asana's own looks, light and dark: Home, a project, and its colour and icon picker.
@@ -5926,11 +5859,16 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         Check("Show more shows the whole day, and offers to show fewer", vm.Overview.Today.Count == before + 20 && vm.Overview.TodayRows.MoreText == "Show fewer");
         vm.Overview.TodayRows.ToggleCommand.Execute(null);
         Open(Page.Home);
-        var home = (PlannerHomeViewModel)vm[Page.Home].Main.Page;
+        var home = (ProjectsViewModel)vm[Page.Home].Main.Page;
+        home.ShowMine();
         Dispatcher.UIThread.RunJobs();
-        Check("Planner's Home shows the first 12 of My tasks and says how many more are on My tasks",
-            home.Tasks.Count == 12 && home.HasMoreTasks && home.MoreTasksText.EndsWith(" more in My tasks", StringComparison.Ordinal));
+        Check("My day shows the first few of a long day, with Show more for the rest",
+            home.MyRows.OfType<TodoRow>().Count(r => r.Todo.Id.StartsWith("long-", StringComparison.Ordinal)) < 20 && home.MyRows.OfType<MyMoreRow>().Any());
         Save("home-long-day");
+        home.MyRows.OfType<MyMoreRow>().First().ShowAllCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Check("Show more shows the whole group", home.MyRows.OfType<TodoRow>().Count(r => r.Todo.Id.StartsWith("long-", StringComparison.Ordinal)) == 20);
+        Save("home-long-day-all");
         for (var i = 1; i <= 20; i++)
             store.DeleteTask($"long-{i}");
         Open(Page.Overview);
@@ -6132,7 +6070,10 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         reviewCalendar.IsWeek = true;
         Shot("calendar-week");
         reviewCalendar.IsWeek = false;
-        At(Page.Diary, "diary");
+        reviewVm.GoTo(Page.Calendar);
+        ((CalendarViewModel)reviewVm[Page.Calendar].Main.Page).ShowDiary(DateOnly.FromDateTime(DateTime.Today));
+        Shot("diary");
+        ((CalendarViewModel)reviewVm[Page.Calendar].Main.Page).ShowMonthCommand.Execute(null);
         At(Page.Time, "time");
         reviewWindow.Close();
     }

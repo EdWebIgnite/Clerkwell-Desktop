@@ -7,7 +7,7 @@ using Clerkwell.Core;
 
 namespace Clerkwell.Desktop.ViewModels;
 
-public partial class CalendarViewModel : ViewModelBase, IRefreshable
+public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
 {
     private readonly AppServices services;
     private DateOnly month;
@@ -22,15 +22,60 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable
         month = Dates.MonthStart(today);
         SelectedDate = today;
         IsWeek = services.Settings.CalendarSizes.Week;
+        IsDiary = services.Settings.CalendarSizes.Diary && !IsWeek;
         Refresh();
     }
 
     /// <summary>Showing one week, a column a day, with the tasks that have no day yet beneath; otherwise the month.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsMonth), nameof(Title), nameof(Week), nameof(TodayLabel))]
+    [NotifyPropertyChangedFor(nameof(IsMonth), nameof(Title), nameof(Week), nameof(TodayLabel), nameof(ShowsOwnHeader))]
     public partial bool IsWeek { get; set; }
 
-    public bool IsMonth => !IsWeek;
+    /// <summary>Showing the diary: two days as a book, with their hours, tasks and notes.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMonth), nameof(Title), nameof(Diary), nameof(ShowsOwnHeader))]
+    public partial bool IsDiary { get; set; }
+
+    public bool IsMonth => !IsWeek && !IsDiary;
+
+    /// <summary>The month and the week use the calendar's title and arrows; the diary has its own above its pages.</summary>
+    public bool ShowsOwnHeader => !IsDiary;
+
+    private DiaryViewModel? diary;
+
+    /// <summary>The diary, built the first time it is asked for.</summary>
+    public DiaryViewModel? Diary
+    {
+        get
+        {
+            if (IsDiary && diary is null)
+                diary = new DiaryViewModel(services);
+            return IsDiary ? diary : null;
+        }
+    }
+
+    /// <summary>Opens the diary view at a day.</summary>
+    public void ShowDiary(DateOnly day)
+    {
+        IsDiary = true;
+        Diary?.Show(day);
+    }
+
+    /// <summary>Something is half typed in the diary, so the page is kept until it is written in or dropped.</summary>
+    public bool HoldsWork => diary?.HoldsWork == true;
+
+    /// <summary>Saves what is typed in the diary, before the app closes.</summary>
+    public void Keep() => diary?.Keep();
+
+    partial void OnIsDiaryChanged(bool value)
+    {
+        if (value && IsWeek)
+            IsWeek = false;
+        if (services.Settings.CalendarSizes.Diary != value)
+            services.Settings.CalendarSizes = services.Settings.CalendarSizes with { Diary = value };
+        if (value)
+            diary?.Refresh();
+    }
 
     private PlannerViewModel? week;
 
@@ -57,6 +102,8 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable
 
     partial void OnIsWeekChanged(bool value)
     {
+        if (value && IsDiary)
+            IsDiary = false;
         if (services.Settings.CalendarSizes.Week != value)
             services.Settings.CalendarSizes = services.Settings.CalendarSizes with { Week = value };
         if (value)
@@ -66,10 +113,17 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable
     partial void OnMonthTitleChanged(string value) => OnPropertyChanged(nameof(Title));
 
     [RelayCommand]
-    private void ShowMonth() => IsWeek = false;
+    private void ShowMonth()
+    {
+        IsWeek = false;
+        IsDiary = false;
+    }
 
     [RelayCommand]
     private void ShowWeek() => IsWeek = true;
+
+    [RelayCommand]
+    private void ShowDiaryView() => IsDiary = true;
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
@@ -223,6 +277,8 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable
     {
         if (IsWeek)
             week?.Refresh();
+        if (IsDiary)
+            diary?.Refresh();
         var (first, last) = Agenda.MonthGrid(month.Year, month.Month);
         var items = Agenda.Build(first, last, services.Store.ListEvents(first, last), services.Store.ListTasks(), services.Documents.List(),
             services.Projects.Agenda(first, last, services.Me().Id));
