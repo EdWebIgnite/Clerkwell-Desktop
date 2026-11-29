@@ -1,13 +1,15 @@
 # Setting up the sync server on the Synology NAS
 
-This puts the Webignite sync server on the Synology NAS at home, so both PCs can sync from anywhere. It's all
+> Kept from Webignite with the sync server's code. Clerkwell doesn't run a server or sign in to one, so nothing here needs doing for it.
+
+This puts the Clerkwell sync server on the Synology NAS at home, so both PCs can sync from anywhere. It's all
 clicking in DSM and in the router, no commands to type. Plan on about an hour.
 
 What you end up with:
 
 - The sync server running on the NAS in Container Manager, starting by itself whenever the NAS starts.
 - An address for the apps, like `https://sync.yourname.synology.me`, with a proper HTTPS certificate that
-  renews by itself. Webignite has Webignite's own address built in, so people joining only need an invite code.
+  renews by itself. Clerkwell has Clerkwell's own address built in, so people joining only need an invite code.
 - A backup of the server's database every night, kept for 30 days.
 
 Everything that syncs is locked on your PCs before it leaves, so the NAS never holds anything it can read.
@@ -67,7 +69,7 @@ This also makes a shared folder called **docker**.
 4. **Path:** click **Set Path**, choose **docker**, then **system_sync**, and click **Select**.
 5. **Source:** choose **Create docker-compose.yml**.
 6. Copy everything in
-   [deploy/synology/compose.yaml](https://github.com/EdWebIgnite/Webignite-Desktop/blob/main/deploy/synology/compose.yaml)
+   [deploy/synology/compose.yaml](https://github.com/EdWebIgnite/Clerkwell-Desktop/blob/main/deploy/synology/compose.yaml)
    (the copy button at the top right of that page copies it all) and paste it into the big box.
 7. Click **Next**. If it asks about a web portal through Web Station, leave that **unticked**. Click **Next**
    again, then **Done**.
@@ -118,7 +120,7 @@ Security). Add a rule:
 
 | | |
 | --- | --- |
-| Name | `Webignite sync` |
+| Name | `Clerkwell sync` |
 | Protocol | TCP |
 | Outside (external) port | `443` |
 | Inside (internal) IP address | the NAS's address from step 2 |
@@ -153,15 +155,15 @@ If it doesn't work, see Troubleshooting at the end.
 
 `https://sync.yourname.synology.me/licence-public-key` shows one long line of letters and numbers: the public
 half of the server's licence key. It's safe to share. It goes into the app (`LicenceKey.Public`) so licences
-work; for Webignite's own NAS it's in already. (The app doesn't check licences for now, as it is only the two of
+work; for Clerkwell's own NAS it's in already. (The app doesn't check licences for now, as it is only the two of
 you using it, so there is nothing to do here.)
 
-## 12. Sign up in Webignite
+## 12. Sign up in Clerkwell
 
-On your PC, in Webignite, open **Settings**, **Account and sync**:
+On your PC, in Clerkwell, open **Settings**, **Account and sync**:
 
-1. **Sync server:** Webignite's own is filled in. For another server, click **Change** and type its address.
-2. **New account** with your email, a long password and the workspace name (Webignite).
+1. **Sync server:** Clerkwell's own is filled in. For another server, click **Change** and type its address.
+2. **New account** with your email, a long password and the workspace name (Clerkwell).
 3. Write down or print the **recovery key** it shows, and keep it away from the PC. It's the only way back in
    if you forget your password.
 4. **Turn on two-factor** with your authenticator app, and keep the recovery codes with the recovery key.
@@ -191,7 +193,7 @@ That folder also holds the server's own secret and licence key, so keep the back
 When the sync server changes, I'll tell you. Then:
 
 1. Open **Container Manager**, **Image**.
-2. **ghcr.io/edwebignite/webignite-server** shows **Update available**. Click it, then **Update**.
+2. **ghcr.io/edwebignite/clerkwell-server** shows **Update available**. Click it, then **Update**.
 
 It downloads the new version and restarts the server. Sync pauses for a minute and carries on.
 
@@ -203,9 +205,9 @@ A new workspace starts on a 30-day trial. To make yours free with no end date (f
 2. Click **Action**, then **Open terminal**.
 3. Click **Create**, then pick **bash**.
 4. Type this, with your own email, and press Enter:
-   `dotnet Webignite.Server.dll set-plan eddie@webignite.co.za complimentary`
+   `dotnet Clerkwell.Server.dll set-plan eddie@clerkwell.co.za complimentary`
 5. It answers that the workspace is now on complimentary. Close the terminal.
-6. In Webignite, click **Sync now** in Settings, Account and sync. Licence shows "Licensed, free of charge".
+6. In Clerkwell, click **Sync now** in Settings, Account and sync. Licence shows "Licensed, free of charge".
 
 ## Power cuts and the NAS being off
 
@@ -227,7 +229,7 @@ cuts and protects the NAS's disks.
 - **Anything else:** in Container Manager, **Container**, **system_sync-server-1**, **Log**. Copy the last lines
   and send them to me.
 
-## Later, when Webignite is sold to clients
+## Later, when Clerkwell is sold to clients
 
 Clients' sync should then run on a proper hosted server, not on a NAS at home. The app only needs a new sync
 server address for that. [server-setup.md](server-setup.md) has the steps for a hosted server.

@@ -6,25 +6,25 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Threading;
-using Webignite.Core;
-using Webignite.Core.Clients;
-using Webignite.Core.Documents;
-using Webignite.Data;
-using Webignite.Desktop;
-using Webignite.Desktop.ViewModels;
-using Webignite.Desktop.Views;
-using Webignite.Xero.Auth;
+using Clerkwell.Core;
+using Clerkwell.Core.Clients;
+using Clerkwell.Core.Documents;
+using Clerkwell.Data;
+using Clerkwell.Desktop;
+using Clerkwell.Desktop.ViewModels;
+using Clerkwell.Desktop.Views;
+using Clerkwell.Xero.Auth;
 
 // Usage: dotnet run --project tools/Measure -c Release
 // Light by design, measured: how long the app takes to open and how much memory it holds, and whether every
 // page gives its memory back when it is let go. Uses a throwaway database with a year's worth of made-up work.
 var limits = JsonSerializer.Deserialize<Limits>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "limits.json")),
     new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
-var data = Directory.CreateTempSubdirectory("webignite-measure-").FullName;
+var data = Directory.CreateTempSubdirectory("clerkwell-measure-").FullName;
 var key = RandomNumberGenerator.GetBytes(32);
 var store = new LocalStore(Path.Combine(data, "measure.db"), new Vault(key));
 var services = new AppServices(store) { TokenStore = new MemoryTokenStore(), VaultKeySource = () => key };
-services.Settings.Backups = new Webignite.Core.Backups.BackupSettings { Folder = Path.Combine(data, "backups") };
+services.Settings.Backups = new Clerkwell.Core.Backups.BackupSettings { Folder = Path.Combine(data, "backups") };
 services.Settings.Appearance = new AppearanceSettings { Motion = Motion.Off };
 App.Services = services;
 
@@ -59,7 +59,7 @@ Check("Only Overview is built at start", vm.Open.Where(h => h.IsBuilt).Select(h 
 // A new install has the dock as its menu, so this is the app as most people start it. Starting with the dock once
 // crashed, as the dock was filled before a page was picked; this would have caught it.
 Check("The app starts with the dock, holding the usual pages with Overview lit",
-    vm.MenuPart.IsDockMenu && vm.MenuPart.Dock.Count == Webignite.Core.Layout.DockPages.Usual.Count && vm.MenuPart.Dock.Single(e => e.IsCurrent).PageKey == "Overview");
+    vm.MenuPart.IsDockMenu && vm.MenuPart.Dock.Count == Clerkwell.Core.Layout.DockPages.Usual.Count && vm.MenuPart.Dock.Single(e => e.IsCurrent).PageKey == "Overview");
 
 // Every page in turn: open it, draw it, leave it, let it go, and check it is really gone. The first round also
 // pays one-off costs (screens compiled, styles and fonts read); a second round shows whether anything is left
@@ -313,6 +313,6 @@ internal static class MadeUpWork
             });
         }
         for (var i = 0; i < 40; i++)
-            store.SaveTask(new Webignite.Core.Tasks.TaskItem { Id = $"t{i}", Title = $"Follow up {i}", Due = today.AddDays(random.Next(-10, 20)) });
+            store.SaveTask(new Clerkwell.Core.Tasks.TaskItem { Id = $"t{i}", Title = $"Follow up {i}", Due = today.AddDays(random.Next(-10, 20)) });
     }
 }

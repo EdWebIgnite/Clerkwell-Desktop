@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests for the app itself: view models and pages, run against a throwaway database with no window shown. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Avalonia.Skia" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Clerkwell.Core.Documents" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Clerkwell.Desktop\Clerkwell.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\Clerkwell.Data\Clerkwell.Data.csproj" />
+  </ItemGroup>
+</Project>

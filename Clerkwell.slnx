@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Clerkwell.Connector/Clerkwell.Connector.csproj" />
+    <Project Path="src/Clerkwell.Core/Clerkwell.Core.csproj" />
+    <Project Path="src/Clerkwell.Data/Clerkwell.Data.csproj" />
+    <Project Path="src/Clerkwell.Desktop/Clerkwell.Desktop.csproj" />
+    <Project Path="src/Clerkwell.Mail/Clerkwell.Mail.csproj" />
+    <Project Path="src/Clerkwell.Server/Clerkwell.Server.csproj" />
+    <Project Path="src/Clerkwell.Services/Clerkwell.Services.csproj" />
+    <Project Path="src/Clerkwell.Tools/Clerkwell.Tools.csproj" />
+    <Project Path="src/Clerkwell.Xero/Clerkwell.Xero.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Clerkwell.Desktop.Tests/Clerkwell.Desktop.Tests.csproj" />
+    <Project Path="tests/Clerkwell.Tests/Clerkwell.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Measure/Measure.csproj" />
+    <Project Path="tools/Snapshot/Snapshot.csproj" />
+  </Folder>
+</Solution>
