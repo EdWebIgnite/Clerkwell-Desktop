@@ -146,7 +146,10 @@ public sealed partial class PlannerDayViewModel : ObservableObject
         Date = date;
         IsToday = isToday;
         Items = [.. items.Select(i => new AgendaItemViewModel(i))];
-        AllDay = [.. Items.Where(i => !i.HasTime)];
+        var allDay = Items.Where(i => !i.HasTime).ToList();
+        // A long list costs a row each, so a day shows its first few with how many more; the month and the day have them all.
+        AllDay = [.. allDay.Take(AllDayShown)];
+        AllDayMore = allDay.Count > AllDayShown ? $"+{allDay.Count - AllDayShown} more" : "";
         var timed = items.Where(i => i.Time is not null).ToList();
         var places = DayHours.Place([.. timed.Select(i => (i.Time!.Value, i.End))]);
         Timed = [.. timed.Select((item, n) => new TimedItem(new AgendaItemViewModel(item), places[n]))];
@@ -157,6 +160,12 @@ public sealed partial class PlannerDayViewModel : ObservableObject
     public bool IsToday { get; }
     public IReadOnlyList<AgendaItemViewModel> Items { get; }
     public IReadOnlyList<AgendaItemViewModel> AllDay { get; }
+
+    /// <summary>How many things without a time a day shows before "+3 more".</summary>
+    public const int AllDayShown = 6;
+
+    public string AllDayMore { get; }
+    public bool HasAllDayMore => AllDayMore.Length > 0;
     public IReadOnlyList<TimedItem> Timed { get; }
     public bool IsFree => Items.Count == 0;
     public int FirstHour => week.FirstHour;
