@@ -21,6 +21,9 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 
 ## Mail
 
+- **Sort into groups**: one click puts every inbox mail not yet in a group into Wants time, Wants money, Needs a decision, Family or FYI, kept on the mail server as categories so phones see them too. Words in the subject suggest the group; people in a Family group in Contacts go to Family. Move a mail to another group and it learns that sender (and, after two agree, their whole domain, except Gmail, Outlook and the like).
+- **Meeting requests**: on Overview, each mail in Wants time gets Accept (someone who matters, and soon), Suggest a time (someone who matters, no rush), Delegate (soon, but someone else can take it) or Decline. Click any of the four and the reply opens in Mail, written for you to read and send; Suggest a time offers three free times from the diary.
+
 - **All mailboxes in one place**: every mailbox is read over IMAP into a copy on this PC and sent over SMTP. New mail is picked up the moment it lands, with a note in the corner and a flash on the taskbar.
 - **Folder tree**: each mailbox folds up to its name and Inbox; folders can be made, renamed and given a colour. Mark all as read on a folder.
 - **Message list**: grouped into conversations if you like, with keys for speed: E archives, I marks important, U read or unread, R and Shift+R reply and reply all, F forwards, Delete deletes.
@@ -327,7 +330,6 @@ The shortcuts that work from any program can be changed in Settings.
 
 The steps in the plan not yet done, one pull request each:
 
-- **Step 11**: inbox triage and the meeting request matrix.
 - **Step 12**: card spends, budgets and receipts.
 - **Step 13**: ClickUp both ways, and voice notes to tasks.
 - **Step 14**: daily summary and weekly agenda.

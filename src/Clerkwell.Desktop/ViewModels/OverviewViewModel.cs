@@ -207,6 +207,21 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
     /// <summary>What is waiting to be approved or emailed: a card at the top, there only while something waits.</summary>
     public ApprovalsViewModel Approvals { get; }
 
+    /// <summary>Requests for time in the inbox (the Wants time group), each with the answer the matrix gives.</summary>
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    [CommunityToolkit.Mvvm.ComponentModel.NotifyPropertyChangedFor(nameof(HasRequests))]
+    public partial IReadOnlyList<MeetingRequestRow> Requests { get; private set; } = [];
+
+    public bool HasRequests => Requests.Count > 0;
+
+    public const int RequestsShown = 4;
+
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    public partial string RequestsMessage { get; private set; } = "";
+
+    internal void Draft(Clerkwell.Core.Mail.MeetingAsk ask, Clerkwell.Core.Mail.MeetingAnswer answer) =>
+        RequestsMessage = MailTriage.DraftReply(services, ask, answer) ?? "The reply is open in Mail. Nothing goes until you press Send.";
+
     /// <summary>What the sweep found, the first few (urgent first); empty when nothing needs doing.</summary>
     [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
     [CommunityToolkit.Mvvm.ComponentModel.NotifyPropertyChangedFor(nameof(HasSweep))]
@@ -234,6 +249,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
     {
         Board?.Refresh();
         ShowSweep();
+        Requests = [.. MailTriage.Requests(services, RequestsShown).Select(a => new MeetingRequestRow(a, this))];
         Approvals.Refresh();
         var today = DateOnly.FromDateTime(DateTime.Today);
         // The assistant's headline cards: the diaries, receipts still to get in, and what waits on a decision.
@@ -358,4 +374,20 @@ public sealed partial class SummaryLineViewModel(SummaryLine line, AppServices s
             Busy = false;
         }
     }
+}
+
+/// <summary>A request for time on Overview: who, what, the answer the matrix gives and why, and a draft for each answer.</summary>
+public sealed partial class MeetingRequestRow(Clerkwell.Core.Mail.MeetingAsk ask, OverviewViewModel owner)
+{
+    public string From => ask.Mail.From?.Name is { Length: > 0 } name ? name : ask.Mail.From?.Address ?? "Someone";
+    public string Subject => ask.Mail.Subject;
+    public string Answer => Clerkwell.Core.Mail.MeetingRequests.Label(ask.Answer);
+    public string Why => ask.Why + ".";
+    public bool IsAccept => ask.Answer == Clerkwell.Core.Mail.MeetingAnswer.Accept;
+    public bool IsSuggest => ask.Answer == Clerkwell.Core.Mail.MeetingAnswer.SuggestTime;
+    public bool IsDelegate => ask.Answer == Clerkwell.Core.Mail.MeetingAnswer.Delegate;
+    public bool IsDecline => ask.Answer == Clerkwell.Core.Mail.MeetingAnswer.Decline;
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void Draft(string answer) => owner.Draft(ask, Enum.Parse<Clerkwell.Core.Mail.MeetingAnswer>(answer));
 }

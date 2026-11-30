@@ -479,6 +479,8 @@
                 <c:Spinner IsVisible="{Binding IsBusy}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,4,0"
                            ToolTip.Tip="Talking to the mail server" />
                 <Button Classes="quiet" Content="Check for mail" Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}" ToolTip.Tip="{Binding CheckedTip}" />
+                <Button Classes="quiet" Content="Sort into groups" Command="{Binding SortIntoGroupsCommand}" IsEnabled="{Binding !IsBusy}"
+                        ToolTip.Tip="Puts inbox mail not yet in a group into Wants time, Wants money, Needs a decision, Family or FYI. Move one that's wrong and it learns that sender." />
                 <Button Classes="quiet" Padding="8,6" ToolTip.Tip="View: conversations and panes">
                   <c:Icon Data="{StaticResource Icon.Panels}" Size="16" />
                   <Button.Flyout>

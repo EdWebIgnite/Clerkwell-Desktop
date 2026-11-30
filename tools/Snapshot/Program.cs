@@ -6017,6 +6017,12 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         if (proposalsShot is not null)
             Avalonia.Controls.ControlExtensions.BringIntoView(proposalsShot);
         SaveDemo(Page.Overview, "demo-diary-proposals");
+        // Step 11: requests for time from the Wants time group, each with the matrix's answer.
+        Check("Overview lists the demo's meeting requests, each with an answer", sweptOverview.HasRequests);
+        var requestsShot = demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().FirstOrDefault(t => t.Text == "Meeting requests");
+        if (requestsShot is not null)
+            Avalonia.Controls.ControlExtensions.BringIntoView(requestsShot);
+        SaveDemo(Page.Overview, "demo-meeting-requests");
         demoVm.GoTo(Page.Settings);
         Dispatcher.UIThread.RunJobs();
         ((SettingsViewModel)demoVm[Page.Settings].Main.Page).Open("reminders");
