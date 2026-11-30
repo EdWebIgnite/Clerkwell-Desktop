@@ -310,7 +310,7 @@ public partial class ClientDetailViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanAddTask))]
     private void AddTask()
     {
-        services.Store.SaveTask(new TaskItem
+        var made = services.Store.SaveTask(new TaskItem
         {
             Id = TaskItem.NewId(),
             Title = NewTask.Trim(),
@@ -318,7 +318,18 @@ public partial class ClientDetailViewModel : ViewModelBase
             Created = DateTimeOffset.UtcNow,
         });
         NewTask = "";
+        TasksChanged();
+        services.OfferUndo($"Added {made.Title}", () =>
+        {
+            services.Store.DeleteTask(made.Id);
+            TasksChanged();
+        });
+    }
+
+    private void TasksChanged()
+    {
         Refresh();
+        services.AreasChanged?.Invoke(["todos"]);
     }
 
     /// <summary>
@@ -339,7 +350,12 @@ public partial class ClientDetailViewModel : ViewModelBase
     public void Finish(TaskItem task)
     {
         services.Store.ChangeTask(task.Id, t => t with { Done = true, DoneAt = DateTimeOffset.UtcNow });
-        Refresh();
+        TasksChanged();
+        services.OfferUndo($"Ticked off {task.Title}", () =>
+        {
+            services.Store.ChangeTask(task.Id, t => t with { Done = false, DoneAt = null });
+            TasksChanged();
+        });
     }
 
     private int mailRead; // counts up per read, so an older read finishing late is dropped

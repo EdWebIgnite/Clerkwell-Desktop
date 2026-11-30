@@ -16,11 +16,15 @@ public sealed class AssistantProposals(AppServices services)
     private void Forget(string id) =>
         services.Store.SetSetting("assistant-proposals", Waiting.Where(p => p.Id != id).ToList());
 
-    public void Decline(AssistantProposal proposal)
+    /// <summary>Lets it go, with Undo; <paramref name="undone"/> shows it again on the page it was declined from.</summary>
+    public void Decline(AssistantProposal proposal, Action? undone = null)
     {
         Forget(proposal.Id);
         services.OfferUndo($"Declined: {proposal.Title}", () =>
-            services.Store.SetSetting("assistant-proposals", Proposals.With(Waiting, proposal)));
+        {
+            services.Store.SetSetting("assistant-proposals", Proposals.With(Waiting, proposal));
+            undone?.Invoke();
+        });
     }
 
     /// <summary>Does what was proposed. Returns a problem to show, or null when it is done.</summary>

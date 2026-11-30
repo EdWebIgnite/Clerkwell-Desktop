@@ -31,6 +31,11 @@ public sealed class ProposalsPageTests
         overview.Proposals[0].DeclineCommand.Execute(null);
         Assert.False(overview.HasProposals);
         Assert.Empty(app.Services.Proposals.Waiting);
+
+        // Undo puts the declined one back, on Overview straight away.
+        Assert.True(app.Services.UndoLast());
+        Assert.True(overview.HasProposals);
+        Assert.Single(app.Services.Proposals.Waiting);
         overview.Dispose();
     });
 }

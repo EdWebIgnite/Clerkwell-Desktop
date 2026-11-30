@@ -33,12 +33,14 @@ public partial class MainViewModel
         new("F5", "Read this page again, or check for mail on Mail", ShortcutList.Everywhere),
         new("F1", "Show or hide this list", ShortcutList.Everywhere),
         new("Esc", "Close this list or the search box, or go back from what's open", ShortcutList.Everywhere),
+        new("Enter, Esc", "In a small form (an appointment, a payment, a new card): save, or cancel", ShortcutList.Everywhere),
+        new("Esc", "In a tool's window: close it", ShortcutList.Everywhere),
         .. GlobalShortcuts.All
             .Select(info => (Info: info, Keys: GlobalShortcuts.Keys(info.Shortcut, shots, quickNote)))
             .Where(g => !string.IsNullOrWhiteSpace(g.Keys))
             .Select(g => new Shortcut(g.Keys, $"{FromAnyProgram[g.Info.Shortcut]} (change it in Settings, {g.Info.Place})", ShortcutList.AnyProgram)),
         new("Ctrl+F1", "Fold the ribbon under the tabs away, or bring it back", ShortcutList.Tabs),
-        new("Ctrl+Z", "Away from a box: undo the last change (a task ticked off, moved, dated or given, or something removed)", ShortcutList.Tabs),
+        new("Ctrl+Z", "Away from a box: undo the last change (a task ticked off, moved, dated or given, mail archived, deleted or moved, or something removed)", ShortcutList.Tabs),
         new("Ctrl+T", "New tab", ShortcutList.Tabs),
         new("Ctrl+W", "Close this tab (in a popped-out window: close the window)", ShortcutList.Tabs),
         new("Ctrl+Tab", "Next tab (with Shift, the one before)", ShortcutList.Tabs),

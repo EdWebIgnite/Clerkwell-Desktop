@@ -148,7 +148,7 @@ public partial class MailViewModel
             services.Go.Client(saved);
     }
 
-    // A task in a project, named after the mail and linked to it, given to me; the note opens it.
+    // A task in a project, named after the mail and linked to it, given to me; the note offers Undo.
     private void AddToProject(MailSummary mail, Clerkwell.Core.Projects.Project project)
     {
         var client = ClientMail.For(services.Clients.List(), mail.From?.Address);
@@ -158,23 +158,28 @@ public partial class MailViewModel
             services.ShowNote?.Invoke("Couldn't add it", string.Join(" ", problems), null);
             return;
         }
-        services.ShowNote?.Invoke($"Added to {project.Name}", saved.Title, () => services.Go.ProjectTask(saved.Id));
+        services.OfferUndo($"Added {saved.Title} to {project.Name}", () => services.Projects.DeleteTask(saved.Id));
     }
 
-    // A to-do to deal with the mail, naming who it's from and their client when known.
-    private void MakeTodo(MailSummary mail)
+    // A to-do to deal with the mail, naming who it's from and their client when known; the note offers Undo.
+    internal void MakeTodo(MailSummary mail)
     {
         var client = ClientMail.For(services.Clients.List(), mail.From?.Address);
         var subject = string.IsNullOrWhiteSpace(mail.Subject) ? "(no subject)" : mail.Subject;
-        services.Store.SaveTask(new TaskItem
+        var made = services.Store.SaveTask(new TaskItem
         {
-            Id = Guid.NewGuid().ToString("N"),
+            Id = TaskItem.NewId(),
             Title = subject,
             Notes = $"Mail from {mail.From?.Display ?? "someone"}, {mail.Date.ToLocalTime():d MMM yyyy HH:mm}: \"{subject}\".",
             Customer = client?.Name,
             Created = DateTimeOffset.UtcNow,
         });
-        services.ShowNote?.Invoke("Added to My tasks", subject, () => services.Go.MyTasks());
+        services.AreasChanged?.Invoke(["todos"]);
+        services.OfferUndo($"Added {subject} to My tasks", () =>
+        {
+            services.Store.DeleteTask(made.Id);
+            services.AreasChanged?.Invoke(["todos"]);
+        });
     }
 
     // The whole mail as an .eml file, which Outlook and other mail programs open.

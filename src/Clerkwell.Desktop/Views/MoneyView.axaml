@@ -240,7 +240,7 @@
       <Border Grid.Column="0" Classes="card" Padding="0" VerticalAlignment="Top">
         <StackPanel>
           <TextBlock Classes="h2" Text="Money received" Margin="20,16,20,12" />
-          <Grid ColumnDefinitions="140,8,*" RowDefinitions="Auto,8,Auto,8,Auto" Margin="20,0,20,12">
+          <Grid ColumnDefinitions="140,8,*" RowDefinitions="Auto,8,Auto,8,Auto" Margin="20,0,20,12" c:FormKeys.Enter="{Binding AddReceivedCommand}">
             <c:DateBox Grid.Row="0" Grid.Column="0" SelectedDate="{Binding InDate}" HorizontalAlignment="Stretch" />
             <TextBox Grid.Row="0" Grid.Column="2" Text="{Binding InAmount}" PlaceholderText="Amount, e.g. 2800" />
             <AutoCompleteBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding InFrom}" ItemsSource="{Binding ClientNames}"
@@ -279,7 +279,7 @@
       <Border Grid.Column="2" Classes="card" Padding="0" VerticalAlignment="Top">
         <StackPanel>
           <TextBlock Classes="h2" Text="Expenses" Margin="20,16,20,12" />
-          <Grid ColumnDefinitions="140,8,*" RowDefinitions="Auto,8,Auto,8,Auto,Auto" Margin="20,0,20,12">
+          <Grid ColumnDefinitions="140,8,*" RowDefinitions="Auto,8,Auto,8,Auto,Auto" Margin="20,0,20,12" c:FormKeys.Enter="{Binding AddExpenseCommand}">
             <c:DateBox Grid.Row="0" Grid.Column="0" SelectedDate="{Binding OutDate}" HorizontalAlignment="Stretch" />
             <TextBox Grid.Row="0" Grid.Column="2" Text="{Binding OutAmount}" PlaceholderText="Amount, e.g. 349.99" />
             <TextBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding OutTo}" PlaceholderText="Paid to, e.g. Ryman" />

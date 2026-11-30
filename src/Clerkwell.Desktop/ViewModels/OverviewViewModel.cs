@@ -252,7 +252,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
 
     internal void Decline(Clerkwell.Core.Assistants.AssistantProposal proposal)
     {
-        services.Proposals.Decline(proposal);
+        services.Proposals.Decline(proposal, Refresh);
         Refresh();
     }
 

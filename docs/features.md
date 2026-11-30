@@ -14,7 +14,8 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 - **Search (Ctrl+K)**: finds clients, people, quotes, invoices, mail, tasks, notes, site logins and files, including files by their tags and the words inside them.
 - **Ctrl+N**: makes a new thing on the page you are on: a quote, invoice, client, recurring invoice, mail or note.
 - **Notifications**: every note the app shows in its corner is kept under the bell until dismissed.
-- **Undo**: most changes offer Undo in a note, and Ctrl+Z (away from a box) undoes the last 30, newest first: tasks ticked, moved, dated or given, appointments, and anything removed.
+- **Undo**: most changes offer Undo in a note, and Ctrl+Z (away from a box) undoes the last 30, newest first: tasks ticked, moved, dated or given, appointments, mail archived, deleted or moved (it goes back to the folder it came from), Sort into groups, a proposal declined, and anything removed.
+- **Enter and Esc**: in a small form (an appointment, an event, a trip leg, a payment or credit note, a budget or card, a client's details or a login, a mailbox) Enter saves and Esc cancels; boxes of several lines keep Enter for new lines. Esc closes a tool's window.
 - **First run**: on a fresh install a card asks your name, who you work for, whether there is a family diary, the time zones and your working hours. It can also open the demo instead.
 - **One copy only**: starting Clerkwell again brings the open copy forward, so two copies never share the data.
 - **Right-click menus**: most rows have one with what fits them.
@@ -324,6 +325,7 @@ F1 on any page shows the full list with a search box.
 | Ctrl+Alt+T | Paste a text snippet |
 | Ctrl+Alt+X | Copy words off the screen |
 | E, I, U, R, F | In Mail: archive, important, read or unread, reply, forward |
+| Enter, Esc | In a small form: save, or cancel. In a tool's window, Esc closes it |
 | Space | In Files: Quick Look |
 
 The shortcuts that work from any program can be changed in Settings.

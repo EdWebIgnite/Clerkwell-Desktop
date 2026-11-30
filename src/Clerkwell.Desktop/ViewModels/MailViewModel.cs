@@ -73,9 +73,12 @@ public partial class MailViewModel : ViewModelBase, IHoldsWork, IHasPanes, IDisp
     // A reader replaced by another lets go of any attachment preview it was showing.
     partial void OnReaderChanged(MailReaderViewModel? oldValue, MailReaderViewModel? newValue) => oldValue?.ClosePreview();
 
+    private bool letGo; // an Undo after the page was let go changes the mail but not this page
+
     /// <summary>The page is let go: a preview's pictures, a search still running and the send countdown go with it.</summary>
     public void Dispose()
     {
+        letGo = true;
         searching?.Cancel();
         searching?.Dispose();
         searching = null;

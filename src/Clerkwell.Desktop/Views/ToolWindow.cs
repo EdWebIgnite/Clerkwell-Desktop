@@ -74,6 +74,20 @@ public sealed class ToolWindow : Window
 
     public ToolKind Kind { get; }
 
+    /// <summary>
+    /// Esc closes the window, as it does the file picker and pictures, unless something inside used it first: a
+    /// list or menu that was open, a box clearing itself. Popups and flyouts are windows of their own, so Esc there
+    /// closes only them.
+    /// </summary>
+    protected override void OnKeyDown(Avalonia.Input.KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || e.Key != Avalonia.Input.Key.Escape || e.KeyModifiers != Avalonia.Input.KeyModifiers.None)
+            return;
+        e.Handled = true;
+        Close();
+    }
+
     /// <summary>The tool's own screen inside the window.</summary>
     public Control View { get; }
 
