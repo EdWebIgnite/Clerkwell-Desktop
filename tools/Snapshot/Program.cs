@@ -4705,9 +4705,9 @@ SaveLooks("projects");
         vm.MenuPart.PickFromMenuCommand.Execute(vm.MenuPart.Dock.Single(e => e.PageKey == "Home"));
         Dispatcher.UIThread.RunJobs();
         var myDayPage = (ProjectsViewModel)vm.Current.Page;
-        Check("Planner on the dock opens My day, and Planner's menu has My day, Inbox, Projects, Calendar, Time, Trips and Family",
+        Check("Planner on the dock opens My day, and Planner's menu has My day, Inbox, Projects, Lists, Calendar, Briefs, Find a time, Time, Trips and Family",
             vm.Selected.Key == Page.Home && vm.Selected.InPlanner && myDayPage.IsMyDay && myDayPage.IsMyTasks
-            && vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Title).SequenceEqual(["My day", "Inbox", "Projects", "Calendar", "Time", "Trips", "Family"])
+            && vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Title).SequenceEqual(["My day", "Inbox", "Projects", "Lists", "Calendar", "Briefs", "Find a time", "Time", "Trips", "Family"])
             && !vm.Sidebar.PlannerItems.OfType<ProjectLink>().Any(l => l.Kind == ProjectLinkKind.MyTasks));
         Check("My day says the day, then lists my tasks by when they're due, with nothing of the old Home left", myDayPage.MyHeading == "My day"
             && myDayPage.MyDayLine.EndsWith(DateTime.Today.ToString("dddd d MMMM", System.Globalization.CultureInfo.CurrentCulture) + ".", StringComparison.Ordinal)
@@ -6550,6 +6550,65 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         Check("The travel document is made as a PDF", demoTrips.MakeDocument() is { Length: > 1000 });
         demoWindow.Height = 1500;
         SaveDemo(Page.Trips, "demo-trips");
+        demoWindow.Height = 860;
+    }
+    {
+        // Planner picks: Sam's and Alex's lists, Plan my day, meeting briefs and Find a time, light and one dark.
+        void Dark(bool on)
+        {
+            demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = on ? Theme.Dark : Theme.Light, DarkPalette = DarkPalette.Midnight };
+            Palettes.Apply(demoServices.Settings.Appearance);
+        }
+        demoVm.GoTo(Page.Lists);
+        Dispatcher.UIThread.RunJobs();
+        var lists = (PersonListsViewModel)demoVm[Page.Lists].Main.Page;
+        Check("Lists has a list for Sam and one for Alex, Sam's open with his train and his diary ask",
+            lists.People.Select(p => p.Name).SequenceEqual(["Sam", "Alex"]) && lists.Heading == "Sam's list"
+            && lists.Sections.SelectMany(x => x.Lines).Any(l => l.Title == "Train to London next week"));
+        demoWindow.Height = 1300;
+        SaveDemo(Page.Lists, "planner-lists-sam");
+        lists.People[1].PickCommand.Execute(null);
+        Check("Alex's list has what is needed from him", lists.Sections.Single(x => x.Heading == "Need from you").Lines.Count >= 2);
+        SaveDemo(Page.Lists, "planner-lists-alex");
+        Dark(true);
+        SaveDemo(Page.Lists, "planner-lists-alex-dark");
+        Dark(false);
+
+        demoVm.GoTo(Page.Home);
+        Dispatcher.UIThread.RunJobs();
+        var planPage = (ProjectsViewModel)demoVm[Page.Home].Main.Page;
+        planPage.OpenPlanDayCommand.Execute(null);
+        planPage.PlanDay!.PlanNextCommand.Execute(null);
+        Check("Plan my day suggests times for tomorrow's tasks", planPage.PlanDay.Rows.Count > 0);
+        demoWindow.Height = 2300; // below the morning, Friday and month-end cards
+        SaveDemo(Page.Home, "planner-plan-my-day");
+        Dark(true);
+        SaveDemo(Page.Home, "planner-plan-my-day-dark");
+        Dark(false);
+        planPage.PlanDay.CloseCommand.Execute(null);
+        demoWindow.Height = 1300;
+
+        var greenway = demoServices.Store.ListEvents(demoToday.AddDays(1), demoToday.AddDays(1)).Single(e => e.Title == "Greenway Lettings: handover review");
+        demoServices.Go.Brief(greenway.Id);
+        Dispatcher.UIThread.RunJobs();
+        var briefsPage = (MeetingBriefsViewModel)demoVm[Page.Briefs].Main.Page;
+        Check("The brief for tomorrow's Greenway call has its client, mails, money and agenda",
+            briefsPage.ClientName == "Greenway Lettings" && briefsPage.Sections.Any(x => x.Heading == "Invoices and quotes") && briefsPage.Sections.Any(x => x.Heading == "Agenda"));
+        Check("The brief is made as a PDF", briefsPage.MakePdf() is { Length: > 1000 });
+        SaveDemo(Page.Briefs, "planner-meeting-brief");
+        Dark(true);
+        SaveDemo(Page.Briefs, "planner-meeting-brief-dark");
+        Dark(false);
+
+        demoServices.Go.FindTime(new FindTimeStart { PeopleIds = ["sam", "alex"], Others = [new Clerkwell.Core.Mail.MailPerson("Daniel Ashby", "daniel@ashbycole.example")], Title = "Plot 6 snagging walk-round", Minutes = 60 });
+        Dispatcher.UIThread.RunJobs();
+        var findPage = (FindTimeViewModel)demoVm[Page.FindTime].Main.Page;
+        Check("Find a time offers 3 to 5 times free for Sam and Alex, and Megan's answer to the lighting call shows Book this",
+            findPage.Options.Count is >= 3 and <= 5 && findPage.Offers.Any(o => o.Times.Any(t => t.Picked && t.CanBook)));
+        SaveDemo(Page.FindTime, "planner-find-a-time");
+        Dark(true);
+        SaveDemo(Page.FindTime, "planner-find-a-time-dark");
+        Dark(false);
         demoWindow.Height = 860;
     }
     {
