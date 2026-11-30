@@ -19,7 +19,7 @@ public sealed record SweepSettings
     public bool QuietOutsideHours { get; init; } = true;
 }
 
-public enum AlertKind { Diary, Receipt, Invoice, Task, Waiting }
+public enum AlertKind { Diary, Receipt, Invoice, Task, Waiting, Budget, WrongCompany }
 
 /// <summary>
 /// One thing the sweep found. The key stays the same while it stays a problem, so each is told only once; urgent
@@ -45,6 +45,8 @@ public sealed record SweepFacts
     public IReadOnlyList<MoneyEntry> Entries { get; init; } = [];
     public IReadOnlyList<StoredDocument> Documents { get; init; } = [];
     public IReadOnlyList<ProjectTask> Tasks { get; init; } = [];
+    public CardSettings Cards { get; init; } = new();
+    public People.CompanySettings Companies { get; init; } = new();
 }
 
 /// <summary>
@@ -151,6 +153,16 @@ public static class Sweeps
         foreach (var waiting in facts.Tasks.Where(t => Waiting.DueANudge(t, today)))
             alerts.Add(new($"waiting:{waiting.Id}:{Waiting.DaysWaiting(waiting, today) / Waiting.NudgeAfterDays}", AlertKind.Waiting,
                 $"Chase {waiting.WaitingFor}", Waiting.Line(waiting, today) + ": " + waiting.Title, false));
+
+        foreach (var over in Cards.Budgets(facts.Cards, facts.Entries, today).Where(b => b.Over))
+            alerts.Add(new($"budget:{over.Budget.CardId}:{over.Budget.Category}:{today:yyyy-MM}", AlertKind.Budget, "Over budget: " + over.Title,
+                $"{Money.Show(over.Spent)} spent of {Money.Show(over.Budget.Monthly)} this month.", false));
+
+        var wrong = Cards.WrongCompanies(facts.Entries.Where(e => e.Date > today.AddDays(-31)), facts.Entries, facts.Companies);
+        if (wrong.Count > 0)
+            alerts.Add(new($"wrong:{string.Join(",", wrong.Select(w => w.Entry.Id).Order(StringComparer.Ordinal))}", AlertKind.WrongCompany,
+                Wording.Count(wrong.Count, "spend on the wrong company?", "spends on the wrong company?"),
+                string.Join(" ", wrong.Take(2).Select(w => w.Why + ".")), false));
 
         return [.. alerts.OrderByDescending(a => a.Urgent)];
     }

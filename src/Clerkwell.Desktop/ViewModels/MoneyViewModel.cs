@@ -43,7 +43,30 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
     [NotifyPropertyChangedFor(nameof(IsMonth), nameof(Reports), nameof(Blurb))]
     public partial bool IsReports { get; set; }
 
-    public bool IsMonth => !IsReports && !IsExpected;
+    public bool IsMonth => !IsReports && !IsExpected && !IsCards;
+
+    /// <summary>Showing the Cards tab: cards, budgets, receipts due and spends that look like the other company's.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMonth), nameof(CardsTab), nameof(Blurb))]
+    public partial bool IsCards { get; set; }
+
+    private CardsViewModel? cards;
+
+    /// <summary>The Cards tab, built the first time it is asked for.</summary>
+    public CardsViewModel? CardsTab => IsCards ? cards ??= new CardsViewModel(services) : null;
+
+    partial void OnIsCardsChanged(bool value)
+    {
+        if (value)
+        {
+            SaveTyped();
+            IsReports = IsExpected = false;
+            cards?.Refresh();
+        }
+    }
+
+    [RelayCommand]
+    private void ShowCards() => IsCards = true;
 
     /// <summary>Showing the Expected tab: money that may come in, typed by hand and kept on this PC.</summary>
     [ObservableProperty]
@@ -60,7 +83,7 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
         if (value)
         {
             SaveTyped();
-            IsReports = false;
+            IsReports = IsCards = false;
             expected?.Refresh();
         }
     }
@@ -73,7 +96,8 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
     /// <summary>The reports, built the first time they are asked for.</summary>
     public ReportsViewModel? Reports => IsReports ? reports ??= new ReportsViewModel(services) : null;
 
-    public string Blurb => IsExpected ? "What you think is coming, typed by hand. Only on this PC."
+    public string Blurb => IsCards ? "The cards, their budgets this month, receipts still to get in and spends on the wrong company."
+        : IsExpected ? "What you think is coming, typed by hand. Only on this PC."
         : IsReports
         ? "Worked out from what you enter under Month."
         : "Money in and out this month, and the bills you owe.";
@@ -83,13 +107,13 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
         if (value)
         {
             SaveTyped();
-            IsExpected = false;
+            IsExpected = IsCards = false;
             reports?.Refresh();
         }
     }
 
     [RelayCommand]
-    private void ShowMonth() => IsReports = IsExpected = false;
+    private void ShowMonth() => IsReports = IsExpected = IsCards = false;
 
     [RelayCommand]
     private void ShowReports() => IsReports = true;

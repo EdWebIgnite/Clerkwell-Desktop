@@ -64,6 +64,8 @@ public sealed class SweepWatch(AppServices services)
             Entries = services.Store.ListEntries(today.AddDays(-Clerkwell.Core.Overview.AssistantCards.ReceiptDays), today),
             Documents = services.Documents.List(),
             Tasks = [.. services.Projects.EveryTask()],
+            Cards = services.Settings.Cards,
+            Companies = services.Settings.Companies,
         };
     }
 }

@@ -5998,6 +5998,19 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     }
     SaveDemo(Page.Quotes, "demo-quotes");
     SaveDemo(Page.Money, "demo-money");
+    {
+        // Step 12: the Cards tab: receipts due on the 24 hour clock, the timber on the studio's card flagged, budgets.
+        var demoMoney = (MoneyViewModel)demoVm[Page.Money].Main.Page;
+        demoMoney.ShowCardsCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Check("The Cards tab has both cards, receipts past 24 hours and the timber flagged as Northfield's",
+            demoMoney.CardsTab is { Cards.Count: 2, HasReceipts: true } cardsTab && cardsTab.Receipts.Any(r => r.Late)
+            && cardsTab.Wrong.Any(w => w.What.StartsWith("Travis Perkins", StringComparison.Ordinal)));
+        demoWindow.Height = 1500;
+        SaveDemo(Page.Money, "demo-money-cards");
+        demoWindow.Height = 860;
+        demoMoney.ShowMonthCommand.Execute(null);
+    }
     SaveDemo(Page.Approvals, "demo-to-approve");
     {
         // Step 9: the sweep finds the demo's clash today, tells it in a note, and lists what it found on Overview.

@@ -68,7 +68,8 @@ dotnet run --project tools/Measure --no-build
 - Step 9: sweeps and alerts (`Core/Alerts/Sweep.cs`, `SweepWatch`). Steps 11, 12, 15 and 16 add their checks to `SweepFacts` and `Sweeps.Check`: triage groups, budgets, trip gaps and family dates.
 - Step 10: Google diaries (`GoogleCalendarSession` in Services, `GoogleDiaries` in Desktop, `GoogleEvents` and `DiaryProposals` in Core). Clerkwell needs its own Google app (Google Cloud console: a Desktop app OAuth client with the Calendar API on); its ID and secret are typed in Settings, never in the repo. Untested against Google itself yet: try it with the spare Google account the brief names. The sign-in listens on port 53682.
 - Step 11: inbox triage (`Core/Mail/Triage.cs`, Sort into groups in Mail, learning in setting `triage-learned`, shared) and meeting requests (`Core/Mail/MeetingRequests.cs`, `MailTriage`, Overview's Meeting requests). Who matters is everyone in Contacts and every client; a VIP list could come later.
-- Next: step 12, card spends, budgets and receipts.
+- Step 12: cards, budgets and receipts (`Core/Finance/Cards.cs`, `CardsViewModel`, setting `cards`, shared). Personal spends are a Personal category, which the books file under Other expenses; ask the accountant whether they should go to a director's loan account instead.
+- Next: step 13, ClickUp both ways, and voice notes to tasks.
 - The menu is a ribbon as in Word: tabs Mail, Planner, Accounts (was Business), Computer, Tools, with the top bar's buttons on the same row and the tab's pages beneath; the hover drawers are gone.
 - Next from Eddie's list: assistant actions to confirm or decline in the app with Undo (step 17).
 - The side tray's own UI is still in `MainWindow.axaml` and its code-behind (the `Nav` and `PlannerNav` lists, Ctrl+B folding it, the pane chips), never shown now. Take it out in a cleanup PR.

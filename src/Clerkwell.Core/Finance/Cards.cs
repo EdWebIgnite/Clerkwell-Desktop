@@ -1,0 +1,170 @@
+using System.Globalization;
+using System.Text;
+using Clerkwell.Core.Documents;
+
+namespace Clerkwell.Core.Finance;
+
+/// <summary>A card the spends are on: Capital on Tap for one company, a debit card for the other.</summary>
+public sealed record Card(string Id, string Name)
+{
+    /// <summary>The company it is paid by (<see cref="People.Company"/>); its spends belong to it.</summary>
+    public string? CompanyId { get; init; }
+
+    /// <summary>Who holds it, asked for receipts.</summary>
+    public string? Holder { get; init; }
+
+    /// <summary>Their address, for a receipt chase.</summary>
+    public string? HolderEmail { get; init; }
+}
+
+/// <summary>How much may go on a card in a category in a month. No card means all cards.</summary>
+public sealed record Budget(string? CardId, string Category, decimal Monthly);
+
+public sealed record CardSettings
+{
+    public IReadOnlyList<Card> Cards { get; init; } = [];
+    public IReadOnlyList<Budget> Budgets { get; init; } = [];
+}
+
+/// <summary>A budget this month: spent against what may be, and whether it is over or close.</summary>
+public sealed record BudgetState(Budget Budget, string Title, decimal Spent)
+{
+    public decimal Left => Budget.Monthly - Spent;
+    public bool Over => Spent > Budget.Monthly;
+
+    /// <summary>Past 80%, so worth a look before it runs over.</summary>
+    public bool Close => !Over && Budget.Monthly > 0 && Spent >= Budget.Monthly * 0.8m;
+
+    public double Share => Budget.Monthly <= 0 ? 1 : (double)Math.Min(1m, Spent / Budget.Monthly);
+}
+
+/// <summary>A spend still without its receipt, and how long is left of its 24 hours.</summary>
+public sealed record ReceiptDue(MoneyEntry Entry, Card? Card, TimeSpan Left)
+{
+    public bool Late => Left <= TimeSpan.Zero;
+}
+
+/// <summary>A spend that looks as if it belongs to the other company.</summary>
+public sealed record WrongCompany(MoneyEntry Entry, string ShouldBe, string Why);
+
+/// <summary>
+/// Card spends: which card and so which company, budgets per card and category, the 24 hour receipt clock with a
+/// chase to draft, a flag when a spend looks like the other company's, and the personal spending sheet.
+/// </summary>
+public static class Cards
+{
+    /// <summary>How long a spend may go without its receipt.</summary>
+    public static readonly TimeSpan ReceiptWithin = TimeSpan.FromHours(24);
+
+    /// <summary>The category personal spends go under, put on the personal spending sheet to be paid back.</summary>
+    public const string Personal = "Personal";
+
+    public static Card? Of(CardSettings settings, string? id) => id is null ? null : settings.Cards.FirstOrDefault(c => c.Id == id);
+
+    /// <summary>A spend brought in from a card's statement: the card's company comes with it.</summary>
+    public static MoneyEntry OnCard(MoneyEntry entry, Card card) => entry with { CardId = card.Id, CompanyId = card.CompanyId ?? entry.CompanyId };
+
+    /// <summary>Each budget this month, the ones over first, then the close ones.</summary>
+    public static IReadOnlyList<BudgetState> Budgets(CardSettings settings, IEnumerable<MoneyEntry> entries, DateOnly month)
+    {
+        var first = new DateOnly(month.Year, month.Month, 1);
+        var spends = entries.Where(e => e.Kind == EntryKind.Expense && e.Date >= first && e.Date < first.AddMonths(1)).ToList();
+        return [.. settings.Budgets.Select(b => new BudgetState(b,
+                (Of(settings, b.CardId)?.Name is { } card ? card + ", " : "") + b.Category,
+                spends.Where(e => (b.CardId is null || e.CardId == b.CardId) && string.Equals(e.Category, b.Category, StringComparison.OrdinalIgnoreCase)).Sum(e => e.Amount)))
+            .OrderByDescending(s => s.Over).ThenByDescending(s => s.Close).ThenBy(s => s.Title, StringComparer.CurrentCulture)];
+    }
+
+    /// <summary>Card spends with no receipt, the latest-to-be-late last: the clock runs from the start of the day of the spend.</summary>
+    public static IReadOnlyList<ReceiptDue> ReceiptsDue(CardSettings settings, IEnumerable<MoneyEntry> entries, DateTimeOffset now) =>
+        [.. entries.Where(e => e.Kind == EntryKind.Expense && e.Receipt is null && e.BillId is null && e.CardId is not null && e.Category != Personal)
+            .Select(e => new ReceiptDue(e, Of(settings, e.CardId), e.Date.ToDateTime(TimeOnly.MinValue) + ReceiptWithin - now.LocalDateTime))
+            .OrderBy(d => d.Left)];
+
+    /// <summary>"3 hours left", "Late by 2 days".</summary>
+    public static string Clock(ReceiptDue due) => due.Left switch
+    {
+        { TotalHours: >= 1 } left => Wording.Count((int)left.TotalHours, "hour") + " left",
+        { TotalMinutes: > 0 } => "Under an hour left",
+        var late when -late.TotalHours < 24 => "Late by " + Wording.Count((int)Math.Max(1, -late.TotalHours), "hour"),
+        var late => "Late by " + Wording.Count((int)(-late.TotalDays), "day"),
+    };
+
+    /// <summary>A short mail to the card holder for the receipt. Text to people uses the invariant culture.</summary>
+    public static (string Subject, string Body) Chase(ReceiptDue due, string myName)
+    {
+        var spend = due.Entry;
+        var first = due.Card?.Holder?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "there";
+        var what = $"{Money.Show(spend.Amount)} at {spend.Party ?? "a shop"} on {spend.Date.ToString("d MMMM", CultureInfo.InvariantCulture)}";
+        return ($"Receipt for {spend.Party ?? "a card spend"}, {spend.Date.ToString("d MMM", CultureInfo.InvariantCulture)}",
+            $"Hi {first},\n\nCould you send me the receipt for {what}{(due.Card is { } card ? " on the " + card.Name : "")}? A photo is fine.\n\nThank you,\n{myName}");
+    }
+
+    /// <summary>
+    /// Spends that look as if they are the other company's: the same shop has mostly been the other company's before
+    /// (at least two of its spends, and more than this company's). Each spend is named once, with the company it
+    /// would move to.
+    /// </summary>
+    public static IReadOnlyList<WrongCompany> WrongCompanies(IEnumerable<MoneyEntry> recent, IEnumerable<MoneyEntry> history, People.CompanySettings companies)
+    {
+        var byParty = history.Where(e => e.Kind == EntryKind.Expense && e.Party is not null && e.CompanyId is not null)
+            .GroupBy(e => Key(e.Party!)).ToDictionary(g => g.Key, g => g.GroupBy(e => e.CompanyId!).ToDictionary(c => c.Key, c => c.Count()));
+        var flags = new List<WrongCompany>();
+        foreach (var spend in recent.Where(e => e.Kind == EntryKind.Expense && e.Party is not null && e.CompanyId is not null && e.Category != Personal))
+        {
+            if (!byParty.TryGetValue(Key(spend.Party!), out var counts))
+                continue;
+            var mine = counts.GetValueOrDefault(spend.CompanyId!);
+            var other = counts.Where(c => c.Key != spend.CompanyId).OrderByDescending(c => c.Value).FirstOrDefault();
+            if (other.Key is null || other.Value < 2 || other.Value <= mine)
+                continue;
+            var name = People.WhoFor.Of(companies, other.Key)?.Name ?? other.Key;
+            flags.Add(new WrongCompany(spend, other.Key, $"{spend.Party} is usually {name}'s ({other.Value} of {other.Value + mine} spends)"));
+        }
+        return flags;
+    }
+
+    /// <summary>
+    /// A card statement's spends as money-page expenses on that card: each line of money out not already entered
+    /// (the same amount within a few days) and not brought in before. The category and name come from what was
+    /// learned for those words (<see cref="BankMatching"/>), else Other with the statement's words. Repayments and
+    /// refunds (money in) are left out.
+    /// </summary>
+    public static IReadOnlyList<MoneyEntry> FromStatement(IEnumerable<BankLine> lines, Card card, IReadOnlyList<BankRule> rules,
+        IReadOnlyList<MoneyEntry> entered, DateTimeOffset now)
+    {
+        var made = new List<MoneyEntry>();
+        foreach (var line in lines.Where(l => !l.IsIn))
+        {
+            var match = BankMatching.Suggest(line, [], [], [.. entered, .. made], rules);
+            if (match.Kind == BankMatchKind.AlreadyEntered)
+                continue;
+            made.Add(OnCard(new MoneyEntry
+            {
+                Id = MoneyEntry.NewId(), Kind = EntryKind.Expense, Date = line.Date, Amount = Math.Abs(line.Amount),
+                Party = match.Party ?? line.Description, Category = match.Category ?? "Other", Note = card.Name, Created = now,
+            }, card));
+        }
+        return made;
+    }
+
+    private static string Key(string party) => new string([.. party.ToLowerInvariant().Where(char.IsLetterOrDigit)]);
+
+    /// <summary>
+    /// The personal spending sheet: every spend marked Personal in a month, as CSV for a spreadsheet, with a total to
+    /// be paid back. Dates and amounts are written the invariant way so the sheet reads the same anywhere.
+    /// </summary>
+    public static string PersonalSheet(CardSettings settings, IEnumerable<MoneyEntry> entries, DateOnly month)
+    {
+        var first = new DateOnly(month.Year, month.Month, 1);
+        var personal = entries.Where(e => e.Kind == EntryKind.Expense && e.Category == Personal && e.Date >= first && e.Date < first.AddMonths(1))
+            .OrderBy(e => e.Date).ToList();
+        var sheet = new StringBuilder("Date,Card,Where,Note,Amount\n");
+        foreach (var e in personal)
+            sheet.Append(CultureInfo.InvariantCulture, $"{e.Date:yyyy-MM-dd},{Csv(Of(settings, e.CardId)?.Name)},{Csv(e.Party)},{Csv(e.Note)},{e.Amount.ToString("0.00", CultureInfo.InvariantCulture)}\n");
+        sheet.Append(CultureInfo.InvariantCulture, $",,,Total to pay back,{personal.Sum(e => e.Amount).ToString("0.00", CultureInfo.InvariantCulture)}\n");
+        return sheet.ToString();
+    }
+
+    private static string Csv(string? text) => text is null ? "" : text.Contains(',', StringComparison.Ordinal) || text.Contains('"', StringComparison.Ordinal) ? "\"" + text.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"" : text;
+}
