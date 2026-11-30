@@ -24,8 +24,9 @@ public sealed partial class QuickSearchViewModel(AppServices services, Action<Se
         new("page:" + Page.Projects, "Projects", "Projects and their tasks, as a list or a board."),
         new("page:" + Page.Calendar, "Calendar", "The month, the week and the diary."),
         new("page:" + Page.Time, "Time", "Time kept on tasks and clients."),
-        new("page:" + Page.Trips, "Trips", "Travel plans day by day, with what is still missing."),
-        new("page:" + Page.Family, "Family", "Birthdays, holidays and family appointments."),
+        new("page:" + Page.Trips, "Trips", "Travel plans day by day, with what is still missing, and travel profiles."),
+        new("page:" + Page.Family, "Family", "Birthdays, holidays, term dates, kit lists and family appointments."),
+        new("page:" + Page.Renewals, "Renewals", "MOT, insurance, passports, licences, contracts and subscriptions: what expires or renews."),
         .. SettingsViewModel.Sections.Select(s => new SearchPlace("setting:" + s.Key, s.Title, "", IsSetting: true)),
     ];
 

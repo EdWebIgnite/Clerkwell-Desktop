@@ -8,7 +8,7 @@
     <StackPanel Spacing="4">
       <TextBlock Classes="h1" Text="Family" />
       <TextBlock Classes="muted" TextWrapping="Wrap"
-                 Text="School terms and holidays, clubs, appointments and birthdays, with reminders: a birthday two weeks ahead until the gift is bought, a holiday a week ahead, an appointment the day before. Family mail has its own group in Mail." />
+                 Text="School terms and holidays, clubs, appointments and birthdays, with reminders: a birthday two weeks ahead until the gift is bought, a holiday a week ahead, an appointment the day before. Term dates come in from the school's calendar, and kit lists show on My day. Family mail has its own group in Mail." />
     </StackPanel>
     <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
@@ -53,6 +53,67 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+      </StackPanel>
+    </Border>
+
+    <!-- Kit and packing lists: for a club, a weekday or a trip; ticks start again each week, or for each trip. -->
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="Kit and packing lists" />
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="What to pack for a club, a day of the week or a trip. On the day it is needed, My day shows what is still to pack. Ticks start again each week." />
+        <ItemsControl ItemsSource="{Binding Kits}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:KitListRow">
+              <StackPanel Spacing="2" Margin="0,4">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Classes="link" Padding="6,2" Command="{Binding RemoveCommand}" ToolTip.Tip="Take the list off, with Undo">
+                    <c:Icon Data="{StaticResource Icon.Close}" Size="12" />
+                  </Button>
+                  <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding When}" VerticalAlignment="Center" Margin="12,0,6,0" />
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Items}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:KitItemRow">
+                      <CheckBox Content="{Binding Text}" IsChecked="{Binding IsTicked}" Margin="0,0,14,0" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid ColumnDefinitions="*,8,*,8,*,8,*" RowDefinitions="Auto,8,Auto" c:FormKeys.Enter="{Binding AddKitCommand}">
+          <TextBox Text="{Binding KitName}" PlaceholderText="List, e.g. Swimming kit" />
+          <TextBox Grid.Column="2" Text="{Binding KitWho}" PlaceholderText="Whose, e.g. Ella" />
+          <ComboBox Grid.Column="4" ItemsSource="{x:Static vm:FamilyViewModel.KitFors}" SelectedItem="{Binding KitWhen}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+          <ComboBox Grid.Column="6" ItemsSource="{Binding Clubs}" SelectedItem="{Binding KitClub}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" IsVisible="{Binding KitIsClub}" PlaceholderText="No clubs yet" />
+          <ComboBox Grid.Column="6" ItemsSource="{x:Static vm:FamilyViewModel.Weekdays}" SelectedItem="{Binding KitDay}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" IsVisible="{Binding KitIsWeekday}" />
+          <ComboBox Grid.Column="6" ItemsSource="{Binding TripChoices}" SelectedItem="{Binding KitTrip}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" IsVisible="{Binding KitIsTrip}" PlaceholderText="No trips coming up" />
+          <TextBox Grid.Row="2" Grid.ColumnSpan="5" Text="{Binding KitItems}" PlaceholderText="What goes in it, commas between: costume, towel, goggles" />
+          <Button Grid.Row="2" Grid.Column="6" Classes="quiet" Content="Add the list" Command="{Binding AddKitCommand}" HorizontalAlignment="Stretch" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Term dates from a school's calendar: a link (https or webcal) or a file. -->
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="Import term dates" />
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="From the school's calendar link or an .ics file: holidays, half terms, INSET days and when terms start and end. Importing again updates them, never twice, and Undo takes them off." />
+        <Grid ColumnDefinitions="*,8,160,8,Auto,8,Auto">
+          <TextBox Text="{Binding ImportLink}" PlaceholderText="The calendar's link, e.g. webcal://school.example/term-dates.ics" />
+          <TextBox Grid.Column="2" Text="{Binding ImportWho}" PlaceholderText="For, e.g. Ella and Noah" />
+          <Button Grid.Column="4" Classes="quiet" Content="Import" Command="{Binding ImportFromLinkCommand}" IsEnabled="{Binding !Importing}" />
+          <Button Grid.Column="6" Classes="quiet" Content="From a file" Click="ImportFile" ToolTip.Tip="An .ics file the school sent or you saved" />
+        </Grid>
       </StackPanel>
     </Border>
 

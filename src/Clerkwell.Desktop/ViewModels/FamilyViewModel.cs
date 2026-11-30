@@ -59,6 +59,7 @@ public sealed partial class FamilyViewModel : ViewModelBase, IRefreshable
             Coming.Add(new FamilyOccasionRow(occasion, inDiary.Contains(FamilyDates.ToEvent(occasion, "").Id), this));
         OnPropertyChanged(nameof(HasReminders));
         OnPropertyChanged(nameof(IsEmpty));
+        ShowKits();
     }
 
     [RelayCommand]
@@ -142,6 +143,157 @@ public sealed partial class FamilyViewModel : ViewModelBase, IRefreshable
         });
     }
 
+    // Term dates from a school's calendar
+
+    [ObservableProperty] public partial string ImportLink { get; set; } = "";
+    [ObservableProperty] public partial string ImportWho { get; set; } = "";
+    [ObservableProperty] public partial bool Importing { get; private set; }
+
+    /// <summary>Reads a school's calendar from its link (webcal:// too) and puts its term dates in, with Undo.</summary>
+    [RelayCommand]
+    private async Task ImportFromLink()
+    {
+        if (Clerkwell.Core.Family.SchoolCalendar.Link(ImportLink) is not { } url)
+        {
+            Message = "Paste the school calendar's link, starting https:// or webcal://.";
+            return;
+        }
+        Importing = true;
+        try
+        {
+            var text = await services.WebHttp.GetStringAsync(url);
+            Import(text);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            Message = "Couldn't read that link: " + e.Message;
+        }
+        finally
+        {
+            Importing = false;
+        }
+    }
+
+    /// <summary>Reads a school's calendar file (.ics) and puts its term dates in, with Undo.</summary>
+    public void ImportFile(string path) => Import(File.ReadAllText(path));
+
+    /// <summary>
+    /// Puts a school calendar's holidays, INSET days and term dates in the family dates: one imported before is
+    /// updated, none added twice. Undo puts the dates back as they were.
+    /// </summary>
+    public void Import(string calendar)
+    {
+        var events = SchoolCalendar.Read(calendar, TimeZoneInfo.Local);
+        if (events.Count == 0)
+        {
+            Message = "That calendar has no events in it.";
+            return;
+        }
+        var before = services.Settings.Family;
+        var result = SchoolCalendar.Merge(before, events, ImportWho, Today);
+        Message = result.Summary;
+        if (result.Added + result.Updated == 0)
+            return;
+        services.Settings.Family = result.Dates;
+        Refresh();
+        services.OfferUndo(result.Summary, () =>
+        {
+            services.Settings.Family = before;
+            Refresh();
+        });
+    }
+
+    // Kit and packing lists
+
+    public ObservableCollection<KitListRow> Kits { get; } = [];
+    public bool HasKits => Kits.Count > 0;
+
+    public static IReadOnlyList<Choice<KitFor>> KitFors { get; } = [new("For a club", KitFor.Club), new("On a weekday", KitFor.Weekday), new("For a trip", KitFor.Trip)];
+    public static IReadOnlyList<Choice<DayOfWeek>> Weekdays { get; } =
+        [.. Clerkwell.Core.Alerts.MorningSweepSchedule.Week.Select(d => new Choice<DayOfWeek>(CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(d), d))];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(KitIsClub), nameof(KitIsWeekday), nameof(KitIsTrip))]
+    public partial Choice<KitFor> KitWhen { get; set; } = KitFors[0];
+
+    public bool KitIsClub => KitWhen.Value == Clerkwell.Core.Family.KitFor.Club;
+    public bool KitIsWeekday => KitWhen.Value == Clerkwell.Core.Family.KitFor.Weekday;
+    public bool KitIsTrip => KitWhen.Value == Clerkwell.Core.Family.KitFor.Trip;
+
+    [ObservableProperty] public partial string KitName { get; set; } = "";
+    [ObservableProperty] public partial string KitWho { get; set; } = "";
+    [ObservableProperty] public partial string KitItems { get; set; } = "";
+    [ObservableProperty] public partial Choice<string>? KitClub { get; set; }
+    [ObservableProperty] public partial Choice<DayOfWeek> KitDay { get; set; } = Weekdays[0];
+    [ObservableProperty] public partial Choice<string>? KitTrip { get; set; }
+    [ObservableProperty] public partial IReadOnlyList<Choice<string>> Clubs { get; private set; } = [];
+    [ObservableProperty] public partial IReadOnlyList<Choice<string>> TripChoices { get; private set; } = [];
+
+    private void ShowKits()
+    {
+        var family = services.Settings.Family;
+        var trips = services.Settings.Trips;
+        Kits.Clear();
+        foreach (var list in services.Settings.KitLists)
+            Kits.Add(new KitListRow(list, KitLists.When(list, family, trips), KitLists.TickedNow(list, family, Today), this));
+        Clubs = [.. family.Where(d => d.Kind == FamilyKind.Club).Select(d => new Choice<string>((d.Who is { Length: > 0 } w ? w + ": " : "") + d.Title, d.Id))];
+        TripChoices = [.. Clerkwell.Core.Travel.Trips.Upcoming(trips, Today).Select(t => new Choice<string>(t.Name, t.Id))];
+        KitClub = Clubs.FirstOrDefault(c => c.Value == KitClub?.Value) ?? Clubs.FirstOrDefault();
+        KitTrip = TripChoices.FirstOrDefault(c => c.Value == KitTrip?.Value) ?? TripChoices.FirstOrDefault();
+        OnPropertyChanged(nameof(HasKits));
+    }
+
+    [RelayCommand]
+    private void AddKit()
+    {
+        var items = KitLists.ReadItems(KitItems);
+        if (KitName.Trim().Length == 0 || items.Count == 0)
+        {
+            Message = "Name the list and write what goes in it.";
+            return;
+        }
+        if ((KitIsClub && KitClub is null) || (KitIsTrip && KitTrip is null))
+        {
+            Message = KitIsClub ? "Add the club first, then its kit list." : "Add the trip on Trips first, then its packing list.";
+            return;
+        }
+        var club = KitIsClub ? services.Settings.Family.FirstOrDefault(d => d.Id == KitClub!.Value) : null;
+        var list = new KitList
+        {
+            Id = KitList.NewId(), Name = KitName.Trim(), For = KitWhen.Value, Items = items,
+            Who = Blank(KitWho) ?? club?.Who,
+            ClubId = club?.Id, Day = KitIsWeekday ? KitDay.Value : null, TripId = KitIsTrip ? KitTrip!.Value : null,
+        };
+        services.Settings.KitLists = [.. services.Settings.KitLists, list];
+        KitName = KitWho = KitItems = Message = "";
+        ShowKits();
+        services.OfferUndo($"Added the list {list.Name}", () =>
+        {
+            services.Settings.KitLists = [.. services.Settings.KitLists.Where(l => l.Id != list.Id)];
+            ShowKits();
+        });
+    }
+
+    internal void RemoveKit(KitList list)
+    {
+        var before = services.Settings.KitLists;
+        services.Settings.KitLists = [.. before.Where(l => l.Id != list.Id)];
+        ShowKits();
+        services.OfferUndo($"Took the list {list.Name} off", () =>
+        {
+            services.Settings.KitLists = before;
+            ShowKits();
+        });
+    }
+
+    /// <summary>Ticks an item for this go; the ticks start again next week, or for the next trip.</summary>
+    internal void Tick(KitList list, string item, bool on)
+    {
+        services.Settings.KitLists = [.. services.Settings.KitLists.Select(l => l.Id == list.Id ? KitLists.Tick(l, item, on, services.Settings.Family, Today) : l)];
+        ShowKits();
+        services.AreasChanged?.Invoke(["family"]);
+    }
+
     /// <summary>The right-click menu on a family date: the family diary, the gift's to-do and Gift bought for a birthday, Remove.</summary>
     public IReadOnlyList<MenuLine> Menu(FamilyOccasion occasion, bool inDiary)
     {
@@ -195,4 +347,31 @@ public sealed partial class FamilyOccasionRow(FamilyOccasion occasion, bool inDi
 
     [RelayCommand]
     private void Remove() => owner.Remove(occasion.Date);
+}
+
+/// <summary>A kit or packing list on Family: its name, when it is needed, and each item to tick for this go.</summary>
+public sealed partial class KitListRow(KitList list, string when, IReadOnlyList<string> ticked, FamilyViewModel owner)
+{
+    public string Title => KitLists.Title(list);
+    public string When => when;
+    public IReadOnlyList<KitItemRow> Items { get; } = [.. list.Items.Select(i => new KitItemRow(list, i, ticked.Contains(i), owner))];
+
+    [RelayCommand]
+    private void Remove() => owner.RemoveKit(list);
+}
+
+/// <summary>One thing on a kit list, ticked once it is packed.</summary>
+public sealed class KitItemRow(KitList list, string item, bool ticked, FamilyViewModel owner)
+{
+    public string Text => item;
+
+    public bool IsTicked
+    {
+        get => ticked;
+        set
+        {
+            if (value != ticked)
+                owner.Tick(list, item, value);
+        }
+    }
 }

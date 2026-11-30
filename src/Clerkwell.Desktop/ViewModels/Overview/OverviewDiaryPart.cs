@@ -65,7 +65,8 @@ public sealed partial class OverviewDiaryPart(AppServices services, Action chang
         var settings = services.Settings.Diaries;
         var today = Today;
         var events = services.Store.ListEvents(today, today.AddDays(DaysChecked));
-        Flags = Diaries.Check(events, settings, today, today.AddDays(DaysChecked));
+        var zones = AttendeeZones.Of(services);
+        Flags = Diaries.Check(events, settings, today, today.AddDays(DaysChecked), zones);
         Proposals = [.. DiaryProposals.For(Flags, events, settings).Take(ProposalsShown).Select(p => new ProposalRow(p, this))];
         Hours = Diaries.WorkingHours(today, settings);
         HasCalendars = settings.Calendars.Count > 0;
@@ -76,7 +77,7 @@ public sealed partial class OverviewDiaryPart(AppServices services, Action chang
             var onDay = events.Where(e => e.Date == day).OrderBy(e => e.Start is null ? 0 : 1).ThenBy(e => e.Start).ToList();
             if (onDay.Count == 0)
                 continue;
-            var rows = onDay.Select(e => new DiaryRow(e, settings, Flags.Where(f => f.Events.Any(x => x.Id == e.Id)).Select(f => f.Text).ToList(), Edit)).ToList();
+            var rows = onDay.Select(e => new DiaryRow(e, settings, zones, Flags.Where(f => f.Events.Any(x => x.Id == e.Id)).Select(f => f.Text).ToList(), Edit)).ToList();
             Days.Add(new DiaryDayRow(Wording.Capital(Wording.Day(day, today)), day.ToString("ddd d MMM", CultureInfo.CurrentCulture), rows));
         }
         IsEmpty = Days.Count == 0;
@@ -126,12 +127,15 @@ public sealed partial class ProposalRow(DiaryProposal proposal, OverviewDiaryPar
 public sealed record DiaryDayRow(string Name, string Date, IReadOnlyList<DiaryRow> Rows);
 
 /// <summary>One appointment on the card: which diary, when in both zones, what and where, and what is wrong with it.</summary>
-public sealed partial class DiaryRow(CalendarEvent e, DiarySettings settings, IReadOnlyList<string> problems, Action<CalendarEvent> edit)
+public sealed partial class DiaryRow(CalendarEvent e, DiarySettings settings, IReadOnlyDictionary<string, string> zones, IReadOnlyList<string> problems, Action<CalendarEvent> edit)
 {
     private readonly DiaryCalendar? calendar = settings.Calendars.FirstOrDefault(c => c.Key == e.Calendar);
 
     public string Title => e.Title;
-    public string Time => e.Start is { } start ? Diaries.Both(e.Date, start, settings) : "All day";
+    /// <summary>In both of the diaries' and the assistant's zones, then the time for anyone on it abroad: "15:00 UK · 17:00 SAST · 10:00 New York".</summary>
+    public string Time => e.Start is { } start
+        ? Diaries.Both(e.Date, start, settings) + (TimeZones.Others(e, settings.TheirZone, zones, settings.MyZone) is { Length: > 0 } others ? " · " + others : "")
+        : "All day";
     public string Diary => calendar?.Name ?? "";
     public bool HasDiary => calendar is not null;
     public string Colour => calendar?.Colour ?? "grey";

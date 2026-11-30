@@ -116,6 +116,7 @@ public partial class MailReaderViewModel
             End = end,
             Location = meeting.Location,
             JoinLink = link,
+            TimeZone = meeting.TimeZone,
             MailId = MeetingKey,
             Customer = ClientMail.For(services.Clients.List(), Summary.From?.Address)?.Name,
         });

@@ -13,7 +13,8 @@ public sealed class AreaDrawerTests
         string[] Titles(AppArea area) => [.. main.DrawerPart.For(area).Select(i => i.Title)];
 
         Assert.Equal(["Clients", "Quotes", "Invoices", "Money", "Recurring"], Titles(AppArea.Business));
-        Assert.Equal(["Overview", "My day", "Projects", "Calendar", "Time", "Trips", "Family", "Templates", "My pages"], Titles(AppArea.Planner));
+        // Time is tucked away: off the ribbon, still under More.
+        Assert.Equal(["Overview", "My day", "Projects", "Calendar", "Trips", "Family", "Renewals", "Templates", "My pages"], Titles(AppArea.Planner));
         Assert.Equal(["Mail", "Contacts"], Titles(AppArea.Mail));
         Assert.Contains("Calculator", Titles(AppArea.Computer));
         // Mark-up is with the screen tools, next to Text from the screen.

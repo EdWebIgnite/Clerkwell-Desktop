@@ -160,6 +160,7 @@
                               <TextBlock DockPanel.Dock="Left" Classes="onpaper" Text="{Binding Time}" FontWeight="SemiBold" Margin="0,0,8,0" VerticalAlignment="Center" />
                               <StackPanel VerticalAlignment="Center">
                                 <TextBlock Classes="onpaper" Classes.done="{Binding IsDone}" Text="{Binding Title}" TextWrapping="Wrap" />
+                                <TextBlock Classes="onpaper faint" FontSize="{DynamicResource Text11}" Text="{Binding Abroad}" IsVisible="{Binding HasAbroad}" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Classes="onpaper faint" FontSize="{DynamicResource Text11}" Text="{Binding Place}" IsVisible="{Binding HasPlace}" TextTrimming="CharacterEllipsis" />
                               </StackPanel>
                             </DockPanel>

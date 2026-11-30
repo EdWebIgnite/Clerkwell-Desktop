@@ -289,9 +289,11 @@ public partial class MainViewModel : ViewModelBase
             new Module(Page.Inbox, "Inbox", () => new InboxViewModel(services), "Inbox") { InPlanner = true },
             new Module(Page.Projects, "Projects", () => new ProjectsViewModel(services), "Projects", fullBleed: true) { InPlanner = true },
             new Module(Page.Calendar, "Calendar", () => new CalendarViewModel(services), "Calendar", fullBleed: true) { InPlanner = true },
-            new Module(Page.Time, "Time", () => new TimeViewModel(services), "Time") { InPlanner = true },
             new Module(Page.Trips, "Trips", () => new TripsViewModel(services), "Trips") { InPlanner = true },
             new Module(Page.Family, "Family", () => new FamilyViewModel(services), "Family") { InPlanner = true },
+            new Module(Page.Renewals, "Renewals", () => new RenewalsViewModel(services), "Renewals") { InPlanner = true },
+            // Tucked away: the work isn't billed by the hour, so Time is off the ribbon, last under More and in search.
+            new Module(Page.Time, "Time", () => new TimeViewModel(services), "Time") { InPlanner = true, OffRibbon = true },
             new Module(Page.MyPages, "My pages", () => new MyPagesViewModel(services), "Tiles"),
             Tab(AppArea.Business, "accounts"),
             // The pages behind the tabs across the top: everything in an area as tiles. The tabs open them; they
@@ -615,7 +617,6 @@ public partial class MainViewModel : ViewModelBase
         Page.Planner => Page.Calendar,
         Page.Diary => Page.Calendar,
         Page.Reports => Page.Money,
-        Page.Renewals => Page.Retainers,
         Page.Approvals => Page.Overview,
         _ => page,
     };

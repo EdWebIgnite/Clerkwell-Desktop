@@ -1,5 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Clerkwell.Desktop.Files;
 using Clerkwell.Desktop.ViewModels;
 
 namespace Clerkwell.Desktop.Views;
@@ -20,5 +22,17 @@ public partial class FamilyView : UserControl
         };
         if (lines is not null)
             e.Handled = Menus.Show(sender as Control, lines);
+    }
+
+    private void ImportFile(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is FamilyViewModel family)
+            Pick(family).Forget("Importing term dates", tell: true);
+    }
+
+    private async Task Pick(FamilyViewModel family)
+    {
+        foreach (var path in await Picker.Files(this, "Pick the school's calendar (.ics)", ["*.ics"], kindName: "Calendars"))
+            family.ImportFile(path);
     }
 }

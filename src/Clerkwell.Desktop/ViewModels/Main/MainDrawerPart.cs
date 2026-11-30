@@ -139,7 +139,7 @@ public sealed partial class MainDrawerPart(MainViewModel main, AppServices servi
                 // a new project, then the person's own pages.
                 Page("Overview", "Overview", Desktop.Page.Overview);
                 // Its Inbox holds what others do on shared projects, so it waits until there is someone to share with.
-                foreach (var module in main.Modules.Where(m => m.InPlanner && (m.Key != Desktop.Page.Inbox || services.MaySync)))
+                foreach (var module in main.Modules.Where(m => m.InPlanner && !m.OffRibbon && (m.Key != Desktop.Page.Inbox || services.MaySync)))
                     Page(module.Title, module.Icon, module.Key);
                 items.Add(new DrawerItem("Templates", "Clipboard", services.Go.NewProject, Close));
                 Page("My pages", "Tiles", Desktop.Page.MyPages);

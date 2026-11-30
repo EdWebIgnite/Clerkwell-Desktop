@@ -167,6 +167,12 @@
                 </StackPanel>
               </Grid>
 
+              <StackPanel>
+                <TextBlock Classes="label" Text="Time zone" />
+                <ComboBox ItemsSource="{Binding TimeZoneChoices}" SelectedItem="{Binding EditTimeZone}" DisplayMemberBinding="{Binding Label}" MinWidth="260"
+                          ToolTip.Tip="Where their clock is: meetings with them show their time too, and one outside 08:00 to 20:00 for them is flagged" />
+              </StackPanel>
+
               <StackPanel Spacing="6">
                 <TextBlock Classes="label" Text="Email" />
                 <ItemsControl ItemsSource="{Binding Emails}">
