@@ -19,6 +19,7 @@ public enum Page
     Inbox,
     Diary,
     Trips,
+    Family,
 }
 
 /// <summary>

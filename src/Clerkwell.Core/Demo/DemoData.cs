@@ -24,6 +24,7 @@ public sealed record DemoSet
     public IReadOnlyList<MoneyEntry> Received { get; init; } = [];
     public IReadOnlyList<DemoSpend> Spends { get; init; } = [];
     public IReadOnlyList<Clerkwell.Core.Travel.Trip> Trips { get; init; } = [];
+    public IReadOnlyList<Clerkwell.Core.Family.FamilyDate> Family { get; init; } = [];
     public IReadOnlyList<CalendarEvent> Events { get; init; } = [];
     public IReadOnlyList<DemoMail> Mail { get; init; } = [];
     public IReadOnlyList<Project> Projects { get; init; } = [];
@@ -138,6 +139,30 @@ public static class DemoData
         ];
     }
 
+    /// <summary>
+    /// The Mercers' family dates (two invented children, Ella and Noah): the end of term and the Christmas holidays,
+    /// swimming each week, a dentist tomorrow, and Ella's birthday in ten days with the gift not bought yet.
+    /// </summary>
+    public static IReadOnlyList<Clerkwell.Core.Family.FamilyDate> FamilyFor(DateOnly today)
+    {
+        Clerkwell.Core.Family.FamilyDate F(string id, Clerkwell.Core.Family.FamilyKind kind, string title, DateOnly date, string? who = null, DateOnly? until = null,
+            int? hour = null, string? where = null, string? gift = null) => new()
+        {
+            Id = id, Kind = kind, Title = title, Who = who, Date = date, Until = until, Time = hour is { } h ? new TimeOnly(h, 0) : null, Where = where, Gift = gift,
+        };
+        var birthday = today.AddDays(10);
+        return
+        [
+            F("demo-fam-1", Clerkwell.Core.Family.FamilyKind.Term, "Autumn term at St Anne's", today.AddDays(-80), until: today.AddDays(18)),
+            F("demo-fam-2", Clerkwell.Core.Family.FamilyKind.Holiday, "Christmas holidays", today.AddDays(19), until: today.AddDays(34)),
+            F("demo-fam-3", Clerkwell.Core.Family.FamilyKind.Club, "Swimming", today.AddDays(2 - 21), "Ella", today.AddDays(16), 16, "Leeds Aquatics Centre"),
+            F("demo-fam-4", Clerkwell.Core.Family.FamilyKind.Club, "Football", today.AddDays(5 - 21), "Noah", today.AddDays(16), 10, "Roundhay Park"),
+            F("demo-fam-5", Clerkwell.Core.Family.FamilyKind.Appointment, "Dentist", today.AddDays(1), "Noah", hour: 9, where: "Oakwood Dental"),
+            F("demo-fam-6", Clerkwell.Core.Family.FamilyKind.Birthday, "Ella's birthday", new DateOnly(birthday.Year - 8, birthday.Month, Math.Min(birthday.Day, 28)), gift: "The Lego treehouse"),
+            F("demo-fam-7", Clerkwell.Core.Family.FamilyKind.Other, "Nativity play", today.AddDays(12), "Noah", hour: 14, where: "St Anne's hall"),
+        ];
+    }
+
     public const string StudioCard = "Capital on Tap, Mercer Studio";
     public const string HomesCard = "Business debit card, Northfield Homes";
 
@@ -152,6 +177,7 @@ public static class DemoData
             Received = Received(today),
             Spends = Spends(today),
             Trips = TripsFor(today),
+            Family = FamilyFor(today),
             Events = Events(today),
             Mail = Mail(now),
             Projects = Projects(),

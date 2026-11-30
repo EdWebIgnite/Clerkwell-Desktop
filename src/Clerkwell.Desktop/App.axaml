@@ -36,6 +36,7 @@
     <DataTemplate DataType="vm:ExpectedIncomeViewModel"><v:ExpectedIncomeView /></DataTemplate>
     <DataTemplate DataType="vm:CardsViewModel"><v:CardsView /></DataTemplate>
     <DataTemplate DataType="vm:TripsViewModel"><v:TripsView /></DataTemplate>
+    <DataTemplate DataType="vm:FamilyViewModel"><v:FamilyView /></DataTemplate>
     <DataTemplate DataType="vm:TimeViewModel"><v:TimeView /></DataTemplate>
     <DataTemplate DataType="vm:CalendarViewModel"><v:CalendarView /></DataTemplate>
     <DataTemplate DataType="vm:PlannerViewModel"><v:PlannerView /></DataTemplate>

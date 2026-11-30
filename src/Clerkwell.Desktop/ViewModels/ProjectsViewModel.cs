@@ -336,7 +336,7 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     }
 
     /// <summary>How many of a group's tasks show before Show more.</summary>
-    public const int GroupFirst = 8;
+    public const int GroupFirst = 6;
 
     private readonly HashSet<string> shownGroups = [];
 

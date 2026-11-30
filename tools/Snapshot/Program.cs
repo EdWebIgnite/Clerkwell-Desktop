@@ -4507,9 +4507,9 @@ SaveLooks("projects");
         vm.MenuPart.PickFromMenuCommand.Execute(vm.MenuPart.Dock.Single(e => e.PageKey == "Home"));
         Dispatcher.UIThread.RunJobs();
         var myDayPage = (ProjectsViewModel)vm.Current.Page;
-        Check("Planner on the dock opens My day, and Planner's menu has My day, Inbox, Projects, Calendar, Time and Trips",
+        Check("Planner on the dock opens My day, and Planner's menu has My day, Inbox, Projects, Calendar, Time, Trips and Family",
             vm.Selected.Key == Page.Home && vm.Selected.InPlanner && myDayPage.IsMyDay && myDayPage.IsMyTasks
-            && vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Title).SequenceEqual(["My day", "Inbox", "Projects", "Calendar", "Time", "Trips"])
+            && vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Title).SequenceEqual(["My day", "Inbox", "Projects", "Calendar", "Time", "Trips", "Family"])
             && !vm.Sidebar.PlannerItems.OfType<ProjectLink>().Any(l => l.Kind == ProjectLinkKind.MyTasks));
         Check("My day says the day, then lists my tasks by when they're due, with nothing of the old Home left", myDayPage.MyHeading == "My day"
             && myDayPage.MyDayLine.EndsWith(DateTime.Today.ToString("dddd d MMMM", System.Globalization.CultureInfo.CurrentCulture) + ".", StringComparison.Ordinal)
@@ -6127,6 +6127,17 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         Check("The travel document is made as a PDF", demoTrips.MakeDocument() is { Length: > 1000 });
         demoWindow.Height = 1500;
         SaveDemo(Page.Trips, "demo-trips");
+        demoWindow.Height = 860;
+    }
+    {
+        // Step 16: family dates, with the dentist tomorrow and Ella's birthday gift still to buy.
+        demoVm.GoTo(Page.Family);
+        Dispatcher.UIThread.RunJobs();
+        var demoFamily = (FamilyViewModel)demoVm[Page.Family].Main.Page;
+        Check("Family reminds of the dentist tomorrow and the birthday gift", demoFamily.Reminders.Any(r => r.Title.Contains("Dentist", StringComparison.Ordinal))
+            && demoFamily.Reminders.Any(r => r.IsBirthday));
+        demoWindow.Height = 1400;
+        SaveDemo(Page.Family, "demo-family");
         demoWindow.Height = 860;
     }
     demoVm.GoTo(Page.Settings);

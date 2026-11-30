@@ -77,6 +77,13 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("clickup", value);
     }
 
+    /// <summary>The family's dates: terms, clubs, appointments, birthdays (<see cref="Clerkwell.Core.Family.FamilyDate"/>). Shared with the other PC.</summary>
+    public IReadOnlyList<Clerkwell.Core.Family.FamilyDate> Family
+    {
+        get => store.GetSetting<List<Clerkwell.Core.Family.FamilyDate>>("family") ?? [];
+        set => store.SetSetting("family", value.ToList());
+    }
+
     /// <summary>The trips planned (<see cref="Clerkwell.Core.Travel.Trip"/>). Shared with the other PC.</summary>
     public IReadOnlyList<Clerkwell.Core.Travel.Trip> Trips
     {
