@@ -308,6 +308,8 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <!-- Any other colour, from the colour picker; ringed when the category has a colour of its own. -->
+                <c:ColourButton Code="{Binding Colour}" ShowAlpha="False" MarkOwn="True" PickCommand="{Binding PickOwnCommand}" HorizontalAlignment="Left" />
                 <TextBlock Classes="problem" FontSize="{DynamicResource Text12}" Text="{Binding Problem}" TextWrapping="Wrap" IsVisible="{Binding HasProblem}" />
                 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !ConfirmingRemove}">
                   <Button Classes="primary" Content="Save" Command="{Binding SaveCommand}" IsDefault="True" />

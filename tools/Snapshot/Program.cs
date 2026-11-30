@@ -1592,6 +1592,9 @@ Save("mail-filter-unread");
 vm.Mail.Filter = Clerkwell.Core.Mail.MailFilter.All;
 vm.Mail.EditorsPart.StartNewCategory([]);
 vm.Mail.EditorsPart.CategoryEditor!.Name = "Later";
+vm.Mail.EditorsPart.CategoryEditor.PickOwnCommand.Execute("#7048E8");
+Check("A category can have a colour of its own from the colour picker, and then none of the offered ones is ringed",
+    vm.Mail.EditorsPart.CategoryEditor.Colour == "#7048E8" && !vm.Mail.EditorsPart.CategoryEditor.Colours.Any(c => c.IsChosen));
 Save("mail-new-category");
 vm.Mail.Mailboxes[1].NewFolderCommand.Execute(null);
 vm.Mail.EditorsPart.FolderEditor!.Name = "Banking";
@@ -1868,7 +1871,21 @@ Save("client-mail");
     tagSettings.FileTags.AddFileTagCommand.Execute(null);
     Check("A tag can be added and recoloured in Settings", services.FileTags.Tags.Any(t => t.Name == "Logo files")
         && services.FileTags.Tags.First(t => t.Id == "needs-ok").Colour == "pink");
+    tagSettings.FileTags.FileTagRows.First(r => r.Tag.Name == "Logo files").PickOwnColourCommand.Execute("#2A9D8F");
+    Check("A tag can have a colour of its own from the colour picker", services.FileTags.Tags.First(t => t.Name == "Logo files").Colour == "#2A9D8F");
     Save("settings-file-tags");
+    {
+        var tagButtons = window.GetVisualDescendants().OfType<ColourButton>().Where(b => b.IsEffectivelyVisible).ToList();
+        Check("Each tag in Settings has a colour button beside its colours, ringed only on the tag with a colour of its own",
+            tagButtons.Count == tagSettings.FileTags.FileTagRows.Count && tagButtons.Count(b => b.Classes.Contains("chosen")) == 1 && !tagButtons.Any(b => b.ShowAlpha));
+        var own = tagButtons.Single(b => b.Classes.Contains("chosen"));
+        // The tags are low on the page: scrolled to, so they and the picker show.
+        Avalonia.Controls.ControlExtensions.BringIntoView(own.FindAncestorOfType<Avalonia.Controls.ItemsControl>()!);
+        Dispatcher.UIThread.RunJobs();
+        Save("settings-file-tags-colour-button");
+        Check("A tag's colour button starts from its colour", own.Colour == Avalonia.Media.Color.FromRgb(0x2A, 0x9D, 0x8F));
+        SaveBeside(own, own.Picture(), "settings-file-tags-colour-picker");
+    }
     Open(Page.Files);
     Check("Files shows a tag's new colour straight away", Row("Quote QU-0042.pdf").Tags.Any(t => t.Colour == "pink"));
     tagSettings.FileTags.FileTagRows.First(r => r.Tag.Id == "invoice-sent").RemoveCommand.Execute(null);
@@ -2395,6 +2412,44 @@ SaveLooks("overview");
 }
 
 // Tools: each opens in a small window of its own from the ribbon or the menu. The calculator, then its answer on an invoice.
+// A pop-up drawn beside what opens it, over a picture of the main window: these pictures can't draw pop-ups. It goes
+// under the part that opens it, or to its left where there isn't room underneath.
+void SaveBeside(Avalonia.Controls.Control anchor, Avalonia.Controls.Control popUp, string name)
+{
+    Dispatcher.UIThread.RunJobs();
+    using var under = window.CaptureRenderedFrame();
+    var card = new Avalonia.Controls.Border
+    {
+        Classes = { "card" }, Padding = new Thickness(12), Child = popUp,
+        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+    };
+    var beside = new Avalonia.Controls.Window
+    {
+        Width = window.Width, Height = window.Height,
+        Content = new Avalonia.Controls.Grid
+        {
+            Children =
+            {
+                new Avalonia.Controls.Image { Source = under, Stretch = Avalonia.Media.Stretch.None, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top },
+                card,
+            },
+        },
+    };
+    beside.Show();
+    Dispatcher.UIThread.RunJobs();
+    // Placed once it has been laid out, when its size is known.
+    var at = anchor.TranslatePoint(default, window)!.Value;
+    var size = card.DesiredSize;
+    var below = at.Y + anchor.Bounds.Height + 4;
+    card.Margin = below + size.Height <= window.Height
+        ? new Thickness(Math.Max(0, Math.Min(at.X, window.Width - size.Width - 8)), below, 0, 0)
+        : new Thickness(Math.Max(0, at.X - size.Width - 8), Math.Max(0, Math.Min(at.Y - 120, window.Height - size.Height - 8)), 0, 0);
+    SaveWindow(beside, name);
+    card.Child = null;
+    beside.Content = null;
+    beside.Close();
+}
+
 void SaveWindow(Avalonia.Controls.Window shown, string name)
 {
     for (var i = 0; i < 5; i++)
@@ -3385,21 +3440,81 @@ Save("invoice-sum");
         Check("Mark-up starts with the three pens as recent colours", vm.Markup.Recent.Count == 3 && vm.Markup.Recent[0].IsOn);
         var teal = new Clerkwell.Core.Tools.Rgb(0x2A, 0x9D, 0x8F);
         vm.Markup.UsePen(teal);
-        Check("A colour from the wheel goes first among the recent ones and is the pen", vm.Markup.Pen == teal && vm.Markup.Recent[0].Colour == teal && vm.Markup.Recent[0].IsOn);
+        Check("A colour from the picker goes first among the recent ones and is the pen", vm.Markup.Pen == teal && vm.Markup.Recent[0].Colour == teal && vm.Markup.Recent[0].IsOn);
         Check("A hex code works too", vm.Markup.UseHex("#7048E8") && vm.Markup.Pen.Hex == "#7048E8" && !vm.Markup.UseHex("not a colour"));
-        var wheelButton = markupView.GetVisualDescendants().OfType<Avalonia.Controls.Button>().First(b => b.Name == "WheelButton");
-        wheelButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
-        Dispatcher.UIThread.RunJobs();
-        Save("markup-colour-wheel");
-        vm.Markup.Pastel = true;
-        markupView.CloseWheel();
-        Dispatcher.UIThread.RunJobs();
-        wheelButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
-        Dispatcher.UIThread.RunJobs();
-        Save("markup-colour-wheel-pastel");
+        var pickerButton = markupView.GetVisualDescendants().OfType<Avalonia.Controls.Button>().First(b => b.Name == "PickerButton");
+        Check("Mark-up's button for any colour is a tiny colour wheel drawn with gradients", pickerButton.Content is ColourSwatch { Rainbow: true });
+        // The pen's picker beside Mark-up, as it opens from that button (pop-ups aren't drawn in these pictures).
+        void ShootPenPicker(string name) => SaveBeside(pickerButton, MarkupView.PenPicker(vm.Markup), name);
+        ShootPenPicker("markup-colour-picker");
+        {
+            var penPicker = MarkupView.PenPicker(vm.Markup);
+            var host = new Avalonia.Controls.Window { Width = 320, Height = 480, Content = penPicker };
+            host.Show();
+            Dispatcher.UIThread.RunJobs();
+            penPicker.CodeBox.Text = "1C7ED6";
+            penPicker.TakeCode();
+            Check("A code typed in the pen's picker is the pen, and joins the recent colours", vm.Markup.Pen.Hex == "#1C7ED6" && vm.Markup.Recent[0].Colour.Hex == "#1C7ED6");
+            Check("The pen's picker has no transparency, as a pen is solid, and offers Pastel and the recent colours",
+                !penPicker.AlphaBar.IsVisible && !penPicker.OpacityBox.IsVisible && penPicker.ShowPastel && penPicker.Recent is { Count: > 0 });
+            penPicker.Pastel = true;
+            Check("Pastel is kept for next time, and softens the pen", services.Settings.MarkupPastel
+                && Clerkwell.Core.Tools.ColourCodes.ToHsv(Clerkwell.Core.Tools.Rgba.From(vm.Markup.Pen)).S <= Clerkwell.Core.Tools.ColourCodes.PastelMostStrength + 0.01);
+            host.Content = null;
+            host.Close();
+        }
+        ShootPenPicker("markup-colour-picker-pastel");
         services.Settings.MarkupPastel = false;
         services.Settings.MarkupColours = [.. Clerkwell.Core.Tools.MarkColour.Starting];
-        markupView.CloseWheel();
+        vm.Markup.UsePen(Clerkwell.Core.Tools.MarkColour.Red);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    // The colour picker on its own, after Semi.Avalonia's SimpleColorPicker, with the pill that opens it in a form,
+    // in the light look and each dark one, and in Airy.
+    {
+        void ShootPicker(string name)
+        {
+            var teal = Avalonia.Media.Color.FromRgb(0x39, 0xC4, 0xBB);
+            var shown = new SimpleColourPicker { Colour = teal };
+            var pill = new ColourButton { Colour = teal };
+            var small = new ColourButton { Colour = teal, ShowText = false };
+            var solid = new SimpleColourPicker { Colour = Avalonia.Media.Color.FromRgb(0xE8, 0x59, 0x0C), ShowAlpha = false, ShowPastel = true, Format = Clerkwell.Core.Tools.ColourFormat.Rgb,
+                Recent = [Avalonia.Media.Color.FromRgb(0xE0, 0x31, 0x31), Avalonia.Media.Color.FromRgb(0xFC, 0xC4, 0x19), Avalonia.Media.Color.FromRgb(0x19, 0x71, 0xC2), Avalonia.Media.Color.FromRgb(0xE8, 0x59, 0x0C)] };
+            var shot = new Avalonia.Controls.Window
+            {
+                Width = 640, SizeToContent = Avalonia.Controls.SizeToContent.Height,
+                Content = new Avalonia.Controls.Border
+                {
+                    Padding = new Thickness(20),
+                    Child = new Avalonia.Controls.StackPanel
+                    {
+                        Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 40,
+                        Children =
+                        {
+                            new Avalonia.Controls.StackPanel { Spacing = 14, Children = { shown, new Avalonia.Controls.StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 12, Children = { small, pill } } } },
+                            solid,
+                        },
+                    },
+                },
+            };
+            shot.Show();
+            SaveWindow(shot, name);
+            shot.Content = null;
+            shot.Close();
+        }
+        var was = services.Settings.Appearance;
+        ShootPicker("colour-picker-light");
+        foreach (var look in new[] { DarkPalette.Graphite, DarkPalette.Midnight, DarkPalette.Dusk })
+        {
+            services.Settings.Appearance = was with { Theme = Theme.Dark, DarkPalette = look };
+            Dispatcher.UIThread.RunJobs();
+            ShootPicker($"colour-picker-dark-{look.ToString().ToLowerInvariant()}");
+        }
+        services.Settings.Appearance = was with { Style = LookStyle.Airy };
+        Dispatcher.UIThread.RunJobs();
+        ShootPicker("look-airy-colour-picker");
+        services.Settings.Appearance = was;
         Dispatcher.UIThread.RunJobs();
     }
     File.WriteAllBytes(Path.Combine(output, "markup-export.png"), vm.Markup.Png()!);

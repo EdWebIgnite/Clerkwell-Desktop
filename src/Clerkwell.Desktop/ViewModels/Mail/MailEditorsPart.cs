@@ -208,6 +208,10 @@ public partial class CategoryEditorViewModel : ViewModelBase
             choice.IsChosen = choice.Colour == value;
     }
 
+    /// <summary>A colour of your own, from the colour picker under the ones offered.</summary>
+    [RelayCommand]
+    private void PickOwn(string colour) => Colour = MailCategories.Usable(colour) ?? Colour;
+
     [RelayCommand]
     private Task Save() => owner.EditorsPart.SaveCategory(this);
 

@@ -834,13 +834,18 @@
         <ItemsControl ItemsSource="{Binding FileTags.FileTagRows}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:FileTagRow">
-              <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,0,0,8">
-                <TextBox Text="{Binding Name}" Width="220" LostFocus="FileTagNameLost" KeyDown="FileTagNameKeys" />
-                <ItemsControl ItemsSource="{Binding Colours}" VerticalAlignment="Center">
-                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <!-- The name, the colours offered, any other colour from the colour picker (ringed when the tag has
+                   a colour of its own) and Remove; the colours wrap when the card is narrow. -->
+              <DockPanel Margin="0,0,0,8">
+                <TextBox DockPanel.Dock="Left" Text="{Binding Name}" Width="180" LostFocus="FileTagNameLost" KeyDown="FileTagNameKeys" VerticalAlignment="Top" />
+                <Button DockPanel.Dock="Right" Classes="link" Content="Remove" Command="{Binding RemoveCommand}" VerticalAlignment="Center" Margin="8,0,0,0"
+                        ToolTip.Tip="Takes the tag off the list and off every file. The files themselves stay." />
+                <c:ColourButton DockPanel.Dock="Right" Code="{Binding Colour}" ShowAlpha="False" ShowText="False" MarkOwn="True" PickCommand="{Binding PickOwnColourCommand}" Margin="6,0,0,0" />
+                <ItemsControl ItemsSource="{Binding Colours}" VerticalAlignment="Center" Margin="10,0,0,0">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:FileTagColour">
-                      <Button Classes="link" Padding="4" Command="{Binding PickCommand}" ToolTip.Tip="{Binding Colour}">
+                      <Button Classes="link" Padding="2" Command="{Binding PickCommand}" ToolTip.Tip="{Binding Colour}">
                         <Border Classes="swatch" Classes.chosen="{Binding Chosen}">
                           <c:CategoryDot Colour="{Binding Colour}" Size="12" />
                         </Border>
@@ -848,9 +853,7 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <Button Classes="link" Content="Remove" Command="{Binding RemoveCommand}" VerticalAlignment="Center"
-                        ToolTip.Tip="Takes the tag off the list and off every file. The files themselves stay." />
-              </StackPanel>
+              </DockPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>

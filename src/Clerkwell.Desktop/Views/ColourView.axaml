@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
+             xmlns:c="using:Clerkwell.Desktop.Controls"
              x:Class="Clerkwell.Desktop.Views.ColourView"
              x:DataType="vm:ColoursToolViewModel">
   <UserControl.Styles>
@@ -26,6 +27,9 @@
           <DockPanel>
             <Button DockPanel.Dock="Right" Classes="quiet" Content="Pick from screen" Margin="8,0,0,0" Click="PickFromScreen"
                     IsVisible="{Binding CanPickFromScreen}" ToolTip.Tip="The screen freezes; click any colour to bring it here. Ctrl+Alt+C does the same from any program." />
+            <!-- The colour showing, opened in the colour picker to change it. -->
+            <c:ColourButton DockPanel.Dock="Left" Code="{Binding ColourHex}" ShowAlpha="False" ShowText="False" PickCommand="{Binding UsePickedCommand}"
+                            Margin="0,0,8,0" MinHeight="34" />
             <TextBox Text="{Binding ColourInput}" PlaceholderText="#E8590C or rgb(232, 89, 12)" />
           </DockPanel>
           <Grid ColumnDefinitions="96,16,*" IsVisible="{Binding HasColour}">

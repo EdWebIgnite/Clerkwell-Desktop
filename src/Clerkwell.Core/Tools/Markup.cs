@@ -18,31 +18,11 @@ public static class MarkColour
     /// <summary>The colours to start with, before any have been picked.</summary>
     public static IReadOnlyList<string> Starting => [Red.Hex, Yellow.Hex, Blue.Hex];
 
-    /// <summary>How many recent colours sit beside the wheel.</summary>
+    /// <summary>How many recent colours sit beside the colour picker.</summary>
     public const int RecentShown = 8;
 
     /// <summary>A number on a pin in this colour: dark on a light colour (yellow), white on the rest.</summary>
     public static bool WantsDarkText(Rgb colour) => Colours.Contrast(colour, new Rgb(255, 255, 255)) < 2.2;
-
-    /// <summary>
-    /// The colour at a point on the wheel: the hue round the edge, how strong it is from the middle (white-ish) out,
-    /// at the lightness given. With pastel on, every colour is the soft version: strength capped and lightness high.
-    /// </summary>
-    public static Rgb OnWheel(double hue, double strength, double lightness, bool pastel)
-    {
-        strength = Math.Clamp(strength, 0, 1);
-        lightness = Math.Clamp(lightness, 0, 1);
-        return pastel
-            ? Colours.FromHsl(hue, strength * 0.65, 0.92 - strength * 0.12)
-            : Colours.FromHsl(hue, strength, 1 - strength * (1 - lightness));
-    }
-
-    /// <summary>The soft version of a colour: its hue, gentler and lighter.</summary>
-    public static Rgb Pastel(Rgb colour)
-    {
-        var (h, s, _) = Colours.ToHsl(colour);
-        return OnWheel(h, Math.Min(s, 1), 0.5, pastel: true);
-    }
 
     /// <summary>The recent colours with this one first, as they are kept (hex), at most <see cref="Colours.RecentKept"/>.</summary>
     public static IReadOnlyList<string> Remember(IReadOnlyList<string> recent, Rgb colour) => Colours.Remember(recent, colour.Hex);
