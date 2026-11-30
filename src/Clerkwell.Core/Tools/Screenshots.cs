@@ -76,7 +76,7 @@ public static class GlobalShortcuts
             "The colour picker shortcut is off. Pick colours from the Colours tool."),
         new(GlobalShortcut.Snippets, 0x574D, "text snippets", "text snippets", "Text snippets shortcut not set", "screenshots", "Screenshots",
             ScreenshotSettings.DefaultSnippetShortcut, "Press {0} in any program, pick a snippet, and it is pasted where you were typing.",
-            "The text snippets shortcut is off. Open them from the sidebar under Computer."),
+            "The text snippets shortcut is off. Open them from the Computer tab."),
         new(GlobalShortcut.ScreenText, 0x574E, "text from the screen", "text from the screen", "Text from the screen shortcut not set", "screenshots", "Screenshots",
             ScreenshotSettings.DefaultTextShortcut, "Press {0} in any program, then drag over the words to copy them.",
             "The text-from-the-screen shortcut is off. Use the Text from the screen tool."),

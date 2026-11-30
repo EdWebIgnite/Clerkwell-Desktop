@@ -139,10 +139,7 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
 
     public bool IsClassic => services.Settings.Appearance.Style == LookStyle.Classic;
     public bool IsAiry => services.Settings.Appearance.Style == LookStyle.Airy;
-    public bool IsDarkSidebar => services.Settings.Appearance.Sidebar == SidebarTone.Dark;
-    public bool IsLightSidebar => services.Settings.Appearance.Sidebar == SidebarTone.Light;
 
-    public bool IsMenuSidebar => services.Settings.Appearance.Menu == Clerkwell.Core.Layout.MenuKind.Sidebar;
     public bool IsMenuDock => services.Settings.Appearance.Menu == Clerkwell.Core.Layout.MenuKind.Dock;
 
     [RelayCommand]
@@ -172,13 +169,6 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
     {
         if (Enum.TryParse<LookStyle>(style, out var value))
             SetLook(services.Settings.Appearance with { Style = value });
-    }
-
-    [RelayCommand]
-    private void UseSidebar(string tone)
-    {
-        if (Enum.TryParse<SidebarTone>(tone, out var value))
-            SetLook(services.Settings.Appearance with { Sidebar = value });
     }
 
     [RelayCommand]
@@ -216,7 +206,7 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
 
     private void LookChanged(AppearanceSettings look)
     {
-        foreach (var name in new[] { nameof(IsLight), nameof(IsDark), nameof(IsFollowingWindows), nameof(IsGraphite), nameof(IsMidnight), nameof(IsWarm), nameof(IsDusk), nameof(IsAsanaDark), nameof(IsStandardLight), nameof(IsAsanaLight), nameof(IsClerkwellLight), nameof(IsClassic), nameof(IsAiry), nameof(IsDarkSidebar), nameof(IsLightSidebar), nameof(IsMenuSidebar), nameof(IsMenuDock), nameof(IsPlacesTop), nameof(IsPlacesDock), nameof(IsPlacesBoth), nameof(ShowsDock) })
+        foreach (var name in new[] { nameof(IsLight), nameof(IsDark), nameof(IsFollowingWindows), nameof(IsGraphite), nameof(IsMidnight), nameof(IsWarm), nameof(IsDusk), nameof(IsAsanaDark), nameof(IsStandardLight), nameof(IsAsanaLight), nameof(IsClerkwellLight), nameof(IsClassic), nameof(IsAiry), nameof(IsMenuDock), nameof(IsPlacesTop), nameof(IsPlacesDock), nameof(IsPlacesBoth), nameof(ShowsDock) })
             OnPropertyChanged(name);
     }
 
@@ -389,8 +379,8 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
         get
         {
             var root = Files.FileOps.ClientRoot(services.Settings.Files) is { } set ? Path.GetFileName(set.TrimEnd('\\', '/')) : "Clients";
-            var direct = DirectFolder.Length > 0 ? $@"{root}\{DirectFolder}\Trimax\New website" : $@"{root}\Trimax\New website";
-            return $@"A studio's projects go in {root}\G3\Amos. A client you work with directly goes in {direct}.";
+            var direct = DirectFolder.Length > 0 ? $@"{root}\{DirectFolder}\Mercer Studio Ltd\Office move" : $@"{root}\Mercer Studio Ltd\Office move";
+            return $@"Work that comes through another company goes in {root}\Northfield Homes Ltd\Sam Mercer. A client you work with directly goes in {direct}.";
         }
     }
 

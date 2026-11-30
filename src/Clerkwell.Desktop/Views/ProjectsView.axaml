@@ -870,7 +870,7 @@
                 </Button.Flyout>
               </Button>
               <Button Classes="quiet" Padding="6" VerticalAlignment="Center" Command="{Binding ToggleFavouriteCommand}"
-                      ToolTip.Tip="Star it: starred projects come first in the sidebar">
+                      ToolTip.Tip="Star it: starred projects come first in the list">
                 <c:Icon Data="{StaticResource Icon.Star}" Size="15" Classes.starred="{Binding EditFavourite}" />
               </Button>
               <Button Classes="quiet" VerticalAlignment="Center" Padding="8,4" ToolTip.Tip="How it's going">

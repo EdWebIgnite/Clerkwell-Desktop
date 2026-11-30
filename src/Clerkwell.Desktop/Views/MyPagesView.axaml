@@ -327,7 +327,7 @@
           <TextBlock Text="···" />
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedRight" Opening="FillForMenus">
-              <MenuItem Header="All my pages" Command="{Binding ShowListCommand}" />
+              <MenuItem Header="My pages" Command="{Binding ShowListCommand}" />
               <MenuItem Header="New page" Command="{Binding NewPageCommand}" />
               <Separator />
               <!-- Filled as the menu opens, with the clients and the running projects. -->
@@ -347,7 +347,7 @@
       </Button>
       <StackPanel IsVisible="{Binding IsList}" Spacing="2">
         <TextBlock Classes="h1" Text="My pages" />
-        <TextBlock Classes="muted" TextWrapping="Wrap" Text="Pages you put together yourself, from the parts of the app you use most. Each one shows in the sidebar." />
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="Pages you put together yourself, from the parts of the app you use most. Each one is listed under My pages on the bar along the top." />
       </StackPanel>
       <Panel IsVisible="{Binding IsPage}">
         <Panel IsVisible="{Binding IsOwnPage}">
@@ -362,7 +362,7 @@
       </Panel>
     </DockPanel>
 
-    <!-- All my pages -->
+    <!-- My pages: the list -->
     <c:EmptyState IsVisible="{Binding NoPages}" Icon="{StaticResource Icon.Tiles}" Title="No pages yet"
                   Text="Make a page and put on it what you want to see together: My tasks, a project, Today, a note, the calculator, a client." />
     <ItemsControl ItemsSource="{Binding Cards}" IsVisible="{Binding IsList}">

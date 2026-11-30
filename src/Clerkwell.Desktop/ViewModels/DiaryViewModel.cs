@@ -217,9 +217,6 @@ public partial class DiaryPageViewModel : ViewModelBase
             case AgendaKind.InvoiceDue or AgendaKind.QuoteExpires when services.Documents.Get(entry.Item.SourceId) is { } stored:
                 services.Go.Document(stored);
                 break;
-            case AgendaKind.Renewal:
-                services.Go.To(Page.Renewals);
-                break;
             case AgendaKind.Retainer:
                 services.Go.To(Page.Retainers);
                 break;
@@ -268,7 +265,7 @@ public partial class DiaryEntryViewModel : ViewModelBase
     public bool CanTick => Item.Kind is AgendaKind.Task or AgendaKind.ProjectTask;
     public bool IsPlain => !CanTick;
     public bool IsEvent => Item.Kind == AgendaKind.Event;
-    public bool CanOpen => Item.Kind is AgendaKind.ProjectTask or AgendaKind.InvoiceDue or AgendaKind.QuoteExpires or AgendaKind.Renewal or AgendaKind.Retainer;
+    public bool CanOpen => Item.Kind is AgendaKind.ProjectTask or AgendaKind.InvoiceDue or AgendaKind.QuoteExpires or AgendaKind.Retainer;
     public string? JoinLink { get; }
     public bool CanJoin => JoinLink is not null;
     public string Place { get; }

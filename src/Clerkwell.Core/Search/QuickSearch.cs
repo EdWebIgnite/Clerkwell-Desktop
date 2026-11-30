@@ -4,12 +4,11 @@ using Clerkwell.Core.Clients;
 using Clerkwell.Core.Documents;
 using Clerkwell.Core.Mail;
 using Clerkwell.Core.Notes;
-using Clerkwell.Core.Renewals;
 using Clerkwell.Core.Tasks;
 
 namespace Clerkwell.Core.Search;
 
-public enum HitKind { Client, Person, Quote, Invoice, Mail, Todo, Note, Login, File, Renewal }
+public enum HitKind { Client, Person, Quote, Invoice, Mail, Todo, Note, Login, File }
 
 /// <summary>One search result. Exactly one of the references is set, matching the kind.</summary>
 public sealed record SearchHit(HitKind Kind, string Title, string Detail, int Score)
@@ -18,7 +17,6 @@ public sealed record SearchHit(HitKind Kind, string Title, string Detail, int Sc
     public StoredDocument? Document { get; init; }
     public MailSummary? Mail { get; init; }
     public TaskItem? Task { get; init; }
-    public Renewal? Renewal { get; init; }
     public Note? Note { get; init; }
     public Person? Person { get; init; }
 
@@ -40,8 +38,7 @@ public sealed record SearchHit(HitKind Kind, string Title, string Detail, int Sc
         HitKind.Todo => "Task",
         HitKind.Note => "Note",
         HitKind.Login => "Site login",
-        HitKind.File => "File",
-        _ => "Renewal",
+        _ => "File",
     };
 }
 
@@ -52,7 +49,6 @@ public sealed record SearchSources
     public IReadOnlyList<StoredDocument> Documents { get; init; } = [];
     public IReadOnlyList<MailSummary> Mail { get; init; } = [];
     public IReadOnlyList<TaskItem> Tasks { get; init; } = [];
-    public IReadOnlyList<Renewal> Renewals { get; init; } = [];
 
     /// <summary>Notes, Deleted ones left out by the search.</summary>
     public IReadOnlyList<Note> Notes { get; init; } = [];
@@ -127,10 +123,6 @@ public static class QuickSearch
         Add(hits, words, sources.Files.Concat(sources.FileWords.Keys).Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(p => new SearchHit(HitKind.File, FileName(p), Join(Folder(p), sources.FileWords.GetValueOrDefault(p)), 0) { FilePath = p }),
             _ => "");
-
-        Add(hits, words, sources.Renewals.Select(r => new SearchHit(HitKind.Renewal, r.Name,
-            Join(RenewalRules.KindLabel(r.Kind), r.ClientName, "renews " + r.RenewsOn.ToString("d MMM yyyy", CultureInfo.InvariantCulture)), 0) { Renewal = r }),
-            h => h.Renewal!.Provider ?? "");
 
         return hits.OrderByDescending(h => h.Score).ThenBy(h => h.Kind).Take(Limit).ToList();
     }

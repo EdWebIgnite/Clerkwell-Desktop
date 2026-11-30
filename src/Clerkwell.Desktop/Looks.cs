@@ -16,7 +16,9 @@ public enum LookStyle
     Airy,
 }
 
-/// <summary>The sidebar in the palette's own dark colours, or in the page's light ones.</summary>
+/// <summary>
+/// The side tray's tone, from when there was one. Nothing uses it now; it stays so a saved look still reads.
+/// </summary>
 public enum SidebarTone
 {
     Dark,
@@ -55,7 +57,7 @@ public static class Looks
 
     public static LookStyle Style { get; private set; }
 
-    /// <summary>Call after <see cref="Palettes.Apply"/>: the sidebar's tone is worked out from the palette in use.</summary>
+    /// <summary>Call after <see cref="Palettes.Apply"/>: the dock's colours are worked out from the palette in use.</summary>
     public static void Apply(AppearanceSettings settings)
     {
         if (Application.Current is not { } app)
@@ -127,11 +129,11 @@ public static class Looks
 
     private static void ApplyColours(Application app, AppearanceSettings settings)
     {
+        // Colours a light side tray once laid over the palette's own, cleared in case a look from then is still set.
         foreach (var key in SwappedKeys)
             app.Resources.Remove(key);
-        // The dock's own colours, read while the palette's sidebar colours are still its own: a dark dock is the
-        // palette's sidebar colour and stays so beside a light sidebar; a light dock is paper, which is white in
-        // every look, so it stands out on a dark page. Its body is glass: let through a little, so the page under a
+        // The dock's own colours: a dark dock is the palette's dark "Nav" colour; a light dock is paper, which is
+        // white in every look, so it stands out on a dark page. Its body is glass: let through a little, so the page under a
         // floating dock shows faintly.
         var light = settings.DockTone == DockTone.Light;
         var body = Find(light ? "Paper" : "Nav");
@@ -147,15 +149,6 @@ public static class Looks
                 app.Resources[key] = airy;
             else
                 app.Resources.Remove(key);
-        }
-        if (settings.Sidebar == SidebarTone.Light)
-        {
-            // A light sidebar is the white of the cards, beside the page's soft grey.
-            Set("Nav", Find("Surface"));
-            Set("NavHover", Find("TableHead"));
-            Set("NavSelected", Find("Line"));
-            Set("NavText", Find("Ink"));
-            Set("NavMuted", Find("Muted"));
         }
 
         IBrush? Find(string key) => app.TryGetResource(key, app.ActualThemeVariant, out var found) ? found as IBrush : null;
