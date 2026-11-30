@@ -152,8 +152,10 @@ public sealed class MonthEndTests
         };
         var sheet = MonthEnd.SpendsSheet(spends, Cards, new Dictionary<string, string> { ["a"] = "2026-11-03 Adobe 18.99.pdf" });
         Assert.Equal(
-            "Date,Card,Shop,Category,Amount,Receipt,Note\n2026-11-03,Capital on Tap,Adobe,Software,18.99,2026-11-03 Adobe 18.99.pdf,\n"
-            + "2026-11-30,Capital on Tap,\"LNER, York\",Travel,42.80,Missing,\n2026-11-12,Capital on Tap,Boots,Personal,12.50,Not needed,\n,,,Total,74.29,,\n", sheet);
+            "Date,Card,Shop,Original text,Category,Amount,Receipt,Note\n2026-11-03,Capital on Tap,Adobe,Adobe,Software,18.99,2026-11-03 Adobe 18.99.pdf,\n"
+            + "2026-11-30,Capital on Tap,\"LNER, York\",\"LNER, York\",Travel,42.80,Missing,\n2026-11-12,Capital on Tap,Boots,Boots,Personal,12.50,Not needed,\n,,,,Total,74.29,,\n", sheet);
+        Assert.Equal("2026-11-03 Adobe 18.99.pdf", MonthEnd.ReceiptName(spends[0], "scan.pdf"));
+        Assert.Equal("Adobe", MonthEnd.ShopAndOriginal(spends[0]));
 
         var (cards, categories) = MonthEnd.Totals(spends, Cards);
         Assert.Equal([new PackTotal("Capital on Tap", 74.29m, 3)], cards);

@@ -154,6 +154,34 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("friday-reconcile-last", value is { } day ? Clerkwell.Core.Alerts.FridayReconcile.ShowLast(day) : "");
     }
 
+    /// <summary>The month-end's day, time and steps (<see cref="Clerkwell.Core.Alerts.MonthEndSettings"/>). On this PC.</summary>
+    public Clerkwell.Core.Alerts.MonthEndSettings MonthEnd
+    {
+        get => store.GetSetting<Clerkwell.Core.Alerts.MonthEndSettings>("month-end-settings") ?? new Clerkwell.Core.Alerts.MonthEndSettings();
+        set => store.SetSetting("month-end-settings", value);
+    }
+
+    /// <summary>What the latest month-end did and found (<see cref="MonthEndRunner"/>), for My day, Overview and the connector. On this PC.</summary>
+    public Clerkwell.Core.Alerts.MonthEndResult MonthEndResult
+    {
+        get => store.GetSetting<Clerkwell.Core.Alerts.MonthEndResult>("month-end") ?? new Clerkwell.Core.Alerts.MonthEndResult();
+        set => store.SetSetting("month-end", value);
+    }
+
+    /// <summary>The last month the month-end did, kept as yyyy-MM so it never runs twice for one month. On this PC.</summary>
+    public DateOnly? MonthEndLast
+    {
+        get => Clerkwell.Core.Alerts.MonthEnd.ReadLast(store.GetSetting<string>("month-end-last"));
+        set => store.SetSetting("month-end-last", value is { } month ? Clerkwell.Core.Alerts.MonthEnd.ShowLast(month) : "");
+    }
+
+    /// <summary>Card statements brought in on the Cards tab, kept as copies for the month-end packs (<see cref="Clerkwell.Core.Finance.CardStatementFile"/>). On this PC.</summary>
+    public IReadOnlyList<Clerkwell.Core.Finance.CardStatementFile> CardStatements
+    {
+        get => store.GetSetting<List<Clerkwell.Core.Finance.CardStatementFile>>("card-statements") ?? [];
+        set => store.SetSetting("card-statements", value.ToList());
+    }
+
     /// <summary>Sent mail waited on: nudges asked for and mail no longer waited for (<see cref="Clerkwell.Core.Mail.WaitingSettings"/>). On this PC.</summary>
     public Clerkwell.Core.Mail.WaitingSettings Waiting
     {

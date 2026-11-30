@@ -277,6 +277,37 @@ public sealed class AssistantPa(LocalStore store, TimeProvider? clock = null)
             result.Problems);
     }
 
+    public sealed record MonthEndRead(string? Month, string? Ran, IReadOnlyList<string> Lines, IReadOnlyList<object> Packs, IReadOnlyList<object> MissingReceipts,
+        IReadOnlyList<object> OtherCompany, IReadOnlyList<object> CategoriesSet, IReadOnlyList<object> CategoriesToChoose, IReadOnlyList<string> Problems);
+
+    /// <summary>
+    /// The last month-end, as My day's card shows it: each company's pack (folder, totals, receipts, bills,
+    /// statements, the accountant), the receipts still missing, spends on the other company and categories set and to
+    /// choose. Empty lists when it hasn't run.
+    /// </summary>
+    public MonthEndRead MonthEnd()
+    {
+        var result = Setting<MonthEndResult>("month-end");
+        if (result.At == default)
+            return new MonthEndRead(null, null, ["The month-end hasn't run yet. Eddie can run it from Settings, Reminders and sweeps."], [], [], [], [], [], []);
+        var cards = Setting<CardSettings>("cards");
+        var companies = Setting<Clerkwell.Core.People.CompanySettings>("companies");
+        string? Card(string? id) => Cards.Of(cards, id)?.Name;
+        static object Category(CategoryFix c) => new { Spend = c.Party, c.Amount, Date = D(c.Date), c.Before, Suggested = c.Category, c.Why };
+        return new MonthEndRead(Clerkwell.Core.Alerts.MonthEnd.ShowLast(result.Month), result.At.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
+            MonthEndLines.All(result, cards, companies),
+            [.. result.Packs.Select(p => new
+            {
+                Company = p.Name, p.Folder, CardSpends = p.Spends, p.Total, p.Receipts, ReceiptsMissing = p.Missing, p.Bills, p.Statements,
+                PersonalTotal = p.PersonalTotal, Files = new[] { p.Summary, p.Sheet, p.PersonalSheet, p.Zip }.OfType<string>().ToList(),
+                Accountant = Clerkwell.Core.People.WhoFor.Of(companies, p.CompanyId)?.AccountantName,
+            })],
+            [.. result.Spends.Where(s => s.Missing).Select(s => new { Spend = s.Party, s.Amount, Date = D(s.Date), Card = Card(s.CardId), Company = CompanyName(s.CompanyId) })],
+            [.. MonthEndLines.OtherCompany(result).Select(f => new { Spend = f.Party, f.Amount, Date = D(f.Date), Now = CompanyName(f.From), ShouldBe = f.ShouldBeName, f.Why })],
+            result.CategoriesUndone ? [] : [.. result.CategoriesSet.Select(Category)], [.. MonthEndLines.ToChoose(result).Select(Category)],
+            result.Problems);
+    }
+
     /// <summary>What still waits for the person, so the same thing isn't prepared twice.</summary>
     public IReadOnlyList<object> StillWaiting() =>
         [.. List<AssistantProposal>("assistant-proposals").Select(p => new { p.Id, Kind = p.Kind.ToString(), p.Title, p.From, Created = p.Created.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) })];

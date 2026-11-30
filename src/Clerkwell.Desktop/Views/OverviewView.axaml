@@ -165,6 +165,10 @@
     <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding OpenMorningCommand}" IsVisible="{Binding HasFriday}" ToolTip.Tip="See it on My day">
       <TextBlock Text="{Binding FridayLine}" TextWrapping="Wrap" />
     </Button>
+    <!-- One line from the month-end; the whole card is on My day. -->
+    <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding OpenMorningCommand}" IsVisible="{Binding HasMonthEnd}" ToolTip.Tip="See it on My day">
+      <TextBlock Text="{Binding MonthEndLine}" TextWrapping="Wrap" />
+    </Button>
 
     <!-- What the sweep found: told in a note when found, kept here until it is dealt with. -->
     <Border Classes="card" IsVisible="{Binding HasSweep}">

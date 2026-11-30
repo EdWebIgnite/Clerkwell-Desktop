@@ -24,6 +24,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
         services.Sweep.Changed += ShowSweep;
         services.MorningSweep.Changed += ShowSweep;
         services.FridayReconcile.Changed += ShowSweep;
+        services.MonthEnd.Changed += ShowSweep;
         // The person's own widgets are only built when there are some, so a plain Overview starts as light as before.
         if (services.Settings.OverviewBoard is { Widgets.Count: > 0 })
             Board = new MyPagesViewModel(services, home: true);
@@ -36,6 +37,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
         services.Sweep.Changed -= ShowSweep;
         services.MorningSweep.Changed -= ShowSweep;
         services.FridayReconcile.Changed -= ShowSweep;
+        services.MonthEnd.Changed -= ShowSweep;
         Board?.Keep();
         Board?.Dispose();
     }
@@ -306,8 +308,19 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
 
     public bool HasFriday => FridayLine.Length > 0;
 
+    /// <summary>"Your month-end for November: Packs ready…", one line from the month-end, opening My day; empty when it isn't showing.</summary>
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    [CommunityToolkit.Mvvm.ComponentModel.NotifyPropertyChangedFor(nameof(HasMonthEnd))]
+    public partial string MonthEndLine { get; private set; } = "";
+
+    public bool HasMonthEnd => MonthEndLine.Length > 0;
+
     private void ShowSweep()
     {
+        var monthEnd = services.Settings.MonthEndResult;
+        MonthEndLine = MonthEndRunner.Shows(monthEnd)
+            ? $"Your month-end for {monthEnd.Month.ToString("MMMM", System.Globalization.CultureInfo.CurrentCulture)}: "
+                + string.Join(". ", Clerkwell.Core.Alerts.MonthEndLines.All(monthEnd, services.Settings.Cards, services.Settings.Companies).Take(3)) + "." : "";
         var friday = services.Settings.Friday;
         FridayLine = FridayReconciler.Shows(friday, DateOnly.FromDateTime(DateTime.Today))
             ? "Your Friday reconcile: " + string.Join(". ", Clerkwell.Core.Alerts.FridayLines.All(friday, services.Settings.Cards).Take(4)) + "." : "";

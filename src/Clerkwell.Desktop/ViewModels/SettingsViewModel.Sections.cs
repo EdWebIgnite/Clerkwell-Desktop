@@ -63,6 +63,9 @@ public partial class SettingsViewModel
     /// <summary>The Friday reconcile's card under Reminders and sweeps, made the first time its section shows.</summary>
     public SettingsFridayReconcileViewModel FridayReconcile => field ??= new SettingsFridayReconcileViewModel(services);
 
+    /// <summary>The month-end's card under Reminders and sweeps, made the first time its section shows.</summary>
+    public SettingsMonthEndViewModel MonthEnd => field ??= new SettingsMonthEndViewModel(services, () => Open("people"));
+
     /// <summary>Whether tasks and events with a time are announced a little before.</summary>
     public bool RemindersOn
     {

@@ -214,6 +214,15 @@ public sealed partial class CardsViewModel : ObservableObject
         foreach (var entry in made)
             services.Store.SaveEntry(entry);
         services.Settings.Bank = bank.WithSeen(fresh.Select(l => l.Key));
+        // A copy is kept for the month-end pack.
+        try
+        {
+            CardStatementKeeping.Keep(services, card, fileName, text, statement.Lines);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Clerkwell.Data.AppLog.Write("Keeping a card statement for the month-end", e);
+        }
         Refresh();
         return Message = made.Count == 0 ? "Nothing new on that statement." : $"Brought in {Wording.Count(made.Count, "spend")} on {card.Name}. Each has 24 hours to get its receipt.";
     }

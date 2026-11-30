@@ -34,6 +34,10 @@ public sealed partial class CompanyBillingEdit : ObservableObject
         XeroTaxType = company.XeroTaxType;
         QuotePrefix = company.QuotePrefix ?? "";
         InvoicePrefix = company.InvoicePrefix ?? "";
+        AccountantName = company.AccountantName ?? "";
+        AccountantEmail = company.AccountantEmail ?? "";
+        Folder = company.Folder ?? "";
+        FolderHint = services.MonthEnd.CompanyFolder(company with { Folder = null }, company.Name);
         loading = false;
         if (services.Xero is { HasSavedSignIn: true } && !services.IsDemo)
             ReadOrganisations(company).Forget("Reading the Xero organisations");
@@ -52,6 +56,13 @@ public sealed partial class CompanyBillingEdit : ObservableObject
     [ObservableProperty] public partial string XeroTaxType { get; set; }
     [ObservableProperty] public partial string QuotePrefix { get; set; }
     [ObservableProperty] public partial string InvoicePrefix { get; set; }
+    [ObservableProperty] public partial string AccountantName { get; set; }
+    [ObservableProperty] public partial string AccountantEmail { get; set; }
+    [ObservableProperty] public partial string Folder { get; set; }
+
+    /// <summary>Where its packs go when no folder is typed.</summary>
+    public string FolderHint { get; }
+
     [ObservableProperty] public partial string Message { get; set; } = "";
 
     // Every organisation the Xero sign-in reaches, so each company can go to its own.
@@ -88,6 +99,9 @@ public sealed partial class CompanyBillingEdit : ObservableObject
     partial void OnXeroTaxTypeChanged(string value) => Keep(c => c with { XeroTaxType = Blank(value)?.ToUpperInvariant() ?? "OUTPUT2" });
     partial void OnQuotePrefixChanged(string value) => Keep(c => c with { QuotePrefix = Blank(value) });
     partial void OnInvoicePrefixChanged(string value) => Keep(c => c with { InvoicePrefix = Blank(value) });
+    partial void OnAccountantNameChanged(string value) => Keep(c => c with { AccountantName = Blank(value) });
+    partial void OnAccountantEmailChanged(string value) => Keep(c => c with { AccountantEmail = Blank(value) });
+    partial void OnFolderChanged(string value) => Keep(c => c with { Folder = Blank(value) });
 
     partial void OnVatRateTextChanged(string value)
     {

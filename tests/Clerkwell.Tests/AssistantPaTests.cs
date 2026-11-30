@@ -83,6 +83,24 @@ public sealed class AssistantPaTests : IDisposable
     }
 
     [Fact]
+    public void The_month_end_reads_the_last_run_s_packs_and_says_when_it_hasn_t_run()
+    {
+        Assert.Null(pa.MonthEnd().Month);
+        store.SetSetting("month-end", new Clerkwell.Core.Alerts.MonthEndResult
+        {
+            Month = new DateOnly(2026, 11, 1), Day = Today, At = new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero), PackMade = true, MissingChecked = true,
+            Packs = [new() { CompanyId = "studio", Name = "Mercer Studio Ltd", Folder = "/packs/2026-11 November", Spends = 2, Total = 54.79m, Receipts = 1, Missing = 1, Summary = "Summary 2026-11.pdf", Sheet = "Spends 2026-11.csv" }],
+            Spends = [new() { EntryId = "a", Date = new DateOnly(2026, 11, 28), Party = "LNER", Amount = 42.80m }, new() { EntryId = "b", Date = new DateOnly(2026, 11, 20), Party = "Zoom", Amount = 11.99m, HasReceipt = true }],
+        });
+        var monthEnd = pa.MonthEnd();
+        Assert.Equal("2026-11", monthEnd.Month);
+        Assert.Equal("2026-12-01 09:00", monthEnd.Ran);
+        Assert.Equal(["Pack ready for Mercer Studio Ltd for November: 1 receipt, 0 bills, 0 statements", "1 receipt still missing: no card holder 1"], monthEnd.Lines);
+        Assert.Single(monthEnd.Packs);
+        Assert.Single(monthEnd.MissingReceipts);
+    }
+
+    [Fact]
     public void A_prepared_task_and_meeting_move_wait_and_change_nothing()
     {
         pa.Who = "ChatGPT";

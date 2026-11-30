@@ -1266,6 +1266,49 @@
       </StackPanel>
     </Border>
 
+    <!-- The month-end: once a month each company's pack, what is still missing and a mail to each accountant. -->
+    <Border Classes="card" IsVisible="{Binding ShowReminders}">
+      <StackPanel Spacing="12" DataContext="{Binding MonthEnd}" x:DataType="vm:SettingsMonthEndViewModel">
+        <TextBlock Classes="h2" Text="Month-end" />
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="Once a month Clerkwell gets the month just ended ready for the accountant: a pack in each company's folder with every receipt, bill and card statement copied in (the originals stay where they are), a spends sheet and a one-page summary, and a list of what is still missing. If Clerkwell isn't open at the time, it runs when you next open it that month. It never sends, pays or writes to Xero: the chases and the accountant's mails only open in Mail for you to send." />
+        <CheckBox Content="Run the month-end" IsChecked="{Binding On}" />
+        <StackPanel Spacing="12" IsEnabled="{Binding On}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="On" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding Rules}" SelectedIndex="{Binding RuleIndex}" MinWidth="190" />
+            <TextBox Text="{Binding Day}" Width="60" IsVisible="{Binding OnADay}" ToolTip.Tip="1 to 31; 31 is the last day of a shorter month" />
+            <TextBlock Text="at" VerticalAlignment="Center" />
+            <TextBox Text="{Binding Time}" Width="90" PlaceholderText="09:00" ToolTip.Tip="On this PC's clock" />
+          </StackPanel>
+          <TextBlock Classes="muted" Text="{Binding Next}" TextWrapping="Wrap" />
+          <TextBlock Classes="label" Text="What it does" />
+          <CheckBox Content="Make each company's pack: receipts, bills and statements, the spends sheet and a summary" IsChecked="{Binding Pack}"
+                    ToolTip.Tip="In Month-end inside the company's folder, one folder a month. Files already there are left alone." />
+          <CheckBox Content="List the receipts still missing, with a chase for each card holder" IsChecked="{Binding Missing}" />
+          <CheckBox Content="Set categories from past spends when sure, and list spends on the wrong company" IsChecked="{Binding Tidy}"
+                    ToolTip.Tip="As the Friday reconcile does, over the whole month. Undo puts the categories back." />
+          <CheckBox Content="Get a mail to each company's accountant ready, with the summary and spends sheet attached" IsChecked="{Binding Accountant}"
+                    ToolTip.Tip="With the receipts zipped when they come to 15 MB or less; otherwise the mail says where the folder is." />
+          <TextBlock Classes="label" Text="Accountants" />
+          <ItemsControl ItemsSource="{Binding Accountants}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="link" Padding="0" HorizontalAlignment="Left" Content="Set each company's accountant and folder" Command="{Binding OpenPeopleCommand}"
+                  ToolTip.Tip="Under People and companies, a company's Billing" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Button Classes="quiet" Content="Run now for last month" Command="{Binding RunNowCommand}" IsEnabled="{Binding !Running}" />
+          <Button Classes="link" Content="See it on My day" Command="{Binding OpenMyDayCommand}" />
+          <TextBlock Classes="muted" Text="{Binding Message}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
     <Border Classes="card" IsVisible="{Binding ShowShortcuts}">
       <StackPanel Spacing="12">
         <TextBlock Classes="h2" Text="Keyboard shortcuts" />
@@ -1543,7 +1586,7 @@
                   </ComboBox.ItemTemplate>
                 </ComboBox>
                 <Button DockPanel.Dock="Right" Classes="quiet" Content="Billing" Command="{Binding ToggleBillingCommand}" Classes.on="{Binding ShowsBilling}" Margin="8,0,0,0"
-                        ToolTip.Tip="Its Xero organisation, currency, VAT, numbering and mailbox" />
+                        ToolTip.Tip="Its Xero organisation, currency, VAT, numbering, mailbox, accountant and folder" />
                 <TextBox Text="{Binding Name}" />
               </DockPanel>
               <ContentControl Content="{Binding Billing}" />
@@ -1611,6 +1654,20 @@
               <TextBox Text="{Binding VatNumber}" Width="170" PlaceholderText="VAT number" IsEnabled="{Binding VatRegistered}" />
               <TextBox Text="{Binding XeroTaxType}" Width="110" IsEnabled="{Binding VatRegistered}"
                        ToolTip.Tip="Xero's tax rate for its sales. OUTPUT2 is the UK's 20% on income." />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,8,Auto">
+            <StackPanel Grid.Row="0" Grid.Column="0">
+              <TextBlock Classes="label" Text="Accountant" />
+              <TextBox Text="{Binding AccountantName}" PlaceholderText="Their name" />
+            </StackPanel>
+            <StackPanel Grid.Row="0" Grid.Column="2">
+              <TextBlock Classes="label" Text="Accountant's email" />
+              <TextBox Text="{Binding AccountantEmail}" PlaceholderText="For the month-end pack" />
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3">
+              <TextBlock Classes="label" Text="Its folder" />
+              <TextBox Text="{Binding Folder}" PlaceholderText="{Binding FolderHint}" ToolTip.Tip="The month-end packs go in Month-end inside it" />
             </StackPanel>
           </Grid>
           <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap"

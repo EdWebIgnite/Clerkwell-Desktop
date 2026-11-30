@@ -301,23 +301,42 @@ public static class MonthEnd
          [.. spends.GroupBy(s => string.IsNullOrWhiteSpace(s.Category) ? "No category" : s.Category!.Trim()).Select(g => new PackTotal(g.Key, g.Sum(s => s.Amount), g.Count()))
             .OrderByDescending(t => t.Amount).ThenBy(t => t.Name, StringComparer.Ordinal)]);
 
+    /// <summary>
+    /// The shop a spend is shown as in the pack and its receipt is named after. For now the stored words as they are;
+    /// once shops are named from their several spellings this is the one place that changes. The stored words are
+    /// never changed: <see cref="OriginalOf"/> keeps them beside it.
+    /// </summary>
+    public static string? ShopOf(MoneyEntry spend) => spend.Party;
+
+    /// <summary>The spend's own words as stored (the bank's or card's text, or what was typed), never rewritten.</summary>
+    public static string OriginalOf(MoneyEntry spend) => spend.Party ?? "";
+
+    /// <summary>"Shop (original words)" when the two differ, else the one.</summary>
+    public static string ShopAndOriginal(MoneyEntry spend) =>
+        ShopOf(spend) is { Length: > 0 } shop && !string.Equals(shop, OriginalOf(spend), StringComparison.Ordinal) && OriginalOf(spend).Length > 0
+            ? $"{shop} ({OriginalOf(spend)})" : ShopOf(spend) ?? (OriginalOf(spend) is { Length: > 0 } words ? words : "A spend");
+
+    /// <summary>A spend's receipt in the pack: named from its shop, the same way every time.</summary>
+    public static string ReceiptName(MoneyEntry spend, string original) => ReceiptName(spend.Date, ShopOf(spend), spend.Amount, original);
+
     /// <summary>Whether a spend needs a receipt in the pack: not a Personal one, and not paid against a supplier's bill (the bill is in the pack).</summary>
     public static bool NeedsReceipt(MoneyEntry spend) => spend.BillId is null && spend.Category != Cards.Personal;
 
     /// <summary>
-    /// The spends sheet: every card spend in the pack, as CSV, with the receipt's name in the pack (or Missing, or Not
-    /// needed) and a total. Dates and amounts are written the invariant way.
+    /// The spends sheet: every card spend in the pack, as CSV, with the shop, the spend's own words as stored (the
+    /// bank's or card's text, kept so nothing is lost), the receipt's name in the pack (or Missing, or Not needed) and a
+    /// total. Dates and amounts are written the invariant way.
     /// </summary>
     public static string SpendsSheet(IReadOnlyList<MoneyEntry> spends, CardSettings cards, IReadOnlyDictionary<string, string> receiptNames)
     {
-        var sheet = new StringBuilder("Date,Card,Shop,Category,Amount,Receipt,Note\n");
+        var sheet = new StringBuilder("Date,Card,Shop,Original text,Category,Amount,Receipt,Note\n");
         foreach (var e in spends)
         {
             var receipt = receiptNames.TryGetValue(e.Id, out var name) ? name : NeedsReceipt(e) ? "Missing" : "Not needed";
             sheet.Append(CultureInfo.InvariantCulture,
-                $"{e.Date:yyyy-MM-dd},{Csv(Cards.Of(cards, e.CardId)?.Name)},{Csv(e.Party)},{Csv(e.Category)},{e.Amount.ToString("0.00", CultureInfo.InvariantCulture)},{Csv(receipt)},{Csv(e.Note)}\n");
+                $"{e.Date:yyyy-MM-dd},{Csv(Cards.Of(cards, e.CardId)?.Name)},{Csv(ShopOf(e))},{Csv(OriginalOf(e))},{Csv(e.Category)},{e.Amount.ToString("0.00", CultureInfo.InvariantCulture)},{Csv(receipt)},{Csv(e.Note)}\n");
         }
-        sheet.Append(CultureInfo.InvariantCulture, $",,,Total,{spends.Sum(e => e.Amount).ToString("0.00", CultureInfo.InvariantCulture)},,\n");
+        sheet.Append(CultureInfo.InvariantCulture, $",,,,Total,{spends.Sum(e => e.Amount).ToString("0.00", CultureInfo.InvariantCulture)},,\n");
         return sheet.ToString();
     }
 
@@ -344,9 +363,9 @@ public static class MonthEnd
             sections);
     }
 
-    /// <summary>"LNER, 29 November, £42.80", for the summary and the mail.</summary>
+    /// <summary>"LNER, 29 November, £42.80" (with the original words in brackets when the shop's name differs), for the summary.</summary>
     public static string SpendLine(MoneyEntry spend) =>
-        $"{spend.Party ?? "A spend"}, {spend.Date.ToString("d MMMM", CultureInfo.InvariantCulture)}, {Money.Show(spend.Amount)}";
+        $"{ShopAndOriginal(spend)}, {spend.Date.ToString("d MMMM", CultureInfo.InvariantCulture)}, {Money.Show(spend.Amount)}";
 
     /// <summary>
     /// The mail to a company's accountant saying the month's pack is ready: the totals, what is still missing (being
