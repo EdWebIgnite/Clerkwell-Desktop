@@ -47,7 +47,7 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         FilesPart = new(services, this);
         GalleryPart = new(services, this);
         MyTodosPart = new(services, this);
-        Panels = new PanelsViewModel(services.Settings, myDay ? "my-day" : "projects", [("list", "Projects"), ("project", "Open project"), ("task", "Open task")]);
+        Panels = new PanelsViewModel(services.Settings, myDay ? "my-day" : "projects", [("list", "Projects"), ("project", "Open project"), ("task", "Open task")], main: "project");
         typing.Tick += (_, _) => SaveTyped();
         services.Projects.Changed += ElsewhereChanged;
         Tab = services.Settings.ProjectView.Board ? ProjectTab.Board : ProjectTab.List;
