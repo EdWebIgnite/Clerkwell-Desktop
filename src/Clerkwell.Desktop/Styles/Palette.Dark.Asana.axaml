@@ -137,4 +137,5 @@
   <SolidColorBrush x:Key="CalendarHead" Color="#303030" />
   <SolidColorBrush x:Key="CalendarOtherDay" Color="#727272" />
   <SolidColorBrush x:Key="CalendarToday" Color="#3E3828" />
+  <BoxShadows x:Key="CalendarTodayLine">inset 0 2 0 0 #4075CF</BoxShadows>
 </ResourceDictionary>

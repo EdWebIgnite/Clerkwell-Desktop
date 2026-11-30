@@ -94,22 +94,19 @@
                   <Button Classes="day" Classes.other="{Binding IsOtherMonth}" Classes.selected="{Binding IsSelected}" Classes.today="{Binding IsToday}"
                           MinHeight="84" DragDrop.AllowDrop="True"
                           Command="{Binding #Root.((vm:CalendarViewModel)DataContext).SelectDayCommand}" CommandParameter="{Binding}">
-                    <Panel>
-                      <Border Classes="todayline" IsVisible="{Binding IsToday}" Margin="-10,-8,-11,0" />
-                      <StackPanel Spacing="3">
-                        <TextBlock Classes="daynum" Classes.other="{Binding IsOtherMonth}" Classes.today="{Binding IsToday}" Text="{Binding DayLabel}" Margin="0,0,0,2" />
-                        <ItemsControl ItemsSource="{Binding Items}">
-                          <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:AgendaItemViewModel">
-                              <c:AgendaChip Padding="4,1" Margin="0,0,0,2" PointerPressed="ChipPressed">
-                                <TextBlock Text="{Binding Title}" FontSize="{DynamicResource Text11}" TextTrimming="CharacterEllipsis" />
-                              </c:AgendaChip>
-                            </DataTemplate>
-                          </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" Text="{Binding More}" IsVisible="{Binding HasMore}" />
-                      </StackPanel>
-                    </Panel>
+                    <StackPanel Spacing="3">
+                      <TextBlock Classes="daynum" Classes.other="{Binding IsOtherMonth}" Classes.today="{Binding IsToday}" Text="{Binding DayLabel}" Margin="0,0,0,2" />
+                      <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:AgendaItemViewModel">
+                            <c:AgendaChip Padding="4,1" Margin="0,0,0,2" PointerPressed="ChipPressed">
+                              <TextBlock Text="{Binding Title}" FontSize="{DynamicResource Text11}" TextTrimming="CharacterEllipsis" />
+                            </c:AgendaChip>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Classes="muted" FontSize="{DynamicResource Text11}" Text="{Binding More}" IsVisible="{Binding HasMore}" />
+                    </StackPanel>
                   </Button>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
