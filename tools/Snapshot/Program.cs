@@ -6141,6 +6141,56 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
             Avalonia.Controls.ControlExtensions.BringIntoView(fridayButton);
         SaveDemo(Page.Settings, "settings-reconcile");
     }
+    {
+        // PA automation 3: the month-end, seeded in the demo as if it ran at 09:00 today, on My day.
+        demoVm.GoTo(Page.Home);
+        Dispatcher.UIThread.RunJobs();
+        var monthEndPage = (ProjectsViewModel)demoVm[Page.Home].Main.Page;
+        var monthEnd = monthEndPage.MonthEnd;
+        Check("My day shows Your month-end: the packs, receipts missing and the accountants' mails",
+            monthEnd is { HasPacksLine: true, HasMissingLine: true, HasAccountantLine: true } && monthEnd.Packs.Rows.Count == 0
+            && monthEnd.PacksLine!.StartsWith("Packs ready for 2 companies", StringComparison.Ordinal));
+        void ShowMonthEnd()
+        {
+            Dispatcher.UIThread.RunJobs();
+            if (demoWindow.GetVisualDescendants().OfType<MonthEndCardView>().FirstOrDefault() is { } view)
+                Avalonia.Controls.ControlExtensions.BringIntoView(view);
+            Dispatcher.UIThread.RunJobs();
+        }
+        ShowMonthEnd();
+        SaveDemo(Page.Home, "myday-month-end");
+        monthEnd!.Packs.ToggleCommand.Execute(null);
+        monthEnd.Missing.ToggleCommand.Execute(null);
+        monthEnd.Accountant.ToggleCommand.Execute(null);
+        Check("Opening the lines lists each pack with Open the folder, a chase per card holder and each accountant's mail",
+            monthEnd.Packs.Rows.Count == 2 && monthEnd.Missing.Rows.Count > 0 && monthEnd.Accountant.Rows.OfType<MonthAccountantRow>().Count() == 2);
+        demoWindow.Height = 1500;
+        ShowMonthEnd();
+        SaveDemo(Page.Home, "myday-month-end-expanded");
+        demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = Theme.Dark, DarkPalette = DarkPalette.Midnight };
+        Palettes.Apply(demoServices.Settings.Appearance);
+        SaveDemo(Page.Home, "myday-month-end-dark");
+        demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = Theme.Light };
+        Palettes.Apply(demoServices.Settings.Appearance);
+        demoWindow.Height = 860;
+        foreach (var list in new[] { monthEnd.Packs, monthEnd.Missing, monthEnd.Accountant })
+            list.ToggleCommand.Execute(null);
+        demoVm.GoTo(Page.Overview);
+        Dispatcher.UIThread.RunJobs();
+        Check("Overview has a line from the month-end", ((OverviewViewModel)demoVm[Page.Overview].Main.Page).MonthEndLine.StartsWith("Your month-end for ", StringComparison.Ordinal));
+        demoVm.GoTo(Page.Settings);
+        Dispatcher.UIThread.RunJobs();
+        var monthEndSettings = (SettingsViewModel)demoVm[Page.Settings].Main.Page;
+        monthEndSettings.Open("reminders");
+        Dispatcher.UIThread.RunJobs();
+        Check("Settings has the month-end's card: the first working day at 09:00, every step on, an accountant per company",
+            monthEndSettings.MonthEnd is { Time: "09:00", RuleIndex: 0, Pack: true, Missing: true, Tidy: true, Accountant: true } me
+            && me.Accountants.Count == 2 && me.Accountants.All(a => !a.EndsWith("no accountant yet", StringComparison.Ordinal)));
+        var monthEndButton = demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.Button>().FirstOrDefault(b => b.Content as string == "Run now for last month");
+        if (monthEndButton is not null)
+            Avalonia.Controls.ControlExtensions.BringIntoView(monthEndButton);
+        SaveDemo(Page.Settings, "settings-month-end");
+    }
     SaveDemo(Page.Home, "demo-planner-home");
     {
         // Step 5: every task is for someone and belongs to a company, each a dot in its colour; My day can show one person's.

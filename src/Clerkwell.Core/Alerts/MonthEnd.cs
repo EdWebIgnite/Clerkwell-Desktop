@@ -181,15 +181,18 @@ public static class MonthEnd
 
     public static bool Due(MonthEndSettings settings, DateOnly? last, DateTimeOffset now) => Covering(settings, last, now) is not null;
 
-    /// <summary>The next time it runs after now, for Settings to say; null when it is off.</summary>
-    public static DateTimeOffset? Next(MonthEndSettings settings, DateTimeOffset now)
+    /// <summary>The next time it runs after now, for Settings to say (a month already done, run by hand, is skipped); null when it is off.</summary>
+    public static DateTimeOffset? Next(MonthEndSettings settings, DateTimeOffset now, DateOnly? last = null)
     {
         if (!settings.On)
             return null;
         var local = now.ToLocalTime();
-        var thisMonth = Dates.MonthStart(DateOnly.FromDateTime(local.DateTime));
-        var slot = Slot(settings, thisMonth, local.Offset);
-        return slot > local ? slot : Slot(settings, thisMonth.AddMonths(1), local.Offset);
+        var month = Dates.MonthStart(DateOnly.FromDateTime(local.DateTime));
+        if (Slot(settings, month, local.Offset) <= local)
+            month = month.AddMonths(1);
+        while (last is { } done && Dates.MonthStart(done) >= month.AddMonths(-1))
+            month = month.AddMonths(1);
+        return Slot(settings, month, local.Offset);
     }
 
     /// <summary>The month just ended, for Run now.</summary>

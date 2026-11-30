@@ -66,6 +66,7 @@ public sealed class MonthEndTests
         Assert.Equal(Local(2026, 12, 1, 9), MonthEnd.Next(Monthly, Local(2026, 11, 30, 10)));
         Assert.Equal(Local(2027, 1, 1, 9), MonthEnd.Next(Monthly, Local(2026, 12, 1, 9, 30)));
         Assert.Null(MonthEnd.Next(Monthly with { On = false }, Local(2026, 11, 30, 10)));
+        Assert.Equal(Local(2027, 1, 1, 9), MonthEnd.Next(Monthly, Local(2026, 11, 30, 10), November));
         Assert.Equal("2026-11", MonthEnd.ShowLast(November));
         Assert.Equal(November, MonthEnd.ReadLast("2026-11"));
         Assert.Null(MonthEnd.ReadLast("November"));

@@ -107,7 +107,7 @@ public sealed partial class SettingsMonthEndViewModel(AppServices services, Acti
         : [.. services.Settings.Companies.Companies.Select(c => $"{c.Name}: " + (c.AccountantEmail is { Length: > 0 } email ? $"{c.AccountantName ?? email}, {email}" : "no accountant yet"))];
 
     /// <summary>"Next month-end Tuesday 1 December at 09:00, for November", or why there is none.</summary>
-    public string Next => MonthEnd.Next(Settings, DateTimeOffset.Now) is { } next
+    public string Next => MonthEnd.Next(Settings, DateTimeOffset.Now, services.Settings.MonthEndLast) is { } next
         ? $"Next month-end {next.ToString("dddd d MMMM", CultureInfo.CurrentCulture)} at {next.ToString("t", CultureInfo.CurrentCulture)}, for {next.Date.AddMonths(-1).ToString("MMMM", CultureInfo.CurrentCulture)}."
         : "The month-end is off.";
 
