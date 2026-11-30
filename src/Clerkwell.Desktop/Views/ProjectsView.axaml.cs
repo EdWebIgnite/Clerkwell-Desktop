@@ -1177,4 +1177,10 @@ public partial class ProjectsView : FullBleedView
         if (picked.Count > 0)
             await voice.ReadRecordingAsync(picked[0]);
     }
+
+    private void VoiceNoteClicked(object? sender, Avalonia.Input.PointerPressedEventArgs e)
+    {
+        if (DataContext is ProjectsViewModel page)
+            page.OpenVoiceNoteCommand.Execute(null);
+    }
 }

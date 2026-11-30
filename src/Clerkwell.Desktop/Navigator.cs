@@ -18,6 +18,7 @@ public enum Page
     Settings,
     Inbox,
     Diary,
+    Trips,
 }
 
 /// <summary>

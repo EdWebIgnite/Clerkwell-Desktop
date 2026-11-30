@@ -302,6 +302,7 @@ public partial class MainViewModel : ViewModelBase
             new Module(Page.Projects, "Projects", () => new ProjectsViewModel(services), "Projects", fullBleed: true) { InPlanner = true },
             new Module(Page.Calendar, "Calendar", () => new CalendarViewModel(services), "Calendar", fullBleed: true) { InPlanner = true },
             new Module(Page.Time, "Time", () => new TimeViewModel(services), "Time") { InPlanner = true },
+            new Module(Page.Trips, "Trips", () => new TripsViewModel(services), "Trips") { InPlanner = true },
             new NavGroup("computer", "COMPUTER") { Icon = "Tools" },
             new Module(Page.Files, "Files", () => new FilesViewModel(services), "Folder", fullBleed: true),
             new Module(Page.Pdf, "PDF tools", () => new PdfViewModel(services), "Quotes", fullBleed: true),

@@ -77,6 +77,13 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("clickup", value);
     }
 
+    /// <summary>The trips planned (<see cref="Clerkwell.Core.Travel.Trip"/>). Shared with the other PC.</summary>
+    public IReadOnlyList<Clerkwell.Core.Travel.Trip> Trips
+    {
+        get => store.GetSetting<List<Clerkwell.Core.Travel.Trip>>("trips") ?? [];
+        set => store.SetSetting("trips", value.ToList());
+    }
+
     /// <summary>The cards and their budgets (<see cref="Clerkwell.Core.Finance.CardSettings"/>). Shared with the other PC.</summary>
     public Clerkwell.Core.Finance.CardSettings Cards
     {

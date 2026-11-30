@@ -82,7 +82,12 @@ public partial class ProjectsViewModel
         SweepSummary = found.Count == 0 ? ""
             : $"The sweep found {Clerkwell.Core.Wording.Count(found.Count, "thing", "things")} to see to: {string.Join(", ", found.Take(2).Select(a => a.Title.ToLowerInvariant()))}{(found.Count > 2 ? " and more" : "")}.";
         SweepUrgent = found.Any(a => a.Urgent);
+        SweepLine = SweepSummary.Length == 0 ? null : new SweepLineRow(SweepSummary, SweepUrgent, () => services.Go.To(Page.Overview));
     }
+
+    /// <summary>The sweep's line as something to show, or null so nothing is built for it.</summary>
+    [ObservableProperty]
+    public partial SweepLineRow? SweepLine { get; private set; }
 
     /// <summary>My day's one line from the sweep; the whole list is on Overview.</summary>
     [ObservableProperty]
@@ -146,4 +151,14 @@ public sealed partial class WaitingRow(ProjectTask task, DateOnly today, Project
 
     [RelayCommand]
     private void Received() => page.Received(Task);
+}
+
+/// <summary>My day's one line from the sweep: what it found, whether any of it is urgent, and Overview to see it all.</summary>
+public sealed partial class SweepLineRow(string text, bool urgent, Action open)
+{
+    public string Text => text;
+    public bool Urgent => urgent;
+
+    [RelayCommand]
+    private void Open() => open();
 }

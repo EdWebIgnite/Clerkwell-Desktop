@@ -641,17 +641,15 @@
                      ToolTip.Tip="Write when (today, Friday, next week, 4 Dec, at 3pm), who (@name), which project (#name) and ! for high priority, anywhere in the line." />
           </DockPanel>
           <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding MyTodosPart.MyMessage}" IsVisible="{Binding MyTodosPart.HasMyMessage}" />
-          <Button Classes="link" Padding="0" HorizontalAlignment="Left" Content="Make tasks from a voice note" Command="{Binding OpenVoiceNoteCommand}"
-                  IsVisible="{Binding !HasVoiceNote}" FontSize="{DynamicResource Text12}"
-                  ToolTip.Tip="A recording written out on this PC, or the words a phone wrote out, split into one task each" />
+          <!-- A plain clickable line rather than a button: My day is kept light, as every part on it costs memory. -->
+          <TextBlock Text="Make tasks from a voice note" Foreground="{DynamicResource Primary}" Cursor="Hand" FontSize="{DynamicResource Text12}"
+                     HorizontalAlignment="Left" IsVisible="{Binding !HasVoiceNote}" PointerPressed="VoiceNoteClicked"
+                     ToolTip.Tip="A recording written out on this PC, or the words a phone wrote out, split into one task each" />
           <ContentControl Content="{Binding VoiceNote}" />
           <c:EmptyState IsVisible="{Binding MyTasksEmpty}" Icon="{StaticResource Icon.Check}" Title="All clear"
                         Text="Your tasks show here, soonest first: the ones you type above and the ones in your projects. Ones with a date show in the Calendar too." />
           <!-- One line from the sweep; the whole list is on Overview. -->
-          <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding OpenSweepCommand}" IsVisible="{Binding HasSweepSummary}"
-                  ToolTip.Tip="See them all on Overview">
-            <TextBlock Text="{Binding SweepSummary}" TextWrapping="Wrap" Classes.problem="{Binding SweepUrgent}" />
-          </Button>
+          <ContentControl Content="{Binding SweepLine}" />
           <!-- Waiting on others: who, how long, a chase once it has been 3 days, and Got it. -->
           <Border Classes="card" Padding="16,12" IsVisible="{Binding HasWaiting}">
             <StackPanel Spacing="6">
@@ -2216,6 +2214,12 @@
   </c:PanelGrid>
 
   <UserControl.DataTemplates>
+    <!-- My day's one line from the sweep, made only when the sweep found something. -->
+    <DataTemplate DataType="vm:SweepLineRow">
+      <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding OpenCommand}" ToolTip.Tip="See them all on Overview">
+        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Classes.problem="{Binding Urgent}" />
+      </Button>
+    </DataTemplate>
     <!-- A voice note made into tasks: the words, then one task each to tick, change and send to ClickUp. -->
     <DataTemplate DataType="vm:VoiceNotePart">
       <Border Classes="card" Padding="16,12">

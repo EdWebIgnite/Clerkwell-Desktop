@@ -51,6 +51,7 @@ public static class DemoLoader
         services.Settings.Team = services.Team() with { People = DemoData.People };
         services.Settings.Companies = DemoData.Companies;
         services.Settings.Cards = DemoData.CardSetup;
+        services.Settings.Trips = demo.Trips;
         foreach (var project in demo.Projects)
             services.Projects.Add(project);
         foreach (var task in demo.Tasks)

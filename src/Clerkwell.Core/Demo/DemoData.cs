@@ -23,6 +23,7 @@ public sealed record DemoSet
     public IReadOnlyList<StoredDocument> Documents { get; init; } = [];
     public IReadOnlyList<MoneyEntry> Received { get; init; } = [];
     public IReadOnlyList<DemoSpend> Spends { get; init; } = [];
+    public IReadOnlyList<Clerkwell.Core.Travel.Trip> Trips { get; init; } = [];
     public IReadOnlyList<CalendarEvent> Events { get; init; } = [];
     public IReadOnlyList<DemoMail> Mail { get; init; } = [];
     public IReadOnlyList<Project> Projects { get; init; } = [];
@@ -105,6 +106,38 @@ public static class DemoData
         ],
     };
 
+    /// <summary>
+    /// A trip in three days: Sam by train to York for the site visit, a night in a hotel, dinner, and Alex driving the
+    /// electric car up the next morning with no charge planned yet, which the planner flags.
+    /// </summary>
+    public static IReadOnlyList<Clerkwell.Core.Travel.Trip> TripsFor(DateOnly today)
+    {
+        var day = today.AddDays(3);
+        Clerkwell.Core.Travel.Leg L(string id, Clerkwell.Core.Travel.LegKind kind, string title, DateOnly date, int? start, int? end, string? from = null, string? to = null,
+            string? provider = null, string? reference = null, DateOnly? until = null, bool electric = false) => new()
+        {
+            Id = id, Kind = kind, Title = title, Date = date, Starts = start is { } s ? new TimeOnly(s / 100, s % 100) : null,
+            Ends = end is { } e ? new TimeOnly(e / 100, e % 100) : null, From = from, To = to, Provider = provider, Reference = reference, EndDate = until, Electric = electric,
+        };
+        return
+        [
+            new()
+            {
+                Id = "demo-trip-york", Name = "Sam to York, Hollins Road site visit", For = "sam", CompanyId = HomesId, Starts = day, Ends = day.AddDays(1),
+                Legs =
+                [
+                    L("demo-leg-1", Clerkwell.Core.Travel.LegKind.Train, "LNER 08:00 to York", day, 800, 1012, "King's Cross", "York", "LNER", "ABX7Q2P"),
+                    L("demo-leg-2", Clerkwell.Core.Travel.LegKind.Taxi, "Taxi to the site", day, 1030, 1055, "York", "14 Hollins Road", "York Cars"),
+                    L("demo-leg-3", Clerkwell.Core.Travel.LegKind.Venue, "Site visit with Tom Reid", day, 1100, 1500, to: "14 Hollins Road"),
+                    L("demo-leg-4", Clerkwell.Core.Travel.LegKind.Hotel, "Hotel Indigo York", day, null, null, to: "York", provider: "Hotel Indigo", reference: "47821993", until: day.AddDays(1)),
+                    L("demo-leg-5", Clerkwell.Core.Travel.LegKind.Restaurant, "Dinner with Alex at Skosh", day, 1930, 2130, to: "Micklegate, York", reference: "RT55A1"),
+                    L("demo-leg-6", Clerkwell.Core.Travel.LegKind.Car, "Alex drives up in the electric car", day.AddDays(1), 700, 945, "Leeds", "York", electric: true),
+                    L("demo-leg-7", Clerkwell.Core.Travel.LegKind.Train, "LNER 16:30 home", day.AddDays(1), 1630, 1840, "York", "King's Cross", "LNER", "ABX7Q2P"),
+                ],
+            },
+        ];
+    }
+
     public const string StudioCard = "Capital on Tap, Mercer Studio";
     public const string HomesCard = "Business debit card, Northfield Homes";
 
@@ -118,6 +151,7 @@ public static class DemoData
             Documents = Documents(today, now),
             Received = Received(today),
             Spends = Spends(today),
+            Trips = TripsFor(today),
             Events = Events(today),
             Mail = Mail(now),
             Projects = Projects(),
