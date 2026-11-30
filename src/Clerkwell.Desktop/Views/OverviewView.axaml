@@ -63,7 +63,7 @@
           <TextBox Text="{Binding Who}" PlaceholderText="Who's invited, separated by commas" />
           <TextBox Text="{Binding Agenda}" PlaceholderText="Agenda" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54" />
           <DockPanel>
-            <Button DockPanel.Dock="Right" Classes="quiet" Content="Take it out" Command="{Binding RemoveCommand}" IsVisible="{Binding !IsNew}" />
+            <Button DockPanel.Dock="Right" Classes="quiet" Content="Remove" Command="{Binding RemoveCommand}" IsVisible="{Binding !IsNew}" />
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Classes="primary" Content="Save" Command="{Binding SaveCommand}" />
               <Button Classes="quiet" Content="Cancel" Command="{Binding CancelCommand}" />
@@ -282,6 +282,7 @@
           <c:Icon Classes="cardicon" Data="{StaticResource Icon.Bell}" />
           <TextBlock Classes="h2" Text="Needs you" VerticalAlignment="Center" />
         </StackPanel>
+        <TextBlock Classes="muted" IsVisible="{Binding !HasSummary}" Text="Nothing needs you right now." />
         <ItemsControl ItemsSource="{Binding Summary}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:SummaryLineViewModel">

@@ -66,7 +66,8 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
 
     [RelayCommand]
     private void OpenMail() => services.Go.To(Page.Mail);
-    public bool ShowNeedsYou => Parts.NeedsYou && HasSummary;
+    /// <summary>The Needs you card shows while it is switched on, with a line saying so when nothing needs you.</summary>
+    public bool ShowNeedsYou => Parts.NeedsYou;
     public bool ShowToday => Parts.Today;
     public bool FiguresOn => Parts.Figures;
     public bool NeedsYouOn => Parts.NeedsYou;

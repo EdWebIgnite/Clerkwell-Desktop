@@ -18,7 +18,7 @@ public sealed partial class ScreenTextToolViewModel : ViewModelBase
 
     public string ScreenTextHint => services.Settings.Screenshots.TextShortcut is { Length: > 0 } keys
         ? $"{keys} does the same from any program."
-        : "A shortcut for this can be set in Settings, Screenshots.";
+        : "A shortcut for this can be set in Settings, Screenshots and screen tools.";
 
     /// <summary>The words last read, to check, fix and copy from.</summary>
     [ObservableProperty]

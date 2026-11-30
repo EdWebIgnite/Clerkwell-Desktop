@@ -3121,7 +3121,7 @@ Save("invoice-sum");
         && vm.DockBarPart.ClockText.Length > 0 && vm.DockBarPart.TodayText.Length > 0 && !vm.DockBarPart.DockFloats);
     vm.MenuPart.TakeOffDockCommand.Execute(vm.MenuPart.Dock.First(e => e.PageKey == "Notes"));
     vm.MenuPart.ToggleMenuCommand.Execute(null);
-    var webTools = vm.MenuPart.MenuColumns.First(c => c.Heading?.PageKey == DockKeys.Group("tools")).Heading!;
+    var webTools = vm.MenuPart.MenuColumns.First(c => c.Heading?.PageKey == DockKeys.Group("computer")).Heading!;
     Check("A whole tab can be added to the dock from the menu, but not the column that isn't one (Settings)",
         webTools.CanAdd && !webTools.OnDock && vm.MenuPart.MenuColumns[^1].Heading is null);
     vm.MenuPart.AddToDockCommand.Execute(webTools);
@@ -3144,9 +3144,9 @@ Save("invoice-sum");
     }
     var dockGroup = vm.MenuPart.Dock.Single(e => e.IsGroup);
     Check("The group on the dock holds what is in it, for the short list above the dock",
-        dockGroup.Title == "Tools" && dockGroup.Inside.Count > 2 && dockGroup.Inside.All(e => !e.IsGroup));
+        dockGroup.Title == "Computer" && dockGroup.Inside.Count > 2 && dockGroup.Inside.All(e => !e.IsGroup));
     Check("The tool is on the dock too, and both are saved",
-        vm.MenuPart.Dock.Any(e => e.PageKey == DockKeys.Tool("Calculator")) && services.Settings.Appearance.Dock!.Contains(DockKeys.Group("tools")));
+        vm.MenuPart.Dock.Any(e => e.PageKey == DockKeys.Tool("Calculator")) && services.Settings.Appearance.Dock!.Contains(DockKeys.Group("computer")));
     Save("menu-dock-group-and-tool");
     // Every group shows in the menu behind More, with everything in it.
     {
@@ -3167,7 +3167,7 @@ Save("invoice-sum");
         // What the pop-ups above the dock hold: Planner's own menu with the projects, and a group of tools.
         {
             var dockView = window.GetVisualDescendants().OfType<DockView>().First();
-            foreach (var (name, key) in new[] { ("dock-pop-planner", DockKeys.Group("planner")), ("dock-pop-tools", DockKeys.Group("tools")) })
+            foreach (var (name, key) in new[] { ("dock-pop-planner", DockKeys.Group("planner")), ("dock-pop-computer", DockKeys.Group("computer")) })
             {
                 var pop = new Avalonia.Controls.Window
                 {
@@ -3200,7 +3200,7 @@ Save("invoice-sum");
         vm.MenuPart.TakeOffDockCommand.Execute(plannerOnDock);
         Dispatcher.UIThread.RunJobs();
     }
-    Open(dockGroup.Inside.Select(e => e.Item).OfType<Module>().First().Key);
+    Open(dockGroup.Inside.Select(e => e.Item).OfType<Module>().First(m => m.Key == Page.Pdf).Key);
     Check("With a page of the group on screen, the group is the lit one", vm.MenuPart.Dock.Single(e => e.IsCurrent).IsGroup);
     Open(Page.Mail);
     vm.DockBarPart.MoveBarAcrossCommand.Execute(vm.DockBarPart.BarLeft.First(b => b.IsTimer));

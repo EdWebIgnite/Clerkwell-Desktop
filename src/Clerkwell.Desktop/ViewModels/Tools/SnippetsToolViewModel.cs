@@ -34,7 +34,7 @@ public sealed partial class SnippetsToolViewModel : ViewModelBase
         ? "Type a name or code and press Enter, or click one. It is pasted where you were typing."
         : "Click one to copy it. " + (services.Settings.Screenshots.SnippetShortcut is { Length: > 0 } keys
             ? $"{keys} opens this from any program and pastes where you were typing."
-            : "A shortcut to open this from any program can be set in Settings, Screenshots.");
+            : "A shortcut to open this from any program can be set in Settings, Screenshots and screen tools.");
 
     /// <summary>Set by the view: puts the text on the clipboard and, from another program, pastes it there. Gives what to say.</summary>
     public Func<string, Task<string>>? SendSnippet { get; set; }

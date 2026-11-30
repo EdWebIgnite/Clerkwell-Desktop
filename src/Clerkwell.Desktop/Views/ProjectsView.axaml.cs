@@ -679,7 +679,7 @@ public partial class ProjectsView : FullBleedView
             var edit = new MenuItem { Header = "Edit", Command = row.EditCommand };
             edit.Click += (_, _) => CommentBox.Focus();
             items.Add(edit);
-            items.Add(new MenuItem { Header = "Delete", Command = row.DeleteCommand });
+            items.Add(new MenuItem { Header = "Remove", Command = row.DeleteCommand });
         }
         new ContextMenu { ItemsSource = items }.Open(sender as Control);
         e.Handled = true;
@@ -779,7 +779,7 @@ public partial class ProjectsView : FullBleedView
         move.IsEnabled = move.Items.Count > 0;
         var milestone = new MenuItem { Header = row.IsMilestone ? "Make it a task again" : "Mark as milestone" };
         milestone.Click += (_, _) => projects.OverviewPart.SetMilestone(row, !row.IsMilestone);
-        var delete = new MenuItem { Header = "Delete the task" };
+        var delete = new MenuItem { Header = "Remove the task" };
         delete.Click += (_, _) => row.DeleteCommand.Execute(null);
         new ContextMenu { ItemsSource = new object[] { move, milestone, new Separator(), delete } }.Open(sender as Control);
         e.Handled = true;

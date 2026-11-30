@@ -41,11 +41,12 @@ public static class Looks
 
     private static readonly string[] SwappedKeys = ["Nav", "NavHover", "NavSelected", "NavText", "NavMuted"];
 
-    // The small text sizes of Styles/Sizes.axaml, by name, and what Airy makes them: a size up, as small grey
-    // text is what tires the eyes.
+    // The text sizes of Styles/Sizes.axaml, by name, and what Airy makes them: a size up, as small grey text is what
+    // tires the eyes, and the larger ones a size up with them so headings and figures keep their place above it.
     private static readonly (string Key, double Airy)[] Sizes =
     [
         ("Text10", 11), ("Text10x5", 11.5), ("Text11", 12), ("Text11x5", 12.5), ("Text12", 13), ("Text12x5", 13.5), ("Text13", 14),
+        ("Text14", 15), ("Text15", 16), ("Text16", 17), ("Text17", 18), ("Text18", 19), ("Text20", 21), ("Text22", 23), ("Text24", 25), ("Text44", 45),
     ];
 
     // Pages that asked for their part of the style, and the windows that are open, held weakly so each is still

@@ -101,12 +101,12 @@
     <DataTemplate x:Key="Page" x:DataType="vm:DiaryPageViewModel">
       <StackPanel>
         <DockPanel Margin="0,0,0,10">
-          <TextBlock DockPanel.Dock="Left" Classes="onpaper" Text="{Binding DayNumber}" FontSize="44" FontWeight="SemiBold" LineHeight="46" Margin="0,0,12,0" VerticalAlignment="Bottom" />
+          <TextBlock DockPanel.Dock="Left" Classes="onpaper" Text="{Binding DayNumber}" FontSize="{DynamicResource Text44}" FontWeight="SemiBold" LineHeight="46" Margin="0,0,12,0" VerticalAlignment="Bottom" />
           <Border DockPanel.Dock="Right" Classes="daymark" IsVisible="{Binding IsToday}">
             <TextBlock Text="Today" Foreground="{DynamicResource Paper}" FontSize="{DynamicResource Text11}" FontWeight="SemiBold" />
           </Border>
           <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,4">
-            <TextBlock Classes="onpaper" Text="{Binding DayName}" FontSize="17" FontWeight="SemiBold" />
+            <TextBlock Classes="onpaper" Text="{Binding DayName}" FontSize="{DynamicResource Text17}" FontWeight="SemiBold" />
             <TextBlock Classes="onpaper faint" Text="{Binding MonthYear}" FontSize="{DynamicResource Text12}" />
           </StackPanel>
         </DockPanel>

@@ -288,7 +288,7 @@
           <Border Height="1" Background="{DynamicResource Line}" />
           <DockPanel>
             <TextBlock FontWeight="SemiBold" Text="Total" />
-            <TextBlock Classes="amount" FontSize="20" FontWeight="SemiBold" Text="{Binding Total}" />
+            <TextBlock Classes="amount" FontSize="{DynamicResource Text20}" FontWeight="SemiBold" Text="{Binding Total}" />
           </DockPanel>
           <!-- Made final here (Settings, Quotes and invoices): numbered and mailed with Clerkwell's own PDF. -->
           <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,6,0,0"

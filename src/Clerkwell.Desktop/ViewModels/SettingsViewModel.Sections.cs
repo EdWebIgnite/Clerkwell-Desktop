@@ -7,24 +7,30 @@ public partial class SettingsViewModel
 {
     public sealed record Section(string Key, string Title);
 
+    /// <summary>
+    /// The sections in the order the side menu lists them: who you are and work for first, then the day-to-day work
+    /// (mail, documents, diaries, files, notes, the screen tools), then how the app behaves and looks, what it
+    /// connects to, and last the safety nets.
+    /// </summary>
     public static IReadOnlyList<Section> Sections { get; } =
     [
-        new("diaries", "Diaries and hours"),
-        new("people", "People and companies"),
-        new("xero", "Xero"),
-        new("clickup", "ClickUp"),
-        new("backups", "Backups"),
-        new("look", "Look and feel"),
-        new("mail", "Mail"),
-        new("files", "Files"),
-        new("screenshots", "Screenshots"),
-        new("notes", "Notes"),
-        new("reminders", "Reminders and sweeps"),
-        new("shortcuts", "Shortcuts"),
         new("organisation", "Your organisation"),
-        new("assistants", "Claude and ChatGPT"),
+        new("people", "People and companies"),
+        new("mail", "Mail"),
         new("emails", "Email wording"),
         new("documents", "Quotes and invoices"),
+        new("diaries", "Diaries and hours"),
+        new("files", "Files"),
+        new("notes", "Notes"),
+        new("screenshots", "Screenshots and screen tools"),
+        new("reminders", "Reminders and sweeps"),
+        new("shortcuts", "Shortcuts"),
+        new("look", "Look and feel"),
+        new("xero", "Xero"),
+        new("clickup", "ClickUp"),
+        new("assistants", "Claude and ChatGPT"),
+        new("account", "Account and sync"),
+        new("backups", "Backups"),
         new("demo", "Demo data"),
         new("help", "If something goes wrong"),
     ];
