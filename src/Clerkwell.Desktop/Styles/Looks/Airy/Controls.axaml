@@ -10,6 +10,7 @@
        the window was too bright to look at all day. -->
   <Style Selector="Window.look-airy Border.card">
     <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
     <Setter Property="CornerRadius" Value="14" />
     <Setter Property="Padding" Value="26" />
   </Style>

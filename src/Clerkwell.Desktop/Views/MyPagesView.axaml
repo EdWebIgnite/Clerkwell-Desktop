@@ -17,7 +17,8 @@
     </Style>
     <Style Selector="Border.widget">
       <Setter Property="Background" Value="{DynamicResource Surface}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardLine}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource ShadowCard}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="ClipToBounds" Value="True" />

@@ -10,14 +10,21 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Padding" Value="0,0,0,4" />
     </Style>
+    <!-- Raised a little off the row on a small soft shadow, as the lit tab beside them is. -->
     <Style Selector="Button.barbutton">
-      <Setter Property="Background" Value="{DynamicResource Surface2}" />
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardLine}" />
+      <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Foreground" Value="{DynamicResource Muted}" />
-      <Setter Property="Padding" Value="11,6" />
+      <Setter Property="Padding" Value="10,5" />
       <Setter Property="CornerRadius" Value="8" />
     </Style>
+    <Style Selector="Button.barbutton /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BoxShadow" Value="{DynamicResource ShadowLow}" />
+    </Style>
     <Style Selector="Button.barbutton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource TableHead}" />
+      <Setter Property="Background" Value="{DynamicResource Surface2}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardLine}" />
       <Setter Property="Foreground" Value="{DynamicResource Ink}" />
     </Style>
     <!-- A count on a light surface, as the sidebar's badge is on a dark one. -->

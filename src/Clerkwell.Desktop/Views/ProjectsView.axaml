@@ -188,7 +188,7 @@
     </Style>
     <Style Selector="Border.boardcard:pointerover">
       <Setter Property="BorderBrush" Value="{DynamicResource Line2}" />
-      <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource ShadowLift}" />
     </Style>
     <Style Selector="Border.boardcard.open">
       <Setter Property="BorderBrush" Value="{DynamicResource DropMark}" />
@@ -241,7 +241,8 @@
     </Style>
     <Style Selector="Border.overviewcard">
       <Setter Property="Background" Value="{DynamicResource Surface}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardLine}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource ShadowCard}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="16,14" />
@@ -429,11 +430,11 @@
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="Padding" Value="10,7" />
       <Setter Property="Margin" Value="0,0,0,6" />
-      <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource ShadowLow}" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="Border.matrixcard:pointerover">
-      <Setter Property="BoxShadow" Value="{DynamicResource CardShadowRaised}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource ShadowLift}" />
     </Style>
     <Style Selector="Border.matrixcard.open">
       <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />

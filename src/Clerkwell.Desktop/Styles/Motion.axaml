@@ -51,10 +51,10 @@
   </Style>
   <Style Selector="Window.motion-full Border.lift:pointerover">
     <Setter Property="RenderTransform" Value="translateY(-2px)" />
-    <Setter Property="BoxShadow" Value="{DynamicResource CardShadowRaised}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowLift}" />
   </Style>
   <Style Selector="Window.motion-reduced Border.lift:pointerover">
-    <Setter Property="BoxShadow" Value="{DynamicResource CardShadowRaised}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowLift}" />
   </Style>
 
   <!-- Empty pages rise in when they appear -->
@@ -142,8 +142,9 @@
       </Transitions>
     </Setter>
   </Style>
-  <!-- The figures at the top of a list lift under the mouse and dip when clicked, like cards -->
-  <Style Selector="Window.motion-full Button.tile">
+  <!-- The figures at the top of a list, and the cards that are buttons (Overview's, the galleries'), lift under the mouse
+       and dip when clicked -->
+  <Style Selector="Window.motion-full Button.tile, Window.motion-full Button.figurecard, Window.motion-full Button.gallerycard">
     <Setter Property="RenderTransform" Value="none" />
     <Setter Property="Transitions">
       <Transitions>
@@ -151,13 +152,13 @@
       </Transitions>
     </Setter>
   </Style>
-  <Style Selector="Window.motion-full Button.tile:pointerover">
+  <Style Selector="Window.motion-full Button.tile:pointerover, Window.motion-full Button.figurecard:pointerover, Window.motion-full Button.gallerycard:pointerover">
     <Setter Property="RenderTransform" Value="translateY(-2px)" />
   </Style>
-  <Style Selector="Window.motion-full Button.tile:pressed">
+  <Style Selector="Window.motion-full Button.tile:pressed, Window.motion-full Button.figurecard:pressed, Window.motion-full Button.gallerycard:pressed">
     <Setter Property="RenderTransform" Value="scale(0.98)" />
   </Style>
-  <Style Selector="Window.motion-full Button.tile /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Window.motion-full Button.tile /template/ ContentPresenter#PART_ContentPresenter, Window.motion-full Button.figurecard /template/ ContentPresenter#PART_ContentPresenter, Window.motion-full Button.gallerycard /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Transitions">
       <Transitions>
         <BrushTransition Property="Background" Duration="0:0:0.15" />
@@ -166,7 +167,7 @@
       </Transitions>
     </Setter>
   </Style>
-  <Style Selector="Window.motion-full Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="BoxShadow" Value="{DynamicResource CardShadowRaised}" />
+  <Style Selector="Window.motion-full Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter, Window.motion-full Button.figurecard:pointerover /template/ ContentPresenter#PART_ContentPresenter, Window.motion-full Button.gallerycard:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowLift}" />
   </Style>
 </Styles>
