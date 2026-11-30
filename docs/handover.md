@@ -74,7 +74,7 @@ dotnet run --project tools/Measure --no-build
 - Step 15: the travel planner (`Core/Travel/Trips.cs`, `TripsViewModel`, `Clerkwell.Tools/TravelPdfMaker.cs`, setting `trips`, shared). Booking mails are pasted in; a Make a leg from this mail on Mail's right-click menu would be the next step.
 - Step 16: family (`Core/Family/FamilyDates.cs`, `FamilyViewModel`, setting `family`, shared). The demo's children, Ella and Noah, are invented.
 - Step 17: connector tools and routines (`Services/AssistantPa.cs`, `Connector/PaTools.cs`, `Core/Assistants/Proposals.cs`, `AssistantProposals`, Instructions). Prepared actions wait in setting `assistant-proposals` (30 at most).
-- Next: step 18, the showcase pack.
+- Step 18: the showcase pack in `docs/showcase/`: `duties.pdf` (one page, from `duties.md`), `application-note.md` and `recording-script.md`. The brief carried no copy of the job ad, so the duties are worked from the brief; check them against the ad before sending. The recording is still to be made on Windows, on the demo data.
+- All 18 steps of the plan are done.
 - The menu is a ribbon as in Word: tabs Mail, Planner, Accounts (was Business), Computer, Tools, with the top bar's buttons on the same row and the tab's pages beneath; the hover drawers are gone.
-- Next from Eddie's list: assistant actions to confirm or decline in the app with Undo (step 17).
 - The side tray's own UI is still in `MainWindow.axaml` and its code-behind (the `Nav` and `PlannerNav` lists, Ctrl+B folding it, the pane chips), never shown now. Take it out in a cleanup PR.

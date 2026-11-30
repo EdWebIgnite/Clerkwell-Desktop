@@ -338,6 +338,4 @@ The shortcuts that work from any program can be changed in Settings.
 
 ## Coming next
 
-The steps in the plan not yet done, one pull request each:
-
-- **Step 18**: showcase pack: a short screen recording, a one-page PDF mapping each duty to a tool, and the application note.
+Every step in the plan is done. Still to do by hand: make the 3 minute recording on Windows from `docs/showcase/recording-script.md`, and try Google, ClickUp and the second Xero organisation against the real accounts.
