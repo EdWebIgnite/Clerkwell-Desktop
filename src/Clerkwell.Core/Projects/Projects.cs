@@ -311,6 +311,10 @@ public sealed record ProjectTask : ITracked
     /// <summary>Marked urgent in the priority matrix, whatever its date (<see cref="Matrix"/>).</summary>
     public bool Urgent { get; init; }
 
+    /// <summary>Its copy in ClickUp, once it was sent there or came from there (<see cref="ClickUp"/>): the task's id and web address.</summary>
+    public string? ClickUpId { get; init; }
+    public string? ClickUpUrl { get; init; }
+
     /// <summary>Who it waits on outside (a reply, a receipt, a signature), as typed, and the day they were asked (<see cref="Waiting"/>).</summary>
     public string? WaitingFor { get; init; }
     public DateOnly? WaitingSince { get; init; }

@@ -60,6 +60,8 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 ### Tasks and projects
 
 - **One kind of task**: everything to do is a task, in a project or in none. Tasks nobody was given count as yours, so they show in My day, the Calendar and reminders.
+- **Voice notes**: Make tasks from a voice note on My day. Paste the words a phone wrote out, or pick the recording (WAV) and Windows writes it out on this PC. It splits into one task per thing asked, leaving out greetings and sign-offs; change any, untick any, tick ClickUp too, then Add the ticked ones.
+- **ClickUp**: tasks assigned to you in ClickUp come into a ClickUp project every 15 minutes (Settings, ClickUp: your API token, the workspace and the list tasks go to). Send to ClickUp on a task's panel makes it there and links the two; Open in ClickUp opens it in the browser. Ticking a ClickUp task off here shows a note to tick it off there too. Nothing changes in ClickUp without a click.
 - **For and Company**: each task can say who it is for (Sam, Alex, the family) and which company, shown as coloured dots on its row.
 - **Projects**: shared or personal, with a client, status (On track, At risk, Off track), due date, star, colour and icon. Starred projects come first.
 - **Project views**: Overview, List, Board, Timeline, Calendar, Matrix and Files as tabs, and each project remembers its own.
@@ -331,7 +333,6 @@ The shortcuts that work from any program can be changed in Settings.
 
 The steps in the plan not yet done, one pull request each:
 
-- **Step 13**: ClickUp both ways, and voice notes to tasks.
 - **Step 14**: daily summary and weekly agenda.
 - **Step 15**: travel planner.
 - **Step 16**: family.

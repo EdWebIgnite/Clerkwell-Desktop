@@ -86,9 +86,15 @@ public sealed class AppServices : IDisposable
     // A task ticked off, dated, given to someone or moved can be undone, from the note or with Ctrl+Z.
     private ProjectService WithUndo(ProjectService service)
     {
-        service.Undoable += (before, after) => OfferUndo(
-            Clerkwell.Core.Projects.TaskUndo.Describe(before, after, DateOnly.FromDateTime(DateTime.Today), id => Team().NameOf(id)),
-            () => service.UndoChange(before, after));
+        service.Undoable += (before, after) =>
+        {
+            OfferUndo(
+                Clerkwell.Core.Projects.TaskUndo.Describe(before, after, DateOnly.FromDateTime(DateTime.Today), id => Team().NameOf(id)),
+                () => service.UndoChange(before, after));
+            // A ClickUp task ticked off here: a note offers to tick it off there too; nothing changes in ClickUp otherwise.
+            if (!before.Done && after.Done && after.ClickUpId is not null)
+                ClickUp.OfferClose(after);
+        };
         return service;
     }
 
@@ -620,6 +626,10 @@ public sealed class AppServices : IDisposable
         google?.Dispose();
         google = null;
     }
+
+    /// <summary>ClickUp both ways (<see cref="ClickUpSync"/>).</summary>
+    public ClickUpSync ClickUp => clickUp ??= new ClickUpSync(this);
+    private ClickUpSync? clickUp;
 
     /// <summary>The diaries read from Google, and changes clicked written back (<see cref="GoogleDiaries"/>).</summary>
     public GoogleDiaries GoogleDiaries => googleDiaries ??= new GoogleDiaries(this);

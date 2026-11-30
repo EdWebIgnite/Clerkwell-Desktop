@@ -70,6 +70,13 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("google", value);
     }
 
+    /// <summary>Where ClickUp tasks go both ways (<see cref="Clerkwell.Core.Projects.ClickUpSettings"/>). The token is in Credential Manager.</summary>
+    public Clerkwell.Core.Projects.ClickUpSettings ClickUp
+    {
+        get => store.GetSetting<Clerkwell.Core.Projects.ClickUpSettings>("clickup") ?? new Clerkwell.Core.Projects.ClickUpSettings();
+        set => store.SetSetting("clickup", value);
+    }
+
     /// <summary>The cards and their budgets (<see cref="Clerkwell.Core.Finance.CardSettings"/>). Shared with the other PC.</summary>
     public Clerkwell.Core.Finance.CardSettings Cards
     {
