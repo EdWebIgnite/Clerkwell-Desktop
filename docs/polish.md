@@ -18,7 +18,7 @@ Things shown on one page that should open where they live.
 - Settings: every "Account and sync" link now opens that section (it opened Diaries).
 - Search finds pages, tools and Settings sections, not only records.
 
-## 2. Right-click menus
+## 2. Right-click menus (done)
 
 - Tasks, everywhere they show (My day and the matrix too): Due today / tomorrow / next week, Put in the diary, Send to ClickUp, Open the client, Draft a chase when waiting.
 - Diary chips: Open, Move to tomorrow, Make a task, Remove.

@@ -129,6 +129,28 @@ public static class FamilyDates
         return reminders;
     }
 
+    /// <summary>How many days before a birthday the to-do for its gift is due.</summary>
+    public const int GiftDaysBefore = 14;
+
+    /// <summary>
+    /// A to-do to get the gift for a birthday: due two weeks before it (today, when that is already past), for the
+    /// family, with the gift to get when one is written down.
+    /// </summary>
+    public static Tasks.TaskItem GiftTask(FamilyOccasion birthday, DateOnly today, string? familyId, DateTimeOffset now)
+    {
+        var due = birthday.On.AddDays(-GiftDaysBefore);
+        return new Tasks.TaskItem
+        {
+            Id = Tasks.TaskItem.NewId(),
+            Title = $"Get a gift for {birthday.Date.Title}",
+            Notes = (birthday.Date.Gift is { Length: > 0 } gift ? $"Gift: {gift}. " : "") + $"The birthday is {birthday.On.ToString("dddd d MMMM", CultureInfo.InvariantCulture)}.",
+            Due = due < today ? today : due,
+            For = familyId,
+            AutoKey = "family-gift:" + birthday.Key,
+            Created = now,
+        };
+    }
+
     /// <summary>A diary entry in the family diary for one occasion, made only on a click.</summary>
     public static Calendar.CalendarEvent ToEvent(FamilyOccasion occasion, string familyDiary) => new()
     {

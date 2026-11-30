@@ -123,6 +123,40 @@ public sealed partial class FamilyViewModel : ViewModelBase, IRefreshable
             Refresh();
         });
     }
+
+    /// <summary>A to-do for the family to get a birthday's gift, due two weeks before it (<see cref="FamilyDates.GiftTask"/>), with Undo.</summary>
+    internal void MakeGiftTask(FamilyOccasion birthday)
+    {
+        var task = FamilyDates.GiftTask(birthday, Today, services.Team().People.FirstOrDefault(p => p.Family)?.Id, DateTimeOffset.UtcNow);
+        if (services.Store.ListTasks().FirstOrDefault(t => t.AutoKey == task.AutoKey && !t.Done) is { } there)
+        {
+            Message = $"\"{there.Title}\" is on the list already.";
+            return;
+        }
+        var made = services.Store.SaveTask(task);
+        services.AreasChanged?.Invoke(["todos"]);
+        services.OfferUndo($"{made.Title}, due {Clerkwell.Core.Wording.Day(made.Due ?? Today, Today)}", () =>
+        {
+            services.Store.DeleteTask(made.Id);
+            services.AreasChanged?.Invoke(["todos"]);
+        });
+    }
+
+    /// <summary>The right-click menu on a family date: the family diary, the gift's to-do and Gift bought for a birthday, Remove.</summary>
+    public IReadOnlyList<MenuLine> Menu(FamilyOccasion occasion, bool inDiary)
+    {
+        var lines = new List<MenuLine>();
+        if (!inDiary && occasion.Date.Kind is not (FamilyKind.Term or FamilyKind.Holiday))
+            lines.Add(new("Put in the family diary", () => PutInDiary(occasion)));
+        if (occasion.Date.Kind == FamilyKind.Birthday && !occasion.Date.GiftBought)
+        {
+            lines.Add(new("Make a task for the gift", () => MakeGiftTask(occasion)) { Tip = $"A to-do for the family, due {FamilyDates.GiftDaysBefore} days before" });
+            lines.Add(new("Gift bought", () => GiftBought(occasion.Date)));
+        }
+        lines.Add(MenuLine.Separator);
+        lines.Add(new("Remove", () => Remove(occasion.Date)));
+        return lines;
+    }
 }
 
 public sealed partial class FamilyReminderRow(FamilyReminder reminder, FamilyViewModel owner)
@@ -131,6 +165,9 @@ public sealed partial class FamilyReminderRow(FamilyReminder reminder, FamilyVie
     public string Text => reminder.Text;
     public bool Soon => reminder.Soon;
     public bool IsBirthday => reminder.Occasion.Date.Kind == FamilyKind.Birthday;
+
+    /// <summary>Its right-click menu, made when asked for.</summary>
+    public IReadOnlyList<MenuLine> Menu() => owner.Menu(reminder.Occasion, inDiary: true);
 
     [RelayCommand]
     private void Bought() => owner.GiftBought(reminder.Occasion.Date);
@@ -149,6 +186,9 @@ public sealed partial class FamilyOccasionRow(FamilyOccasion occasion, bool inDi
     public bool HasDetail => Detail.Length > 0;
     public bool InDiary => inDiary;
     public bool CanPutInDiary => !inDiary && occasion.Date.Kind is not (FamilyKind.Term or FamilyKind.Holiday);
+
+    /// <summary>Its right-click menu, made when asked for.</summary>
+    public IReadOnlyList<MenuLine> Menu() => owner.Menu(occasion, inDiary);
 
     [RelayCommand]
     private void PutInDiary() => owner.PutInDiary(occasion);

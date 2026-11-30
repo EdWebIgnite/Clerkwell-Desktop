@@ -292,6 +292,21 @@ public partial class ClientDetailViewModel : ViewModelBase
 
     private bool CanAddTask() => !string.IsNullOrWhiteSpace(NewTask) && !isNew;
 
+    /// <summary>Set by the view: puts the cursor in the add-task box.</summary>
+    public Action? TaskBoxWanted { get; set; }
+
+    /// <summary>Asked for before the view was there to take it; the view takes it when it arrives.</summary>
+    public bool WantsTaskBox { get; set; }
+
+    /// <summary>New task for them (the clients list's right-click): Tasks opened out, the cursor in its add box.</summary>
+    public void StartTask()
+    {
+        if (!Sections.IsOpen("todo"))
+            Sections.Toggle("todo");
+        WantsTaskBox = true;
+        TaskBoxWanted?.Invoke();
+    }
+
     [RelayCommand(CanExecute = nameof(CanAddTask))]
     private void AddTask()
     {

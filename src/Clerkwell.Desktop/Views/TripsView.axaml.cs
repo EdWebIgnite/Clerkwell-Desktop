@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Clerkwell.Desktop.Files;
 using Clerkwell.Desktop.ViewModels;
@@ -9,6 +10,13 @@ namespace Clerkwell.Desktop.Views;
 public partial class TripsView : UserControl
 {
     public TripsView() => InitializeComponent();
+
+    // A leg's right-click menu: into the diary, its booking file, Remove.
+    private void LegMenu(object? sender, ContextRequestedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is LegRow leg && DataContext is TripsViewModel trips)
+            e.Handled = Menus.Show(sender as Control, trips.LegMenu(leg.Leg));
+    }
 
     private void SaveDocument(object? sender, RoutedEventArgs e)
     {

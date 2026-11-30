@@ -276,6 +276,33 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
         });
     }
 
+    /// <summary>
+    /// A received payment's or an expense's right-click menu: the invoice or bill it came from, the client, its
+    /// receipt, the other company, Remove.
+    /// </summary>
+    public IReadOnlyList<MenuLine> EntryMenu(MoneyEntry entry)
+    {
+        var lines = new List<MenuLine>();
+        if (entry.DocumentId is { } documentId && services.Documents.Get(documentId) is { } invoice)
+            lines.Add(new("Open the invoice", () => services.Go.Document(services.Documents.Get(invoice.Id) ?? invoice)));
+        if (entry.BillId is { } billId && services.Store.ListSupplierBills().FirstOrDefault(b => b.Id == billId) is { } bill)
+            lines.Add(new("Open the bill", () => OpenBill(bill)));
+        if (entry.Kind == EntryKind.Received && services.Clients.Find(entry.Party) is { } client)
+            lines.Add(new($"Open {client.Name}", () => services.Go.Client(client)));
+        if (entry.Kind == EntryKind.Expense)
+        {
+            if (entry.Receipt is not null)
+                lines.Add(new("Open the receipt", () => OpenReceipt(entry)));
+            else if (entry.BillId is null)
+                lines.Add(new("Add receipt…", () => AddReceipt(entry).Forget("Adding a receipt", tell: true)));
+        }
+        lines.Add(MenuLine.Separator);
+        lines.AddRange(MoneyMenus.MoveLines(services, entry, Refresh));
+        lines.Add(MenuLine.Separator);
+        lines.Add(new("Remove", () => Delete(entry)));
+        return lines;
+    }
+
     public void SetPaused(RecurringExpense recurring, bool paused)
     {
         services.Store.SaveRecurring(RecurringExpenses.SetPaused(recurring, paused, Today));
@@ -360,6 +387,9 @@ public partial class EntryRowViewModel(MoneyEntry entry, MoneyViewModel owner) :
     public bool HasReceipt => entry.Receipt is not null;
     public bool NeedsReceipt => Receipts.IsMissing(entry);
     public string ReceiptTip => entry.Receipt is { } receipt ? $"Open the receipt, {receipt.FileName}" : "";
+
+    /// <summary>Its right-click menu, made when asked for.</summary>
+    public IReadOnlyList<MenuLine> Menu() => owner.EntryMenu(entry);
 
     [RelayCommand]
     private void OpenReceipt() => owner.OpenReceipt(entry);

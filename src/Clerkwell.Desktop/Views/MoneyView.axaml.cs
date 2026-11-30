@@ -17,6 +17,20 @@ public partial class MoneyView : UserControl
         };
     }
 
+    // A received payment's, an expense's or a bill's right-click menu, made as it is asked for.
+    private void RowMenu(object? sender, Avalonia.Input.ContextRequestedEventArgs e)
+    {
+        var lines = (sender as Control)?.DataContext switch
+        {
+            EntryRowViewModel entry => entry.Menu(),
+            OwnBillRowViewModel bill => bill.Menu(),
+            BillRowViewModel xero when App.Services is { } services => xero.Menu(services),
+            _ => null,
+        };
+        if (lines is not null)
+            e.Handled = Menus.Show(sender as Control, lines);
+    }
+
     /// <summary>Picks a supplier's PDF in the app's own explorer, then reads it into the bill boxes.</summary>
     private void PickBillPdf(object? sender, RoutedEventArgs e)
     {

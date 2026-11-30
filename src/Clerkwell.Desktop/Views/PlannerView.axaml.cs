@@ -17,6 +17,7 @@ public partial class PlannerView : UserControl
     public PlannerView()
     {
         InitializeComponent();
+        AgendaChipMenus.Listen(this, () => Week is { } week ? week.Refresh : null);
         AddHandler(DragDrop.DragOverEvent, DraggedOver);
         AddHandler(DragDrop.DropEvent, Dropped);
     }

@@ -38,4 +38,13 @@ public sealed record DocumentRow(StoredDocument Stored, DateOnly Today)
     public string? Owing => Stored.Xero.AmountPaid > 0 && Receivables.Outstanding(Stored) > 0 ? Money.Show(Receivables.Outstanding(Stored)) + " still owed" : null;
 
     public bool IsInXero => Stored.Status is DocumentStatus.InXero or DocumentStatus.Issued;
+
+    /// <summary>The customer is one of the clients, so the menu can open them and mail them; set by the list.</summary>
+    public bool HasClient { get; init; }
+
+    /// <summary>An overdue invoice in Xero: the menu offers a reminder to draft.</summary>
+    public bool CanChase => !IsQuote && InXero && IsOverdue;
+
+    /// <summary>An invoice with money still owed that a payment can be recorded against (only from Record payment).</summary>
+    public bool CanRecordPayment => !IsQuote && (InvoicePayments.CanRecord(Stored) || OwnInvoicing.CanRecord(Stored));
 }

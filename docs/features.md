@@ -17,6 +17,15 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 - **Undo**: most changes offer Undo in a note, and Ctrl+Z (away from a box) undoes the last 30, newest first: tasks ticked, moved, dated or given, appointments, and anything removed.
 - **First run**: on a fresh install a card asks your name, who you work for, whether there is a family diary, the time zones and your working hours. It can also open the demo instead.
 - **One copy only**: starting Clerkwell again brings the open copy forward, so two copies never share the data.
+- **Right-click menus**: most rows have one with what fits them.
+  - Tasks (in a project, My day and the matrix): due today, tomorrow or next week, put in the diary, send to ClickUp, open the client or the person it waits on, draft a chase.
+  - Calendar chips (month, week, planner, Overview's Today): open, join, move to tomorrow, make a task of a meeting, remove.
+  - Trip legs: add to the diary, open the booking file, remove. Family dates: put in the family diary, make a task for the gift two weeks before a birthday, gift bought, remove.
+  - Contacts: open, write a mail, open their client, copy the address or number, remove. Clients: their mail, a new task for them.
+  - Money: open the invoice, bill or client, add or open the receipt, move to the other company, remove. Bills: find their mail, mark paid (with Undo), open in Xero. Card spends: attach the receipt, find it in Mail, move it, draft a chase.
+  - Invoices: draft a chase when overdue, write to the client, record a payment. Approvals: open, open the client, reject. Retainers: open the client.
+  - Files: use as a receipt for a card spend, add to a trip leg, read the text in a picture.
+  - Opening a bill or receipt opens the file itself, in the PDF tools or the picture viewer.
 - **Light on memory**: pages are built when first opened and let go when unused, and heavy tools are only loaded when used.
 
 ## Mail
@@ -29,8 +38,8 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 - **Message list**: grouped into conversations if you like, with keys for speed: E archives, I marks important, U read or unread, R and Shift+R reply and reply all, F forwards, Delete deletes.
 - **Search all mail**: by sender, subject or words.
 - **Reader**: a short top (subject, sender, date, Reply), the mail given the room, then attachments and the earlier conversation, both of which fold away. Pictures from the web are only shown when you ask.
-- **Attachments**: click to show, right-click to open, save as, save to Downloads, save in the client's folder or open in the PDF tools. Pictures open in the picture viewer.
-- **Right-click on a mail**: open it in a new tab or window, write to the sender, copy their address, open or add their client, add them to Contacts, make a task of it, file it under a project, or save it as an .eml file.
+- **Attachments**: click to show, right-click to open, save as, save to Downloads, save in the client's folder, open in the PDF tools, or save it as the receipt for a card spend from around the mail's day. Pictures open in the picture viewer.
+- **Right-click on a mail**: open it in a new tab or window, write to the sender, copy their address, open or add their client, start a new quote for that client, add them to Contacts, make a task of it (named after the subject), make a task in a project, file it under a project, make a trip leg from a booking (into a trip coming up, or a new one), add it to the diary, or save it as an .eml file.
 - **Categories**: your own coloured categories, in any colour, to sort mail into groups.
 - **Projects in Mail**: file a mail under a client's project without moving it. A project's list shows every mail filed under it, from every mailbox.
 - **Rules**: rules for mail that arrives, by sender, sender's domain, subject or recipient, to move it to a folder, give it a category, or mark it important or read.

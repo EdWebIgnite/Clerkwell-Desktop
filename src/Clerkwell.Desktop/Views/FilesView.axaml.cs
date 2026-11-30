@@ -393,6 +393,8 @@ public partial class FilesView : FullBleedView
             items.Add(LinkToClientMenu(files));
             if (QuickActionsMenu(files) is { } quick)
                 items.Add(quick);
+            if (picked is [{ IsFolder: false } one] && App.Services is { } services)
+                items.AddRange(Menus.Build(OneFileLines(services, one.Entry.Path)));
             if (picked is [{ IsFolder: true } pin])
                 items.Add(files.IsFavourite(pin.Entry.Path)
                     ? Item("Remove from Favourites", null, () => files.RemoveFavourite(pin.Entry.Path))
@@ -442,6 +444,34 @@ public partial class FilesView : FullBleedView
             items.Add(Item("More options", null, () => WindowsMenu(files)));
         }
         return items;
+    }
+
+    /// <summary>
+    /// For one file: keep it as a card spend's receipt (spends from around the day it was saved), with a trip's leg,
+    /// and for a picture, read the words in it into Text from the screen (Windows only).
+    /// </summary>
+    public static IReadOnlyList<MenuLine> OneFileLines(AppServices services, string path)
+    {
+        var day = DateOnly.FromDateTime(System.IO.File.Exists(path) ? System.IO.File.GetLastWriteTime(path) : DateTime.Today);
+        var lines = new List<MenuLine>
+        {
+            ReceiptKeeping.Menu(services, day, () =>
+            {
+                try
+                {
+                    return (System.IO.Path.GetFileName(path), System.IO.File.ReadAllBytes(path));
+                }
+                catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
+                {
+                    services.ShowNote?.Invoke("Couldn't read it", e.Message, null);
+                    return null;
+                }
+            }, "Use as a receipt"),
+            TripLegs.FileMenu(services, path),
+        };
+        if (Clerkwell.Core.Files.FileKinds.IsPicture(path) && services.ReadPictureText is not null)
+            lines.Add(new MenuLine("Read the text", () => services.Go.ReadPictureText(path)) { Tip = "Copies the words in the picture and shows them in Text from the screen" });
+        return lines;
     }
 
     // View, sort and group, as on the toolbar, for right-clicking empty space.
