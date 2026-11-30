@@ -30,9 +30,15 @@ public sealed record MorningSweepSettings
 
     /// <summary>Matches receipts in mail to card spends still wanting one.</summary>
     public bool Receipts { get; init; } = true;
+
+    /// <summary>Lists the next working day's meetings with a brief ready for each (<see cref="MeetingBriefs"/>).</summary>
+    public bool MeetingBriefs { get; init; } = true;
 }
 
 /// <summary>How many mails a run put in each group.</summary>
+/// <summary>A meeting the morning sweep has a brief ready for: which, what, and when (in the diaries' time).</summary>
+public sealed record BriefMeeting(string EventId, string Title, DateOnly Date, TimeOnly? Start);
+
 public sealed record GroupCount(string Keyword, int Count);
 
 /// <summary>A mail a run put in a group, so Undo takes off only what it added.</summary>
@@ -97,6 +103,10 @@ public sealed record MorningResult
 
     /// <summary>Less sure matches, to check with Use this or Not this.</summary>
     public IReadOnlyList<ReceiptFound> ToCheck { get; init; } = [];
+
+    /// <summary>Whether the briefs step ran, and the meetings on the next working day it found worth a brief.</summary>
+    public bool BriefsChecked { get; init; }
+    public IReadOnlyList<BriefMeeting> Briefs { get; init; } = [];
 
     public int SortedCount => Groups.Sum(g => g.Count);
 }
@@ -232,14 +242,24 @@ public static class MorningLines
         return kept > 0 && check > 0 ? $"{line}, {check} to check" : kept == 0 ? line + " to check" : line;
     }
 
+    /// <summary>"Briefs ready for 2 meetings tomorrow", or Monday after a Friday.</summary>
+    public static string? Briefs(MorningResult result)
+    {
+        if (!result.BriefsChecked || result.Briefs.Count == 0)
+            return null;
+        var day = result.Briefs[0].Date;
+        var when = day == result.Day.AddDays(1) ? "tomorrow" : "on " + day.ToString("dddd", CultureInfo.InvariantCulture);
+        return $"Briefs ready for {Wording.Count(result.Briefs.Count, "meeting")} {when}";
+    }
+
     /// <summary>Whether the card has anything to say.</summary>
-    public static bool HasAnything(MorningResult result) =>
+    public static bool HasAnything(MorningResult result) => Briefs(result) is not null ||
         Sorting(result) is not null || Quiet(result) is not null || Diary(result) is not null || Receipts(result) is not null || result.Problems.Count > 0;
 
     /// <summary>The note when it ran in the background: the lines, short.</summary>
     public static string Note(MorningResult result)
     {
-        var lines = new[] { Sorting(result), Quiet(result), Diary(result), Receipts(result) }.OfType<string>().ToList();
+        var lines = new[] { Sorting(result), Quiet(result), Diary(result), Receipts(result), Briefs(result) }.OfType<string>().ToList();
         return lines.Count == 0 ? "Nothing needs you from it. Click to see My day." : string.Join(". ", lines.Take(3)) + ". Click to see it on My day.";
     }
 }

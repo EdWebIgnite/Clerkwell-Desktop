@@ -347,6 +347,9 @@ public sealed record ProjectTask : ITracked
     /// <summary>Ticking it off makes the next one, due a day, week, month or year later.</summary>
     public TaskRepeat Repeat { get; init; }
 
+    /// <summary>How long it should take, in minutes, for Plan my day; null for the usual half hour (<see cref="Calendar.DayPlan.UsualMinutes"/>).</summary>
+    public int? Minutes { get; init; }
+
     /// <summary>How many days, weeks, months or years between one and the next: 2 with Weekly is every second week. 1 unless set.</summary>
     public int RepeatEvery { get; init; } = 1;
 

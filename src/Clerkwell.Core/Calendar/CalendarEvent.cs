@@ -33,5 +33,11 @@ public sealed record CalendarEvent
     /// <summary>The Google calendar it was read from.</summary>
     public string? GoogleCalendarId { get; init; }
 
+    /// <summary>A task block (Plan my day): the task it is time for, by id; null for any other entry.</summary>
+    public string? TaskId { get; init; }
+
+    /// <summary>Private: only the diary's owner sees what it is (Google shows others "busy").</summary>
+    public bool Private { get; init; }
+
     public static string NewId() => Guid.CreateVersion7().ToString("N");
 }

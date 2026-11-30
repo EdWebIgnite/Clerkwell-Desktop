@@ -43,11 +43,11 @@ public static class Briefs
     private static string Day(DateOnly day) => day.ToString("dddd d MMMM", CultureInfo.InvariantCulture);
     private static string Time(TimeOnly? time) => time?.ToString("HH:mm", CultureInfo.InvariantCulture) ?? "All day";
 
-    private static bool DoneOn(ProjectTask t, DateOnly from, DateOnly to) =>
+    internal static bool DoneOn(ProjectTask t, DateOnly from, DateOnly to) =>
         t.Done && (t.Fields.TryGetValue(nameof(ProjectTask.Done), out var stamp) ? stamp.At : t.Changed.At) is var at
         && DateOnly.FromDateTime(at.LocalDateTime) is var day && day >= from && day <= to;
 
-    private static bool DoneOn(TaskItem t, DateOnly from, DateOnly to) =>
+    internal static bool DoneOn(TaskItem t, DateOnly from, DateOnly to) =>
         t.Done && t.DoneAt is { } at && DateOnly.FromDateTime(at.LocalDateTime) is var day && day >= from && day <= to;
 
     private static IEnumerable<string> DoneBetween(BriefFacts facts, DateOnly from, DateOnly to) =>
@@ -95,9 +95,11 @@ public static class Briefs
     /// <summary>
     /// The agenda for the weekly Zoom: last week, the week ahead in the diaries, decisions, money, who is being waited
     /// on, and anything else. The week ahead starts on <paramref name="meeting"/>, the day of the call. With
-    /// <paramref name="spends"/> (the Friday reconcile's), a section on the week's card spends follows Money.
+    /// <paramref name="spends"/> (the Friday reconcile's), a section on the week's card spends follows Money. With
+    /// <paramref name="people"/> (each person's list, <see cref="Projects.PersonLists.Agenda"/>), a section each follows Waiting on others.
     /// </summary>
-    public static (string Subject, string Body) Weekly(BriefFacts facts, string myName, DateOnly meeting, IReadOnlyList<string>? spends = null)
+    public static (string Subject, string Body) Weekly(BriefFacts facts, string myName, DateOnly meeting, IReadOnlyList<string>? spends = null,
+        IReadOnlyList<(string Heading, IReadOnlyList<string> Lines)>? people = null)
     {
         var text = new StringBuilder($"Hi,\n\nHere's the agenda for our call on {Day(meeting)}.\n\n");
         var lastWeek = DoneBetween(facts, meeting.AddDays(-7), meeting.AddDays(-1)).ToList();
@@ -138,6 +140,8 @@ public static class Briefs
         Section(text, $"{next++}. Waiting on others",
             [.. facts.Tasks.Where(Waiting.IsWaiting).OrderByDescending(t => Waiting.DaysWaiting(t, meeting)).Select(t => $"{t.WaitingFor}: {t.Title} ({Waiting.Line(t, meeting).ToLowerInvariant()})")],
             "Nobody.");
+        foreach (var (heading, lines) in people ?? [])
+            Section(text, $"{next++}. {heading}", [.. lines], "Nothing on it.");
         text.Append(CultureInfo.InvariantCulture, $"{next}. Anything else\n\nKind regards,\n").Append(myName);
         return ($"Agenda for {Day(meeting)}", text.ToString());
     }

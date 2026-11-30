@@ -139,6 +139,14 @@ public sealed class GoogleCalendarSession(string clientId, string clientSecret, 
     public Task<JsonObject> PatchEventAsync(string calendarId, string eventId, JsonObject fields, CancellationToken cancel) =>
         SendAsync(HttpMethod.Patch, $"calendars/{Uri.EscapeDataString(calendarId)}/events/{Uri.EscapeDataString(eventId)}?sendUpdates=all", fields, cancel);
 
+    /// <summary>Adds one event in Google, the person clicked (a booking or a task block): invitations go to those on it. Returns the event as Google has it.</summary>
+    public Task<JsonObject> InsertEventAsync(string calendarId, JsonObject fields, CancellationToken cancel) =>
+        SendAsync(HttpMethod.Post, $"calendars/{Uri.EscapeDataString(calendarId)}/events?sendUpdates=all", fields, cancel);
+
+    /// <summary>Takes one event out of Google: only the Undo of one just added here.</summary>
+    public Task<JsonObject> DeleteEventAsync(string calendarId, string eventId, CancellationToken cancel) =>
+        SendAsync(HttpMethod.Delete, $"calendars/{Uri.EscapeDataString(calendarId)}/events/{Uri.EscapeDataString(eventId)}?sendUpdates=all", null, cancel);
+
     private async Task<JsonObject> SendAsync(HttpMethod method, string path, JsonObject? body, CancellationToken cancel)
     {
         using var request = new HttpRequestMessage(method, new Uri(Api + path));
@@ -153,6 +161,9 @@ public sealed class GoogleCalendarSession(string clientId, string clientSecret, 
                 404 => "Google doesn't have that calendar or event any more.",
                 _ => $"Google Calendar answered {(int)response.StatusCode}.",
             });
+        // A delete answers with nothing.
+        if (response.Content.Headers.ContentLength == 0 || response.StatusCode == System.Net.HttpStatusCode.NoContent)
+            return [];
         return await response.Content.ReadFromJsonAsync<JsonObject>(cancel) ?? [];
     }
 
