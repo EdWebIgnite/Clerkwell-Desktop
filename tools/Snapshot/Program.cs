@@ -6055,6 +6055,48 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         SaveDemo(Page.Calendar, "demo-two-weeks");
         demoCalendar.ShowMonthCommand.Execute(null);
     }
+    {
+        // PA automation 1: the morning sweep, seeded in the demo as if it ran at 08:00, at the top of My day.
+        demoVm.GoTo(Page.Home);
+        Dispatcher.UIThread.RunJobs();
+        var morningPage = (ProjectsViewModel)demoVm[Page.Home].Main.Page;
+        var morning = morningPage.Morning;
+        Check("My day opens on Your morning: the sort, mail gone quiet, diary problems and receipts",
+            morning is { HasSortLine: true, HasQuietLine: true, HasDiaryLine: true, HasReceiptsLine: true, CanUndoSort: true, CanUndoReceipts: true }
+            && morning.QuietRows.Count == 0 && morning.ReceiptsLine == "Matched 1 receipt to card spends, 1 to check");
+        SaveDemo(Page.Home, "myday-morning");
+        morning!.ToggleQuietCommand.Execute(null);
+        morning.ToggleDiaryCommand.Execute(null);
+        morning.ToggleReceiptsCommand.Execute(null);
+        Check("Opening the lines lists the mail to chase, the diary fixes and the receipts to check",
+            morning.QuietRows.Count == 2 && morning.DiaryRows.Any(r => r.CanFix) && morning.ReceiptRows.Count(r => r.ToCheck) == 1 && morning.ReceiptRows.Count(r => r.Kept) == 1);
+        demoWindow.Height = 1300;
+        SaveDemo(Page.Home, "myday-morning-expanded");
+        demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = Theme.Dark, DarkPalette = DarkPalette.Midnight };
+        Palettes.Apply(demoServices.Settings.Appearance);
+        SaveDemo(Page.Home, "myday-morning-dark");
+        demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = Theme.Light };
+        Palettes.Apply(demoServices.Settings.Appearance);
+        demoWindow.Height = 860;
+        morning.ToggleQuietCommand.Execute(null);
+        morning.ToggleDiaryCommand.Execute(null);
+        morning.ToggleReceiptsCommand.Execute(null);
+        demoVm.GoTo(Page.Overview);
+        Dispatcher.UIThread.RunJobs();
+        Check("Overview has a line from the morning sweep", ((OverviewViewModel)demoVm[Page.Overview].Main.Page).MorningLine.StartsWith("Your morning: Sorted", StringComparison.Ordinal));
+        demoVm.GoTo(Page.Settings);
+        Dispatcher.UIThread.RunJobs();
+        var morningSettings = (SettingsViewModel)demoVm[Page.Settings].Main.Page;
+        morningSettings.Open("reminders");
+        Dispatcher.UIThread.RunJobs();
+        Check("Settings has the morning sweep's card: 08:00, Monday to Friday, every step on",
+            morningSettings.MorningSweep is { Time: "08:00", SortInbox: true, GoneQuiet: true, DiaryCheck: true, Receipts: true } card
+            && card.Days.Count(d => d.IsOn) == 5);
+        var morningHeading = demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.Button>().FirstOrDefault(b => b.Content as string == "Run the morning sweep now");
+        if (morningHeading is not null)
+            Avalonia.Controls.ControlExtensions.BringIntoView(morningHeading);
+        SaveDemo(Page.Settings, "settings-morning");
+    }
     SaveDemo(Page.Home, "demo-planner-home");
     {
         // Step 5: every task is for someone and belongs to a company, each a dot in its colour; My day can show one person's.

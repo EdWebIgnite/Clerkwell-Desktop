@@ -46,6 +46,7 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 - **Rules**: rules for mail that arrives, by sender, sender's domain, subject or recipient, to move it to a folder, give it a category, or mark it important or read.
 - **Snooze**: hide a mail until a day and time, when it comes back to the inbox.
 - **Send later**: write now and pick when it goes.
+- **Waiting for a reply**: a filter above the message list showing the mail you sent in the last two weeks that asked something (a question mark, or words such as "could you", "please", "let me know") and has had no answer from anyone it went to, from every mailbox. Automatic addresses, mailings and mail to yourself are left out. Tick **Nudge me if no reply in 3 days** beside Send later and the mail counts whatever it says.
 - **Undo send**: a mail waits 10 seconds after Send, so it can be stopped.
 - **Writing mail**: a full editor with fonts, sizes, colours, highlight, headings, lists, checklists, quotes, links, pictures, tables, lines and emoji. It can open in a window of its own (Settings, Mail).
 - **Address chips**: To, Cc, Bcc and Reply-To as chips, one per address, with people and groups from Contacts suggested first. A group adds everyone in it at once.
@@ -69,6 +70,7 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 ### My day
 
 - **My day**: the Planner opens here. A greeting, the day, today's meetings with Join and any diary problems under each, then every task by when it is due.
+- **Your morning**: once the morning sweep has run (see Background work), a card at the top of My day says what it did, one line a step: "Sorted 14 mails: 3 want time, 2 want money, 2 need a decision", "2 mails have gone quiet" (open it for Draft a chase, which opens a short follow-up in Mail to check and send, and Stop waiting), "1 diary problem today, 2 tomorrow" (open it for Make this change where a move fixes it, or Open the diary), "Matched 1 receipt to card spends, 1 to check" (Undo takes off the receipts it kept; open it for Use this or Not this on the rest), and the regular sweep's other finds. Undo the sorting takes off only the groups it put on. Dismiss hides the card until tomorrow; Overview has the same in one line.
 - **One add box**: type a line such as "Call the school Friday at 3pm @Sam #Family !" and it becomes a task called Call the school, due Friday at 15:00, for Sam, in the Family project, high priority. A note says what was added, with Undo.
 - **List or Matrix**: switch My day between the list and the priority matrix.
 - **Waiting on others**: tasks waiting for someone outside, longest first, with Draft a chase after 3 days (a short mail opened in Mail) and Got it to stop waiting.
@@ -241,7 +243,7 @@ One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a c
 
 ## Claude and ChatGPT
 
-- **The PA work**: they can read your day (my_day), the priority matrix, who you're waiting on, the two weeks ahead, diary problems, the inbox by group, card spends and receipts, trips and family dates.
+- **The PA work**: they can read your day (my_day), today's morning sweep (morning_sweep), the priority matrix, who you're waiting on, the two weeks ahead, diary problems, the inbox by group, card spends and receipts, trips and family dates.
 - **Prepared for you to confirm**: they can prepare a task, a meeting moved, a reply, today's summary or the weekly agenda, or a chase. Each waits on Overview under Waiting for you to confirm: Confirm adds the task or moves the meeting (in Google too), with Undo, or opens the mail in Mail for you to send; Decline lets it go. They never send, approve, pay, book or delete.
 - **Routines by name**: ask for "do the morning sweep", "write today's summary", "write the weekly agenda", "reconcile this week", "plan this trip" or "sort the inbox", and they follow the steps for it, ending in things for you to confirm.
 
@@ -335,6 +337,8 @@ The shortcuts that work from any program can be changed in Settings.
 - **Google diaries**: each diary can be read from one of the Google calendars (Settings, Diaries and hours, Google Calendar: type Clerkwell's Google app's client ID and secret, Connect Google, then pick a calendar per diary). They are read every 15 minutes, a week back and four weeks ahead, into the Calendar, Overview and the diary checks. Nothing is written to Google except a change you click.
 
 - **Sweeps**: at the times you choose (07:00, 12:00 and 16:00 to start, Settings, Reminders and sweeps) Clerkwell checks the diaries for the next two days, card spends past their 24 hours without a receipt, overdue invoices and tasks, and people due a chase. What it finds comes as a note in the corner (and a Windows notification when Clerkwell is behind), is listed on Overview under From the sweep, and gets one line on My day. A clash or a call with no link today is told straight away, not at the next sweep. Each thing is told once. Outside your working day it keeps quiet; Sweep now in Settings runs one whenever you like.
+
+- **Morning sweep**: once a day at 08:00 on weekdays (Settings, Reminders and sweeps, Morning sweep: the time, the days and each step) Clerkwell does the morning's routine for you: it sorts every inbox into groups as Sort into groups does, finds sent mail gone quiet (no answer after 3 days), checks today's and tomorrow's diaries (and clashes in the two weeks ahead), and matches receipts in mail from the last week to card spends still wanting one. A sure match (the same amount to the penny, within 3 days, and from the shop, by the sender or the words, or read from the PDF) is kept as the spend's receipt straight away; the rest wait for Use this or Not this. If Clerkwell isn't open at 08:00 it runs when you next open it or wake the PC that day, unless your working day is already over, and never twice a day. A note says "Your morning sweep is ready" (held back outside your working day); clicking it opens My day. Run the morning sweep now runs it whenever you like. Nothing is ever sent.
 
 - **Mail**: checked every few minutes, and picked up the moment it lands through a second connection that waits on each inbox. Send later and snoozed mail are handled as each comes due.
 - **Payments**: open invoices are checked against Xero every 30 minutes, and what changed shows as notes and on Overview.

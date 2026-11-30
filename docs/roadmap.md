@@ -36,6 +36,14 @@ How it is hosted (built in step 4): Microsoft's own small wrapper (`Microsoft.We
 17. ~~Connector tools and routines~~ Done: read tools (my_day, priority_matrix, waiting_on, two_weeks, diary_flags, triage, card_spends, trips, family, waiting_for_eddie) and prepare tools (propose_task, propose_meeting_move, draft_reply, draft_summary, draft_chase); each prepared action waits on Overview under Waiting for you to confirm, with Confirm (Undo for a task or a move; a mail only opens in Mail) or Decline; routines in Instructions (morning sweep, today's summary, weekly agenda, reconcile this week, plan this trip, sort the inbox).
 18. ~~Showcase pack~~ Done: `docs/showcase/` holds the one-page PDF mapping each duty to a tool (`duties.pdf`, from `duties.md`), the application note to fit to the ad, and the shot list for the 3 minute recording (made on Windows with the app's Recording tool, on the demo data).
 
+## PA automation
+
+The owner's top goal: the app does the routine steps and the person only checks, approves and sends.
+
+1. ~~Morning sweep~~ Done: once a day at a set time (08:00 on weekdays to start; later the same day if the app wasn't open, never twice) it sorts every inbox into the triage groups, lists sent mail gone quiet with Draft a chase and Stop waiting, checks the diaries with their fixes, and matches receipts in mail to card spends, keeping the sure ones; Your morning on My day says what it did, with Undo; the connector reads it (morning_sweep). Mail has Waiting for a reply and Nudge me.
+2. Friday reconcile: next. Each card's spends for the week with what still needs a receipt, a category or a company, chases drafted to each card holder, and the list to tick off in Xero.
+3. Month-end: then. A checklist per company: receipts in, bills drafted, statements sent, the personal spending sheet, ready for the accountant.
+
 ## Fitted to the job
 
 What the PA role in the brief needs on top of the order above, agreed with Eddie. Each goes into the step it belongs to, or a step of its own after 17.

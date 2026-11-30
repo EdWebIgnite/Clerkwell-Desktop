@@ -23,7 +23,11 @@
 
       <StackPanel IsVisible="{Binding HasQuietLine}" Spacing="4">
         <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding ToggleQuietCommand}" ToolTip.Tip="Sent mail that asked something and has had no answer">
-          <TextBlock Text="{Binding QuietLine}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{Binding QuietLine}" TextWrapping="Wrap" />
+            <c:Icon Data="{StaticResource Icon.ChevronDown}" Size="12" VerticalAlignment="Center" IsVisible="{Binding !QuietOpen}" />
+            <c:Icon Data="{StaticResource Icon.ChevronUp}" Size="12" VerticalAlignment="Center" IsVisible="{Binding QuietOpen}" />
+          </StackPanel>
         </Button>
         <ItemsControl ItemsSource="{Binding QuietRows}" IsVisible="{Binding QuietOpen}" Margin="12,0,0,0">
           <ItemsControl.ItemTemplate>
@@ -44,7 +48,11 @@
 
       <StackPanel IsVisible="{Binding HasDiaryLine}" Spacing="4">
         <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding ToggleDiaryCommand}" ToolTip.Tip="Clashes, calls with no link, nobody invited, no time to travel">
-          <TextBlock Text="{Binding DiaryLine}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{Binding DiaryLine}" TextWrapping="Wrap" />
+            <c:Icon Data="{StaticResource Icon.ChevronDown}" Size="12" VerticalAlignment="Center" IsVisible="{Binding !DiaryOpen}" />
+            <c:Icon Data="{StaticResource Icon.ChevronUp}" Size="12" VerticalAlignment="Center" IsVisible="{Binding DiaryOpen}" />
+          </StackPanel>
         </Button>
         <ItemsControl ItemsSource="{Binding DiaryRows}" IsVisible="{Binding DiaryOpen}" Margin="12,0,0,0">
           <ItemsControl.ItemTemplate>
@@ -69,7 +77,11 @@
                   ToolTip.Tip="Takes off the receipts this morning kept by itself" VerticalAlignment="Center" />
           <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding ToggleReceiptsCommand}" IsEnabled="{Binding CanOpenReceipts}"
                   ToolTip.Tip="Receipts in mail matched to card spends still wanting one">
-            <TextBlock Text="{Binding ReceiptsLine}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{Binding ReceiptsLine}" TextWrapping="Wrap" />
+              <c:Icon Data="{StaticResource Icon.ChevronDown}" Size="12" VerticalAlignment="Center" IsVisible="{Binding !ReceiptsOpen}" />
+              <c:Icon Data="{StaticResource Icon.ChevronUp}" Size="12" VerticalAlignment="Center" IsVisible="{Binding ReceiptsOpen}" />
+            </StackPanel>
           </Button>
         </DockPanel>
         <ItemsControl ItemsSource="{Binding ReceiptRows}" IsVisible="{Binding ReceiptsOpen}" Margin="12,0,0,0">
