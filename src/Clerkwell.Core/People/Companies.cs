@@ -34,6 +34,13 @@ public sealed record Company(string Id, string Name, string Colour)
 
     /// <summary>The mail account its quotes and invoices are sent from; null for the invoices mailbox in Settings.</summary>
     public string? MailboxId { get; init; }
+
+    /// <summary>Its accountant, who the month-end pack goes to (a draft, never sent by itself).</summary>
+    public string? AccountantName { get; init; }
+    public string? AccountantEmail { get; init; }
+
+    /// <summary>Its own folder, where the month-end packs go (in Month-end inside it); null for one in Clerkwell's data folder.</summary>
+    public string? Folder { get; init; }
 }
 
 public sealed record CompanySettings

@@ -223,8 +223,11 @@ public static class FridayReconcile
             .OrderByDescending(b => b.Over).ThenByDescending(b => b.Near).ThenByDescending(b => b.Monthly <= 0 ? 1 : b.Spent / b.Monthly)];
 
     /// <summary>The spends still without a receipt, one group per card holder (by address, else name), the most first.</summary>
-    public static IReadOnlyList<ReceiptChaseGroup> ChaseGroups(FridayResult result, CardSettings cards) =>
-        [.. result.Spends.Where(s => s.Missing)
+    public static IReadOnlyList<ReceiptChaseGroup> ChaseGroups(FridayResult result, CardSettings cards) => ChaseGroups(result.Spends, cards);
+
+    /// <summary>The spends among these still without a receipt, one group per card holder (by address, else name), the most first.</summary>
+    public static IReadOnlyList<ReceiptChaseGroup> ChaseGroups(IEnumerable<ReconcileSpend> spends, CardSettings cards) =>
+        [.. spends.Where(s => s.Missing)
             .GroupBy(s => Cards.Of(cards, s.CardId) is { } card ? (card.HolderEmail ?? card.Holder ?? "")?.Trim().ToLowerInvariant() : "")
             .Select(g =>
             {

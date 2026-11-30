@@ -215,3 +215,28 @@ public static class Cards
 
     private static string Csv(string? text) => text is null ? "" : text.Contains(',', StringComparison.Ordinal) || text.Contains('"', StringComparison.Ordinal) ? "\"" + text.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"" : text;
 }
+
+/// <summary>
+/// A card statement file brought in on the Cards tab, kept as a copy on this PC (under its id) so the month-end pack
+/// can include it: which card, the file's name, and the first and last day on it.
+/// </summary>
+public sealed record CardStatementFile
+{
+    public required string Id { get; init; }
+    public required string CardId { get; init; }
+    public required string FileName { get; init; }
+    public required DateOnly From { get; init; }
+    public required DateOnly To { get; init; }
+    public DateTimeOffset Kept { get; init; }
+
+    /// <summary>Whether any day on it falls in the month.</summary>
+    public bool Covers(DateOnly month)
+    {
+        var first = new DateOnly(month.Year, month.Month, 1);
+        return From < first.AddMonths(1) && To >= first;
+    }
+
+    /// <summary>The statements kept, with this one added in place of any for the same card, name and days.</summary>
+    public static IReadOnlyList<CardStatementFile> With(IReadOnlyList<CardStatementFile> kept, CardStatementFile file) =>
+        [.. kept.Where(k => !(k.CardId == file.CardId && k.From == file.From && k.To == file.To && string.Equals(k.FileName, file.FileName, StringComparison.OrdinalIgnoreCase))), file];
+}

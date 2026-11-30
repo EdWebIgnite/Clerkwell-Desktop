@@ -31,6 +31,9 @@ public sealed record DemoSet
     public IReadOnlyList<StoredDocument> Documents { get; init; } = [];
     public IReadOnlyList<MoneyEntry> Received { get; init; } = [];
     public IReadOnlyList<DemoSpend> Spends { get; init; } = [];
+
+    /// <summary>Supplier's bills for the month-end packs, one per company.</summary>
+    public IReadOnlyList<SupplierBill> Bills { get; init; } = [];
     public IReadOnlyList<Clerkwell.Core.Travel.Trip> Trips { get; init; } = [];
     public IReadOnlyList<Clerkwell.Core.Family.FamilyDate> Family { get; init; } = [];
     public IReadOnlyList<CalendarEvent> Events { get; init; } = [];
@@ -70,11 +73,14 @@ public static class DemoData
     {
         Companies =
         [
-            new(StudioId, Studio, "purple") { Currency = Currency, XeroTenantName = Studio },
+            new(StudioId, Studio, "purple")
+            {
+                Currency = Currency, XeroTenantName = Studio, AccountantName = "Hannah Lowe", AccountantEmail = "hannah@loweandpartners.example",
+            },
             new(HomesId, Homes, "orange")
             {
                 Currency = Currency, XeroTenantName = Homes, VatRegistered = true, VatRate = 20m, VatNumber = "GB 987 6543 21",
-                QuotePrefix = "NHQ-", InvoicePrefix = "NH-",
+                QuotePrefix = "NHQ-", InvoicePrefix = "NH-", AccountantName = "Ravi Shah", AccountantEmail = "ravi@shahandco.example",
             },
         ],
     };
@@ -186,6 +192,7 @@ public static class DemoData
             Documents = Documents(today, now),
             Received = Received(today),
             Spends = Spends(today),
+            Bills = Bills(today),
             Trips = TripsFor(today),
             Family = FamilyFor(today),
             Events = Events(today),
@@ -212,7 +219,8 @@ public static class DemoData
         Contact("demo-p-alex", Alex, Homes, "Director", "alex@northfieldhomes.example", "07700 900102"),
         Contact("demo-p-priya", "Priya Shah", Studio, "Studio manager", "priya@mercerstudio.example", "07700 900103"),
         Contact("demo-p-tom", "Tom Reid", Homes, "Site manager", "tom@northfieldhomes.example", "07700 900104"),
-        Contact("demo-p-hannah", "Hannah Lowe", "Lowe and Partners", "Accountant to both companies", "hannah@loweandpartners.example", "0113 496 0105"),
+        Contact("demo-p-hannah", "Hannah Lowe", "Lowe and Partners", "Accountant, " + Studio, "hannah@loweandpartners.example", "0113 496 0105"),
+        Contact("demo-p-ravi", "Ravi Shah", "Shah and Co Accountants", "Accountant, " + Homes, "ravi@shahandco.example", "01423 496 0107"),
         Contact("demo-p-school", "St Anne's Primary, office", "St Anne's Primary", "School office", "office@stannes.example", "0113 496 0106") with { Groups = ["Family"] },
     ];
 
@@ -298,6 +306,24 @@ public static class DemoData
         new() { Id = "demo-m-in-1", Kind = EntryKind.Received, Date = today.AddDays(-5), Amount = 2400m, Party = "Harbour Lane Cafe", Note = "INV-0412", DocumentId = "demo-d-paid", CompanyId = StudioId },
         new() { Id = "demo-m-in-2", Kind = EntryKind.Received, Date = today.AddDays(-8), Amount = 2100m, Party = "Greenway Lettings", Note = "NH-1088", DocumentId = "demo-d-homes-paid", CompanyId = HomesId },
     ];
+
+    /// <summary>
+    /// The month the demo's month-end covers: in the first week of a month the month just ended, as a real run would,
+    /// else this month so far, so the card has the demo's spends to show (on 30 November 2026, November).
+    /// </summary>
+    public static DateOnly MonthEndMonth(DateOnly today) => today.Day <= 7 ? Dates.MonthStart(today).AddMonths(-1) : Dates.MonthStart(today);
+
+    // A bill from each company's supplier in the month-end's month, each with its PDF kept (a short text file in the demo).
+    private static List<SupplierBill> Bills(DateOnly today)
+    {
+        var month = MonthEndMonth(today);
+        DateOnly Day(int day) => month.AddDays(day - 1) is var d && d <= today ? d : today;
+        return
+        [
+            new() { Id = "demo-bill-print", Supplier = "Wexford Print Ltd", Number = "WP-2291", Date = Day(10), Due = Day(10).AddDays(30), Total = 145m, Category = "Marketing", Description = "Sample books", CompanyId = StudioId },
+            new() { Id = "demo-bill-skips", Supplier = "Dales Skip Hire", Number = "DS-0418", Date = Day(12), Due = Day(12).AddDays(14), Total = 280m, Category = "Equipment", Description = "Two skips, Hollins Road", CompanyId = HomesId },
+        ];
+    }
 
     /// <summary>How many days ago the demo's Friday reconcile ran: today on a Friday, else the last Friday.</summary>
     public static int ReconcileDaysAgo(DateOnly today) => ((int)today.DayOfWeek - (int)DayOfWeek.Friday + 7) % 7;
