@@ -12,6 +12,7 @@ public partial class SettingsViewModel
         new("diaries", "Diaries and hours"),
         new("people", "People and companies"),
         new("xero", "Xero"),
+        new("clickup", "ClickUp"),
         new("backups", "Backups"),
         new("look", "Look and feel"),
         new("mail", "Mail"),
@@ -30,13 +31,17 @@ public partial class SettingsViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowXero), nameof(ShowBackups), nameof(ShowLook), nameof(ShowMail), nameof(ShowFiles), nameof(ShowScreenshots), nameof(ShowNotes), nameof(ShowShortcuts), nameof(ShowReminders), nameof(ShowOrganisation), nameof(ShowAccount),
-        nameof(ShowAssistants), nameof(ShowEmails), nameof(ShowDocuments), nameof(ShowDemo), nameof(ShowHelp), nameof(ShowDiaries), nameof(DiariesSummary), nameof(ShowPeople))]
+        nameof(ShowAssistants), nameof(ShowEmails), nameof(ShowDocuments), nameof(ShowDemo), nameof(ShowHelp), nameof(ShowDiaries), nameof(DiariesSummary), nameof(ShowPeople), nameof(ShowClickUp))]
     public partial Section Current { get; set; } = Sections[0];
 
     /// <summary>Opens a section by its key, e.g. from a "Connect Xero in Settings first" note.</summary>
     public void Open(string key) => Current = Sections.FirstOrDefault(s => s.Key == key) ?? Sections[0];
 
     public bool ShowXero => Current.Key == "xero";
+    public bool ShowClickUp => Current.Key == "clickup";
+
+    /// <summary>ClickUp both ways, made the first time its section shows.</summary>
+    public SettingsClickUpViewModel ClickUp => field ??= new SettingsClickUpViewModel(services);
     public bool ShowBackups => Current.Key == "backups";
     public bool ShowLook => Current.Key == "look";
     public bool ShowMail => Current.Key == "mail";

@@ -1163,4 +1163,18 @@ public partial class ProjectsView : FullBleedView
 
     private static MatrixBoxRow? MatrixBoxAt(DragEventArgs e) =>
         (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Border>().FirstOrDefault(b => b.Classes.Contains("matrixbox"))?.DataContext as MatrixBoxRow;
+
+    /// <summary>Picks a voice note recording (WAV) in the app's own explorer and writes it out on this PC.</summary>
+    private void PickVoiceRecording(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if ((sender as Avalonia.Controls.Control)?.DataContext is VoiceNotePart voice)
+            PickVoice(voice).Forget("Writing out a voice note", tell: true);
+    }
+
+    private async Task PickVoice(VoiceNotePart voice)
+    {
+        var picked = await Clerkwell.Desktop.Files.Picker.Files(this, "Pick the voice note", ["*.wav"], kindName: "Recordings (WAV)");
+        if (picked.Count > 0)
+            await voice.ReadRecordingAsync(picked[0]);
+    }
 }
