@@ -21,7 +21,7 @@ public sealed class OverviewDiaryTests
         Assert.True(overview.DiaryCard.Problem && int.Parse(overview.DiaryCard.Figure, System.Globalization.CultureInfo.InvariantCulture) >= 4);
         Assert.Contains("clash", overview.DiaryCard.Line, StringComparison.Ordinal);
         Assert.True(overview.ReceiptsCard.Problem);
-        Assert.Equal("2", overview.DecisionsCard.Figure);
+        Assert.Equal("5", overview.DecisionsCard.Figure);
         Assert.True(overview.DiaryPart.HasCalendars && overview.DiaryPart.Days.Count > 0);
         Assert.Contains(overview.DiaryPart.Days[0].Rows, r => r.HasProblems && r.Time.Contains("UK", StringComparison.Ordinal));
         overview.Dispose();

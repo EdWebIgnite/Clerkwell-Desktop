@@ -6122,7 +6122,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         // Every diary is changed from Overview: a new appointment, then an existing one opened to change.
         var demoOverview = (OverviewViewModel)demoVm[Page.Overview].Main.Page;
         Check("Overview's cards are the assistant's: diary problems, receipts to get in, and decisions",
-            demoOverview.DiaryCard.Problem && demoOverview.ReceiptsCard.Problem && demoOverview.DecisionsCard.Figure == "2");
+            demoOverview.DiaryCard.Problem && demoOverview.ReceiptsCard.Problem && demoOverview.DecisionsCard.Figure == "5");
         demoOverview.DiaryPart.AddCommand.Execute(null);
         demoOverview.DiaryPart.Editor!.Title = "Call with the accountant";
         SaveDemo(Page.Overview, "demo-overview-new-appointment");
@@ -6228,28 +6228,27 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     }
     SaveDemo(Page.Invoices, "demo-invoices");
     {
-        // Step 8: two companies, each billing its own way. The switch shows one company's; Northfield Homes adds VAT.
+        // Step 8: two companies, each billing its own way. The switch shows one company's; neither is VAT registered.
         var demoInvoices = (DocumentsViewModel)demoVm[Page.Invoices].Main.Page;
         Check("Every demo invoice says its company, and the list badges each while all show",
-            demoInvoices.Rows.Count > 0 && demoInvoices.Rows.All(r => r.Badge is not null && r.Stored.Document.CompanyId is "studio" or "homes"));
-        demoInvoices.Companies.Picked = demoInvoices.Companies.Choices.Single(c => c.Value == "homes");
+            demoInvoices.Rows.Count > 0 && demoInvoices.Rows.All(r => r.Badge is not null && r.Stored.Document.CompanyId is "sales" or "books"));
+        demoInvoices.Companies.Picked = demoInvoices.Companies.Choices.Single(c => c.Value == "books");
         Dispatcher.UIThread.RunJobs();
-        Check("The company switch shows only Northfield Homes's invoices, without badges",
-            demoInvoices.Rows.Count == 2 && demoInvoices.Rows.All(r => r.Stored.Document.CompanyId == "homes" && r.Badge is null));
+        Check("The company switch shows only Alex Mercer Books's invoices, without badges",
+            demoInvoices.Rows.Count >= 3 && demoInvoices.Rows.All(r => r.Stored.Document.CompanyId == "books" && r.Badge is null));
         SaveDemo(Page.Invoices, "demo-invoices-one-company");
         demoInvoices.NewCommand.Execute(null);
         var homesEditor = demoInvoices.Editor!;
-        homesEditor.CustomerName = "Greenway Lettings";
-        homesEditor.Lines[0].Description = "Kitchen fit, 16 Hollins Road";
+        homesEditor.CustomerName = "Kingsmead Academy";
+        homesEditor.Lines[0].Description = "School visit: writing workshop";
         homesEditor.Lines[0].Quantity = "1";
         homesEditor.Lines[0].Price = "1500";
         Dispatcher.UIThread.RunJobs();
-        Check("A new invoice starts as the company picked, with its VAT at 20%",
-            homesEditor.Company?.Value.Id == "homes" && homesEditor.HasVat && homesEditor.Vat.Contains("300.00", StringComparison.Ordinal)
-            && homesEditor.Total.Contains("1,800.00", StringComparison.Ordinal));
+        Check("A new invoice starts as the company picked, with no VAT as it isn't VAT registered",
+            homesEditor.Company?.Value.Id == "books" && !homesEditor.HasVat && homesEditor.Total.Contains("1,500.00", StringComparison.Ordinal));
         SaveDemo(Page.Invoices, "demo-invoice-vat");
-        homesEditor.Company = homesEditor.CompanyChoices.Single(c => c.Value.Id == "studio");
-        Check("Switching to Mercer Studio takes the VAT off", !homesEditor.HasVat && homesEditor.Total.Contains("1,500.00", StringComparison.Ordinal));
+        homesEditor.Company = homesEditor.CompanyChoices.Single(c => c.Value.Id == "sales");
+        Check("Switching to Mercer Sales Systems keeps it without VAT", !homesEditor.HasVat && homesEditor.Total.Contains("1,500.00", StringComparison.Ordinal));
         homesEditor.Keep();
         homesEditor.DeleteCommand.Execute(null);
         demoInvoices.Companies.Picked = demoInvoices.Companies.Choices[0];
@@ -6258,13 +6257,13 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     SaveDemo(Page.Quotes, "demo-quotes");
     SaveDemo(Page.Money, "demo-money");
     {
-        // Step 12: the Cards tab: receipts due on the 24 hour clock, the timber on the studio's card flagged, budgets.
+        // Step 12: the Cards tab: receipts due on the 24 hour clock, the books on Sam's card flagged, budgets.
         var demoMoney = (MoneyViewModel)demoVm[Page.Money].Main.Page;
         demoMoney.ShowCardsCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        Check("The Cards tab has both cards, receipts past 24 hours and the timber flagged as Northfield's",
-            demoMoney.CardsTab is { Cards.Count: 2, HasReceipts: true } cardsTab && cardsTab.Receipts.Any(r => r.Late)
-            && cardsTab.Wrong.Any(w => w.What.StartsWith("Travis Perkins", StringComparison.Ordinal)));
+        Check("The Cards tab has the three cards, receipts past 24 hours and the books flagged as Alex Mercer Books'",
+            demoMoney.CardsTab is { Cards.Count: 3, HasReceipts: true } cardsTab && cardsTab.Receipts.Any(r => r.Late)
+            && cardsTab.Wrong.Any(w => w.What.StartsWith("Waterstones", StringComparison.Ordinal)));
         demoWindow.Height = 1500;
         SaveDemo(Page.Money, "demo-money-cards");
         demoWindow.Height = 860;
@@ -6297,7 +6296,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         SaveDemo(Page.Overview, "demo-meeting-requests");
         // Step 17: what Claude prepared waits on Overview for Confirm or Decline.
         sweptOverview.Refresh();
-        Check("Overview shows what Claude prepared, each to Confirm or Decline", sweptOverview.Proposals.Count == 2);
+        Check("Overview shows what Claude and ChatGPT prepared, each to Confirm or Decline", sweptOverview.Proposals.Count == 3);
         var proposalsCard = demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().FirstOrDefault(t => t.Text == "Waiting for you to confirm");
         if (proposalsCard is not null)
             Avalonia.Controls.ControlExtensions.BringIntoView(proposalsCard);
@@ -6364,7 +6363,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         morning.ToggleDiaryCommand.Execute(null);
         morning.ToggleReceiptsCommand.Execute(null);
         Check("Opening the lines lists the mail to chase, the diary fixes and the receipts to check",
-            morning.QuietRows.Count == 2 && morning.DiaryRows.Any(r => r.CanFix) && morning.ReceiptRows.Count(r => r.ToCheck) == 1 && morning.ReceiptRows.Count(r => r.Kept) == 1);
+            morning.QuietRows.Count == 3 && morning.DiaryRows.Any(r => r.CanFix) && morning.ReceiptRows.Count(r => r.ToCheck) == 1 && morning.ReceiptRows.Count(r => r.Kept) == 1);
         demoWindow.Height = 1300;
         SaveDemo(Page.Home, "myday-morning-expanded");
         demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = Theme.Dark, DarkPalette = DarkPalette.Midnight };
@@ -6515,7 +6514,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         var spendMenu = hobbycraft.Menu();
         var sameShop = spendMenu.Single(l => l.Header == "This is the same shop as…");
         Check("A spend's right-click menu offers This is the same shop as… with each shop and New shop name…; the card shows the shop's name with the bank's text",
-            sameShop.Items.Select(i => i.Header).SequenceEqual(["Pret A Manger", "Travis Perkins", "-", "New shop name…"]) && pretRow is not null);
+            sameShop.Items.Select(i => i.Header).SequenceEqual(["Pret A Manger", "Waterstones", "-", "New shop name…"]) && pretRow is not null);
         Avalonia.Controls.Border MenuBox(IEnumerable<Avalonia.Controls.Control> items)
         {
             var panel = new Avalonia.Controls.StackPanel();
@@ -6551,8 +6550,8 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         // Step 5: every task is for someone and belongs to a company, each a dot in its colour; My day can show one person's.
         var myDayPage = (ProjectsViewModel)demoVm[Page.Home].Main.Page;
         Check("Demo tasks are for Sam, Alex or the family, with their companies",
-            demoServices.Projects.EveryTask().Where(t => t.ProjectId != "demo-proj-harbour").All(t => t.For is "sam" or "alex" or "family")
-            && demoServices.Projects.EveryTask().Any(t => t.CompanyId == "homes"));
+            demoServices.Projects.EveryTask().All(t => t.For is "sam" or "alex" or "family")
+            && demoServices.Projects.EveryTask().Any(t => t.CompanyId == "books"));
         myDayPage.FilterFor = myDayPage.ForFilters.Single(f => f.Label == "Alex");
         for (var i = 0; i < 4; i++)
             Dispatcher.UIThread.RunJobs();
@@ -6561,7 +6560,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         myDayPage.FilterFor = myDayPage.ForFilters[0];
         // Step 6: the matrix on My day, and the tasks waiting on others with a chase once they're overdue for one.
         Check("My day lists what waits on others, the long wait marked for a chase",
-            myDayPage.WaitingRows.Any(w => w.DueANudge && w.Title.Contains("LNER", StringComparison.Ordinal)) && myDayPage.WaitingRows.Any(w => !w.DueANudge));
+            myDayPage.WaitingRows.Any(w => w.DueANudge && w.Title.Contains("TransPennine", StringComparison.Ordinal)) && myDayPage.WaitingRows.Any(w => !w.DueANudge));
         myDayPage.MyDayMatrixCommand.Execute(null);
         for (var i = 0; i < 4; i++)
             Dispatcher.UIThread.RunJobs();
@@ -6585,10 +6584,10 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         var demoSettings = (SettingsViewModel)demoVm[Page.Settings].Main.Page;
         demoSettings.Open("people");
         SaveDemo(Page.Settings, "demo-settings-people");
-        var homesRow = demoSettings.People.Companies.Single(c => c.Name == "Northfield Homes Ltd");
+        var homesRow = demoSettings.People.Companies.Single(c => c.Name == "Alex Mercer Books Ltd");
         homesRow.ToggleBillingCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        Check("A company's Billing shows its VAT and its own numbers", homesRow.Billing is { VatRegistered: true, InvoicePrefix: "NH-" });
+        Check("A company's Billing says it isn't VAT registered and has its own numbers", homesRow.Billing is { VatRegistered: false, InvoicePrefix: "AMB-" });
         SaveDemo(Page.Settings, "demo-settings-company-billing");
         homesRow.ToggleBillingCommand.Execute(null);
     }
@@ -6608,14 +6607,32 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     }
     SaveDemo(Page.Projects, "demo-projects");
     {
-        // Step 15: the travel planner, the demo trip with its electric drive flagged.
+        // A project's board: Alex's book launch in its columns.
+        var boardProjects = (ProjectsViewModel)demoVm[Page.Projects].Main.Page;
+        boardProjects.OpenProject("demo-proj-launch");
+        boardProjects.BoardViewCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Check("The book launch shows as a board with its three columns",
+            boardProjects.Columns.Where(c => c.Section.Heading is not null).Select(c => c.Section.Heading!.Name).SequenceEqual(["Before launch", "Launch week", "After launch"]));
+        SaveDemo(Page.Projects, "demo-projects-board");
+        boardProjects.ListViewCommand.Execute(null);
+    }
+    {
+        // Step 15: the travel planner: Sam's Manchester visit booked end to end opens first, Edinburgh has no hotel yet,
+        // and the family's drive home from Cornwall has no charge planned.
         demoVm.GoTo(Page.Trips);
         Dispatcher.UIThread.RunJobs();
         var demoTrips = (TripsViewModel)demoVm[Page.Trips].Main.Page;
-        Check("The demo trip is open, its electric drive with no charge flagged", demoTrips.HasOpen && demoTrips.Gaps.Any(g => g.Contains("no charge", StringComparison.Ordinal)));
-        Check("The travel document is made as a PDF", demoTrips.MakeDocument() is { Length: > 1000 });
+        Check("The next trip, Manchester, is open with its legs, and the travel document is made as a PDF",
+            demoTrips.HasOpen && demoTrips.Open!.Id == "demo-trip-manchester" && demoTrips.MakeDocument() is { Length: > 1000 });
         demoWindow.Height = 1500;
         SaveDemo(Page.Trips, "demo-trips");
+        demoTrips.OpenTrip("demo-trip-edinburgh");
+        Check("Edinburgh has no hotel yet", demoTrips.Gaps.Any(g => g.StartsWith("Nowhere to stay", StringComparison.Ordinal)));
+        demoTrips.OpenTrip("demo-trip-cornwall");
+        Check("The family's Cornwall week flags the electric drive home with no charge", demoTrips.Gaps.Any(g => g.Contains("no charge", StringComparison.Ordinal)));
+        SaveDemo(Page.Trips, "demo-trip-cornwall");
+        demoTrips.OpenTrip("demo-trip-manchester");
         demoWindow.Height = 860;
     }
     {
@@ -6654,22 +6671,22 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         planPage.PlanDay.CloseCommand.Execute(null);
         demoWindow.Height = 1300;
 
-        var greenway = demoServices.Store.ListEvents(demoToday.AddDays(1), demoToday.AddDays(1)).Single(e => e.Title == "Greenway Lettings: handover review");
+        var greenway = demoServices.Store.ListEvents(demoToday.AddDays(1), demoToday.AddDays(1)).Single(e => e.Title == "Greenway Software: pipeline rebuild review");
         demoServices.Go.Brief(greenway.Id);
         Dispatcher.UIThread.RunJobs();
         var briefsPage = (MeetingBriefsViewModel)demoVm[Page.Briefs].Main.Page;
         Check("The brief for tomorrow's Greenway call has its client, mails, money and agenda",
-            briefsPage.ClientName == "Greenway Lettings" && briefsPage.Sections.Any(x => x.Heading == "Invoices and quotes") && briefsPage.Sections.Any(x => x.Heading == "Agenda"));
+            briefsPage.ClientName == "Greenway Software Ltd" && briefsPage.Sections.Any(x => x.Heading == "Invoices and quotes") && briefsPage.Sections.Any(x => x.Heading == "Agenda"));
         Check("The brief is made as a PDF", briefsPage.MakePdf() is { Length: > 1000 });
         SaveDemo(Page.Briefs, "planner-meeting-brief");
         Dark(true);
         SaveDemo(Page.Briefs, "planner-meeting-brief-dark");
         Dark(false);
 
-        demoServices.Go.FindTime(new FindTimeStart { PeopleIds = ["sam", "alex"], Others = [new Clerkwell.Core.Mail.MailPerson("Daniel Ashby", "daniel@ashbycole.example")], Title = "Plot 6 snagging walk-round", Minutes = 60 });
+        demoServices.Go.FindTime(new FindTimeStart { PeopleIds = ["sam", "alex"], Others = [new Clerkwell.Core.Mail.MailPerson("Daniel Okafor", "daniel@brightwaterlogistics.example")], Title = "Brightwater kick-off rehearsal", Minutes = 60 });
         Dispatcher.UIThread.RunJobs();
         var findPage = (FindTimeViewModel)demoVm[Page.FindTime].Main.Page;
-        Check("Find a time offers 3 to 5 times free for Sam and Alex, and Megan's answer to the lighting call shows Book this",
+        Check("Find a time offers 3 to 5 times free for Sam and Alex, and Megan's answer to the playbook call shows Book this",
             findPage.Options.Count is >= 3 and <= 5 && findPage.Offers.Any(o => o.Times.Any(t => t.Picked && t.CanBook)));
         SaveDemo(Page.FindTime, "planner-find-a-time");
         Dark(true);
@@ -6678,7 +6695,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         demoWindow.Height = 860;
     }
     {
-        // Step 16: family dates, with the dentist tomorrow and Ella's birthday gift still to buy.
+        // Step 16: family dates, with the dentist tomorrow and Isla's birthday present still to buy.
         demoVm.GoTo(Page.Family);
         Dispatcher.UIThread.RunJobs();
         var demoFamily = (FamilyViewModel)demoVm[Page.Family].Main.Page;
@@ -6711,8 +6728,8 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         demoVm.GoTo(Page.Trips);
         Dispatcher.UIThread.RunJobs();
         var pickTrips = (TripsViewModel)demoVm[Page.Trips].Main.Page;
-        pickTrips.OpenTrip("demo-trip-york");
-        Check("The York trip lists Sam with his profile and warns his passport runs out within six months of coming home",
+        pickTrips.OpenTrip("demo-trip-manchester");
+        Check("The Manchester trip lists Sam with his profile and warns his passport runs out within six months of coming home",
             pickTrips.Travellers.Count == 1 && pickTrips.Travellers[0].HasWarning && pickTrips.Gaps.Any(g => g.Contains("Sam's passport", StringComparison.Ordinal)));
         Check("Copy to booking offers the passport number masked", pickTrips.Travellers[0].CopyMenu().Any(l => l.Header == "Passport number: •••••• 345"));
         demoWindow.Height = 1100;
@@ -6728,7 +6745,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         demoVm.GoTo(Page.Family);
         Dispatcher.UIThread.RunJobs();
         var pickFamily = (FamilyViewModel)demoVm[Page.Family].Main.Page;
-        pickFamily.ImportWho = "Ella and Noah";
+        pickFamily.ImportWho = "Noah and Isla";
         string Day(int days) => DateOnly.FromDateTime(DateTime.Today).AddDays(days).ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
         var schoolIcs = "BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:inset@stannes.example\nSUMMARY:INSET day\nDTSTART;VALUE=DATE:" + Day(8)
             + "\nEND:VEVENT\nBEGIN:VEVENT\nUID:spring@stannes.example\nSUMMARY:Spring term starts\nDTSTART;VALUE=DATE:" + Day(36)
@@ -6756,8 +6773,8 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         Dispatcher.UIThread.RunJobs();
         var zonesOverview = (OverviewViewModel)demoVm[Page.Overview].Main.Page;
         zonesOverview.Refresh();
-        Check("Overview's Diaries card shows New York's time beside the call with Hudson Fabrics, and the 3am Sydney call is a problem",
-            zonesOverview.DiaryPart.Days.SelectMany(d => d.Rows).Any(r => r.Title == "Call with Hudson Fabrics" && r.Time.Contains("New York", StringComparison.Ordinal))
+        Check("Overview's Diaries card shows New York's time beside the call with Hudson Lane Books, and the 3am Sydney call is a problem",
+            zonesOverview.DiaryPart.Days.SelectMany(d => d.Rows).Any(r => r.Title == "Call with Hudson Lane Books" && r.Time.Contains("New York", StringComparison.Ordinal))
             && zonesOverview.DiaryPart.Flags.Any(f => f.Kind == Clerkwell.Core.Calendar.DiaryFlagKind.OutsideTheirHours));
         demoWindow.Height = 2800;
         SaveDemo(Page.Overview, "planner-overview-time-zones");

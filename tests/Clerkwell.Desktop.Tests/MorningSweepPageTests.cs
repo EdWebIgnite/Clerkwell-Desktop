@@ -24,14 +24,14 @@ public sealed class MorningSweepPageTests
         var myDay = new ProjectsViewModel(demo, myDay: true);
         var card = Card(myDay);
 
-        Assert.StartsWith("Sorted 20 mails: 9 want time, 2 want money, 2 need a decision", card.SortLine, StringComparison.Ordinal);
-        Assert.Equal("2 mails have gone quiet", card.QuietLine);
+        Assert.StartsWith("Sorted 76 mails: 26 want time, 7 want money, 5 need a decision", card.SortLine, StringComparison.Ordinal);
+        Assert.Equal("3 mails have gone quiet", card.QuietLine);
         Assert.Contains("diary problem", card.DiaryLine, StringComparison.Ordinal);
         Assert.Equal("Matched 1 receipt to card spends, 1 to check", card.ReceiptsLine);
         Assert.Empty(card.QuietRows); // the lists are made only when opened
 
         card.ToggleQuietCommand.Execute(null);
-        Assert.Equal(["Plot 6: which colour board?", "Noah's check-up: can we move it?"], card.QuietRows.Select(r => r.Subject));
+        Assert.Equal(["Workshop day: final headcount and dietary needs", "Noah's check-up: could we move it?", "Northdale: tech sheet and parking pass"], card.QuietRows.Select(r => r.Subject));
         card.ToggleDiaryCommand.Execute(null);
         Assert.Contains(card.DiaryRows, r => r.CanFix); // today's clash has a change that fixes it
 
@@ -51,7 +51,7 @@ public sealed class MorningSweepPageTests
         var myDay = new ProjectsViewModel(demo, myDay: true);
         var card = Card(myDay);
         var ivy = demo.Settings.Morning.Kept.Single();
-        Assert.Equal("The Ivy Leeds", ivy.Party);
+        Assert.Equal("Dishoom", ivy.Party);
         Assert.NotNull(demo.Store.ListEntries(ivy.EntryDate, ivy.EntryDate).Single(e => e.Id == ivy.EntryId).Receipt);
 
         card.UndoSortCommand.Execute(null);
@@ -75,12 +75,12 @@ public sealed class MorningSweepPageTests
         var card = Card(myDay);
         card.ToggleReceiptsCommand.Execute(null);
         var check = Assert.Single(card.ReceiptRows, r => r.ToCheck);
-        Assert.StartsWith("Travis Perkins", check.Spend, StringComparison.Ordinal);
+        Assert.StartsWith("Waterstones", check.Spend, StringComparison.Ordinal);
 
         check.UseThisCommand.Execute(null);
         var tp = demo.Store.ListEntries(DateOnly.FromDateTime(DateTime.Today).AddDays(-1), DateOnly.FromDateTime(DateTime.Today))
-            .Single(e => e.Party == "Travis Perkins");
-        Assert.Equal("Invoice-TP-88214.pdf", tp.Receipt?.FileName);
+            .Single(e => e.Party == "Waterstones");
+        Assert.Equal("Invoice-WS-88214.pdf", tp.Receipt?.FileName);
         Assert.Empty(demo.Settings.Morning.ToCheck);
         Assert.Equal("Matched 1 receipt to card spends", card.ReceiptsLine);
 
@@ -114,8 +114,8 @@ public sealed class MorningSweepPageTests
         card.QuietRows[0].DraftChaseCommand.Execute(null);
 
         Assert.NotNull(opened);
-        Assert.Equal("daniel@ashbycole.example", Assert.Single(opened.To).Address);
-        Assert.Equal("Re: Plot 6: which colour board?", opened.Subject);
+        Assert.Equal("daniel@brightwaterlogistics.example", Assert.Single(opened.To).Address);
+        Assert.Equal("Re: Workshop day: final headcount and dietary needs", opened.Subject);
         Assert.Equal("demo-sent-01@demo.example", opened.InReplyTo);
         Assert.StartsWith("Hi Daniel,", opened.Body, StringComparison.Ordinal);
         Assert.Contains("Nothing goes until you click Send", card.Message, StringComparison.Ordinal);
@@ -133,13 +133,13 @@ public sealed class MorningSweepPageTests
         card.ToggleQuietCommand.Execute(null);
 
         card.QuietRows[0].StopWaitingCommand.Execute(null);
-        Assert.Equal("1 mail has gone quiet", card.QuietLine);
-        Assert.Single(card.QuietRows);
-        Assert.Single(MailWaiting.Find(demo, DateTimeOffset.Now));
+        Assert.Equal("2 mails have gone quiet", card.QuietLine);
+        Assert.Equal(2, card.QuietRows.Count);
+        Assert.Equal(2, MailWaiting.Find(demo, DateTimeOffset.Now).Count);
 
         Assert.True(demo.UndoLast());
-        Assert.Equal("2 mails have gone quiet", card.QuietLine);
-        Assert.Equal(2, MailWaiting.Find(demo, DateTimeOffset.Now).Count);
+        Assert.Equal("3 mails have gone quiet", card.QuietLine);
+        Assert.Equal(3, MailWaiting.Find(demo, DateTimeOffset.Now).Count);
         myDay.Dispose();
     });
 
@@ -149,7 +149,7 @@ public sealed class MorningSweepPageTests
         using var app = new TestApp();
         var demo = Demo(app);
         var overview = new OverviewViewModel(demo);
-        Assert.StartsWith("Your morning: Sorted 20 mails", overview.MorningLine, StringComparison.Ordinal);
+        Assert.StartsWith("Your morning: Sorted 76 mails", overview.MorningLine, StringComparison.Ordinal);
         var myDay = new ProjectsViewModel(demo, myDay: true);
 
         Card(myDay).DismissCommand.Execute(null);

@@ -36,13 +36,13 @@ public sealed class FridayReconcilePageTests
         Assert.Equal(new TimeOnly(15, 0), TimeOnly.FromDateTime(result.At.LocalDateTime));
 
         Assert.Matches(@"^\d+ spends this week: \d+ have receipts, \d+ missing; \d+ looks? like the other company; 1 needs a category$", card.SpendsLine);
-        // Wickes, and on a Friday or Saturday also the Travis Perkins timber from the day before.
+        // Ryman, and on a Friday or Saturday also the Waterstones books from the day before.
         Assert.Matches(@"^\d spends? looks? like the other company's$", card.CompaniesLine);
         Assert.Equal("Set 1 category from past spends, 1 to choose", card.CategoriesLine);
         Assert.StartsWith("Budgets: ", card.BudgetsLine, StringComparison.Ordinal);
-        Assert.Contains(result.Budgets, b => b.Title == "Business debit card, Northfield Homes, Office" && b.Near);
+        Assert.Contains(result.Budgets, b => b.Title == "Capital on Tap, Alex Mercer Books, Office" && b.Near);
         Assert.Matches(@"^\d+ receipts still missing: (Sam|Alex) \d+, (Sam|Alex) \d+$", card.ChaseLine);
-        Assert.StartsWith("Money in: 1 invoice overdue, £3,850.00", card.MoneyLine, StringComparison.Ordinal);
+        Assert.StartsWith("Money in: 2 invoices overdue", card.MoneyLine, StringComparison.Ordinal);
         Assert.True(card.HasSummary);
         Assert.Empty(card.Spends.Rows); // the lists are made only when opened
 
@@ -52,8 +52,8 @@ public sealed class FridayReconcilePageTests
         Assert.Contains(missing, s => s.StartsWith("Hobbycraft", StringComparison.Ordinal));
         Assert.Contains(missing, s => s.StartsWith("Trainline", StringComparison.Ordinal));
         card.Companies.ToggleCommand.Execute(null);
-        var wickes = card.Companies.Rows.Cast<FridayCompanyRow>().Single(r => r.Spend.StartsWith("Wickes", StringComparison.Ordinal));
-        Assert.Equal("Move to Northfield Homes Ltd", wickes.MoveText);
+        var ryman = card.Companies.Rows.Cast<FridayCompanyRow>().Single(r => r.Spend.StartsWith("Ryman", StringComparison.Ordinal));
+        Assert.Equal("Move to Alex Mercer Books Ltd", ryman.MoveText);
 
         // Already run this week, so the minute's look does nothing more.
         demo.FridayReconcile.Tick(DateTimeOffset.Now);
@@ -117,13 +117,13 @@ public sealed class FridayReconcilePageTests
         var myDay = new ProjectsViewModel(demo, myDay: true);
         var card = Card(myDay);
         card.Companies.ToggleCommand.Execute(null);
-        bool Flagged() => card.Companies.Rows.Cast<FridayCompanyRow>().Any(r => r.Spend.StartsWith("Wickes", StringComparison.Ordinal));
-        card.Companies.Rows.Cast<FridayCompanyRow>().Single(r => r.Spend.StartsWith("Wickes", StringComparison.Ordinal)).MoveCommand.Execute(null);
-        Assert.Equal(DemoData.HomesId, Entry(demo, "Wickes").CompanyId);
+        bool Flagged() => card.Companies.Rows.Cast<FridayCompanyRow>().Any(r => r.Spend.StartsWith("Ryman", StringComparison.Ordinal));
+        card.Companies.Rows.Cast<FridayCompanyRow>().Single(r => r.Spend.StartsWith("Ryman", StringComparison.Ordinal)).MoveCommand.Execute(null);
+        Assert.Equal(DemoData.BooksId, Entry(demo, "Ryman").CompanyId);
         Assert.False(Flagged());
 
         Assert.True(demo.UndoLast());
-        Assert.Equal(DemoData.StudioId, Entry(demo, "Wickes").CompanyId);
+        Assert.Equal(DemoData.SalesId, Entry(demo, "Ryman").CompanyId);
         Assert.True(Flagged());
         myDay.Dispose();
     });
@@ -149,7 +149,7 @@ public sealed class FridayReconcilePageTests
         var sam = card.Chase.Rows.Cast<FridayChaseRow>().Single(r => r.Who == DemoData.Sam);
         sam.DraftChaseCommand.Execute(null);
         var chase = Assert.Single(opened);
-        Assert.Equal("sam@mercerstudio.example", Assert.Single(chase.To).Address);
+        Assert.Equal("sam@mercersales.example", Assert.Single(chase.To).Address);
         Assert.StartsWith("Receipt", chase.Subject, StringComparison.Ordinal);
         Assert.StartsWith("Hi Sam,", chase.Body, StringComparison.Ordinal);
         Assert.Contains("Trainline", chase.Body, StringComparison.Ordinal);
@@ -159,7 +159,7 @@ public sealed class FridayReconcilePageTests
         Assert.Equal(2, opened.Count);
         Assert.StartsWith("Agenda for", opened[1].Subject, StringComparison.Ordinal);
         Assert.Contains("Card spends this week", opened[1].Body, StringComparison.Ordinal);
-        Assert.Contains("Mercer Studio Ltd: £", opened[1].Body, StringComparison.Ordinal);
+        Assert.Contains("Mercer Sales Systems Ltd: £", opened[1].Body, StringComparison.Ordinal);
 
         // An overdue invoice's chase needs Xero to read it first; the demo has none, so nothing opens.
         card.Money.ToggleCommand.Execute(null);

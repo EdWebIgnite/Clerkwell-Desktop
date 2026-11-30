@@ -78,7 +78,7 @@ public sealed class PlannerPicksBPageTests
         using var app = new TestApp();
         var demo = Demo(app);
         var trips = new TripsViewModel(demo);
-        trips.OpenTrip("demo-trip-york");
+        trips.OpenTrip("demo-trip-manchester");
 
         var sam = Assert.Single(trips.Travellers);
         Assert.Equal("Sam", sam.Name);
@@ -137,14 +137,14 @@ public sealed class PlannerPicksBPageTests
         using var app = new TestApp();
         var demo = Demo(app);
         var overview = new OverviewViewModel(demo);
-        var call = overview.DiaryPart.Days.SelectMany(d => d.Rows).Single(r => r.Title == "Call with Hudson Fabrics");
+        var call = overview.DiaryPart.Days.SelectMany(d => d.Rows).Single(r => r.Title == "Call with Hudson Lane Books");
         Assert.Contains("UK", call.Time, StringComparison.Ordinal);
         Assert.Contains("New York", call.Time, StringComparison.Ordinal);
         Assert.Contains(overview.DiaryPart.Flags, f => f.Kind == Clerkwell.Core.Calendar.DiaryFlagKind.OutsideTheirHours && f.Text.Contains("Mia Chen in Sydney", StringComparison.Ordinal));
         overview.Dispose();
 
         var calendar = new CalendarViewModel(demo);
-        Assert.Contains(calendar.SelectedItems, i => i.Title == "Call with Hudson Fabrics" && i.TimeAndAbroad.Contains("New York", StringComparison.Ordinal));
+        Assert.Contains(calendar.SelectedItems, i => i.Title == "Call with Hudson Lane Books" && i.TimeAndAbroad.Contains("New York", StringComparison.Ordinal));
     });
 
     private const string School = """

@@ -107,7 +107,7 @@ public sealed class MailFeaturesTests
         Assert.True(focus.HandleKey("D"));
         Assert.True(focus.DelegateOpen);
         focus.DelegateTo = focus.DelegatePeople.First(p => p.Label == "Priya Shah");
-        focus.DelegateNote = "Could you book the van for Thursday?";
+        focus.DelegateNote = "Could you send Daniel the kick-off agenda today?";
         focus.SendDelegateCommand.Execute(null);
         var forward = Assert.IsType<ComposeViewModel>(mail.Composer);
         Assert.False(focus.DelegateOpen);
@@ -126,7 +126,7 @@ public sealed class MailFeaturesTests
         var notes = new List<string>();
         var demo = Demo(app, notes);
         var mail = new MailViewModel(demo);
-        var tom = app.Store.ListMailSummaries(DemoLoader.MailAccountId, "INBOX").Single(m => m.Subject.StartsWith("Kitchen supplier", StringComparison.Ordinal));
+        var tom = app.Store.ListMailSummaries(DemoLoader.MailAccountId, "INBOX").Single(m => m.Subject.StartsWith("Associate rate for Q1", StringComparison.Ordinal));
         var written = DateOnly.FromDateTime(tom.Date.LocalDateTime);
         var friday = written.AddDays(((int)DayOfWeek.Friday - (int)written.DayOfWeek + 7) % 7);
 
@@ -163,12 +163,12 @@ public sealed class MailFeaturesTests
         await mail.SummaryPart.Summarise();
 
         var card = Assert.IsType<ThreadSummaryCard>(mail.SummaryPart.Card);
-        Assert.StartsWith("Between Daniel Ashby, Priya Shah and Sam Mercer", card.Text, StringComparison.Ordinal);
+        Assert.StartsWith("Between Daniel Okafor, Priya Shah and Sam Mercer", card.Text, StringComparison.Ordinal);
         Assert.Contains("Still open:", card.Text, StringComparison.Ordinal);
         Assert.Equal(["Draft a brief to Sam", "Draft a brief to Alex"], card.Briefs.Select(b => b.Label));
         card.Briefs[0].DraftCommand.Execute(null);
         Assert.NotNull(opened);
-        Assert.Equal("sam@mercerstudio.example", Assert.Single(opened!.To).Address);
+        Assert.Equal("sam@mercersales.example", Assert.Single(opened!.To).Address);
         Assert.Contains("Who wants what:", opened.Body, StringComparison.Ordinal);
         Assert.Contains("Nothing goes until you click Send", card.Message, StringComparison.Ordinal);
         Assert.DoesNotContain(app.Store.ListMailSummaries(DemoLoader.MailAccountId, "Sent"), m => m.Subject.StartsWith("Catch-up", StringComparison.Ordinal));
@@ -180,7 +180,7 @@ public sealed class MailFeaturesTests
     {
         using var app = new TestApp();
         var mail = new MailViewModel(Demo(app));
-        var fromSam = mail.Messages.First(r => r.Summary.From?.Address == "sam@mercerstudio.example" && r.Thread.Count == 1);
+        var fromSam = mail.Messages.First(r => r.Summary.From?.Address == "sam@mercersales.example" && r.Thread.Count == 1);
         await mail.Select(fromSam);
         Assert.StartsWith("Notes on Sam: Takes coffee black, no sugar", mail.Reader!.NotesCard, StringComparison.Ordinal);
         mail.Dispose();
@@ -264,7 +264,7 @@ public sealed class MailFeaturesTests
         using var app = new TestApp();
         var demo = Demo(app);
         var found = Clerkwell.Core.Clients.PeopleNotes.WithNotesAt(demo.Contacts.List(),
-            app.Store.ListEvents(DateOnly.FromDateTime(DateTime.Today), DateOnly.FromDateTime(DateTime.Today)).Single(e => e.Title.StartsWith("Call with Ashby", StringComparison.Ordinal)));
-        Assert.Equal("Daniel Ashby", Assert.Single(found).Name);
+            app.Store.ListEvents(DateOnly.FromDateTime(DateTime.Today), DateOnly.FromDateTime(DateTime.Today)).Single(e => e.Title.StartsWith("Call with Brightwater", StringComparison.Ordinal)));
+        Assert.Equal("Daniel Okafor", Assert.Single(found).Name);
     });
 }

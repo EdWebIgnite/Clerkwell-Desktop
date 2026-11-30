@@ -6,7 +6,7 @@ namespace Clerkwell.Desktop.Tests;
 public sealed class CardsPageTests
 {
     [Fact]
-    public Task The_cards_tab_shows_receipts_due_and_flags_the_timber_on_the_studio_card() => Ui.Run(() =>
+    public Task The_cards_tab_shows_receipts_due_and_flags_the_books_on_sam_s_card() => Ui.Run(() =>
     {
         using var app = new TestApp();
         var demo = AppServices.ForDemo(app.Store);
@@ -15,16 +15,16 @@ public sealed class CardsPageTests
         money.ShowCardsCommand.Execute(null);
         var cards = money.CardsTab!;
 
-        Assert.Equal(2, cards.Cards.Count);
+        Assert.Equal(3, cards.Cards.Count); // a Capital on Tap card per company and the family card
         Assert.True(cards.HasReceipts);
         Assert.Contains(cards.Receipts, r => r.Late);
-        var wrong = Assert.Single(cards.Wrong, w => w.What.StartsWith("Travis Perkins", StringComparison.Ordinal));
-        Assert.Contains("Northfield Homes Ltd", wrong.Why, StringComparison.Ordinal);
+        var wrong = Assert.Single(cards.Wrong, w => w.What.StartsWith("Waterstones", StringComparison.Ordinal));
+        Assert.Contains("Alex Mercer Books Ltd", wrong.Why, StringComparison.Ordinal);
 
         wrong.MoveCommand.Execute(null);
-        Assert.DoesNotContain(cards.Wrong, w => w.What.StartsWith("Travis Perkins", StringComparison.Ordinal));
+        Assert.DoesNotContain(cards.Wrong, w => w.What.StartsWith("Waterstones", StringComparison.Ordinal));
         Assert.True(demo.UndoLast());
-        Assert.Contains(cards.Wrong, w => w.What.StartsWith("Travis Perkins", StringComparison.Ordinal));
+        Assert.Contains(cards.Wrong, w => w.What.StartsWith("Waterstones", StringComparison.Ordinal));
         money.Dispose();
     });
 

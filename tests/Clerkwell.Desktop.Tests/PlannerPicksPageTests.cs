@@ -44,21 +44,22 @@ public sealed class PlannerPicksPageTests
         var samLines = lists.Sections.SelectMany(s => s.Lines).Select(l => l.Title).ToList();
         Assert.Contains("Book Sam's train to London", samLines);
         Assert.Contains("Train to London next week", samLines); // his diary ask by mail
-        Assert.Contains("Renew the studio's contents insurance", samLines); // done this week
+        Assert.Contains("Renew the company's contents insurance", samLines); // done this week
 
         lists.People[1].PickCommand.Execute(null);
         Assert.Equal("Alex's list", lists.Heading);
         var need = lists.Sections.Single(s => s.Heading == "Need from you").Lines.Select(l => l.Title).ToList();
-        Assert.Contains("Get Alex's decision on the kitchen supplier", need);
-        Assert.Contains("Kitchen supplier: need a decision by Friday", need);
-        Assert.Contains("Dinner with the Hollises", lists.Sections.Single(s => s.Heading == "In hand").Lines.Select(l => l.Title));
+        Assert.Contains("Get Alex's decision on the audiobook offer", need);
+        Assert.Contains("Audiobook offer: need Alex's decision by Friday", need);
+        Assert.Contains("Can you move my coffee with Helen?", lists.Sections.Single(s => s.Heading == "In hand").Lines.Select(l => l.Title));
 
         lists.DraftUpdateCommand.Execute(null);
         var mail = opened();
         Assert.NotNull(mail);
-        Assert.Equal("alex@northfieldhomes.example", Assert.Single(mail.To).Address);
+        Assert.Equal("alex@alexmercerbooks.example", Assert.Single(mail.To).Address);
         Assert.StartsWith("Hi Alex,\n\nHere's where your things stand.\n\nDone this week\n", mail.Body, StringComparison.Ordinal);
-        Assert.Contains("Need from you\n- Get Alex's decision", mail.Body, StringComparison.Ordinal);
+        Assert.Contains("Need from you\n- ", mail.Body, StringComparison.Ordinal);
+        Assert.Contains("- Get Alex's decision on the audiobook offer", mail.Body, StringComparison.Ordinal);
         Assert.Contains("Nothing goes to Alex until you click Send", lists.Message, StringComparison.Ordinal);
 
         lists.DraftAgendaCommand.Execute(null);
@@ -111,29 +112,29 @@ public sealed class PlannerPicksPageTests
         var opened = CatchDrafts(demo);
         var sent = Sent(demo);
         var tomorrow = DateOnly.FromDateTime(DateTime.Today).AddDays(1);
-        var meeting = demo.Store.ListEvents(tomorrow, tomorrow).Single(e => e.Title == "Greenway Lettings: handover review");
+        var meeting = demo.Store.ListEvents(tomorrow, tomorrow).Single(e => e.Title == "Greenway Software: pipeline rebuild review");
         var briefs = new MeetingBriefsViewModel(demo);
 
         briefs.ShowMeeting(meeting.Id);
 
         Assert.Equal(meeting.Id, briefs.Showing);
-        Assert.Contains(briefs.Meetings, m => m.Title == "Planning officer call");
-        Assert.Equal("Greenway Lettings", briefs.ClientName);
+        Assert.Contains(briefs.Meetings, m => m.Title == "Discovery call: Fenwick Dental Group");
+        Assert.Equal("Greenway Software Ltd", briefs.ClientName);
         Assert.True(briefs.CanJoin);
-        Assert.Equal(["Leah Patel", "Tom Reid, Site manager, Northfield Homes Ltd"], briefs.People.Select(p => p.Line));
+        Assert.Equal(["Leah Patel, Chief Operating Officer, Greenway Software Ltd", "Priya Shah, Associate consultant, Mercer Sales Systems Ltd"], briefs.People.Select(p => p.Line));
         string Lines(string heading) => string.Join(" | ", briefs.Sections.Single(s => s.Heading == heading).Lines);
-        Assert.Contains("Query on invoice NH-1090", Lines("Last mails"), StringComparison.Ordinal);
-        Assert.Contains("NH-1090: ", Lines("Invoices and quotes"), StringComparison.Ordinal);
-        Assert.Contains("The turf question on NH-1090.", Lines("Agenda"), StringComparison.Ordinal);
-        Assert.StartsWith("Tom Reid: On site most mornings", Lines("Notes on the people"), StringComparison.Ordinal);
-        Assert.Equal("Alex", briefs.SendToName);
+        Assert.Contains("Query on invoice MSS-0138", Lines("Last mails"), StringComparison.Ordinal);
+        Assert.Contains("MSS-0138: ", Lines("Invoices and quotes"), StringComparison.Ordinal);
+        Assert.Contains("The credit on MSS-0138.", Lines("Agenda"), StringComparison.Ordinal);
+        Assert.StartsWith("Leah Patel: Wants agendas the day before", Lines("Notes on the people"), StringComparison.Ordinal);
+        Assert.Equal("Sam", briefs.SendToName);
 
         briefs.DraftBriefCommand.Execute(null);
         var mail = opened();
         Assert.NotNull(mail);
-        Assert.Equal("alex@northfieldhomes.example", Assert.Single(mail.To).Address);
-        Assert.StartsWith("Brief: Greenway Lettings: handover review", mail.Subject, StringComparison.Ordinal);
-        Assert.Contains("Who's coming\n- Leah Patel\n", mail.Body, StringComparison.Ordinal);
+        Assert.Equal("sam@mercersales.example", Assert.Single(mail.To).Address);
+        Assert.StartsWith("Brief: Greenway Software: pipeline rebuild review", mail.Subject, StringComparison.Ordinal);
+        Assert.Contains("Who's coming\n- Leah Patel, Chief Operating Officer, Greenway Software Ltd\n", mail.Body, StringComparison.Ordinal);
         Assert.Equal(sent, Sent(demo));
         Assert.True(briefs.MakePdf() is { Length: > 1000 });
     });
@@ -168,7 +169,7 @@ public sealed class PlannerPicksPageTests
         var sent = Sent(demo);
         var find = new FindTimeViewModel(demo);
 
-        find.Start(new FindTimeStart { PeopleIds = ["sam", "alex"], Others = [new MailPerson("Daniel Ashby", "daniel@ashbycole.example")], Title = "Plot 6 snagging walk-round", Minutes = 60 });
+        find.Start(new FindTimeStart { PeopleIds = ["sam", "alex"], Others = [new MailPerson("Daniel Okafor", "daniel@brightwaterlogistics.example")], Title = "Brightwater kick-off rehearsal", Minutes = 60 });
 
         Assert.InRange(find.Options.Count, FindTime.Fewest, FindTime.Most);
         var events = demo.Store.ListEvents(DateOnly.FromDateTime(DateTime.Today), DateOnly.FromDateTime(DateTime.Today).AddDays(20));
@@ -178,24 +179,24 @@ public sealed class PlannerPicksPageTests
         find.DraftMailCommand.Execute(null);
         var mail = opened();
         Assert.NotNull(mail);
-        Assert.Equal("daniel@ashbycole.example", Assert.Single(mail.To).Address);
-        Assert.Contains("Sam and Alex would like to find a time for plot 6 snagging walk-round. Would any of these suit?", mail.Body, StringComparison.Ordinal);
+        Assert.Equal("daniel@brightwaterlogistics.example", Assert.Single(mail.To).Address);
+        Assert.Contains("Sam and Alex would like to find a time for brightwater kick-off rehearsal. Would any of these suit?", mail.Body, StringComparison.Ordinal);
         Assert.Contains("All times are in ", mail.Body, StringComparison.Ordinal);
         Assert.Equal(2, demo.Settings.FindTimeOffers.Count);
         Assert.Equal(sent, Sent(demo));
 
         // Megan answered the demo's offer: the second time is picked, and Book this puts it in Sam's diary, with Undo.
-        var lighting = find.Offers.Single(o => o.Title == "Lighting plan call");
-        Assert.Contains("picked", lighting.Answer, StringComparison.Ordinal);
-        var pick = Assert.Single(lighting.Times, t => t.Picked);
-        var offer = demo.Settings.FindTimeOffers.Single(o => o.Id == "demo-offer-lighting");
+        var playbook = find.Offers.Single(o => o.Title == "Sales playbook call");
+        Assert.Contains("picked", playbook.Answer, StringComparison.Ordinal);
+        var pick = Assert.Single(playbook.Times, t => t.Picked);
+        var offer = demo.Settings.FindTimeOffers.Single(o => o.Id == "demo-offer-playbook");
         var count = demo.Store.ListEvents(offer.Options[1].Day, offer.Options[1].Day).Count;
         await pick.BookCommand.ExecuteAsync(null);
 
-        var booked = demo.Store.ListEvents(offer.Options[1].Day, offer.Options[1].Day).Single(e => e.Title == "Lighting plan call");
+        var booked = demo.Store.ListEvents(offer.Options[1].Day, offer.Options[1].Day).Single(e => e.Title == "Sales playbook call");
         Assert.Equal(("sam", offer.Options[1].Start), (booked.Calendar, booked.Start));
         Assert.Equal(offer.Options[1], demo.Settings.FindTimeOffers.Single(o => o.Id == offer.Id).Booked);
-        Assert.Contains("Booked for", find.Offers.Single(o => o.Title == "Lighting plan call").Answer, StringComparison.Ordinal);
+        Assert.Contains("Booked for", find.Offers.Single(o => o.Title == "Sales playbook call").Answer, StringComparison.Ordinal);
 
         Assert.True(demo.UndoLast());
         Assert.Equal(count, demo.Store.ListEvents(offer.Options[1].Day, offer.Options[1].Day).Count);
@@ -215,13 +216,13 @@ public sealed class PlannerPicksPageTests
         var contacts = new ContactsViewModel(demo);
         var tom = contacts.Rows.First(r => r.Person.Name == "Tom Reid");
         contacts.RowMenu(tom).Single(l => l.Header == "Find a time").Run!();
-        Assert.Equal("tom@northfieldhomes.example", started?.Others.Single().Address);
+        Assert.Equal("tom@reidbarker.example", started?.Others.Single().Address);
 
         new CalendarViewModel(demo).FindTimeCommand.Execute(null);
         Assert.Empty(started!.Others);
 
         var tomorrow = DateOnly.FromDateTime(DateTime.Today).AddDays(1);
-        var meeting = demo.Store.ListEvents(tomorrow, tomorrow).First(e => e.Title == "Planning officer call");
+        var meeting = demo.Store.ListEvents(tomorrow, tomorrow).First(e => e.Title == "Discovery call: Fenwick Dental Group");
         var item = new AgendaItem(meeting.Date, AgendaKind.Event, meeting.Title, meeting.Start, meeting.Id);
         AgendaMenu.For(demo, item, () => { }).Single(l => l.Header == "Prepare a brief").Run!();
         Assert.Equal(meeting.Id, briefOpened);
