@@ -311,7 +311,37 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
             services.OfferUndo($"Deleted {gone.Name}", () => services.Contacts.Restore(gone));
     }
 
-    public string AddEmailText => Emails.Count == 0 ? "+ Add an email" : "+ Another email";
+    /// <summary>A person's right-click menu in the list: open them, mail them, their client, copy how to reach them, Remove.</summary>
+    public IReadOnlyList<MenuLine> RowMenu(ContactRow row)
+    {
+        var person = row.Person;
+        var lines = new List<MenuLine> { new("Open", () => Open(row)) };
+        if (person.Email is { } email)
+            lines.Add(new("Write a mail", () => services.Go.WriteMail([new MailPerson(person.Name, email)])));
+        if (row.Client is { } client)
+            lines.Add(new($"Open {client.Name}", () => services.Go.Client(client)));
+        lines.Add(MenuLine.Separator);
+        if (person.Email is { } address)
+            lines.Add(new("Copy email address", () => CopyText?.Invoke(address).Forget("Copying an address")));
+        if (person.Phone is { } phone)
+            lines.Add(new("Copy phone number", () => CopyText?.Invoke(phone).Forget("Copying a number")));
+        lines.Add(MenuLine.Separator);
+        lines.Add(new("Remove", () => Remove(row)) { Tip = "Takes them out of Contacts. A note lets you put them back." });
+        return lines;
+    }
+
+    private void Remove(ContactRow row)
+    {
+        if (open?.Id == row.Person.Id)
+        {
+            Delete();
+            return;
+        }
+        if (services.Contacts.Delete(row.Person.Id) is { } gone)
+            services.OfferUndo($"Removed {gone.Name}", () => services.Contacts.Restore(gone));
+    }
+
+    public string AddEmailText =>Emails.Count == 0 ? "+ Add an email" : "+ Another email";
 
     public string AddPhoneText => Phones.Count == 0 ? "+ Add a number" : "+ Another number";
 

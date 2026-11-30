@@ -197,8 +197,13 @@ public partial class DocumentsViewModel : ViewModelBase, IRefreshable, IHoldsWor
         var today = DateOnly.FromDateTime(DateTime.Today);
         var shown = Filter.Apply(all, today);
         Rows.Clear();
+        var clients = services.Clients.List().Select(c => Clerkwell.Core.Clients.ClientDirectory.Key(c.Name)).ToHashSet(StringComparer.Ordinal);
         foreach (var stored in shown)
-            Rows.Add(new DocumentRow(stored, today) { Badge = Companies?.Badge(stored.Document.CompanyId) });
+            Rows.Add(new DocumentRow(stored, today)
+            {
+                Badge = Companies?.Badge(stored.Document.CompanyId),
+                HasClient = clients.Contains(Clerkwell.Core.Clients.ClientDirectory.Key(stored.Document.Customer.Name)),
+            });
         IsEmpty = all.Count == 0;
         Headline = DocumentHeadline.For(Kind, all, today);
         Tiles = [.. DocumentTiles.For(Kind, all, today).Select(t => new DocumentTileRow(t, Show == t.Show, () => Show = Show == t.Show ? DocumentShow.All : t.Show))];

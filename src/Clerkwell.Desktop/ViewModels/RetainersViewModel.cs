@@ -66,6 +66,15 @@ public partial class RetainersViewModel : ViewModelBase, IRefreshable, IHoldsWor
         Refresh();
     }
 
+    /// <summary>The retainer's client, when they are one of the clients.</summary>
+    public Clerkwell.Core.Clients.Client? ClientOf(Retainer retainer) => services.Clients.Find(retainer.ClientName);
+
+    public void OpenClient(Retainer retainer)
+    {
+        if (ClientOf(retainer) is { } client)
+            services.Go.Client(client);
+    }
+
     public void Stop(Retainer retainer)
     {
         services.Store.DeleteRetainer(retainer.Id);
@@ -112,6 +121,12 @@ public partial class RetainerRowViewModel(Retainer retainer, DateOnly? next, Ret
 
     [RelayCommand]
     private void TogglePause() => owner.SetPaused(retainer, !retainer.Paused);
+
+    /// <summary>Open the client on its menu; shown only when the retainer's client is one of the clients.</summary>
+    public bool HasClient { get; } = owner.ClientOf(retainer) is not null;
+
+    [RelayCommand]
+    private void OpenClient() => owner.OpenClient(retainer);
 
     [RelayCommand]
     private void Stop() => owner.Stop(retainer);

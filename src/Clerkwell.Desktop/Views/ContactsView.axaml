@@ -84,7 +84,7 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ContactRow">
                     <Button Classes="row" Classes.open="{Binding IsOpen}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                            Command="{Binding #Root.((vm:ContactsViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}">
+                            Command="{Binding #Root.((vm:ContactsViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}" ContextRequested="RowMenu">
                       <Grid ColumnDefinitions="Auto,12,*,28" Margin="8,0">
                         <c:Monogram Text="{Binding Name}" Size="34" />
                         <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">

@@ -53,6 +53,12 @@ public partial class MailViewModel
                     AddClientFrom(from, who);
                     return Task.CompletedTask;
                 }) { Icon = "Clients" };
+            if (client is not null)
+                yield return new($"New quote for {client.Name}", () =>
+                {
+                    services.Go.NewDocumentFor(client, Clerkwell.Core.Documents.DocumentKind.Quote);
+                    return Task.CompletedTask;
+                }) { Icon = "Quotes" };
             var person = ContactRules.WithEmail(services.Contacts.List(), from.Address);
             yield return person is not null
                 ? new($"Open {person.Name} in Contacts", () =>
@@ -85,7 +91,45 @@ public partial class MailViewModel
                 AddToProject(mail, p);
                 return Task.CompletedTask;
             }))] };
+        yield return new("Make a trip leg from this mail") { Icon = "Plane", Items = TripMenu(mail) };
+        if (OpenReader(mail) is { CanOfferMeeting: true } reader)
+            yield return new("Add to the diary…", () =>
+            {
+                reader.OfferMeetingCommand.Execute(null);
+                return Task.CompletedTask;
+            }) { Icon = "Calendar" };
         yield return new("Save as a file…", () => SaveAsFile(mail)) { Icon = "Download" };
+    }
+
+    /// <summary>The reader, when it has this mail open.</summary>
+    private MailReaderViewModel? OpenReader(MailSummary mail) =>
+        Reader is { } reader && reader.Summary.AccountId == mail.AccountId && reader.Summary.Folder == mail.Folder && reader.Summary.Uid == mail.Uid ? reader : null;
+
+    // The trips coming up, then a new trip, each making a leg read from the mail (Trips.FromBooking) to check on Trips.
+    private List<MailMenuItem> TripMenu(MailSummary mail)
+    {
+        var items = Clerkwell.Core.Travel.Trips.Upcoming(services.Settings.Trips, DateOnly.FromDateTime(DateTime.Today))
+            .Select(trip => new MailMenuItem(trip.Name, () =>
+            {
+                MakeLeg(mail, trip.Id);
+                return Task.CompletedTask;
+            }))
+            .ToList();
+        if (items.Count > 0)
+            items.Add(MailMenuItem.Separator);
+        items.Add(new("A new trip", () =>
+        {
+            MakeLeg(mail, null);
+            return Task.CompletedTask;
+        }));
+        return items;
+    }
+
+    private void MakeLeg(MailSummary mail, string? tripId)
+    {
+        var leg = Clerkwell.Core.Travel.Trips.FromBooking(string.IsNullOrWhiteSpace(mail.Subject) ? "Booking" : mail.Subject, OpenReader(mail)?.BodyText ?? "",
+            mail.From is { } from ? (string.IsNullOrWhiteSpace(from.Name) ? from.Address : from.Name) : null, DateOnly.FromDateTime(mail.Date.LocalDateTime));
+        TripLegs.AddLeg(services, tripId, leg with { MailId = mail.MessageId });
     }
 
     // The sender as a new person, with their client when their address or website is a client's, opened to check.
@@ -125,8 +169,8 @@ public partial class MailViewModel
         services.Store.SaveTask(new TaskItem
         {
             Id = Guid.NewGuid().ToString("N"),
-            Title = $"Deal with mail: {subject}",
-            Notes = $"From {mail.From?.Display ?? "someone"}, {mail.Date.ToLocalTime():d MMM yyyy HH:mm}.",
+            Title = subject,
+            Notes = $"Mail from {mail.From?.Display ?? "someone"}, {mail.Date.ToLocalTime():d MMM yyyy HH:mm}: \"{subject}\".",
             Customer = client?.Name,
             Created = DateTimeOffset.UtcNow,
         });

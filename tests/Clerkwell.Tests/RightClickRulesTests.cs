@@ -136,6 +136,14 @@ public sealed class RightClickRulesTests
     }
 
     [Fact]
+    public void A_client_s_mail_is_searched_by_their_own_domain_else_their_address()
+    {
+        Assert.Equal("mercerstudio.example", Clerkwell.Core.Mail.ClientMail.SearchFor(new Clerkwell.Core.Clients.Client { Id = "a", Name = "Mercer Studio", Email = "sam@mercerstudio.example" }));
+        Assert.Equal("alex@gmail.com", Clerkwell.Core.Mail.ClientMail.SearchFor(new Clerkwell.Core.Clients.Client { Id = "b", Name = "Alex", Email = "alex@gmail.com" }));
+        Assert.Equal("Northfield Homes", Clerkwell.Core.Mail.ClientMail.SearchFor(new Clerkwell.Core.Clients.Client { Id = "c", Name = "Northfield Homes" }));
+    }
+
+    [Fact]
     public void The_gift_to_do_is_due_two_weeks_before_the_birthday_and_for_the_family()
     {
         var birthday = new FamilyDate { Id = "b", Kind = FamilyKind.Birthday, Title = "Ella's birthday", Date = new DateOnly(2018, 12, 20), Gift = "Lego" };

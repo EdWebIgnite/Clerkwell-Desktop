@@ -500,6 +500,17 @@ public partial class MainViewModel : ViewModelBase
             Selected = this[Page.Money];
             PageOf<MoneyViewModel>(Page.Money).IsCards = true;
         };
+        go.MailSearchAction = text =>
+        {
+            Selected = mailModule;
+            Mail.Search = text;
+        };
+        go.NewDocumentForAction = (client, kind) =>
+        {
+            Selected = this[Page.Clients];
+            Clients.OpenClient(services.Clients.Get(client.Id) ?? client);
+            (kind == DocumentKind.Quote ? Clients.Detail?.NewQuoteCommand : Clients.Detail?.NewInvoiceCommand)?.Execute(null);
+        };
         go.OpenMoneyMonthAction = month =>
         {
             Selected = this[Page.Money];

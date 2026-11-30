@@ -95,6 +95,23 @@ public partial class MoneyViewModel
             services.ShowNote?.Invoke("Bill not found", $"The bill from {bill.Supplier} isn't in the receipts folder on this PC.", null);
     }
 
+    /// <summary>A bill kept here: its file, the supplier's mail, Mark paid and Remove while it's owed.</summary>
+    public IReadOnlyList<MenuLine> BillMenu(SupplierBill bill)
+    {
+        var lines = new List<MenuLine>();
+        if (bill.Receipt is not null)
+            lines.Add(new("Open the bill", () => OpenBill(bill)));
+        if (MoneyMenus.FindMail(services, bill.Supplier, "Find their mail") is { } mail)
+            lines.Add(mail);
+        if (SupplierBills.IsOwed(bill))
+        {
+            lines.Add(new("Mark paid", () => PayBill(bill)) { Tip = "Paid today. It goes into this month's expenses, and a note lets you undo it." });
+            lines.Add(MenuLine.Separator);
+            lines.Add(new("Remove", () => DeleteBill(bill)));
+        }
+        return lines;
+    }
+
     /// <summary>Removes a bill still owed; Undo puts it back.</summary>
     internal void DeleteBill(SupplierBill bill)
     {
@@ -149,6 +166,9 @@ public sealed partial class OwnBillRowViewModel(SupplierBill bill, DateOnly toda
     public bool IsOwed => SupplierBills.IsOwed(bill);
     public bool HasFile => bill.Receipt is not null;
 
+    /// <summary>Its right-click menu, made when asked for.</summary>
+    public IReadOnlyList<MenuLine> Menu() => owner.BillMenu(bill);
+
     [RelayCommand]
     private void Pay() => owner.PayBill(bill);
 
@@ -170,6 +190,10 @@ public sealed partial class BillRowViewModel(XeroBill bill, DateOnly today) : Vi
     }.Where(s => !string.IsNullOrEmpty(s)));
     public string Amount => Money.Show(Bills.AwaitingApproval(bill) ? bill.Total : bill.AmountDue);
     public bool IsOverdue => Bills.IsOverdue(bill, today);
+
+    /// <summary>Its right-click menu: find the supplier's mail, open it in Xero (paying stays in Xero).</summary>
+    public IReadOnlyList<MenuLine> Menu(AppServices services) =>
+        [.. new[] { MoneyMenus.FindMail(services, bill.Supplier, "Find their mail") }.OfType<MenuLine>(), new MenuLine("Open in Xero", () => OpenCommand.Execute(null))];
 
     [RelayCommand]
     private Task Open() => AppServices.OpenInBrowser(new Uri("https://go.xero.com/AccountsPayable/Edit.aspx?InvoiceID=" + Uri.EscapeDataString(bill.Id)));

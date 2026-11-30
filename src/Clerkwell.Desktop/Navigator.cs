@@ -185,6 +185,21 @@ public sealed class Navigator
     /// <summary>Opens Money on its Cards tab: the cards, budgets and receipts to get in.</summary>
     public void Cards() => OpenCardsAction?.Invoke();
 
+    internal Action<string>? MailSearchAction { get; set; }
+
+    /// <summary>Opens Mail with a search typed in: a supplier's name, a client's address or domain.</summary>
+    public void MailSearch(string text) => MailSearchAction?.Invoke(text);
+
+    internal Action<Client, DocumentKind>? NewDocumentForAction { get; set; }
+
+    /// <summary>Opens a client's page with a new quote or invoice for them started, a draft until it is sent.</summary>
+    public void NewDocumentFor(Client client, DocumentKind kind) => NewDocumentForAction?.Invoke(client, kind);
+
+    internal Action<string>? ReadPictureTextAction { get; set; }
+
+    /// <summary>Reads the words in a picture file and shows them in Text from the screen, copied (Windows only).</summary>
+    public void ReadPictureText(string path) => ReadPictureTextAction?.Invoke(path);
+
     internal Action<DateOnly>? OpenMoneyMonthAction { get; set; }
 
     /// <summary>Opens Money on a month.</summary>

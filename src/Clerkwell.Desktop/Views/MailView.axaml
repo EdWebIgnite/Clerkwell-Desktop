@@ -807,18 +807,8 @@
                       </ItemsControl.ItemsPanel>
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:AttachmentViewModel">
-                          <Button Classes="attachchip" Command="{Binding ActivateCommand}" ToolTip.Tip="Click to show it. Right-click for more">
-                            <Button.ContextMenu>
-                              <ContextMenu>
-                                <MenuItem Header="Show it here" Command="{Binding PreviewCommand}" IsVisible="{Binding CanPreview}" />
-                                <MenuItem Header="Open in its program" Command="{Binding OpenCommand}" />
-                                <MenuItem Header="Open in the PDF tools" Command="{Binding OpenInPdfToolsCommand}" IsVisible="{Binding IsPdf}" />
-                                <Separator />
-                                <MenuItem Header="Save to Downloads" Command="{Binding SaveCommand}" />
-                                <MenuItem Header="Save as…" Command="{Binding SaveAsCommand}" />
-                                <MenuItem Header="Save in the client's folder" Command="{Binding SaveToClientCommand}" IsVisible="{Binding CanSaveToClient}" />
-                              </ContextMenu>
-                            </Button.ContextMenu>
+                          <Button Classes="attachchip" Command="{Binding ActivateCommand}" ToolTip.Tip="Click to show it. Right-click for more"
+                                  ContextRequested="AttachmentMenu">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                               <c:Icon Data="{StaticResource Icon.Paperclip}" Size="13" VerticalAlignment="Center" Opacity="0.7" />
                               <TextBlock Text="{Binding Name}" MaxWidth="200" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />

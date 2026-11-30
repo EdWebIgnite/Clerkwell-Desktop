@@ -16,7 +16,7 @@
         <ItemsControl ItemsSource="{Binding Receipts}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:ReceiptRow">
-              <DockPanel Margin="0,4">
+              <DockPanel Margin="0,4" Background="Transparent" ContextRequested="ReceiptMenu">
                 <Button DockPanel.Dock="Right" Classes="quiet" Content="Draft a chase" Command="{Binding ChaseCommand}" Margin="12,0,0,0"
                         ToolTip.Tip="A short mail to the card holder asking for it, opened in Mail for you to send" />
                 <TextBlock DockPanel.Dock="Right" Text="{Binding Clock}" Classes.problem="{Binding Late}" VerticalAlignment="Center" Margin="12,0,0,0" />
