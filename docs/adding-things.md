@@ -132,6 +132,45 @@ public ThingSettings Thing
 
 Records are `sealed record` types with `init` properties and sensible defaults, so an older database without the new field reads as the default. Removing or renaming a property is safe too: `StoredJson` skips what it doesn't know. The Settings page (`SettingsViewModel` and `SettingsView.axaml`) has a side menu of sections (`SettingsViewModel.Sections`) and one or more cards per section, each card with `IsVisible="{Binding ShowThing}"`. Add a row to the right card, or a new section: an entry in `Sections`, a `ShowThing` flag in `SettingsViewModel.Sections.cs`, and a card bound to it. A part of Settings with its own state and commands is its own view model in `ViewModels/Settings` (`SettingsFileTagsViewModel`, `SettingsAccountViewModel` and so on), held as a property on `SettingsViewModel` and bound by name: `{Binding FileTags.NewFileTag}`. A new part goes the same way, never as more members on `SettingsViewModel`; if it holds a picture it is `IDisposable` and the page's `Dispose` calls it.
 
+## A table on a page
+
+Every table uses the shared one (`Controls/Table.cs`, `Styles/Tables.axaml`), never a heading band and grid of its own:
+
+```xml
+<Border Classes="card" Padding="0" c:Table.Columns="150,*>200,130,=44" c:Table.Key="things">
+  <StackPanel>
+    <Border Classes="tablehead">
+      <c:TableHead>
+        <TextBlock Grid.Column="0" Text="Number" />
+        <TextBlock Grid.Column="1" Text="Name" />
+        <TextBlock Grid.Column="2" Text="Total" HorizontalAlignment="Right" />
+      </c:TableHead>
+    </Border>
+    <ItemsControl ItemsSource="{Binding Rows}"> <!-- VirtualizingStackPanel for a list that can grow long -->
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:ThingRow">
+          <Button Classes="trow" Command="..." CommandParameter="{Binding}">
+            <c:TableRow>
+              <TextBlock Grid.Column="0" Text="{Binding Number}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Total}" />
+              <c:Icon Grid.Column="3" Classes="chevron" Data="{StaticResource Icon.ChevronRight}" HorizontalAlignment="Right" />
+            </c:TableRow>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</Border>
+```
+
+- Columns (`TableColumns` in Core): a number is pixels, `*` or `2*` a share of the rest, `=` in front a column that keeps its width (a chevron, a remove button: give it the icon's width plus 24), `>90` after it the least it may be dragged to. Cells sit 12 in from their column's edges and in the middle of the row; don't give them margins of their own.
+- With a heading and a `Key`, the columns can be dragged wider in the heading, double-clicked to fit and are remembered. A list with no heading can still use `TableRow` for the look and the lined-up cells.
+- Rows are `Button.trow` when a click opens something (Down, Up and Enter work on them, `ListKeys`), `Border.trow` otherwise; `.open` marks the row open beside the list. A row on its way out takes `.leaving` as before.
+- Money and counts are right-aligned (`Classes="amount"`) under a title with `HorizontalAlignment="Right"`; amounts are formatted with `Money.Show` in the view model as always.
+- In a card with a title and boxes 20 in, add `titled` to the card so the first and last cells line up with them; a table set inside a card's padding takes `Margin="-20,0"` so its lines reach the card's edges.
+- A title that sorts the rows is a `Button Classes="sorthead"` holding the text and, while it is the sort, a small arrow (`c:Icon`).
+
 ## A table in the database
 
 Records are JSON blobs encrypted by the `Vault`; only what the database needs to index is in the clear (ids, kinds, statuses, dates). So:
@@ -155,7 +194,7 @@ Tool parameters are typed and named in snake_case, as the assistant sees them. W
 
 ## A colour, a style, an animation
 
-Colours: `Styles/Palette.axaml` for light, the three `Palette.Dark.*.axaml` files for dark, the same keys in all of them (shadows and the mark-up pens included). A card or panel is `Border Classes="card"`, never a Border with its own background, edge and shadow: the class gives it `ShadowCard` and the `CardLine` edge, so it matches every other card; a shadow anywhere else uses one of the four levels (`ShadowFaint`, `ShadowLow`, `ShadowCard`, `ShadowLift`), never a typed one. Long lists (mail, files, task rows) stay flat. Styles: `Styles/Controls.axaml` for anything used on more than one page; a table heading is a `Border Classes="stickyhead"` with only its own Padding, as the class pins it and gives it the heading colour and height; styles only one page uses can stay in that view. Avalonia gives a later style the say over an earlier one, so a style that must win (a heading that never lights up) goes after the general one. Flyouts, menus and tooltips: `Styles/Flyouts.axaml`, with their colours in each palette's "Flyouts" block; a right-click menu line made in code takes its shortcut as `MenuLine.Shortcut`, shown only, so give one only where that key really works. Motion: `Styles/Motion.axaml`, switched by the `motion-full` and `motion-reduced` classes on the window, and `FadeRise` in `Motion.cs` for page transitions. Red means a problem, green means done, nothing else uses them. A style (Settings, Style) changes shape, never colour: its files are in `Styles/Looks/{style}/`, each a list of setters laid over the app's own (`Controls.axaml`) or over one page's (`Mail.axaml`, after the page calls `Looks.Attach(this, "Mail")` in its constructor). Every selector in them starts with `Window.look-airy ` (the style's name), which is what switches the rule off again when another style is picked; a rule without it would stay on in Classic. Small text is sized by name, never by number: `FontSize="{DynamicResource Text12}"` (the names are in `Styles/Sizes.axaml`, for 10 to 13 and the halves between), so a style can make it bigger; body text takes the window's size and headings their class. Don't put a named size on an element whose class also sets one (`label`): the class wins, so give it a class of its own instead, as `label caps` is. A style can only change what a style sets: a size or margin typed on the element itself always wins, so to let styles change it, move it into a class in the page's own styles with the same value (as `Border.folderpane` and `StackPanel.listhead` in `MailView.axaml`), which leaves Classic as it was. Classic must not change: compare the screenshots before and after. The screenshot tool's `SaveLooks("name")` draws a screen in Airy as well, for comparing. To go through a whole style, `CLERKWELL_SNAPSHOT_STYLE=Airy dotnet run --project tools/Snapshot -- shots-airy` draws every screen in it. The colours offered for text and highlights in a mail are part of what is sent, so they are in `Core/Writing/MailColours`, not the palette; the editor's own paper colours (`PaperText`, `PaperLine` and so on) are in the palette and stay the same in every look.
+Colours: `Styles/Palette.axaml` for light, the three `Palette.Dark.*.axaml` files for dark, the same keys in all of them (shadows and the mark-up pens included). A card or panel is `Border Classes="card"`, never a Border with its own background, edge and shadow: the class gives it `ShadowCard` and the `CardLine` edge, so it matches every other card; a shadow anywhere else uses one of the four levels (`ShadowFaint`, `ShadowLow`, `ShadowCard`, `ShadowLift`), never a typed one. Long lists (mail, files, task rows) stay flat. Styles: `Styles/Controls.axaml` for anything used on more than one page; a table is built as in [A table on a page](#a-table-on-a-page); styles only one page uses can stay in that view. Avalonia gives a later style the say over an earlier one, so a style that must win (a heading that never lights up) goes after the general one. Flyouts, menus and tooltips: `Styles/Flyouts.axaml`, with their colours in each palette's "Flyouts" block; a right-click menu line made in code takes its shortcut as `MenuLine.Shortcut`, shown only, so give one only where that key really works. Motion: `Styles/Motion.axaml`, switched by the `motion-full` and `motion-reduced` classes on the window, and `FadeRise` in `Motion.cs` for page transitions. Red means a problem, green means done, nothing else uses them. A style (Settings, Style) changes shape, never colour: its files are in `Styles/Looks/{style}/`, each a list of setters laid over the app's own (`Controls.axaml`) or over one page's (`Mail.axaml`, after the page calls `Looks.Attach(this, "Mail")` in its constructor). Every selector in them starts with `Window.look-airy ` (the style's name), which is what switches the rule off again when another style is picked; a rule without it would stay on in Classic. Small text is sized by name, never by number: `FontSize="{DynamicResource Text12}"` (the names are in `Styles/Sizes.axaml`, for 10 to 13 and the halves between), so a style can make it bigger; body text takes the window's size and headings their class. Don't put a named size on an element whose class also sets one (`label`): the class wins, so give it a class of its own instead, as `label caps` is. A style can only change what a style sets: a size or margin typed on the element itself always wins, so to let styles change it, move it into a class in the page's own styles with the same value (as `Border.folderpane` and `StackPanel.listhead` in `MailView.axaml`), which leaves Classic as it was. Classic must not change: compare the screenshots before and after. The screenshot tool's `SaveLooks("name")` draws a screen in Airy as well, for comparing. To go through a whole style, `CLERKWELL_SNAPSHOT_STYLE=Airy dotnet run --project tools/Snapshot -- shots-airy` draws every screen in it. The colours offered for text and highlights in a mail are part of what is sent, so they are in `Core/Writing/MailColours`, not the palette; the editor's own paper colours (`PaperText`, `PaperLine` and so on) are in the palette and stay the same in every look.
 
 ## Tabs inside a page
 

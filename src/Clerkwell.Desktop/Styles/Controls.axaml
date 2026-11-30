@@ -934,7 +934,7 @@
   </Style>
 
   <!-- A row on its way out can't be clicked again. -->
-  <Style Selector="Border.taskrow.leaving">
+  <Style Selector="Border.taskrow.leaving, Border.trow.leaving">
     <Setter Property="IsHitTestVisible" Value="False" />
   </Style>
 

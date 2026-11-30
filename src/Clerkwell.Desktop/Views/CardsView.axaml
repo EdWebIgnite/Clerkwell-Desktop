@@ -9,22 +9,24 @@
     <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
     <!-- The receipt clock: every card spend has 24 hours to get its receipt. -->
-    <Border Classes="card">
+    <Border Classes="card titled">
       <StackPanel Spacing="10">
         <TextBlock Classes="h2" Text="Receipts to get in" />
         <TextBlock Classes="muted" Text="{Binding ReceiptsLine}" TextWrapping="Wrap" />
-        <ItemsControl ItemsSource="{Binding Receipts}">
+        <ItemsControl ItemsSource="{Binding Receipts}" c:Table.Columns="*>200,160>90,=150" Margin="-20,0,-20,-20">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:ReceiptRow">
-              <DockPanel Margin="0,4" Background="Transparent" ContextRequested="ReceiptMenu">
-                <Button DockPanel.Dock="Right" Classes="quiet" Content="Draft a chase" Command="{Binding ChaseCommand}" Margin="12,0,0,0"
-                        ToolTip.Tip="A short mail to the card holder asking for it, opened in Mail for you to send" />
-                <TextBlock DockPanel.Dock="Right" Text="{Binding Clock}" Classes.problem="{Binding Late}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                <StackPanel Spacing="1">
-                  <TextBlock Text="{Binding What}" />
-                  <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Detail}" />
-                </StackPanel>
-              </DockPanel>
+              <Border Classes="trow" ContextRequested="ReceiptMenu">
+                <c:TableRow>
+                  <StackPanel Grid.Column="0" Spacing="1">
+                    <TextBlock Text="{Binding What}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding Clock}" Classes.problem="{Binding Late}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+                  <Button Grid.Column="2" Classes="quiet" Content="Draft a chase" Command="{Binding ChaseCommand}" HorizontalAlignment="Right"
+                          ToolTip.Tip="A short mail to the card holder asking for it, opened in Mail for you to send" />
+                </c:TableRow>
+              </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -32,19 +34,21 @@
     </Border>
 
     <!-- Spends that look like the other company's. -->
-    <Border Classes="card" IsVisible="{Binding HasWrong}">
+    <Border Classes="card titled" IsVisible="{Binding HasWrong}">
       <StackPanel Spacing="10">
         <TextBlock Classes="h2" Text="On the wrong company?" />
-        <ItemsControl ItemsSource="{Binding Wrong}">
+        <ItemsControl ItemsSource="{Binding Wrong}" c:Table.Columns="*>200,=120" Margin="-20,0,-20,-20">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:WrongCompanyRow">
-              <DockPanel Margin="0,4">
-                <Button DockPanel.Dock="Right" Classes="quiet" Content="Move it" Command="{Binding MoveCommand}" Margin="12,0,0,0" ToolTip.Tip="Puts it on the other company, with Undo" />
-                <StackPanel Spacing="1">
-                  <TextBlock Text="{Binding What}" />
-                  <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Why}" TextWrapping="Wrap" />
-                </StackPanel>
-              </DockPanel>
+              <Border Classes="trow">
+                <c:TableRow>
+                  <StackPanel Grid.Column="0" Spacing="1">
+                    <TextBlock Text="{Binding What}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Why}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="quiet" Content="Move it" Command="{Binding MoveCommand}" HorizontalAlignment="Right" ToolTip.Tip="Puts it on the other company, with Undo" />
+                </c:TableRow>
+              </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>

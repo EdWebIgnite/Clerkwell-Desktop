@@ -368,6 +368,17 @@ public sealed class AppSettings(LocalStore store)
     /// <summary>The main window listens, so a change in Settings shows straight away.</summary>
     public event Action<AppearanceSettings>? AppearanceChanged;
 
+    /// <summary>The column widths dragged in a table's heading, by table (<see cref="Clerkwell.Core.Layout.TableColumns.Save"/>). On this PC.</summary>
+    public string? TableWidths(string table) =>
+        store.GetSetting<Dictionary<string, string>>("tables")?.GetValueOrDefault(table);
+
+    public void SetTableWidths(string table, string widths)
+    {
+        var all = store.GetSetting<Dictionary<string, string>>("tables") ?? [];
+        all[table] = widths;
+        store.SetSetting("tables", all);
+    }
+
     /// <summary>How the panes of a page are arranged, by page, for pages that have panes.</summary>
     public PanelLayout? PanelLayout(string page) =>
         store.GetSetting<Dictionary<string, PanelLayout>>("panels")?.GetValueOrDefault(page);

@@ -73,7 +73,13 @@
             <c:EmptyState IsVisible="{Binding NoMatches}" Icon="{StaticResource Icon.Search}" Title="No one matches that"
                           Text="Try part of a name, a client, an email address or a phone number." />
 
-            <Border Classes="card" Padding="0" IsVisible="{Binding !NoMatches}">
+            <Border Classes="card" Padding="0" IsVisible="{Binding !NoMatches}" c:Table.Columns="*>160,=40">
+              <StackPanel>
+              <Border Classes="tablehead">
+                <c:TableHead>
+                  <TextBlock Grid.Column="0" Text="Person" />
+                </c:TableHead>
+              </Border>
               <ItemsControl ItemsSource="{Binding Rows}">
                 <!-- Only the rows in sight are built. -->
                 <ItemsControl.ItemsPanel>
@@ -83,20 +89,23 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ContactRow">
-                    <Button Classes="row" Classes.open="{Binding IsOpen}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    <Button Classes="trow" Classes.open="{Binding IsOpen}"
                             Command="{Binding #Root.((vm:ContactsViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}" ContextRequested="RowMenu">
-                      <Grid ColumnDefinitions="Auto,12,*,28" Margin="8,0">
-                        <c:Monogram Text="{Binding Name}" Size="34" />
-                        <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Line}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Reach}" />
-                        </StackPanel>
-                        <c:Icon Grid.Column="3" Classes="chevron" Data="{StaticResource Icon.ChevronRight}" HorizontalAlignment="Right" />
-                      </Grid>
+                      <c:TableRow>
+                        <Grid Grid.Column="0" ColumnDefinitions="Auto,12,*">
+                          <c:Monogram Text="{Binding Name}" Size="34" />
+                          <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Line}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Reach}" />
+                          </StackPanel>
+                        </Grid>
+                        <c:Icon Grid.Column="1" Classes="chevron" Data="{StaticResource Icon.ChevronRight}" HorizontalAlignment="Right" />
+                      </c:TableRow>
                     </Button>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+              </StackPanel>
             </Border>
           </StackPanel>
         </StackPanel>
