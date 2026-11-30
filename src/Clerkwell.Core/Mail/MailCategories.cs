@@ -131,6 +131,9 @@ public enum MailFilter
     Unread,
     Important,
     Attachments,
+
+    /// <summary>Sent mail that asked something and has had no answer (<see cref="Unanswered"/>), from every mailbox.</summary>
+    Waiting,
 }
 
 public static class MailFilters
@@ -148,6 +151,7 @@ public static class MailFilters
         MailFilter.Unread => "Unread",
         MailFilter.Important => "Important",
         MailFilter.Attachments => "Attachments",
+        MailFilter.Waiting => "Waiting for a reply",
         _ => "All",
     };
 
@@ -157,6 +161,7 @@ public static class MailFilters
         MailFilter.Unread => "Nothing unread here.",
         MailFilter.Important => "Nothing marked important here.",
         MailFilter.Attachments => "No mail with attachments here.",
+        MailFilter.Waiting => "Nothing you sent in the last two weeks is waiting for a reply.",
         _ => "No mail in this folder.",
     };
 }

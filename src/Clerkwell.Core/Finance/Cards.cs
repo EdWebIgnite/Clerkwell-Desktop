@@ -109,6 +109,25 @@ public static class Cards
     }
 
     /// <summary>
+    /// One mail to a card holder for every receipt still missing, listing each spend (shop, day and amount), the way
+    /// <see cref="Chase"/> asks for one. A single spend reads as <see cref="Chase"/> does. The card is named once when
+    /// all the spends are on one card, else beside each. Text to people uses the invariant culture.
+    /// </summary>
+    public static (string Subject, string Body) ChaseAll(IReadOnlyList<(MoneyEntry Spend, Card? Card)> spends, string? holder, string myName)
+    {
+        if (spends.Count == 1)
+            return Chase(new ReceiptDue(spends[0].Spend, spends[0].Card, TimeSpan.Zero), myName);
+        var first = holder?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "there";
+        var cards = spends.Select(s => s.Card?.Name).Distinct().ToList();
+        var oneCard = cards.Count == 1 ? cards[0] : null;
+        var text = new StringBuilder().Append(CultureInfo.InvariantCulture, $"Hi {first},\n\nCould you send me the receipts for these {spends.Count} card spends{(oneCard is null ? "" : " on the " + oneCard)}? A photo of each is fine.\n\n");
+        foreach (var (spend, card) in spends.OrderBy(s => s.Spend.Date).ThenBy(s => s.Spend.Party, StringComparer.Ordinal))
+            text.Append(CultureInfo.InvariantCulture, $"- {spend.Party ?? "A shop"}, {spend.Date.ToString("d MMMM", CultureInfo.InvariantCulture)}, {Money.Show(spend.Amount)}{(oneCard is null && card is not null ? " (" + card.Name + ")" : "")}\n");
+        text.Append(CultureInfo.InvariantCulture, $"\nThank you,\n{myName}");
+        return ($"Receipts for {spends.Count} card spends", text.ToString());
+    }
+
+    /// <summary>
     /// Spends that look as if they are the other company's: the same shop has mostly been the other company's before
     /// (at least two of its spends, and more than this company's). Each spend is named once, with the company it
     /// would move to.
@@ -156,7 +175,10 @@ public static class Cards
         return made;
     }
 
-    private static string Key(string party) => new string([.. party.ToLowerInvariant().Where(char.IsLetterOrDigit)]);
+    private static string Key(string party) => ShopKey(party);
+
+    /// <summary>A shop's name squashed to letters and digits, lower case, so "Pret A Manger" and "PRET A MANGER" are one shop.</summary>
+    public static string ShopKey(string party) => new([.. party.ToLowerInvariant().Where(char.IsLetterOrDigit)]);
 
     /// <summary>How many days either side of a mail or file's date a spend may be, to be offered its receipt.</summary>
     public const int ReceiptDaysNear = 3;

@@ -56,6 +56,17 @@ public sealed class PaTools(AssistantPa pa, LocalStore store)
     [Description("The family's reminders due and their next eight weeks: terms, holidays, clubs, appointments and birthdays.")]
     public string Family() => Run(pa.Family);
 
+    [McpServerTool(Name = "morning_sweep", Title = "Today's morning sweep", ReadOnly = true, OpenWorld = false)]
+    [Description("What today's morning sweep did in Clerkwell: the inbox sorted into groups, sent mail gone quiet (no answer after a few days), diary "
+        + "problems for today and tomorrow and clashes ahead, receipts it kept from mail and ones still to check. Read it first for the morning routine.")]
+    public string MorningSweep() => Run(pa.MorningSweep);
+
+    [McpServerTool(Name = "friday_reconcile", Title = "This week's Friday reconcile", ReadOnly = true, OpenWorld = false)]
+    [Description("What this week's Friday reconcile found in Clerkwell: every card spend since the last one, receipts still missing, receipts it kept from mail "
+        + "and ones to check, spends that look like the other company's, categories it set and ones to choose, budgets over or near their limit, overdue "
+        + "invoices and payments in. Read it first for the reconcile routine.")]
+    public string FridayReconcile() => Run(pa.FridayReconcile);
+
     [McpServerTool(Name = "waiting_for_eddie", Title = "Prepared, waiting for Eddie", ReadOnly = true, OpenWorld = false)]
     [Description("What you or the other assistant prepared that still waits for Eddie to Confirm or Decline.")]
     public string WaitingForEddie() => Run(pa.StillWaiting);

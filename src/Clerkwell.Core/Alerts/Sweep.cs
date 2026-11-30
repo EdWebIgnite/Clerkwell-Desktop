@@ -102,12 +102,15 @@ public static class Sweeps
     {
         if (!settings.QuietOutsideHours)
             return false;
-        var there = Zone(diaries.TheirZone) is { } zone ? TimeZoneInfo.ConvertTime(now, zone) : now.ToLocalTime();
-        var time = TimeOnly.FromDateTime(there.DateTime);
+        var time = TimeOnly.FromDateTime(TheirTime(diaries, now).DateTime);
         return diaries.WorkStart <= diaries.WorkEnd
             ? time < diaries.WorkStart || time >= diaries.WorkEnd
             : time < diaries.WorkStart && time >= diaries.WorkEnd;
     }
+
+    /// <summary>Now in the diaries' time zone; an unknown zone counts as the PC's.</summary>
+    public static DateTimeOffset TheirTime(DiarySettings diaries, DateTimeOffset now) =>
+        Zone(diaries.TheirZone) is { } zone ? TimeZoneInfo.ConvertTime(now, zone) : now.ToLocalTime();
 
     private static TimeZoneInfo? Zone(string id)
     {
