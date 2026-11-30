@@ -99,7 +99,7 @@
         </ItemsControl>
 
         <!-- Adding a leg, by hand or from a booking mail pasted in -->
-        <Border Classes="card">
+        <Border Classes="card" c:FormKeys.Enter="{Binding AddLegCommand}">
           <StackPanel Spacing="10">
             <TextBlock Classes="h2" Text="Add to the trip" />
             <DockPanel>

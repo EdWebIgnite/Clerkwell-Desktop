@@ -134,7 +134,7 @@
             </StackPanel>
           </DockPanel>
 
-          <Border Classes="card">
+          <Border Classes="card" c:FormKeys.Enter="{Binding SaveCommand}">
             <StackPanel Spacing="12">
               <Grid ColumnDefinitions="*,12,*">
                 <StackPanel Grid.Column="0">

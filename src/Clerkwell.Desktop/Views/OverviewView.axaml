@@ -45,7 +45,8 @@
   <UserControl.DataTemplates>
     <!-- Adding or changing an appointment, made only when it is opened. -->
     <DataTemplate x:DataType="vm:DiaryEditor">
-      <Border Classes="inset" Padding="14" CornerRadius="10" Background="{DynamicResource Surface2}">
+      <Border Classes="inset" Padding="14" CornerRadius="10" Background="{DynamicResource Surface2}"
+              c:FormKeys.Enter="{Binding SaveCommand}" c:FormKeys.Escape="{Binding CancelCommand}">
         <StackPanel Spacing="10">
           <TextBlock Classes="h2" Text="{Binding Heading}" />
           <Grid ColumnDefinitions="180,12,*" RowDefinitions="Auto">

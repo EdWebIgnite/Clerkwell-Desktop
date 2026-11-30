@@ -6,7 +6,7 @@
              x:Class="Clerkwell.Desktop.Views.RetainerEditorView"
              x:DataType="vm:RetainerEditorViewModel"
              x:Name="Root">
-  <StackPanel Spacing="18">
+  <StackPanel Spacing="18" c:FormKeys.Escape="{Binding CancelCommand}">
     <StackPanel Spacing="4">
       <Button Classes="link" Content="← Back to retainers" Command="{Binding CancelCommand}" Padding="0,2" Margin="0,0,0,6" />
       <TextBlock Classes="h1" Text="{Binding Heading}" />
@@ -14,7 +14,7 @@
                  Text="Each month an invoice is drafted on this PC on the day you choose. Nothing goes to Xero or the client until you send it." />
     </StackPanel>
 
-    <Border Classes="card">
+    <Border Classes="card" c:FormKeys.Enter="{Binding SaveCommand}">
       <Grid ColumnDefinitions="2*,16,2*,16,90,16,*">
         <StackPanel Grid.Column="0">
           <TextBlock Classes="label" Text="Client" />

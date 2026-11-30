@@ -412,7 +412,8 @@
             </Button.Flyout>
           </Button>
         </WrapPanel>
-        <Border Classes="card" Padding="10,6" IsVisible="{Binding AskingTemplateName}">
+        <Border Classes="card" Padding="10,6" IsVisible="{Binding AskingTemplateName}"
+                c:FormKeys.Enter="{Binding SaveTemplateCommand}" c:FormKeys.Escape="{Binding CancelSaveTemplateCommand}">
           <StackPanel Spacing="4">
             <DockPanel>
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0">
@@ -427,7 +428,8 @@
             <TextBlock Classes="problem" FontSize="{DynamicResource Text12}" Text="{Binding TemplateProblem}" IsVisible="{Binding HasTemplateProblem}" TextWrapping="Wrap" />
           </StackPanel>
         </Border>
-        <Border Classes="card" Padding="10,6" IsVisible="{Binding AskingReplyName}">
+        <Border Classes="card" Padding="10,6" IsVisible="{Binding AskingReplyName}"
+                c:FormKeys.Enter="{Binding SaveReplyCommand}" c:FormKeys.Escape="{Binding CancelSaveReplyCommand}">
           <StackPanel Spacing="4">
             <DockPanel>
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0">

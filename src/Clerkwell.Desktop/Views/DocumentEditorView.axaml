@@ -111,7 +111,8 @@
                     PlaceholderText="Add from price list" IsVisible="{Binding HasPriceList}" />
           <Button Classes="link" Content="Save these lines to the price list" Command="{Binding StartSavePackageCommand}"
                   IsVisible="{Binding !SavingPackage}" />
-          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding SavingPackage}">
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding SavingPackage}"
+                      c:FormKeys.Enter="{Binding SavePackageCommand}" c:FormKeys.Escape="{Binding CancelSavePackageCommand}">
             <TextBox Text="{Binding PackageName}" Width="220" PlaceholderText="Name, e.g. Website, 6 pages" />
             <Button Classes="primary" Content="Save" Command="{Binding SavePackageCommand}" />
             <Button Classes="link" Content="Cancel" Command="{Binding CancelSavePackageCommand}" />
@@ -170,7 +171,7 @@
                     IsVisible="{Binding OfferNewContact}" IsEnabled="{Binding !XeroBusy}" />
           </StackPanel>
         </Border>
-        <Border Classes="pending" IsVisible="{Binding ConfirmingApprove}">
+        <Border Classes="pending" IsVisible="{Binding ConfirmingApprove}" c:FormKeys.Escape="{Binding CancelApproveCommand}">
           <StackPanel Spacing="8">
             <TextBlock FontWeight="SemiBold" Text="Approve it in Xero?" />
             <TextBlock TextWrapping="Wrap" Text="{Binding ApproveQuestion}" />
@@ -180,7 +181,7 @@
             </StackPanel>
           </StackPanel>
         </Border>
-        <Border Classes="pending" IsVisible="{Binding ConfirmingVoid}">
+        <Border Classes="pending" IsVisible="{Binding ConfirmingVoid}" c:FormKeys.Escape="{Binding CancelVoidCommand}">
           <StackPanel Spacing="8">
             <TextBlock FontWeight="SemiBold" Text="{Binding VoidLabel}" />
             <TextBlock TextWrapping="Wrap" Text="{Binding VoidQuestion}" />
@@ -190,7 +191,8 @@
             </StackPanel>
           </StackPanel>
         </Border>
-        <Border Classes="pending" IsVisible="{Binding RecordingPayment}">
+        <Border Classes="pending" IsVisible="{Binding RecordingPayment}"
+                c:FormKeys.Enter="{Binding RecordPaymentCommand}" c:FormKeys.Escape="{Binding CancelPaymentCommand}">
           <StackPanel Spacing="8">
             <TextBlock FontWeight="SemiBold" Text="{Binding PaymentTitle}" />
             <TextBlock TextWrapping="Wrap" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding PaymentHint}" />
@@ -213,7 +215,8 @@
             </StackPanel>
           </StackPanel>
         </Border>
-        <Border Classes="pending" IsVisible="{Binding Crediting}">
+        <Border Classes="pending" IsVisible="{Binding Crediting}"
+                c:FormKeys.Enter="{Binding DraftCreditCommand}" c:FormKeys.Escape="{Binding CancelCreditCommand}">
           <StackPanel Spacing="8">
             <TextBlock FontWeight="SemiBold" Text="{Binding CreditTitle}" />
             <TextBlock TextWrapping="Wrap" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding CreditHint}" />
