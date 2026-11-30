@@ -8,16 +8,16 @@
     <!-- A tool's tile: the whole of it opens the tool; the pin sits on top in its corner -->
     <Style Selector="Border.tooltile">
       <Setter Property="Background" Value="{DynamicResource Surface}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardLine}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="BoxShadow" Value="{DynamicResource ShadowCard}" />
       <Setter Property="Width" Value="272" />
       <Setter Property="Height" Value="96" />
       <Setter Property="Margin" Value="0,0,14,14" />
     </Style>
     <Style Selector="Border.tooltile:pointerover">
-      <Setter Property="BorderBrush" Value="{DynamicResource Line2}" />
-      <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource ShadowLift}" />
     </Style>
     <Style Selector="Button.tileopen">
       <Setter Property="Background" Value="Transparent" />

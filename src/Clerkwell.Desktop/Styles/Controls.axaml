@@ -112,7 +112,7 @@
   <!-- A figure at the top of a list that is also a button: it shows the rows behind it (Quotes and Invoices). -->
   <Style Selector="Button.tile">
     <Setter Property="Background" Value="{DynamicResource Surface}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardLine}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Padding" Value="18,14" />
@@ -120,20 +120,31 @@
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
+  <!-- It sits on the page as a card does, and lifts under the mouse (Styles/Motion.axaml moves it). -->
+  <Style Selector="Button.tile /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowCard}" />
+  </Style>
   <Style Selector="Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Selection}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardLine}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowLift}" />
   </Style>
   <Style Selector="Button.tile.on /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
   </Style>
+  <!-- Every card and panel on a page: white on the soft page, held up by a soft, wide shadow, as ActiveCollab's.
+       The edge is only a hairline in the light looks (CardLine), as the shadow does the parting; dark looks keep the
+       whole line. A card you can click adds lift, and rises a little under the mouse (Styles/Motion.axaml). -->
   <Style Selector="Border.card">
     <Setter Property="Background" Value="{DynamicResource Surface}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardLine}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Padding" Value="20" />
-    <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowCard}" />
+  </Style>
+  <Style Selector="Border.card.lift:pointerover">
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowLift}" />
   </Style>
   <!-- A table's column titles, pinned while the rows scroll under them (Controls/Sticky.cs).
        Each table sets only its own Padding, to line the titles up with its rows. -->
@@ -194,13 +205,15 @@
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
+  <!-- Under the mouse an icon rises a touch; the page on screen sits up off the band on a soft shadow. -->
   <Style Selector="Button.ribbonitem:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Surface}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowFaint}" />
     <Setter Property="Foreground" Value="{DynamicResource Ink}" />
   </Style>
   <Style Selector="Button.ribbonitem.on /template/ ContentPresenter, Button.ribbonitem.on:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Surface}" />
-    <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowLow}" />
     <Setter Property="Foreground" Value="{DynamicResource OnPicked}" />
   </Style>
   <Style Selector="TextBlock.ribbonname">
@@ -221,6 +234,11 @@
     <Setter Property="Foreground" Value="{DynamicResource Muted}" />
     <Setter Property="OnForeground" Value="{DynamicResource Text}" />
     <Setter Property="OnBackground" Value="{DynamicResource Surface2}" />
+  </Style>
+  <!-- The areas across the top: the lit tab sits up off the row on a small soft shadow. Tabs inside a page stay flat. -->
+  <Style Selector="Border.areabar c|AreaBar">
+    <Setter Property="OnShadow" Value="{DynamicResource ShadowLow}" />
+    <Setter Property="HoverShadow" Value="{DynamicResource ShadowFaint}" />
   </Style>
   <!-- A view tab under a page's heading (a project's List and Board), as Asana's: words, the open one underlined -->
   <Style Selector="Button.viewtab">
@@ -833,7 +851,7 @@
   </Style>
   <Style Selector="Button.gallerycard">
     <Setter Property="Background" Value="{DynamicResource Surface}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardLine}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Padding" Value="16,14" />
@@ -842,9 +860,13 @@
     <Setter Property="MinHeight" Value="96" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
+  <Style Selector="Button.gallerycard /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowCard}" />
+  </Style>
   <Style Selector="Button.gallerycard:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Surface2}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Line2}" />
+    <Setter Property="Background" Value="{DynamicResource Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardLine}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowLift}" />
   </Style>
   <!-- A task's six dots show under the mouse, as in Asana: the whole row or card can be dragged (Controls/DragReorder.cs). -->
   <Style Selector="Border.taskrow > Grid > Border.grip, Border.card > Grid > Border.grip">
