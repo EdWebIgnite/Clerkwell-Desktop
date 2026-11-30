@@ -55,11 +55,12 @@
     <Border Classes="card">
       <StackPanel Spacing="10">
         <TextBlock Classes="h2" Text="Budgets this month" />
-        <ItemsControl ItemsSource="{Binding Budgets}">
+        <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasBudgets}" Text="No budgets yet. Add one below for a card and a category." />
+        <ItemsControl ItemsSource="{Binding Budgets}" IsVisible="{Binding HasBudgets}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:BudgetRow">
               <DockPanel Margin="0,4">
-                <Button DockPanel.Dock="Right" Classes="link" Padding="6,2" Command="{Binding RemoveCommand}" ToolTip.Tip="Take this budget off">
+                <Button DockPanel.Dock="Right" Classes="link" Padding="6,2" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove the budget">
                   <c:Icon Data="{StaticResource Icon.Close}" Size="12" />
                 </Button>
                 <StackPanel Spacing="4">
@@ -94,11 +95,12 @@
     <Border Classes="card">
       <StackPanel Spacing="10">
         <TextBlock Classes="h2" Text="Cards" />
-        <ItemsControl ItemsSource="{Binding Cards}">
+        <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasCards}" Text="No cards yet. Add the cards you pay with below." />
+        <ItemsControl ItemsSource="{Binding Cards}" IsVisible="{Binding HasCards}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:CardRow">
               <DockPanel Margin="0,4">
-                <Button DockPanel.Dock="Right" Classes="link" Padding="6,2" Command="{Binding RemoveCommand}" ToolTip.Tip="Take the card off, with Undo">
+                <Button DockPanel.Dock="Right" Classes="link" Padding="6,2" Command="{Binding RemoveCommand}" ToolTip.Tip="Take it off, with Undo">
                   <c:Icon Data="{StaticResource Icon.Close}" Size="12" />
                 </Button>
                 <c:CategoryDot DockPanel.Dock="Left" Colour="{Binding Colour}" Size="10" VerticalAlignment="Center" Margin="0,0,8,0" />

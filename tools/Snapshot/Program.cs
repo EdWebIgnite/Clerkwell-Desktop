@@ -97,12 +97,10 @@ services.Settings.PriceList = PriceList.Save(PriceList.Save(PriceList.Save([], "
 // sidebar, which now reads as the dock; the memory check (tools/Measure) starts the app as a new install does.
 var startsWithDock = new AppearanceSettings().Menu == Clerkwell.Core.Layout.MenuKind.Dock;
 services.Settings.Appearance = new AppearanceSettings { Motion = Motion.Off, Menu = Clerkwell.Core.Layout.MenuKind.Sidebar, Places = Clerkwell.Core.Layout.MenuPlaces.Both };
-// CLERKWELL_SNAPSHOT_STYLE=Airy (and CLERKWELL_SNAPSHOT_SIDEBAR=Light) draws every screen in that style, to go
-// through a style page by page. Left unset, as in CI, the screens are Classic.
+// CLERKWELL_SNAPSHOT_STYLE=Airy draws every screen in that style, to go through a style page by page. Left unset,
+// as in CI, the screens are Classic.
 if (Enum.TryParse<LookStyle>(Environment.GetEnvironmentVariable("CLERKWELL_SNAPSHOT_STYLE"), out var wholeRunStyle))
     services.Settings.Appearance = services.Settings.Appearance with { Style = wholeRunStyle };
-if (Enum.TryParse<SidebarTone>(Environment.GetEnvironmentVariable("CLERKWELL_SNAPSHOT_SIDEBAR"), out var wholeRunSidebar))
-    services.Settings.Appearance = services.Settings.Appearance with { Sidebar = wholeRunSidebar };
 var vm = new MainViewModel(services);
 var window = new MainWindow { DataContext = vm, Width = 1280, Height = 860 };
 window.Show();
@@ -207,19 +205,15 @@ List<string> AllShapes() =>
     .. window.GetVisualDescendants().OfType<Avalonia.Controls.ListBoxItem>().Where(i => i.IsEffectivelyVisible).Select(i => $"{i.Padding} {i.Margin} {i.CornerRadius}"),
 ];
 
-// The same screen in the other styles, to compare them: Airy with a light and a dark sidebar, and the Classic
-// style with a light sidebar. Classic with its dark sidebar is the screenshot under the plain name.
+// The same screen in the Airy style, to compare them. Classic is the screenshot under the plain name.
 void SaveLooks(string name)
 {
     var was = services.Settings.Appearance;
     Dispatcher.UIThread.RunJobs();
     var shapesBefore = Shapes();
-    foreach (var (style, tone) in new[] { (LookStyle.Airy, SidebarTone.Light), (LookStyle.Airy, SidebarTone.Dark), (LookStyle.Classic, SidebarTone.Light) })
-    {
-        services.Settings.Appearance = was with { Style = style, Sidebar = tone };
-        Dispatcher.UIThread.RunJobs();
-        Save($"look-{style.ToString().ToLowerInvariant()}-{tone.ToString().ToLowerInvariant()}-{name}");
-    }
+    services.Settings.Appearance = was with { Style = LookStyle.Airy };
+    Dispatcher.UIThread.RunJobs();
+    Save($"look-airy-{name}");
     services.Settings.Appearance = was;
     Dispatcher.UIThread.RunJobs();
     // Drawn once more, so rows the list let go of while they were taller are back before anything is checked.
@@ -252,9 +246,10 @@ Save("overview-start");
     vm.AreaTabs[2].PickCommand.Execute(null);
     var business = (AreaViewModel)vm[Page.Business].Main.Page;
     Dispatcher.UIThread.RunJobs();
-    Check("Accounts lists its pages under Clients, the ones on the menu shown as pinned",
+    Check("Accounts lists its pages under Clients, the ones on the menu shown as pinned, and Contacts is with Mail instead",
         business.Groups.Select(g => g.Heading).SequenceEqual(["Clients"])
-        && business.Groups[0].Tiles.Single(t => t.Title == "Clients and billing").IsPinned && !business.Groups[0].Tiles.Single(t => t.Title == "Contacts").IsPinned);
+        && business.Groups[0].Tiles.Single(t => t.Title == "Clients and billing").IsPinned && business.Groups[0].Tiles.All(t => t.Title != "Contacts")
+        && ToolCatalogue.AreaOf(Page.Contacts, inPlanner: false) == AppArea.Mail);
     Save("area-business");
     // Clients and billing is one entry: clients, quotes, invoices, money and what recurs are tabs across the top of it.
     {
@@ -308,7 +303,7 @@ Save("overview-start");
     vm.AreaTabs[4].PickCommand.Execute(null);
     var toolsArea = (AreaViewModel)vm[Page.Tools].Main.Page;
     Dispatcher.UIThread.RunJobs();
-    Check("Tools lists the website tools and the pictures and brand tools", toolsArea.Groups.Select(g => g.Heading).SequenceEqual(["Websites", "Pictures and brand"]));
+    Check("Tools lists the web page tools and the pictures and brand tools", toolsArea.Groups.Select(g => g.Heading).SequenceEqual(["Web pages", "Pictures and brand"]));
     Save("area-tools");
     toolsArea.Find = "pdf";
     Dispatcher.UIThread.RunJobs();
@@ -858,7 +853,7 @@ void OpenSection(string key)
         shown.Sections.Toggle(key);
 }
 Open(Page.Clients);
-Check("A page in a group shows as picked on the folded strip by its group's icon", vm.SelectedIcon is NavGroup { Key: "client-work" });
+Check("Clients is on the Accounts tab on the menus", vm[Page.Billing].Group is NavGroup { Key: "accounts" });
 Save("clients");
 {
     // Minimising a pane: the handle on the divider, the strip it leaves, and the button on the list.
@@ -876,11 +871,11 @@ Save("clients");
     handle?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
     Dispatcher.UIThread.RunJobs();
     Check("The handle on the divider minimises the client list", handle is not null && !clientsPage.Panels["list"].IsShown);
-    Check("A minimised pane is listed as hidden and leaves a strip on the page", vm.HiddenPanes.Select(p => p.Title).SequenceEqual(["Client list"])
+    Check("A minimised pane is listed as hidden and leaves a strip on the page", clientsPage.Panels.Hidden.Select(p => p.Title).SequenceEqual(["Client list"])
         && Find("panerail") is not null);
     Save("clients-list-minimised");
     Click(Find("panerail"));
-    Check("The strip brings it back, and it is no longer listed as hidden", clientsPage.Panels["list"].IsShown && vm.HiddenPanes.Count == 0);
+    Check("The strip brings it back, and it is no longer listed as hidden", clientsPage.Panels["list"].IsShown && clientsPage.Panels.Hidden.Count == 0);
     var minimise = window.GetVisualDescendants().OfType<Avalonia.Controls.Button>()
         .FirstOrDefault(b => ReferenceEquals(b.Command, clientsPage.Panels["list"].MinimiseCommand));
     Click(minimise);
@@ -2399,7 +2394,7 @@ SaveLooks("overview");
     }
 }
 
-// Tools: each opens in a small window of its own from the sidebar. The calculator, then its answer on an invoice.
+// Tools: each opens in a small window of its own from the ribbon or the menu. The calculator, then its answer on an invoice.
 void SaveWindow(Avalonia.Controls.Window shown, string name)
 {
     for (var i = 0; i < 5; i++)
@@ -2410,8 +2405,8 @@ void SaveWindow(Avalonia.Controls.Window shown, string name)
     Console.WriteLine("Saved " + name);
 }
 Check("A new install opens with the dock as its menu", startsWithDock);
-Check("Tools pinned to the menu sit under Computer and Web tools, beside Files and Notes",
-    vm.Sidebar.Items.OfType<ToolLink>().Select(t => t.Group?.Key).SequenceEqual(["computer", "computer", "computer", "computer", "computer", "computer", "computer", "web-tools", "web-tools", "web-tools", "web-tools", "web-tools", "web-tools"])
+Check("Tools pinned to the menu sit under the Computer and Tools tabs, as on the ribbon, beside Files and Notes",
+    vm.Sidebar.Items.OfType<ToolLink>().Select(t => t.Group?.Key).SequenceEqual(["computer", "computer", "computer", "computer", "computer", "computer", "tools", "tools", "tools", "tools", "tools", "tools", "tools"])
     && vm[Page.Files].Group?.Key == "computer" && vm[Page.Notes].Group?.Key == "computer");
 vm.SelectedNav = vm.Sidebar.Items.OfType<ToolLink>().First(t => t.Kind == ToolKind.Calculator);
 var calculatorWindow = window.ShowTool(ToolKind.Calculator, services);
@@ -3065,12 +3060,13 @@ Save("invoice-sum");
     Check("A PC that had the Menu button gets the dock", services.Settings.Appearance.Menu == MenuKind.Dock && vm.MenuPart.IsDockMenu);
     services.Settings.Appearance = was with { Menu = MenuKind.Dock, Places = Clerkwell.Core.Layout.MenuPlaces.Both };
     Dispatcher.UIThread.RunJobs();
-    Check("With the dock the sidebar is gone, and a bar along the top takes its place with no Menu button on it",
-        vm.MenuPart.IsDockMenu && vm.MenuPart.HasMenuBar && !vm.MenuPart.IsSidebarMenu && !vm.MenuPart.IsMenuOpen
+    Check("With the dock there is a bar along the top with no Menu button on it",
+        vm.MenuPart.IsDockMenu && !vm.MenuPart.IsMenuOpen
         && !window.GetVisualDescendants().OfType<MenuBarView>().Single().GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().Any(t => t.Text == "Menu"));
     vm.MenuPart.ToggleMenuCommand.Execute(null);
-    Check("The menu lists every group on the menus, and Planner's own pages",
-        vm.MenuPart.IsMenuOpen && vm.MenuPart.MenuColumns.Count >= 6 && vm.MenuPart.MenuColumns[0].Title == "Start" && vm.MenuPart.MenuColumns.Any(c => c.Title == "Planner")
+    Check("The menu lists the ribbon's tabs in their order, named as the tabs are, then Settings",
+        vm.MenuPart.IsMenuOpen && vm.MenuPart.MenuColumns.Select(c => c.Title).SequenceEqual(["Mail", "Planner", "Accounts", "Computer", "Tools", "Clerkwell"])
+        && vm.MenuPart.MenuColumns.Single(c => c.Title == "Planner").Entries.Any(e => e.PageKey == "Home")
         && vm.MenuPart.MenuColumns.SelectMany(c => c.Entries).Count(e => e.IsCurrent) == 1);
     Check("The menu says how things stand beside its pages", vm.MenuPart.MenuColumns.SelectMany(c => c.Entries).Any(e => e.HasFigure));
     Check("Clients and billing has its figure too",
@@ -3078,18 +3074,18 @@ Save("invoice-sum");
     Save("menu-open");
     Check("Settings comes last in the menu", vm.MenuPart.MenuColumns[^1].Entries.Any(e => e.PageKey == "Settings") && !vm.MenuPart.MenuColumns[^1].CanFold);
     {
-        var tools = vm.MenuPart.MenuColumns.First(c => c.Title == "Web tools");
+        var tools = vm.MenuPart.MenuColumns.First(c => c.Title == "Tools");
         vm.MenuPart.FoldInMenuCommand.Execute(tools);
         vm.MenuPart.FoldInMenuCommand.Execute(vm.MenuPart.MenuColumns.First(c => c.Title == "Computer"));
         Dispatcher.UIThread.RunJobs();
         Check("A click on a group's heading folds it shut, and the menu stays open",
-            vm.MenuPart.IsMenuOpen && vm.MenuPart.MenuColumns.First(c => c.Title == "Web tools") is { IsFolded: true, Entries.Count: > 0 }
+            vm.MenuPart.IsMenuOpen && vm.MenuPart.MenuColumns.First(c => c.Title == "Tools") is { IsFolded: true, Entries.Count: > 0 }
             && services.Settings.Appearance.MenuFolded is { Count: 2 });
         Save("menu-open-folded");
         vm.MenuPart.ToggleMenuCommand.Execute(null);
         vm.MenuPart.ToggleMenuCommand.Execute(null);
         Check("It opens as it was left", vm.MenuPart.MenuColumns.First(c => c.Title == "Computer").IsFolded);
-        vm.MenuPart.FoldInMenuCommand.Execute(vm.MenuPart.MenuColumns.First(c => c.Title == "Web tools"));
+        vm.MenuPart.FoldInMenuCommand.Execute(vm.MenuPart.MenuColumns.First(c => c.Title == "Tools"));
         vm.MenuPart.FoldInMenuCommand.Execute(vm.MenuPart.MenuColumns.First(c => c.Title == "Computer"));
         Dispatcher.UIThread.RunJobs();
         Check("Another click opens it again", vm.MenuPart.MenuColumns.All(c => !c.IsFolded) && services.Settings.Appearance.MenuFolded is { Count: 0 });
@@ -3125,9 +3121,9 @@ Save("invoice-sum");
         && vm.DockBarPart.ClockText.Length > 0 && vm.DockBarPart.TodayText.Length > 0 && !vm.DockBarPart.DockFloats);
     vm.MenuPart.TakeOffDockCommand.Execute(vm.MenuPart.Dock.First(e => e.PageKey == "Notes"));
     vm.MenuPart.ToggleMenuCommand.Execute(null);
-    var webTools = vm.MenuPart.MenuColumns.First(c => c.Heading?.PageKey == DockKeys.Group("web-tools")).Heading!;
-    Check("A whole group can be added to the dock from the menu, but not the columns that aren't a group",
-        webTools.CanAdd && !webTools.OnDock && vm.MenuPart.MenuColumns.First().Heading is null);
+    var webTools = vm.MenuPart.MenuColumns.First(c => c.Heading?.PageKey == DockKeys.Group("computer")).Heading!;
+    Check("A whole tab can be added to the dock from the menu, but not the column that isn't one (Settings)",
+        webTools.CanAdd && !webTools.OnDock && vm.MenuPart.MenuColumns[^1].Heading is null);
     vm.MenuPart.AddToDockCommand.Execute(webTools);
     var calculator = vm.MenuPart.MenuColumns.SelectMany(c => c.Entries).First(e => e.PageKey == DockKeys.Tool("Calculator"));
     Check("So can a tool", calculator.CanAdd && !calculator.OnDock);
@@ -3148,28 +3144,30 @@ Save("invoice-sum");
     }
     var dockGroup = vm.MenuPart.Dock.Single(e => e.IsGroup);
     Check("The group on the dock holds what is in it, for the short list above the dock",
-        dockGroup.Title == "Web tools" && dockGroup.Inside.Count > 2 && dockGroup.Inside.All(e => !e.IsGroup));
+        dockGroup.Title == "Computer" && dockGroup.Inside.Count > 2 && dockGroup.Inside.All(e => !e.IsGroup));
     Check("The tool is on the dock too, and both are saved",
-        vm.MenuPart.Dock.Any(e => e.PageKey == DockKeys.Tool("Calculator")) && services.Settings.Appearance.Dock!.Contains(DockKeys.Group("web-tools")));
+        vm.MenuPart.Dock.Any(e => e.PageKey == DockKeys.Tool("Calculator")) && services.Settings.Appearance.Dock!.Contains(DockKeys.Group("computer")));
     Save("menu-dock-group-and-tool");
     // Every group shows in the menu behind More, with everything in it.
     {
         vm.MenuPart.ToggleMenuCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         var titles = vm.MenuPart.MenuColumns.Select(c => c.Title).ToList();
-        Check("Each group is in the menu, with everything in it",
-            titles.Contains("Computer") && titles.Contains("Client work") && titles.Contains("Web tools") && titles.Contains("My pages")
-            && vm.MenuPart.MenuColumns.First(c => c.Title == "Client work").Entries.Any(e => e.PageKey == "Billing"));
+        Check("Each tab is in the menu, with everything its ribbon has",
+            titles.SequenceEqual(["Mail", "Planner", "Accounts", "Computer", "Tools", "Clerkwell"])
+            && vm.MenuPart.MenuColumns.First(c => c.Title == "Accounts").Entries.Any(e => e.PageKey == "Billing")
+            && vm.MenuPart.MenuColumns.First(c => c.Title == "Mail").Entries.Any(e => e.PageKey == "Contacts")
+            && vm.MenuPart.MenuColumns.First(c => c.Title == "Planner").Entries.Any(e => e.PageKey == "MyPages"));
         var plannerHead = vm.MenuPart.MenuColumns.First(c => c.Title == "Planner").Heading;
         Check("Planner's heading can go on the dock, and the columns that aren't a group can't",
-            plannerHead is { CanAdd: true, OnDock: false } && vm.MenuPart.MenuColumns.First(c => c.Title == "Start").Heading is null);
+            plannerHead is { CanAdd: true, OnDock: false } && vm.MenuPart.MenuColumns.First(c => c.Title == "Clerkwell").Heading is null);
         vm.MenuPart.AddToDockCommand.Execute(plannerHead);
         Dispatcher.UIThread.RunJobs();
         Save("menu-dock-more");
         // What the pop-ups above the dock hold: Planner's own menu with the projects, and a group of tools.
         {
             var dockView = window.GetVisualDescendants().OfType<DockView>().First();
-            foreach (var (name, key) in new[] { ("dock-pop-planner", DockKeys.Group("planner")), ("dock-pop-web-tools", DockKeys.Group("web-tools")) })
+            foreach (var (name, key) in new[] { ("dock-pop-planner", DockKeys.Group("planner")), ("dock-pop-computer", DockKeys.Group("computer")) })
             {
                 var pop = new Avalonia.Controls.Window
                 {
@@ -3181,9 +3179,9 @@ Save("invoice-sum");
                 pop.Close();
             }
             var plannerList = vm.MenuPart.OnDock(DockKeys.Group("planner"))!.Inside;
-            Check("Planner's pop-up is Planner's own menu: its pages, the projects under Work, the planning pages under Plan",
+            Check("Planner's pop-up is the Planner tab: Overview, its pages, the projects under Work, the planning pages under Plan",
                 plannerList.Any(e => e.IsSection && e.Title == "WORK") && plannerList.Any(e => e.IsLink)
-                && plannerList.First().PageKey == "Home" && plannerList.Any(e => e.PageKey == "Calendar"));
+                && plannerList.First().PageKey == "Overview" && plannerList.Any(e => e.PageKey == "Home") && plannerList.Any(e => e.PageKey == "Calendar"));
             var order = vm.MenuPart.Dock.Select(e => e.PageKey).ToList();
             vm.MenuPart.MoveOnDock(vm.MenuPart.Dock[^1], vm.MenuPart.Dock[0], false);
             Dispatcher.UIThread.RunJobs();
@@ -3202,7 +3200,7 @@ Save("invoice-sum");
         vm.MenuPart.TakeOffDockCommand.Execute(plannerOnDock);
         Dispatcher.UIThread.RunJobs();
     }
-    Open(dockGroup.Inside.Select(e => e.Item).OfType<Module>().First().Key);
+    Open(dockGroup.Inside.Select(e => e.Item).OfType<Module>().First(m => m.Key == Page.Pdf).Key);
     Check("With a page of the group on screen, the group is the lit one", vm.MenuPart.Dock.Single(e => e.IsCurrent).IsGroup);
     Open(Page.Mail);
     vm.DockBarPart.MoveBarAcrossCommand.Execute(vm.DockBarPart.BarLeft.First(b => b.IsTimer));
@@ -3266,7 +3264,7 @@ Save("invoice-sum");
     services.Settings.Appearance = was;
     Dispatcher.UIThread.RunJobs();
     Check("A PC that had saved the sidebar keeps the dock and the bar, as there is no sidebar any more",
-        services.Settings.Appearance.Menu == MenuKind.Dock && vm.MenuPart.IsDockMenu && !vm.MenuPart.IsSidebarMenu && vm.MenuPart.HasMenuBar && vm.MenuPart.Dock.Count == DockPages.Usual.Count);
+        services.Settings.Appearance.Menu == MenuKind.Dock && vm.MenuPart.IsDockMenu && vm.MenuPart.Dock.Count == DockPages.Usual.Count);
 }
 // Choosing what is on the menus: the menu opens to edit; an entry taken off is gone from every
 // menu and waits under Available; Settings can't go; what is off is still found by search.
@@ -3299,8 +3297,9 @@ Save("invoice-sum");
     Save("menu-edit");
     vm.MenuPart.DoneEditingMenuCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
+    // Clients and billing is all the Accounts tab has on the menus, so its heading goes with it.
     Check("Done goes back to the menu as it is used, and the menus no longer list what was taken off",
-        vm.MenuPart.IsMenuOpen && vm.MenuPart.IsMenuBrowsing && vm.Sidebar.Items.Count == before - 2 && !vm.Sidebar.Items.Contains(notes) && !vm.Sidebar.Items.Contains(billingEntry)
+        vm.MenuPart.IsMenuOpen && vm.MenuPart.IsMenuBrowsing && vm.Sidebar.Items.Count == before - 3 && vm.MenuPart.MenuColumns.All(c => c.Title != "Accounts") && !vm.Sidebar.Items.Contains(notes) && !vm.Sidebar.Items.Contains(billingEntry)
         && !vm.Sidebar.OnMenus().Contains(notes) && !vm.Sidebar.OnMenus().Contains(billingEntry));
     vm.MenuPart.CloseMenuCommand.Execute(null);
     Check("A page taken off is still there to open, by search or a link", vm.Modules.Contains(billingEntry));
@@ -4599,14 +4598,6 @@ SaveLooks("planner-home");
                 Let(end);
             }
             Avalonia.Controls.Control Row(Avalonia.Controls.ItemsControl list, object item) => list.ContainerFromItem(item)!;
-            List<string> ProjectTitles() => [.. vm.Sidebar.PlannerItems.OfType<ProjectLink>().Where(l => l.Kind == ProjectLinkKind.Project).Select(l => l.Title)];
-
-            var dragKaroo = vm.Sidebar.PlannerItems.OfType<ProjectLink>().First(l => l.Title == "Karoo Coffee website");
-            var first = vm.Sidebar.PlannerItems.OfType<ProjectLink>().First(l => l.Kind == ProjectLinkKind.Project);
-            vm.MoveProject(dragKaroo, first, below: false);
-            Dispatcher.UIThread.RunJobs();
-            Check("A project moved to the top of Work lands there, starred like its new neighbours", ProjectTitles()[0] == "Karoo Coffee website"
-                && services.Projects.Projects().First(p => p.Name == "Karoo Coffee website").Favourite);
 
             var time = vm.Sidebar.PlannerItems.OfType<Module>().First(m => m.Key == Page.Time);
             var week = vm.Sidebar.PlannerItems.OfType<Module>().First(m => m.Key == Page.Calendar);
@@ -4947,7 +4938,7 @@ SaveLooks("planner-home");
         window.Width = 1280;
         window.Height = 860;
         myPages.ShowList();
-        Check("All my pages lists the pages made", myPages.Cards.Count == 1 && myPages.Cards[0].Name == "Monday");
+        Check("My pages lists the pages made", myPages.Cards.Count == 1 && myPages.Cards[0].Name == "Monday");
         // A note longer than its widget scrolls inside it.
         {
             var notePages = (MyPagesViewModel)vm.Current.Page;

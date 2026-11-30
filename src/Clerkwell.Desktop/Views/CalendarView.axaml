@@ -138,7 +138,7 @@
                 <DataTemplate x:DataType="vm:AgendaItemViewModel">
                   <c:AgendaChip Padding="8,6" Margin="0,0,0,6">
                     <DockPanel>
-                      <Button DockPanel.Dock="Right" Classes="link" ToolTip.Tip="Delete event"
+                      <Button DockPanel.Dock="Right" Classes="link" ToolTip.Tip="Take it off, with Undo"
                               IsVisible="{Binding CanDelete}" Command="{Binding Delete}" Padding="4,0">
                         <c:Icon Data="{StaticResource Icon.Close}" Size="12" />
                       </Button>

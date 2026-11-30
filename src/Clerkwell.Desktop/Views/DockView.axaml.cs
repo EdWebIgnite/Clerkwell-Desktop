@@ -12,7 +12,7 @@ namespace Clerkwell.Desktop.Views;
 /// <summary>
 /// The dock: the pages, tools and groups used most in a bar along the bottom, with the rest behind More, and
 /// beside it the small things the person picked (the day, a clock, the timer, chat). A group, and a page with
-/// pages of its own under it (Planner, All my pages), opens a short list of what is in it just above the dock.
+/// pages of its own under it (Planner, My pages), opens a short list of what is in it just above the dock.
 /// </summary>
 public partial class DockView : UserControl
 {

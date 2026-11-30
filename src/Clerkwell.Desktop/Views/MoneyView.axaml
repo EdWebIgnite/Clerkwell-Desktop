@@ -70,7 +70,7 @@
       <StackPanel Spacing="10">
         <DockPanel>
           <Button DockPanel.Dock="Right" Classes="quiet" Content="Bring in a statement" Click="PickStatement" IsVisible="{Binding !ShowingBank}" VerticalAlignment="Top"
-                  ToolTip.Tip="An OFX or CSV statement downloaded from internet banking, e.g. FNB's Download transactions" />
+                  ToolTip.Tip="An OFX or CSV statement downloaded from internet banking, e.g. your bank's Download transactions" />
           <StackPanel Spacing="4">
             <TextBlock Classes="label" Text="Bank statement" />
             <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !ShowingBank}"
@@ -162,7 +162,7 @@
                   </DataTemplate>
                 </ComboBox.ItemTemplate>
               </ComboBox>
-              <TextBlock Grid.Row="3" Grid.Column="4" Classes="label" Text="AMOUNT (R)" />
+              <TextBlock Grid.Row="3" Grid.Column="4" Classes="label" Text="AMOUNT" />
               <TextBox Grid.Row="4" Grid.Column="4" Text="{Binding BillTotal}" />
             </Grid>
             <TextBlock TextWrapping="Wrap" FontSize="{DynamicResource Text12}" Text="{Binding BillMessage}" Classes.problem="{Binding BillMessageIsProblem}"
@@ -282,7 +282,7 @@
           <Grid ColumnDefinitions="140,8,*" RowDefinitions="Auto,8,Auto,8,Auto,Auto" Margin="20,0,20,12">
             <c:DateBox Grid.Row="0" Grid.Column="0" SelectedDate="{Binding OutDate}" HorizontalAlignment="Stretch" />
             <TextBox Grid.Row="0" Grid.Column="2" Text="{Binding OutAmount}" PlaceholderText="Amount, e.g. 349.99" />
-            <TextBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding OutTo}" PlaceholderText="Paid to, e.g. Takealot" />
+            <TextBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding OutTo}" PlaceholderText="Paid to, e.g. Ryman" />
             <DockPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3">
               <Button DockPanel.Dock="Right" Classes="primary" Content="Add" Command="{Binding AddExpenseCommand}" Margin="8,0,0,0" />
               <Button DockPanel.Dock="Right" Classes="quiet" Command="{Binding PickOutReceiptCommand}" Margin="8,0,0,0" IsVisible="{Binding !HasOutReceipt}"
@@ -364,7 +364,7 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
         <Grid ColumnDefinitions="*,8,130,8,Auto,12,200,8,Auto" Margin="20,12,20,8">
-          <TextBox Grid.Column="0" Text="{Binding RecName}" PlaceholderText="What it is, e.g. xneelo server" />
+          <TextBox Grid.Column="0" Text="{Binding RecName}" PlaceholderText="What it is, e.g. Microsoft 365" />
           <TextBox Grid.Column="2" Text="{Binding RecAmount}" PlaceholderText="Amount" />
           <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6">
             <TextBox Text="{Binding RecDay}" Width="48" ToolTip.Tip="Day of the month. 31 means the last day." />

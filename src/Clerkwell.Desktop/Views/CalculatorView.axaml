@@ -41,7 +41,7 @@
     <!-- What is typed, and the answer as it goes -->
     <Border Classes="card" Padding="14,10">
       <StackPanel Spacing="2">
-        <TextBox x:Name="SumBox" Text="{Binding Sum}" FontSize="20" Padding="4,6" BorderThickness="0" Background="Transparent"
+        <TextBox x:Name="SumBox" Text="{Binding Sum}" FontSize="{DynamicResource Text20}" Padding="4,6" BorderThickness="0" Background="Transparent"
                  HorizontalContentAlignment="Right" PlaceholderText="0" />
         <TextBlock Classes="figure" Text="{Binding AnswerText}" HorizontalAlignment="Right" MinHeight="34" />
       </StackPanel>

@@ -62,22 +62,22 @@ public static class GlobalShortcuts
 {
     public static readonly IReadOnlyList<GlobalShortcutInfo> All =
     [
-        new(GlobalShortcut.Screenshot, 0x5747, "screenshot", "screenshots", "Screenshot shortcut not set", "screenshots", "Screenshots",
+        new(GlobalShortcut.Screenshot, 0x5747, "screenshot", "screenshots", "Screenshot shortcut not set", "screenshots", "Screenshots and screen tools",
             ScreenshotSettings.DefaultShortcut, "Press {0} in any program to take a screenshot.",
             "The shortcut is off. Take a screenshot from the Mark-up page."),
-        new(GlobalShortcut.Recording, 0x5748, "recording", "recording", "Recording shortcut not set", "screenshots", "Screenshots",
+        new(GlobalShortcut.Recording, 0x5748, "recording", "recording", "Recording shortcut not set", "screenshots", "Screenshots and screen tools",
             ScreenshotSettings.DefaultRecordShortcut, "Press {0} in any program to start recording, and again to stop.",
             "The recording shortcut is off. Start a recording from the Mark-up page."),
         new(GlobalShortcut.QuickNote, 0x5749, "quick-note", "the quick note", "Quick note shortcut not set", "notes", "Notes",
             Clerkwell.Core.Notes.NoteSettings.DefaultShortcut, "Press {0} in any program to jot down a quick note.",
             "The shortcut is off. Write notes on the Notes page."),
-        new(GlobalShortcut.ColourPicker, 0x574A, "colour picker", "the colour picker", "Colour picker shortcut not set", "screenshots", "Screenshots",
+        new(GlobalShortcut.ColourPicker, 0x574A, "colour picker", "the colour picker", "Colour picker shortcut not set", "screenshots", "Screenshots and screen tools",
             ScreenshotSettings.DefaultColourShortcut, "Press {0} in any program, then click a colour to copy its code.",
             "The colour picker shortcut is off. Pick colours from the Colours tool."),
-        new(GlobalShortcut.Snippets, 0x574D, "text snippets", "text snippets", "Text snippets shortcut not set", "screenshots", "Screenshots",
+        new(GlobalShortcut.Snippets, 0x574D, "text snippets", "text snippets", "Text snippets shortcut not set", "screenshots", "Screenshots and screen tools",
             ScreenshotSettings.DefaultSnippetShortcut, "Press {0} in any program, pick a snippet, and it is pasted where you were typing.",
-            "The text snippets shortcut is off. Open them from the sidebar under Computer."),
-        new(GlobalShortcut.ScreenText, 0x574E, "text from the screen", "text from the screen", "Text from the screen shortcut not set", "screenshots", "Screenshots",
+            "The text snippets shortcut is off. Open them from the Computer tab."),
+        new(GlobalShortcut.ScreenText, 0x574E, "text from the screen", "text from the screen", "Text from the screen shortcut not set", "screenshots", "Screenshots and screen tools",
             ScreenshotSettings.DefaultTextShortcut, "Press {0} in any program, then drag over the words to copy them.",
             "The text-from-the-screen shortcut is off. Use the Text from the screen tool."),
     ];

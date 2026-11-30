@@ -58,7 +58,7 @@
               <ComboBox ItemsSource="{Binding CategoryChoices}" SelectedItem="{Binding Category}" MinWidth="260" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="18" Margin="68,0,0,0">
-              <CheckBox Content="Mark Important" IsChecked="{Binding MarkImportant}" />
+              <CheckBox Content="Mark important" IsChecked="{Binding MarkImportant}" />
               <CheckBox Content="Mark read" IsChecked="{Binding MarkRead}" />
             </StackPanel>
             <ItemsControl ItemsSource="{Binding Problems}" IsVisible="{Binding HasProblems}">

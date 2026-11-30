@@ -17,7 +17,7 @@
             <DockPanel>
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
                 <Button Classes="quiet" Padding="8,6" Command="{Binding Panels[list].MinimiseCommand}"
-                        ToolTip.Tip="Minimise the client list. Bring it back from the strip at the edge or the sidebar.">
+                        ToolTip.Tip="Minimise the client list. Bring it back from the strip at the edge.">
                   <c:Icon Data="{StaticResource Icon.SidebarHide}" Size="16" />
                 </Button>
               </StackPanel>

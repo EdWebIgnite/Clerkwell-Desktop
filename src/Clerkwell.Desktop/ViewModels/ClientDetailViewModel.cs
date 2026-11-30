@@ -195,7 +195,7 @@ public partial class ClientDetailViewModel : ViewModelBase
         foreach (var problem in problems)
             Problems.Add(problem);
         if (!rateOk)
-            Problems.Add("The hourly rate doesn't look right. Type it in Rand, e.g. 650, or leave it empty.");
+            Problems.Add("The hourly rate doesn't look right. Type it as a number, e.g. 45, or leave it empty.");
         OnPropertyChanged(nameof(HasProblems));
         if (saved is null)
         {

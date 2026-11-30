@@ -6,13 +6,13 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 
 - **Tabs and ribbon**: each area's pages sit under its tab; Ctrl+F1 or the arrow folds the ribbon away. Each area's icons have their own colour.
 - **Dock**: a bar of pages along the bottom, as well as or in place of the tabs (Settings, Look and feel, Menu). It can sit in its own strip or float over the page, in dark or light glass, with small items beside it such as the day, a clock, the timer, chat, search and a quick note.
-- **The whole menu**: Ctrl+M or the dock's More opens every page, tool and project at once. Pages and tools can be taken off the menus and put back, and dragged into your own order.
+- **The whole menu**: Ctrl+M or the dock's More opens every page, tool and project at once, under the tabs' names in the tabs' order, each with what its ribbon holds. Pages and tools can be taken off the menus and put back, and dragged into your own order.
 - **Area pages**: Accounts, Computer and Tools each open a page of tiles, one per page or tool, with a line on what it does, a pin to put it on the menus, and a box to find any tool by name.
 - **Tabs inside the window**: open a page more than once, each in its own tab (Ctrl+T, Ctrl+W, Ctrl+Tab). Tabs are kept when the app closes.
 - **Side by side**: drag a tab to the left or right edge to show two pages at once, with a divider you can move.
 - **Pop-out windows**: drag a tab out, or middle click a tab or ribbon item, to open that page in a window of its own. Drag it back onto the tabs to put it back.
 - **Search (Ctrl+K)**: finds clients, people, quotes, invoices, mail, tasks, notes, site logins and files, including files by their tags and the words inside them.
-- **Ctrl+N**: makes a new thing on the page you are on: a quote, invoice, client, retainer, domain, mail or note.
+- **Ctrl+N**: makes a new thing on the page you are on: a quote, invoice, client, recurring invoice, mail or note.
 - **Notifications**: every note the app shows in its corner is kept under the bell until dismissed.
 - **Undo**: most changes offer Undo in a note, and Ctrl+Z (away from a box) undoes the last 30, newest first: tasks ticked, moved, dated or given, appointments, and anything removed.
 - **First run**: on a fresh install a card asks your name, who you work for, whether there is a family diary, the time zones and your working hours. It can also open the demo instead.
@@ -46,6 +46,13 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 - **Meetings from mail**: a calendar invite, or a Teams, Zoom, Meet or Webex link, is read from the mail and offered as a bar to check. Nothing is saved until you click Add to calendar, and the meeting keeps its link to join.
 - **Mail drawn to fit**: mail from Outlook, Gmail and newsletters is tidied so it reads well in the app's own light viewer, without a browser.
 - **Client mail**: mail to and from a client's addresses and domain shows on their page and in a widget.
+
+### Contacts
+
+- **Contacts**: everyone you deal with, by search and group, with several emails and numbers each, role, company, client, groups and notes.
+- **Suggestions**: people mailed often who are not in Contacts yet.
+- **Their latest**: a person shows their latest mail and their client's quotes and invoices.
+- **Import and export**: vCard (phones, Outlook, Google) and CSV, skipping anyone already there.
 
 ## Planner
 
@@ -142,13 +149,6 @@ One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a c
 - **Cards**: a tab on Money. Each card with its company and holder; Bring in a card statement (Capital on Tap or the bank, CSV or OFX) puts each spend on that card and its company. Budgets per card and category this month, with what is left. Receipts to get in, each on a 24 hour clock with Draft a chase (a short mail to the card holder). On the wrong company? lists spends at a shop that is usually the other company's, with Move it and Undo. Personal spending sheet saves this month's spends marked Personal as a spreadsheet with the total to pay back.
 - **Recurring, Retainers**: monthly retainers with what they are for, the amount and the day they are invoiced. Xero's repeating invoices are listed and can be made into a retainer, made paused so nobody is billed twice.
 
-### Contacts
-
-- **Contacts**: everyone you deal with, by search and group, with several emails and numbers each, role, company, client, groups and notes.
-- **Suggestions**: people mailed often who are not in Contacts yet.
-- **Their latest**: a person shows their latest mail and their client's quotes and invoices.
-- **Import and export**: vCard (phones, Outlook, Google) and CSV, skipping anyone already there.
-
 ## Computer
 
 ### Files
@@ -195,21 +195,21 @@ One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a c
 - **Password generator**: word or random passwords, made on this PC and never saved.
 - **Text snippets**: bits of text you type often, each with a name and a short code, filling in the date, time or clipboard. Ctrl+Alt+T from any program pastes one where you were typing.
 - **Text from the screen**: Ctrl+Alt+X, pick an area and Windows reads the words in it, which are copied. Nothing leaves the PC.
-
-## Tools
-
-### Websites
-
 - **Mark-up**: draw and write on a screenshot with notes, arrows, boxes, highlight, pen, text and blur, in any colour. Copy it, save it in the client's folder, add it to tasks or mail it.
 - **Screenshots (Ctrl+Alt+S)**: from any program, drag an area, click a window or press Enter for the whole screen. It opens in Mark-up.
 - **Screen recording (Ctrl+Alt+R)**: record an area of the screen with the microphone to MP4, then trim it and save it or attach it to a mail.
+
+## Tools
+
+### Web pages
+
 - **Browser and phone preview**: a window with tabs down the side to see a page at phone, tablet and desktop sizes, inside a drawn device, upright or turned. It uses the WebView2 Windows already has, only while the window is open.
 - **Page to PDF or picture**: save a whole web page as a PDF (A4, A3 or Letter) or as pictures at phone, tablet, laptop and desktop widths, or send one straight to Mark-up.
 - **QR code**: a QR code for a link, a Wi-Fi network or a phone number.
 
 ### Pictures and brand
 
-- **Website images**: shrink and convert pictures so pages load fast.
+- **Smaller pictures**: smaller copies of pictures, or the same pictures in another format.
 - **Logos and brand sheet**: from one logo, a zip of colour, white and black versions in several sizes, a favicon set, and a one-page A4 brand sheet PDF with colours and typefaces.
 - **Social images**: one picture cut to the sizes Facebook, Instagram, LinkedIn, WhatsApp and link previews ask for.
 - **Colours**: a colour typed or picked off the screen (Ctrl+Alt+C), with its HEX, RGB, HSL and CMYK codes, shades and what goes with it; a palette of up to twelve named colours from a photo, logo or SVG; and a contrast check against the WCAG rules.
@@ -256,21 +256,22 @@ Tools they can use:
 
 ## Settings
 
-- **Diaries and hours**: your name, the diaries, time zones and working hours, with the first run card to change them.
-- **People and companies**: the people you work for and the companies, each with a colour, added, renamed and taken off with Undo.
-- **Xero**: connect and disconnect, the Client ID of your own Xero app, the branding theme and the sales account.
-- **Backups**: the backup folder, a backup password, Back up now, and Restore a backup.
-- **Look and feel**: light and dark looks, style, the sidebar's tone, the menu (tabs, dock or both), the dock's colour and place, and motion (full, reduced or off).
-- **Mail**: mailboxes, how often to check, a note for new mail, writing mail in its own window, and spelling languages.
-- **Files**: client folders, tags, folders for new clients and projects, and offering Clerkwell for pictures.
-- **Screenshots**: the shortcuts for screenshots, recording, the colour picker, snippets and text from the screen, where screenshots go, and recording the microphone.
-- **Notes**: the quick note shortcut and the notebook quick notes go into.
-- **Reminders**: reminders for tasks and events with a time, how long before, and Windows notifications too, with Show me one now.
-- **Shortcuts**: every keyboard shortcut with a search box.
 - **Your organisation**: your name and your partner's.
-- **Claude and ChatGPT**: connecting them, and the list of what they changed lately, with Put back.
+- **People and companies**: the people you work for and the companies, each with a colour, added, renamed and taken off with Undo.
+- **Mail**: mailboxes, how often to check, a note for new mail, writing mail in its own window, and spelling languages.
 - **Email wording**: the words for quote, invoice, reminder, statement and follow-up mails, the logo, banking details, the terms link, and Send a test to myself.
 - **Quotes and invoices**: currency (GBP by default), days until quotes expire and invoices are due, the next numbers, your own fields, the price list, and making them in Clerkwell instead of Xero.
+- **Diaries and hours**: your name, the diaries, time zones and working hours, with the first run card to change them.
+- **Files**: client folders, tags, folders for new clients and projects, and offering Clerkwell for pictures.
+- **Notes**: the quick note shortcut and the notebook quick notes go into.
+- **Screenshots and screen tools**: the shortcuts for screenshots, recording, the colour picker, snippets and text from the screen, where screenshots go, and recording the microphone.
+- **Reminders**: reminders for tasks and events with a time, how long before, and Windows notifications too, with Show me one now.
+- **Shortcuts**: every keyboard shortcut with a search box.
+- **Look and feel**: light and dark looks, style, the menu (tabs, dock or both), the dock's colour and place, and motion (full, reduced or off).
+- **Xero**: connect and disconnect, the Client ID of your own Xero app, the branding theme and the sales account.
+- **Claude and ChatGPT**: connecting them, and the list of what they changed lately, with Put back.
+- **Account and sync**: signing in to the sync server, to share projects and chat with your partner.
+- **Backups**: the backup folder, a backup password, Back up now, and Restore a backup.
 - **Demo data**: switch between the demo and real data. The app restarts.
 - **If something goes wrong**: open the log folder.
 
@@ -283,7 +284,6 @@ Colours and style are two separate choices, and any style goes with any palette.
 - **Light and dark**: pick one light look and one dark look; the app can follow Windows.
 - **Classic style**: the app's own shapes and spacing.
 - **Airy style**: Classic's soft grey page with flat cards, soft boxes, light toolbars, taller rows and slightly bigger small text, with its own touches on Mail, writing mail, Projects and Chat.
-- **Sidebar tone**: dark, or light like the cards, with every style and palette.
 - **Motion**: full, reduced or off, and reduced by itself when Windows' animation effects are off.
 - **Still to come**: two more styles, Compact (dense, small corners, thin lines) and Soft (rounder, pill buttons, tinted panels).
 
@@ -291,7 +291,7 @@ Colours and style are two separate choices, and any style goes with any palette.
 
 - **Demo data**: Settings, Demo data switches to a demo in a folder of its own, off everything real. A banner across the top says it is the demo.
 - **Kept off the real world**: in the demo, Xero, backups, mail checks and sending are all off, and every address ends in .example, so nothing can reach anybody.
-- **What it holds**: two invented companies (Mercer Studio Ltd and Northfield Homes Ltd, owned by Sam and Alex Mercer), their customers and contacts, quotes and invoices in each state in GBP (Northfield Homes VAT registered, with its own NH- numbers), a month of card spends (some receipts missing, one on the wrong company's card), three calendars with a clash, a call with no link and meetings with no time to travel, mail in each group, Planner projects and tasks, and renewals.
+- **What it holds**: two invented companies (Mercer Studio Ltd and Northfield Homes Ltd, owned by Sam and Alex Mercer), their customers and contacts, quotes and invoices in each state in GBP (Northfield Homes VAT registered, with its own NH- numbers), a month of card spends (some receipts missing, one on the wrong company's card), three calendars with a clash, a call with no link and meetings with no time to travel, mail in each group, and Planner projects and tasks.
 
 ## Keyboard shortcuts
 

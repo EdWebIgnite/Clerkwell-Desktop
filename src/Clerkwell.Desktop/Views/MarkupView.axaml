@@ -31,7 +31,7 @@
         <Button x:Name="RecordButton" Classes="quiet" Content="Record the screen" Click="RecordScreen"
                 ToolTip.Tip="Pick a part of the screen to record as an MP4, with your microphone. Your recording shortcut starts and stops it from any program." />
         <Button Classes="quiet" Content="Paste" Click="PasteImage" ToolTip.Tip="Ctrl+V. Paste a screenshot you've already copied" />
-        <Button Classes="quiet" Content="Open an image" Click="OpenImage" />
+        <Button Classes="quiet" Content="Open an image…" Click="OpenImage" />
       </StackPanel>
       <StackPanel Spacing="4">
         <TextBlock Classes="h1" Text="Mark-up" />

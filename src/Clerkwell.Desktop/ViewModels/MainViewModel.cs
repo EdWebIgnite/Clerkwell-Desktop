@@ -273,24 +273,30 @@ public partial class MainViewModel : ViewModelBase
             }
         };
         Updates.CheckAsync().Forget("Checking for an update");
-        // The sidebar, in groups. Headings sit between the groups; the pages keep the order shown here.
-        // Each page is built the first time it is opened, so starting the app builds Overview and nothing else.
+        // What the menus behind More and the dock list, in groups that are the ribbon's tabs, in the tabs' order and
+        // named as the tabs are; the pages and tools under each are the ones its ribbon shows. Each page is built the
+        // first time it is opened, so starting the app builds Overview and nothing else.
+        static NavGroup Tab(AppArea area, string key) => new(key, ToolCatalogue.AreaTitle(area).ToUpperInvariant()) { Icon = ToolCatalogue.AreaIcon(area) };
         object[] nav =
         [
-            new Module(Page.Overview, "Overview", () => BuildOverview(services), "Overview"),
+            Tab(AppArea.Mail, "mail"),
             new Module(Page.Mail, "Mail", () => new MailViewModel(services), "Mail", fullBleed: true),
-            // The pages behind the tabs across the top: everything in an area as tiles. The tabs open them; they
-            // aren't on the sidebar themselves, which is the shortlist of what the person pinned.
-            new Module(Page.Business, "Accounts", () => new AreaViewModel(services, AppArea.Business), "Money") { IsArea = true },
-            new Module(Page.Computer, "Computer", () => new AreaViewModel(services, AppArea.Computer), "Folder") { IsArea = true },
-            new Module(Page.Tools, "Tools", () => new AreaViewModel(services, AppArea.Tools), "Tools") { IsArea = true },
+            new Module(Page.Contacts, "Contacts", () => new ContactsViewModel(services), "Contacts", fullBleed: true),
+            Tab(AppArea.Planner, PlannerKey),
+            new Module(Page.Overview, "Overview", () => BuildOverview(services), "Overview"),
             plannerSection,
             new Module(Page.Home, "My day", () => new ProjectsViewModel(services, myDay: true), "Home", fullBleed: true) { InPlanner = true },
             new Module(Page.Inbox, "Inbox", () => new InboxViewModel(services), "Inbox") { InPlanner = true },
-            new NavGroup("my-pages", "MY PAGES") { Icon = "Panels" },
-            new Module(Page.MyPages, "All my pages", () => new MyPagesViewModel(services), "Tiles"),
-            new NavGroup("client-work", "CLIENT WORK") { Icon = "Clients" },
-            new Module(Page.Contacts, "Contacts", () => new ContactsViewModel(services), "Contacts", fullBleed: true),
+            new Module(Page.Projects, "Projects", () => new ProjectsViewModel(services), "Projects", fullBleed: true) { InPlanner = true },
+            new Module(Page.Calendar, "Calendar", () => new CalendarViewModel(services), "Calendar", fullBleed: true) { InPlanner = true },
+            new Module(Page.Time, "Time", () => new TimeViewModel(services), "Time") { InPlanner = true },
+            new Module(Page.Trips, "Trips", () => new TripsViewModel(services), "Trips") { InPlanner = true },
+            new Module(Page.Family, "Family", () => new FamilyViewModel(services), "Family") { InPlanner = true },
+            new Module(Page.MyPages, "My pages", () => new MyPagesViewModel(services), "Tiles"),
+            Tab(AppArea.Business, "accounts"),
+            // The pages behind the tabs across the top: everything in an area as tiles. The tabs open them; they
+            // aren't on the menus themselves.
+            new Module(Page.Business, "Accounts", () => new AreaViewModel(services, AppArea.Business), "Money") { IsArea = true },
             // Clients and billing is one entry: clients, quotes, invoices, money and what recurs are its tabs, so a
             // client and what they're billed are never in different places. It has no page of its own; opening it
             // opens the tab used last. The five pages are as they were, only not on the menus themselves.
@@ -300,31 +306,28 @@ public partial class MainViewModel : ViewModelBase
             new Module(Page.Invoices, "Invoices", () => new DocumentsViewModel(DocumentKind.Invoice, services), "Invoices") { Under = Page.Billing },
             new Module(Page.Money, "Money", () => new MoneyViewModel(services), "Money") { Under = Page.Billing },
             new Module(Page.Retainers, "Recurring", () => new RetainersViewModel(services), "Retainers") { Under = Page.Billing },
-            new Module(Page.Projects, "Projects", () => new ProjectsViewModel(services), "Projects", fullBleed: true) { InPlanner = true },
-            new Module(Page.Calendar, "Calendar", () => new CalendarViewModel(services), "Calendar", fullBleed: true) { InPlanner = true },
-            new Module(Page.Time, "Time", () => new TimeViewModel(services), "Time") { InPlanner = true },
-            new Module(Page.Trips, "Trips", () => new TripsViewModel(services), "Trips") { InPlanner = true },
-            new Module(Page.Family, "Family", () => new FamilyViewModel(services), "Family") { InPlanner = true },
-            new NavGroup("computer", "COMPUTER") { Icon = "Tools" },
+            Tab(AppArea.Computer, "computer"),
+            new Module(Page.Computer, "Computer", () => new AreaViewModel(services, AppArea.Computer), "Folder") { IsArea = true },
             new Module(Page.Files, "Files", () => new FilesViewModel(services), "Folder", fullBleed: true),
-            new Module(Page.Pdf, "PDF tools", () => new PdfViewModel(services), "Quotes", fullBleed: true),
             new Module(Page.Notes, "Notes", () => new NotesViewModel(services), "Notes", fullBleed: true),
+            new Module(Page.Pdf, "PDF tools", () => new PdfViewModel(services), "Quotes", fullBleed: true),
             // The small tools live on their area's page; the ones pinned there show here too, under their heading.
             ToolCatalogue.Link(ToolKind.Compare),
             ToolCatalogue.Link(ToolKind.Duplicates),
             ToolCatalogue.Link(ToolKind.Calculator),
             ToolCatalogue.Link(ToolKind.Passwords),
-            ToolCatalogue.Link(ToolKind.Colours),
             ToolCatalogue.Link(ToolKind.Snippets),
             ToolCatalogue.Link(ToolKind.ScreenText),
-            new NavGroup("web-tools", "WEB TOOLS") { Icon = "SiteCheck" },
             new Module(Page.Markup, "Mark-up", () => new MarkupViewModel(services), "Markup"),
+            Tab(AppArea.Tools, "tools"),
+            new Module(Page.Tools, "Tools", () => new AreaViewModel(services, AppArea.Tools), "Tools") { IsArea = true },
+            ToolCatalogue.Link(ToolKind.Browser),
+            ToolCatalogue.Link(ToolKind.PageCapture),
+            ToolCatalogue.Link(ToolKind.Qr),
             ToolCatalogue.Link(ToolKind.Images),
             ToolCatalogue.Link(ToolKind.Logos),
             ToolCatalogue.Link(ToolKind.Social),
-            ToolCatalogue.Link(ToolKind.Qr),
-            ToolCatalogue.Link(ToolKind.Browser),
-            ToolCatalogue.Link(ToolKind.PageCapture),
+            ToolCatalogue.Link(ToolKind.Colours),
             new NavGroup("end", ""),
             new Module(Page.Settings, "Settings", () => new SettingsViewModel(services), "Settings", readingWidth: true),
         ];
@@ -358,19 +361,13 @@ public partial class MainViewModel : ViewModelBase
         Sidebar.LayoutChanged += MenuPart.MenusChanged;
         services.Go.EditMenuAction = () => MenuPart.EditMenuCommand.Execute(null);
         Open = [.. Modules.Select(m => m.Main)];
-        Current = Modules[0].Main;
-        Selected = Modules[0];
+        // The app opens on Overview.
+        Current = this[Page.Overview].Main;
+        Selected = this[Page.Overview];
         mailModule = this[Page.Mail];
         inboxModule = this[Page.Inbox];
         services.Inbox.Changed += () => UpdateInboxBadgeAsync().Forget("Counting what's new in Inbox");
         services.MailCountsChanged = () => { if (mailModule is not null) UpdateMailBadge(); };
-        Sidebar.WorkHeading.AddCommand = new CommunityToolkit.Mvvm.Input.RelayCommand(() => services.Go.NewProject());
-        // When the sidebar swaps lists, the list now on screen marks the page.
-        Sidebar.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(SidebarViewModel.IsPlanner))
-                OnPropertyChanged(nameof(SelectedNav));
-        };
         ListProjects();
         services.Projects.Changed += _ => ListProjects();
         ListMyPages();
@@ -798,33 +795,20 @@ public partial class MainViewModel : ViewModelBase
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void OpenChat() => services.Go.ToggleChat();
 
-    /// <summary>The sidebar itself: hidden or showing, and which groups are folded.</summary>
+    /// <summary>The key of the Planner tab's group on the menus; on the dock it is the whole of Planner.</summary>
+    public const string PlannerKey = "planner";
+
+    /// <summary>What is on the menus behind More and the dock, and in what order.</summary>
     public SidebarViewModel Sidebar { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedNav), nameof(SelectedIcon))]
+    [NotifyPropertyChangedFor(nameof(SelectedNav))]
     public partial Module Selected { get; set; }
 
-    /// <summary>
-    /// The icon strip's selection: the page, or the icon of the group it's in, as a group is one icon there. Picking a
-    /// group's icon opens nothing by itself (its pages open beside it), so the pick goes back to the page on screen.
-    /// </summary>
-    public object? SelectedIcon
-    {
-        get => !Sidebar.IsPlanner && OnMenusFor(Selected).Group is { CanFold: true } group && Sidebar.IconPages.Contains(group) ? group : OnMenusFor(Selected);
-        set
-        {
-            if (value is not NavGroup)
-                SelectedNav = value;
-            OnPropertyChanged();
-        }
-    }
-
-    /// <summary>The sidebar's selection. Headings can't be picked, so anything that isn't a page is ignored.</summary>
+    /// <summary>What the menus mark as on screen, and what picking an entry there opens. Headings can't be picked.</summary>
     public object? SelectedNav
     {
-        get => (object?)ShownProjectLink() ?? (object?)ShownMyPageLink()
-            ?? (Selected is { InPlanner: true } && !Sidebar.IsPlanner ? plannerSection : OnMenusFor(Selected));
+        get => (object?)ShownProjectLink() ?? (object?)ShownMyPageLink() ?? OnMenusFor(Selected);
         set
         {
             // A list that doesn't hold the page on screen clears its pick; that's not a choice.
@@ -844,16 +828,9 @@ public partial class MainViewModel : ViewModelBase
                 OpenMyPageLink(pageLink);
             if (value is MyPageGroupLink pageGroup)
                 OpenMyPageGroup(pageGroup);
-            // The Planner entry opens its sidebar, and Home unless a Planner page is on screen already (back to the main
-            // sidebar and in again); the arrow at the top goes back to the main sidebar.
-            if (value is SectionLink)
-            {
-                if (!Selected.InPlanner)
-                    Selected = this[Page.Home];
-                Sidebar.EnterPlanner();
-            }
-            if (value is SidebarBack)
-                Sidebar.LeavePlanner();
+            // The Planner entry opens My day, unless a Planner page is on screen already.
+            if (value is SectionLink && !Selected.InPlanner)
+                Selected = this[Page.Home];
             // A tool opens in a window of its own; the page on screen stays picked.
             if (value is ToolLink tool)
                 services.Go.Tool(tool.Kind);
@@ -972,11 +949,6 @@ public partial class MainViewModel : ViewModelBase
         ShowArea(value);
         if (Current?.Module != value)
             Current = TabFor(value) ?? LastUsed(value);
-        // A Planner page brings the Planner sidebar up; any other page puts the main one back.
-        if (value.InPlanner)
-            Sidebar?.EnterPlanner();
-        else
-            Sidebar?.LeavePlanner();
     }
 
     partial void OnCurrentChanging(PageHost value)
@@ -991,7 +963,6 @@ public partial class MainViewModel : ViewModelBase
     {
         KeepInTabs(value);
         MenuPart.FillDock();
-        WatchPanes(value);
         WatchProjects(value);
         WatchMyPages(value);
         leaving = null;
