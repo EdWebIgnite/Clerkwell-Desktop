@@ -5946,6 +5946,9 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     demoVm.DrawerPart.ToggleRibbonCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
     Check("Ctrl+F1 folds the ribbon away", !demoVm.DrawerPart.ShowsRibbon && demoServices.Settings.Appearance.RibbonFolded);
+    // With the ribbon folded, Accounts' pages show as card tabs above the page (Styles/Tabs.axaml).
+    Check("With the ribbon folded, Quotes shows Accounts' pages as tabs above it", demoVm.ShowBillingStrip);
+    SaveDemo(Page.Quotes, "billing-tabs-folded");
     demoVm.DrawerPart.ToggleRibbonCommand.Execute(null);
     {
         // The first-run card, as a new person sees it on real data.

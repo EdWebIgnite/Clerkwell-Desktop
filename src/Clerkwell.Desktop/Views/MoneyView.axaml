@@ -28,12 +28,14 @@
       </StackPanel>
     </DockPanel>
 
-    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,-6,0,0">
-      <Button Classes="viewtab" Classes.on="{Binding IsMonth}" Content="Month" Command="{Binding ShowMonthCommand}" ToolTip.Tip="What came in and went out in a month, and the bills to pay" />
-      <Button Classes="viewtab" Classes.on="{Binding IsReports}" Content="Reports" Command="{Binding ShowReportsCommand}" ToolTip.Tip="The tax year, month by month, clients and costs" />
-      <Button Classes="viewtab" Classes.on="{Binding IsExpected}" Content="Expected" Command="{Binding ShowExpectedCommand}" ToolTip.Tip="Money you think is coming, typed by hand. Only on this PC" />
-      <Button Classes="viewtab" Classes.on="{Binding IsCards}" Content="Cards" Command="{Binding ShowCardsCommand}" ToolTip.Tip="Cards, budgets, the 24 hour receipt clock and spends on the wrong company" />
-    </StackPanel>
+    <Border Classes="tabs-card" Margin="0,-6,0,0">
+      <StackPanel Orientation="Horizontal">
+        <Button Classes="tab" Classes.on="{Binding IsMonth}" Content="Month" Command="{Binding ShowMonthCommand}" ToolTip.Tip="What came in and went out in a month, and the bills to pay" />
+        <Button Classes="tab" Classes.on="{Binding IsReports}" Content="Reports" Command="{Binding ShowReportsCommand}" ToolTip.Tip="The tax year, month by month, clients and costs" />
+        <Button Classes="tab" Classes.on="{Binding IsExpected}" Content="Expected" Command="{Binding ShowExpectedCommand}" ToolTip.Tip="Money you think is coming, typed by hand. Only on this PC" />
+        <Button Classes="tab" Classes.on="{Binding IsCards}" Content="Cards" Command="{Binding ShowCardsCommand}" ToolTip.Tip="Cards, budgets, the 24 hour receipt clock and spends on the wrong company" />
+      </StackPanel>
+    </Border>
 
     <ContentControl Content="{Binding Reports}" IsVisible="{Binding IsReports}" />
     <ContentControl Content="{Binding Expected}" IsVisible="{Binding IsExpected}" />

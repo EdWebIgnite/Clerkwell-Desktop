@@ -946,12 +946,14 @@
 
         <!-- Signed out: sign in, create an account, or join a workspace with an invite. -->
         <StackPanel Spacing="12" IsVisible="{Binding Account.IsSignedOut}">
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button Classes="segment" Classes.on="{Binding Account.IsSignInForm}" Content="Sign in" Command="{Binding Account.ShowAccountFormCommand}" CommandParameter="sign-in" />
-            <Button Classes="segment" Classes.on="{Binding Account.IsNewAccountForm}" Content="New account" Command="{Binding Account.ShowAccountFormCommand}" CommandParameter="new" />
-            <Button Classes="segment" Classes.on="{Binding Account.IsJoinForm}" Content="Join with an invite" Command="{Binding Account.ShowAccountFormCommand}" CommandParameter="join" />
-            <Button Classes="segment" Classes.on="{Binding Account.IsRecoverForm}" Content="Forgot your password?" Command="{Binding Account.ShowAccountFormCommand}" CommandParameter="recover" />
-          </StackPanel>
+          <Border Classes="tabs-line">
+            <StackPanel Orientation="Horizontal">
+              <Button Classes="tab" Classes.on="{Binding Account.IsSignInForm}" Content="Sign in" Command="{Binding Account.ShowAccountFormCommand}" CommandParameter="sign-in" />
+              <Button Classes="tab" Classes.on="{Binding Account.IsNewAccountForm}" Content="New account" Command="{Binding Account.ShowAccountFormCommand}" CommandParameter="new" />
+              <Button Classes="tab" Classes.on="{Binding Account.IsJoinForm}" Content="Join with an invite" Command="{Binding Account.ShowAccountFormCommand}" CommandParameter="join" />
+              <Button Classes="tab" Classes.on="{Binding Account.IsRecoverForm}" Content="Forgot your password?" Command="{Binding Account.ShowAccountFormCommand}" CommandParameter="recover" />
+            </StackPanel>
+          </Border>
           <StackPanel IsVisible="{Binding Account.IsJoinForm}">
             <TextBlock Classes="label" Text="Invite code, from the person who invited you" />
             <TextBox Text="{Binding Account.JoinCode}" PlaceholderText="ABCD-EFGH-JKLM" />

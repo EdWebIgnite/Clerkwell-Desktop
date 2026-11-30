@@ -16,17 +16,21 @@ namespace Clerkwell.Desktop.Controls;
 /// the top of the window (Mail, Business, Planner, Computer, Tools) are one, and the tabs of a page that is several
 /// pages in one (Billing) another. The areas are on screen from the first frame, so the row draws its tabs itself
 /// instead of holding a button for each, which keeps start-up light. Its colours come from its style. When another tab
-/// lights up, the highlight slides across to it, unless the Motion setting says not to move.
+/// lights up, the highlight slides across to it, unless the Motion setting says not to move. With <see cref="Cards"/>
+/// (the class tabs-card, as Billing's tabs have it) the lit tab is drawn as the card tabs of Styles/Tabs.axaml are: a
+/// small card with a hairline top and sides, standing on the hairline under the row and covering it.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "The slide's token is cancelled and let go of when the bar leaves the window.")]
 public sealed class AreaBar : Control
 {
-    private const double PadX = 14, PadY = 7, IconSize = 15, IconGap = 8, Between = 4, Corner = 8;
+    private const double IconSize = 15, IconGap = 8, Corner = 8, CardCorner = 4;
 
     public static readonly StyledProperty<IReadOnlyList<BarTab>?> TabsProperty = AvaloniaProperty.Register<AreaBar, IReadOnlyList<BarTab>?>(nameof(Tabs));
     public static readonly StyledProperty<IBrush?> ForegroundProperty = TextElement.ForegroundProperty.AddOwner<AreaBar>();
     public static readonly StyledProperty<IBrush?> OnForegroundProperty = AvaloniaProperty.Register<AreaBar, IBrush?>(nameof(OnForeground));
     public static readonly StyledProperty<IBrush?> OnBackgroundProperty = AvaloniaProperty.Register<AreaBar, IBrush?>(nameof(OnBackground));
+    public static readonly StyledProperty<bool> CardsProperty = AvaloniaProperty.Register<AreaBar, bool>(nameof(Cards));
+    public static readonly StyledProperty<IBrush?> CardLineProperty = AvaloniaProperty.Register<AreaBar, IBrush?>(nameof(CardLine));
 
     private readonly List<Rect> places = [];
     private IReadOnlyList<BarTab>? watched;
@@ -41,8 +45,8 @@ public sealed class AreaBar : Control
 
     static AreaBar()
     {
-        AffectsRender<AreaBar>(ForegroundProperty, OnForegroundProperty, OnBackgroundProperty, SlideProperty);
-        AffectsMeasure<AreaBar>(TabsProperty, TextElement.FontSizeProperty, TextElement.FontFamilyProperty);
+        AffectsRender<AreaBar>(ForegroundProperty, OnForegroundProperty, OnBackgroundProperty, SlideProperty, CardLineProperty);
+        AffectsMeasure<AreaBar>(TabsProperty, TextElement.FontSizeProperty, TextElement.FontFamilyProperty, CardsProperty);
     }
 
     public AreaBar() => Cursor = new Cursor(StandardCursorType.Hand);
@@ -57,6 +61,17 @@ public sealed class AreaBar : Control
 
     /// <summary>What the lit tab sits on; the tab under the pointer gets a fainter wash of it.</summary>
     public IBrush? OnBackground { get => GetValue(OnBackgroundProperty); set => SetValue(OnBackgroundProperty, value); }
+
+    /// <summary>Whether the lit tab is a card standing on the row's hairline, instead of a filled pill.</summary>
+    public bool Cards { get => GetValue(CardsProperty); set => SetValue(CardsProperty, value); }
+
+    /// <summary>The hairline round the lit card, when <see cref="Cards"/>.</summary>
+    public IBrush? CardLine { get => GetValue(CardLineProperty); set => SetValue(CardLineProperty, value); }
+
+    // Room round each tab's icon and name, and between tabs: cards sit side by side, pills a little apart.
+    private double PadX => Cards ? 12 : 14;
+    private double PadY => Cards ? 8 : 7;
+    private double Between => Cards ? 2 : 4;
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -146,8 +161,28 @@ public sealed class AreaBar : Control
         return new Rect(from.X + (target.X - from.X) * t, target.Y, from.Width + (target.Width - from.Width) * t, target.Height);
     }
 
-    private FormattedText Words(string text, IBrush? brush) => new(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-        new Typeface(TextElement.GetFontFamily(this), FontStyle.Normal, FontWeight.SemiBold), TextElement.GetFontSize(this), brush);
+    // Measured in bold so a tab is as wide lit or not; a card tab that isn't lit is drawn in the usual weight.
+    private FormattedText Words(string text, IBrush? brush, bool bold = true) => new(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+        new Typeface(TextElement.GetFontFamily(this), FontStyle.Normal, bold ? FontWeight.SemiBold : FontWeight.Normal), TextElement.GetFontSize(this), brush);
+
+    // The lit card: a hairline up one side, across the top with rounded corners and down the other, filled with the
+    // page's colour and reaching one pixel under the bar so it covers the hairline the tabs stand on.
+    private void DrawCard(DrawingContext context, Rect place, IBrush? fill)
+    {
+        double left = Math.Round(place.X) + 0.5, right = Math.Round(place.Right) - 0.5, top = Math.Round(place.Y) + 0.5, bottom = Math.Round(place.Bottom) + 1;
+        var edge = new StreamGeometry();
+        using (var draw = edge.Open())
+        {
+            draw.BeginFigure(new Point(left, bottom), true);
+            draw.LineTo(new Point(left, top + CardCorner));
+            draw.ArcTo(new Point(left + CardCorner, top), new Size(CardCorner, CardCorner), 0, false, SweepDirection.Clockwise);
+            draw.LineTo(new Point(right - CardCorner, top));
+            draw.ArcTo(new Point(right, top + CardCorner), new Size(CardCorner, CardCorner), 0, false, SweepDirection.Clockwise);
+            draw.LineTo(new Point(right, bottom));
+            draw.EndFigure(false);
+        }
+        context.DrawGeometry(fill, CardLine is { } line ? new Pen(line, 1) : null, edge);
+    }
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -173,7 +208,12 @@ public sealed class AreaBar : Control
             return;
         if (lit < 0 || lit >= tabs.Count || !tabs[lit].IsOn)
             lit = tabs.ToList().FindIndex(t => t.IsOn);
-        if (OnBackground is { } wash)
+        if (Cards)
+        {
+            if (lit >= 0 && lit < places.Count)
+                DrawCard(context, Current(lit), OnBackground);
+        }
+        else if (OnBackground is { } wash)
         {
             if (hover >= 0 && hover < places.Count && hover != lit)
                 using (context.PushOpacity(0.6))
@@ -185,7 +225,8 @@ public sealed class AreaBar : Control
         {
             var tab = tabs[i];
             var place = places[i];
-            var brush = tab.IsOn ? OnForeground ?? Foreground : Foreground;
+            // A card tab under the pointer takes the lit tab's colour, as it has no wash to show it.
+            var brush = tab.IsOn || (Cards && i == hover) ? OnForeground ?? Foreground : Foreground;
             if (brush is null)
                 continue;
             if (IconConverter.Instance.Convert(tab.Icon, typeof(Geometry), null, CultureInfo.InvariantCulture) is Geometry icon)
@@ -196,7 +237,7 @@ public sealed class AreaBar : Control
                 using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(place.X + PadX, place.Y + (place.Height - IconSize) / 2)))
                     context.DrawGeometry(null, new Pen(tint, 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), icon);
             }
-            var words = Words(tab.Title, brush);
+            var words = Words(tab.Title, brush, bold: !Cards || tab.IsOn);
             context.DrawText(words, new Point(place.X + PadX + IconSize + IconGap, place.Y + (place.Height - words.Height) / 2));
         }
     }
