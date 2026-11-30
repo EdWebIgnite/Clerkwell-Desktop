@@ -322,8 +322,15 @@ public partial class MailViewModel : ViewModelBase, IHoldsWork, IHasPanes, IDisp
             ? accounts.Sum(a => services.Store.ListMailFolders(a.Id).FirstOrDefault(f => f.Role == FolderRole.Inbox)?.Unread ?? 0)
             : (int?)null));
         var folded = services.Settings.FoldedMailboxes;
+        var groups = services.Settings.MailCategories;
         foreach (var account in accounts)
-            Mailboxes.Add(new MailboxNodeViewModel(account, services.Store.ListMailFolders(account.Id), this) { IsFolded = folded.Contains(account.Id) });
+        {
+            // On Gmail a group is a label, which also shows as a folder: it is listed once, as the group.
+            var shown = GmailLabels.IsGmail(account)
+                ? [.. services.Store.ListMailFolders(account.Id).Where(f => !GmailLabels.Hidden(f.Path, groups))]
+                : services.Store.ListMailFolders(account.Id);
+            Mailboxes.Add(new MailboxNodeViewModel(account, shown, this) { IsFolded = folded.Contains(account.Id) });
+        }
         LoadCategories();
         LoadClientChoices();
 

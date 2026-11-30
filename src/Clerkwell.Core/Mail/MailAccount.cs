@@ -1,5 +1,12 @@
 namespace Clerkwell.Core.Mail;
 
+/// <summary>How a mailbox signs in: a password kept in Credential Manager, or the shared Google sign-in (XOAUTH2).</summary>
+public enum MailSignIn
+{
+    Password,
+    Google,
+}
+
 /// <summary>
 /// A mailbox the app reads and sends from. The password is never kept here; it lives in
 /// Windows Credential Manager under the account's id.
@@ -36,6 +43,17 @@ public sealed record MailAccount
 
     public DateTimeOffset Created { get; init; }
 
+    /// <summary>A password mailbox, or Google Workspace / Gmail signed in with Google (no password kept).</summary>
+    public MailSignIn SignIn { get; init; }
+
+    /// <summary>
+    /// The other addresses this mailbox may send as (Gmail's verified "Send mail as" addresses, such as the people
+    /// worked for), each with its own name, signature and the person it is for.
+    /// </summary>
+    public IReadOnlyList<SendAsAddress> SendAs { get; init; } = [];
+
+    public bool IsGoogle => SignIn == MailSignIn.Google;
+
     public string SignInName => string.IsNullOrWhiteSpace(UserName) ? Address : UserName;
 
     public static string NewId() => Guid.CreateVersion7().ToString("N");
@@ -70,6 +88,16 @@ public static class MailAccounts
             SendsInvoices = address.Trim().StartsWith("accounts@", StringComparison.OrdinalIgnoreCase),
         };
     }
+
+    /// <summary>A Google Workspace or Gmail mailbox: Gmail's servers, signed in with Google, no password.</summary>
+    public static MailAccount Google(string address, string displayName) => Suggest(address, displayName) with
+    {
+        ImapHost = GmailLabels.ImapHost,
+        ImapPort = 993,
+        SmtpHost = GmailLabels.SmtpHost,
+        SmtpPort = 465,
+        SignIn = MailSignIn.Google,
+    };
 
     public static IReadOnlyList<string> Check(MailAccount account, IEnumerable<MailAccount> others)
     {

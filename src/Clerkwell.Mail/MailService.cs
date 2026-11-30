@@ -37,7 +37,34 @@ public sealed class MailService(LocalStore store, ISecretStore secrets) : IAsync
 
     public static string SecretName(MailAccount account) => "Mail/" + account.Address;
 
-    public bool HasPassword(MailAccount account) => !string.IsNullOrEmpty(secrets.Read(SecretName(account)));
+    /// <summary>
+    /// Gives a current Google access token for a mailbox that signs in with Google (<see cref="MailSignIn.Google"/>),
+    /// from the one shared Google sign-in. Null where there is none (the connector, the demo): such a mailbox then
+    /// works from the copy on this PC only.
+    /// </summary>
+    public Func<MailAccount, CancellationToken, Task<string>>? GoogleToken { get; set; }
+
+    /// <summary>Whether the mailbox can sign in: a saved password, or for a Google mailbox the Google sign-in.</summary>
+    public bool HasPassword(MailAccount account) => account.IsGoogle ? GoogleToken is not null : !string.IsNullOrEmpty(secrets.Read(SecretName(account)));
+
+    private const string CategoriesSetting = "mail-categories";
+
+    private List<MailCategory> Categories() => store.GetSetting<List<MailCategory>>(CategoriesSetting) ?? [];
+
+    /// <summary>Signs in on an IMAP or SMTP connection: XOAUTH2 with a Google token, or the saved password.</summary>
+    private async Task SignInAsync(IMailService client, MailAccount account, CancellationToken cancel)
+    {
+        if (account.IsGoogle)
+        {
+            var token = GoogleToken is { } get ? await get(account, cancel)
+                : throw new MailException($"{account.Address} signs in with Google. Sign in to Google under Settings, Google.");
+            await client.AuthenticateAsync(new SaslMechanismOAuth2(account.SignInName, token), cancel);
+            return;
+        }
+        var password = secrets.Read(SecretName(account))
+            ?? throw new MailException($"The password for {account.Address} isn't saved on this PC yet. Add it under Mail settings.");
+        await client.AuthenticateAsync(account.SignInName, password, cancel);
+    }
 
     public void SavePassword(MailAccount account, string password) => secrets.Write(SecretName(account), password);
 
@@ -71,6 +98,33 @@ public sealed class MailService(LocalStore store, ISecretStore secrets) : IAsync
         catch (Exception e) when (e is not OperationCanceledException)
         {
             return Explain(e).Message;
+        }
+    }
+
+    /// <summary>Signs in to Gmail's two servers with a Google access token (XOAUTH2) before the mailbox is saved. Returns null when all is well.</summary>
+    public static async Task<string?> TestGoogleAsync(MailAccount account, string accessToken, CancellationToken cancel = default)
+    {
+        try
+        {
+            using (var imap = new ImapClient { Timeout = 30_000 })
+            {
+                await imap.ConnectAsync(account.ImapHost, account.ImapPort, SecureSocketOptions.Auto, cancel);
+                await imap.AuthenticateAsync(new SaslMechanismOAuth2(account.SignInName, accessToken), cancel);
+                await imap.DisconnectAsync(true, cancel);
+            }
+            using (var smtp = new SmtpClient { Timeout = 30_000 })
+            {
+                await smtp.ConnectAsync(account.SmtpHost, account.SmtpPort, SecureSocketOptions.Auto, cancel);
+                await smtp.AuthenticateAsync(new SaslMechanismOAuth2(account.SignInName, accessToken), cancel);
+                await smtp.DisconnectAsync(true, cancel);
+            }
+            return null;
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            return e is AuthenticationException
+                ? "Gmail didn't accept the Google sign-in. Check Gmail is switched on in Settings, Google, and that IMAP is allowed for this account (your Workspace admin can check)."
+                : Explain(e).Message;
         }
     }
 
@@ -128,26 +182,31 @@ public sealed class MailService(LocalStore store, ISecretStore secrets) : IAsync
                     ? missing.Take(FirstSync).ToList()
                     : missing.Where(u => u.Id > oldestKnown).Concat(older ? missing.Where(u => u.Id < oldestKnown).Take(FirstSync) : []).ToList();
 
-                const MessageSummaryItems items = MessageSummaryItems.UniqueId | MessageSummaryItems.Envelope | MessageSummaryItems.Flags
-                    | MessageSummaryItems.InternalDate | MessageSummaryItems.Size | MessageSummaryItems.BodyStructure | MessageSummaryItems.PreviewText;
+                var gmail = imap.Capabilities.HasFlag(ImapCapabilities.GMailExt1);
+                IReadOnlyList<MailCategory>? categories = gmail ? Categories() : null;
+                var items = MessageSummaryItems.UniqueId | MessageSummaryItems.Envelope | MessageSummaryItems.Flags
+                    | MessageSummaryItems.InternalDate | MessageSummaryItems.Size | MessageSummaryItems.BodyStructure | MessageSummaryItems.PreviewText
+                    | (gmail ? GmailItems : MessageSummaryItems.None);
                 foreach (var batch in toFetch.Chunk(100))
                 {
                     var summaries = await folder.FetchAsync(batch, items, cancel);
-                    store.SaveMailSummaries(summaries.Select(s => ToSummary(account.Id, path, s)));
+                    store.SaveMailSummaries(summaries.Select(s => ToSummary(account.Id, path, s, categories)));
                 }
 
                 // Read and flag marks can change from your phone, so the newest ones are checked each time.
                 var recent = store.KnownMailUids(account.Id, path).OrderByDescending(u => u).Take(500).Select(u => new UniqueId(u)).ToList();
                 if (recent.Count > 0)
                 {
-                    var flags = await folder.FetchAsync(recent, MessageSummaryItems.UniqueId | MessageSummaryItems.Flags, cancel);
+                    var flags = await folder.FetchAsync(recent, MessageSummaryItems.UniqueId | MessageSummaryItems.Flags
+                        | (gmail ? MessageSummaryItems.GMailLabels : MessageSummaryItems.None), cancel);
                     var cachedNow = store.GetMailSummaries(account.Id, path, recent.Select(u => u.Id).ToHashSet());
                     var changed = new List<MailSummary>();
                     foreach (var f in flags)
                     {
                         if (!cachedNow.TryGetValue(f.UniqueId.Id, out var summary) || f.Flags is not { } marks)
                             continue;
-                        var keywords = f.Keywords?.ToList() ?? [];
+                        // Gmail keeps groups as labels, not keywords.
+                        var keywords = gmail ? [.. GmailLabels.KeywordsFrom(f.GMailLabels ?? [], categories!)] : f.Keywords?.ToList() ?? [];
                         var sameKeywords = MailCategories.SameKeywords(summary.Keywords, keywords);
                         var updated = summary with
                         {
@@ -229,11 +288,39 @@ public sealed class MailService(LocalStore store, ISecretStore secrets) : IAsync
     public async Task<IReadOnlyList<MailSummary>> SetCategoryAsync(MailAccount account, IReadOnlyList<MailSummary> mail, string keyword, bool on,
         CancellationToken cancel = default)
     {
-        await StoreAsync(account, mail, new StoreFlagsRequest(on ? StoreAction.Add : StoreAction.Remove, [keyword]) { Silent = true }, cancel);
+        if (GmailLabels.IsGmail(account))
+            await StoreLabelsAsync(account, mail, new StoreLabelsRequest(on ? StoreAction.Add : StoreAction.Remove, [GmailLabels.LabelFor(keyword, Categories())]) { Silent = true }, cancel);
+        else
+            await StoreAsync(account, mail, new StoreFlagsRequest(on ? StoreAction.Add : StoreAction.Remove, [keyword]) { Silent = true }, cancel);
         var updated = mail.Select(s => MailCategories.With(s, keyword, on)).ToList();
         store.SaveMailSummaries(updated);
         return updated;
     }
+
+    /// <summary>
+    /// Adds or takes off a Gmail label (X-GM-LABELS). Gmail makes a label the first time it is set, so a new group
+    /// needs nothing made beforehand.
+    /// </summary>
+    private Task StoreLabelsAsync(MailAccount account, IReadOnlyList<MailSummary> mail, StoreLabelsRequest request, CancellationToken cancel) =>
+        mail.Count == 0 ? Task.CompletedTask : WithImap(account, async imap =>
+        {
+            foreach (var group in mail.GroupBy(m => m.Folder))
+            {
+                var folder = await imap.GetFolderAsync(group.Key, cancel);
+                await folder.OpenAsync(FolderAccess.ReadWrite, cancel);
+                try
+                {
+                    await folder.StoreAsync(Uids(group), request, cancel);
+                }
+                finally
+                {
+                    await folder.CloseAsync(false, cancel);
+                }
+            }
+            return true;
+        }, cancel);
+
+    private const MessageSummaryItems GmailItems = MessageSummaryItems.GMailMessageId | MessageSummaryItems.GMailThreadId | MessageSummaryItems.GMailLabels;
 
     private Task StoreAsync(MailAccount account, IReadOnlyList<MailSummary> mail, StoreFlagsRequest request, CancellationToken cancel) =>
         mail.Count == 0 ? Task.CompletedTask : WithImap(account, async imap =>
@@ -441,14 +528,14 @@ public sealed class MailService(LocalStore store, ISecretStore secrets) : IAsync
     public async Task<string?> SendAsync(MailAccount account, MimeMessage message, MailSummary? answering = null, uint? draftUid = null,
         CancellationToken cancel = default)
     {
-        var password = secrets.Read(SecretName(account))
-            ?? throw new MailException($"The password for {account.Address} isn't saved on this PC yet. Add it under Manage mailboxes.");
+        if (!account.IsGoogle && secrets.Read(SecretName(account)) is null)
+            throw new MailException($"The password for {account.Address} isn't saved on this PC yet. Add it under Manage mailboxes.");
         var handedOver = false;
         try
         {
             using var smtp = new SmtpClient { Timeout = 120_000 };
             await smtp.ConnectAsync(account.SmtpHost, account.SmtpPort, SecureSocketOptions.Auto, cancel);
-            await smtp.AuthenticateAsync(account.SignInName, password, cancel);
+            await SignInAsync(smtp, account, cancel);
             handedOver = true;
             await smtp.SendAsync(message, cancel);
             await smtp.DisconnectAsync(true, CancellationToken.None);
@@ -551,7 +638,7 @@ public sealed class MailService(LocalStore store, ISecretStore secrets) : IAsync
             await folder.ExpungeAsync(cancel);
     }
 
-    internal static MailSummary ToSummary(string accountId, string folder, IMessageSummary s)
+    internal static MailSummary ToSummary(string accountId, string folder, IMessageSummary s, IReadOnlyList<MailCategory>? gmailCategories = null)
     {
         var envelope = s.Envelope;
         var flags = s.Flags ?? MessageFlags.None;
@@ -570,10 +657,12 @@ public sealed class MailService(LocalStore store, ISecretStore secrets) : IAsync
             Preview = MailText.Preview(s.PreviewText ?? ""),
             Seen = flags.HasFlag(MessageFlags.Seen),
             Flagged = flags.HasFlag(MessageFlags.Flagged),
-            Keywords = s.Keywords?.ToList() ?? [],
+            Keywords = gmailCategories is not null && s.GMailLabels is { } labels ? [.. GmailLabels.KeywordsFrom(labels, gmailCategories)] : s.Keywords?.ToList() ?? [],
             Answered = flags.HasFlag(MessageFlags.Answered),
             HasAttachments = s.Attachments?.Any() == true,
             Size = s.Size ?? 0,
+            GmailMessageId = s.GMailMessageId,
+            GmailThreadId = s.GMailThreadId,
         };
     }
 
@@ -585,6 +674,8 @@ public sealed class MailService(LocalStore store, ISecretStore secrets) : IAsync
         : folder.Attributes.HasFlag(FolderAttributes.Drafts) ? FolderRole.Drafts
         : folder.Attributes.HasFlag(FolderAttributes.Sent) ? FolderRole.Sent
         : folder.Attributes.HasFlag(FolderAttributes.Archive) ? FolderRole.Archive
+        // Gmail's All Mail: archiving there takes the Inbox label off and keeps the rest (GmailLabels.IsAllMail).
+        : folder.Attributes.HasFlag(FolderAttributes.All) || GmailLabels.IsAllMail(folder.FullName) ? FolderRole.Archive
         : folder.Attributes.HasFlag(FolderAttributes.Junk) ? FolderRole.Junk
         : folder.Attributes.HasFlag(FolderAttributes.Trash) ? FolderRole.Trash
         : MailFolders.Guess(folder.FullName, folder.DirectorySeparator);
@@ -601,8 +692,8 @@ public sealed class MailService(LocalStore store, ISecretStore secrets) : IAsync
         await connection.Lock.WaitAsync(cancel);
         try
         {
-            var password = secrets.Read(SecretName(account))
-                ?? throw new MailException($"The password for {account.Address} isn't saved on this PC yet. Add it under Mail settings.");
+            if (!account.IsGoogle && secrets.Read(SecretName(account)) is null)
+                throw new MailException($"The password for {account.Address} isn't saved on this PC yet. Add it under Mail settings.");
             for (var attempt = 0; ; attempt++)
             {
                 var started = false;
@@ -611,7 +702,7 @@ public sealed class MailService(LocalStore store, ISecretStore secrets) : IAsync
                     if (!connection.Client.IsConnected)
                         await connection.Client.ConnectAsync(account.ImapHost, account.ImapPort, SecureSocketOptions.Auto, cancel);
                     if (!connection.Client.IsAuthenticated)
-                        await connection.Client.AuthenticateAsync(account.SignInName, password, cancel);
+                        await SignInAsync(connection.Client, account, cancel);
                     started = true;
                     return await job(connection.Client);
                 }

@@ -60,6 +60,12 @@ public sealed record MailSummary
     public bool Answered { get; init; }
     public bool HasAttachments { get; init; }
     public long Size { get; init; }
+
+    /// <summary>Gmail's own id for the message (X-GM-MSGID), the same in every label folder it shows in; null off Gmail.</summary>
+    public ulong? GmailMessageId { get; init; }
+
+    /// <summary>Gmail's conversation id (X-GM-THRID); null off Gmail.</summary>
+    public ulong? GmailThreadId { get; init; }
 }
 
 public sealed record MailAttachment(string FileName, string ContentType, long Size, int Index);

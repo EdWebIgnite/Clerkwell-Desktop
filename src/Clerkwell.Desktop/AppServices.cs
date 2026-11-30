@@ -518,7 +518,13 @@ public sealed class AppServices : IDisposable
     public ISecretStore Secrets { get; init; } = OperatingSystem.IsWindows() ? new WindowsSecretStore() : new MemorySecretStore();
 
     private MailService? mail;
-    public MailService Mail => mail ??= new MailService(Store, Secrets);
+    public MailService Mail => mail ??= new MailService(Store, Secrets)
+    {
+        // A Google mailbox signs in with the shared Google sign-in, asked for only when the mailbox is used.
+        GoogleToken = IsDemo ? null : (account, cancel) => GoogleAccount is { HasSavedSignIn: true } google
+            ? google.AccessTokenAsync(cancel)
+            : throw new MailException($"{account.Address} signs in with Google. Sign in under Settings, Google."),
+    };
 
     /// <summary>Waits on each inbox so new mail shows within seconds; the main window runs the check it asks for.</summary>
     public Clerkwell.Mail.MailWatch MailWatch => mailWatch ??= new Clerkwell.Mail.MailWatch(Secrets);

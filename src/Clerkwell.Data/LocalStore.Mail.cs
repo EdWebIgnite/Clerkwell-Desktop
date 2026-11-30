@@ -254,11 +254,13 @@ public sealed partial class LocalStore
         for (var i = 0; i < ids.Count; i++)
             command.Parameters.AddWithValue(names[i], ids[i]);
         using var reader = command.ExecuteReader();
+        // A Gmail message shows in each of its labels' folders and in All Mail; it is found once.
+        var gmail = new HashSet<(string, ulong)>();
         while (found.Count < limit && reader.Read())
         {
             cancel.ThrowIfCancellationRequested();
             var summary = Open<MailSummary>(MessageContext(reader.GetString(0), reader.GetString(1), (uint)reader.GetInt64(2)), (byte[])reader[3]);
-            if (match(summary))
+            if (match(summary) && GmailLabels.FirstTime(gmail, summary))
                 found.Add(summary);
         }
         return found;

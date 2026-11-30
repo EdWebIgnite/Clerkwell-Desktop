@@ -28,6 +28,20 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
+        <StackPanel Spacing="6">
+          <TextBlock Classes="label" Text="Kind of mailbox" />
+          <Border Classes="segments" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+              <Button Classes="segment" Classes.on="{Binding IsPasswordKind}" Content="With a password" Command="{Binding UsePasswordCommand}" />
+              <Button Classes="segment" Classes.on="{Binding IsGoogle}" Content="Google Workspace / Gmail" Command="{Binding UseGoogleCommand}" />
+            </StackPanel>
+          </Border>
+          <StackPanel Spacing="6" IsVisible="{Binding IsGoogle}">
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding GoogleStatus}" />
+            <Button Classes="link" Content="Open Settings, Google" Command="{Binding OpenGoogleSettingsCommand}" />
+          </StackPanel>
+        </StackPanel>
+
         <Grid ColumnDefinitions="*,12,*">
           <StackPanel Grid.Column="0">
             <TextBlock Classes="label" Text="Email address" />
@@ -38,12 +52,12 @@
             <TextBox Text="{Binding DisplayName}" PlaceholderText="e.g. Eddie, Clerkwell" />
           </StackPanel>
         </Grid>
-        <StackPanel>
+        <StackPanel IsVisible="{Binding IsPasswordKind}">
           <TextBlock Classes="label" Text="Password" />
           <TextBox Text="{Binding Password}" PasswordChar="•" RevealPassword="False" PlaceholderText="{Binding PasswordHint}" />
         </StackPanel>
 
-        <CheckBox Content="Show server settings" IsChecked="{Binding ShowServers}" />
+        <CheckBox Content="Show server settings" IsChecked="{Binding ShowServers}" IsVisible="{Binding IsPasswordKind}" />
         <StackPanel Spacing="10" IsVisible="{Binding ShowServers}">
           <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap"
                      Text="Filled in from the address. With many hosts these are mail.yourdomain and smtp.yourdomain, with SSL on ports 993 and 465." />

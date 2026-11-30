@@ -34,6 +34,48 @@ public partial class MailSetupViewModel(AppServices services, Action<bool> done)
     [ObservableProperty] public partial bool MessageIsProblem { get; set; }
     [ObservableProperty] public partial bool IsChecking { get; set; }
 
+    /// <summary>A Google Workspace or Gmail mailbox, signed in with Google (Settings, Google) instead of a password.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPasswordKind), nameof(GoogleStatus))]
+    public partial bool IsGoogle { get; set; }
+
+    public bool IsPasswordKind => !IsGoogle;
+
+    [RelayCommand]
+    private void UsePassword() => IsGoogle = false;
+
+    [RelayCommand]
+    private void UseGoogle() => IsGoogle = true;
+
+    partial void OnIsGoogleChanged(bool value)
+    {
+        if (value)
+        {
+            ImapHost = GmailLabels.ImapHost;
+            ImapPort = "993";
+            SmtpHost = GmailLabels.SmtpHost;
+            SmtpPort = "465";
+            if (Address.Length == 0 && services.Settings.Google.Account is { Length: > 0 } signedIn)
+                Address = signedIn;
+        }
+        else if (editing is null && Address.Contains('@'))
+        {
+            var suggested = MailAccounts.Suggest(Address, DisplayName);
+            ImapHost = suggested.ImapHost;
+            SmtpHost = suggested.SmtpHost;
+        }
+    }
+
+    /// <summary>Where the Google sign-in stands, for a Google mailbox: what to do in Settings, Google first, or that it's ready.</summary>
+    public string GoogleStatus =>
+        services.IsDemo ? "The demo stays offline, so a Google mailbox can't be added here."
+        : services.GoogleAccount is not { HasSavedSignIn: true } ? "Sign in to Google first, under Settings, Google, with Gmail switched on."
+        : !services.GoogleHas(Clerkwell.Core.Google.GooglePart.Mail) ? "Switch Gmail on under Settings, Google, and sign in again so Google allows mail."
+        : $"Signed in to Google as {services.Settings.Google.Account ?? "your account"}. No password is kept: the Google sign-in is used.";
+
+    [RelayCommand]
+    private void OpenGoogleSettings() => services.Go.Settings("google");
+
     /// <summary>The signature picture, if one is chosen.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSignatureImage), nameof(SignaturePreview))]
@@ -97,7 +139,7 @@ public partial class MailSetupViewModel(AppServices services, Action<bool> done)
 
     partial void OnAddressChanged(string value)
     {
-        if (editing is not null || !value.Contains('@'))
+        if (editing is not null || IsGoogle || !value.Contains('@'))
             return;
         var suggested = MailAccounts.Suggest(value, DisplayName);
         ImapHost = suggested.ImapHost;
@@ -119,6 +161,7 @@ public partial class MailSetupViewModel(AppServices services, Action<bool> done)
         SendsInvoices = false;
         AssistantsMayRead = true;
         ShowServers = false;
+        IsGoogle = false;
         Refresh();
     }
 
@@ -140,7 +183,10 @@ public partial class MailSetupViewModel(AppServices services, Action<bool> done)
         SendsInvoices = account.SendsInvoices;
         AssistantsMayRead = account.AssistantsMayRead;
         ShowServers = false;
-        Message = services.Mail.HasPassword(account) ? "" : "The password isn't saved on this PC yet.";
+        IsGoogle = account.IsGoogle;
+        ImapHost = account.ImapHost;
+        SmtpHost = account.SmtpHost;
+        Message = account.IsGoogle || services.Mail.HasPassword(account) ? "" : "The password isn't saved on this PC yet.";
         MessageIsProblem = Message.Length > 0;
         Refresh();
     }
@@ -183,6 +229,7 @@ public partial class MailSetupViewModel(AppServices services, Action<bool> done)
         SignatureImageType = SignatureImage is null ? null : signatureImageType,
         SendsInvoices = SendsInvoices,
         AssistantsMayRead = AssistantsMayRead,
+        SignIn = IsGoogle ? MailSignIn.Google : MailSignIn.Password,
     };
 
     [RelayCommand]
@@ -192,6 +239,11 @@ public partial class MailSetupViewModel(AppServices services, Action<bool> done)
         if (MailAccounts.Check(account, services.Store.ListMailAccounts()).FirstOrDefault() is { } problem)
         {
             Say(problem, true);
+            return;
+        }
+        if (account.IsGoogle)
+        {
+            await SaveGoogle(account);
             return;
         }
         var needsPassword = editing is null || !services.Mail.HasPassword(account);
@@ -229,6 +281,53 @@ public partial class MailSetupViewModel(AppServices services, Action<bool> done)
 
         services.Store.SaveMailAccount(account);
         Password = "";
+        IsOpen = false;
+        done(true);
+    }
+
+    /// <summary>
+    /// A Google mailbox: checked by signing in to Gmail's IMAP and SMTP with the Google sign-in (XOAUTH2), then
+    /// saved with no password. Gmail only lets the signed-in account in, so the address must be that account's.
+    /// </summary>
+    private async Task SaveGoogle(MailAccount account)
+    {
+        if (services.IsDemo || services.GoogleAccount is not { HasSavedSignIn: true } google || !services.GoogleHas(Clerkwell.Core.Google.GooglePart.Mail))
+        {
+            Say(GoogleStatus, true);
+            return;
+        }
+        if (services.Settings.Google.Account is { Length: > 0 } signedIn && !signedIn.Equals(account.Address, StringComparison.OrdinalIgnoreCase))
+        {
+            Say($"Google is signed in as {signedIn}, so only that mailbox can be added this way. Mail delegated to you by others can't be read over IMAP; see Mailboxes delegated to you below.", true);
+            return;
+        }
+        var changed = editing is null || editing.Address != account.Address || !editing.IsGoogle;
+        if (changed)
+        {
+            IsChecking = true;
+            Say("Checking with Gmail…", false);
+            string? error;
+            try
+            {
+                error = await MailService.TestGoogleAsync(account, await google.AccessTokenAsync(CancellationToken.None));
+            }
+            catch (Exception e) when (e is Clerkwell.Services.Google.GoogleException or HttpRequestException)
+            {
+                error = e is HttpRequestException ? "Google couldn't be reached. Check the internet connection." : e.Message;
+            }
+            finally
+            {
+                IsChecking = false;
+            }
+            if (error is not null)
+            {
+                Say(error, true);
+                return;
+            }
+            if (editing is not null && !editing.IsGoogle)
+                services.Secrets.Delete(MailService.SecretName(editing));
+        }
+        services.Store.SaveMailAccount(account);
         IsOpen = false;
         done(true);
     }
