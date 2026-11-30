@@ -10,7 +10,15 @@ using Clerkwell.Core.Xero;
 namespace Clerkwell.Core.Demo;
 
 /// <summary>A mail in the demo inbox: who sent it, what it says, and the triage group it belongs to.</summary>
-public sealed record DemoMail(string Id, string FromName, string FromAddress, string Subject, string Body, DateTimeOffset Received, string Group, bool Seen = false, bool Flagged = false);
+public sealed record DemoMail(string Id, string FromName, string FromAddress, string Subject, string Body, DateTimeOffset Received, string Group, bool Seen = false, bool Flagged = false)
+{
+    /// <summary>A PDF the mail carries (a receipt or an invoice), with the words printed on it.</summary>
+    public string? AttachmentName { get; init; }
+    public string? AttachmentText { get; init; }
+}
+
+/// <summary>A mail the assistant sent, in the Sent folder: some answered, some gone quiet.</summary>
+public sealed record DemoSentMail(string Id, string ToName, string ToAddress, string Subject, string Body, DateTimeOffset Sent);
 
 /// <summary>A card spend, with whether a receipt is in and which company's card paid for it.</summary>
 public sealed record DemoSpend(MoneyEntry Entry, string Card, bool HasReceipt);
@@ -27,6 +35,7 @@ public sealed record DemoSet
     public IReadOnlyList<Clerkwell.Core.Family.FamilyDate> Family { get; init; } = [];
     public IReadOnlyList<CalendarEvent> Events { get; init; } = [];
     public IReadOnlyList<DemoMail> Mail { get; init; } = [];
+    public IReadOnlyList<DemoSentMail> Sent { get; init; } = [];
     public IReadOnlyList<Project> Projects { get; init; } = [];
     public IReadOnlyList<ProjectTask> Tasks { get; init; } = [];
     public IReadOnlyList<TaskItem> Todos { get; init; } = [];
@@ -180,6 +189,7 @@ public static class DemoData
             Family = FamilyFor(today),
             Events = Events(today),
             Mail = Mail(now),
+            Sent = SentMail(now),
             Projects = Projects(),
             Tasks = Tasks(today),
             Todos = Todos(today, now),
@@ -395,8 +405,36 @@ public static class DemoData
         Add(30, "Capital on Tap", "statements@capitalontap.example", "Your statement is ready", "Your monthly statement for the Mercer Studio card is ready to view. 17 transactions this month.", "fyi", seen: true);
         Add(34, "Megan Doyle", "megan@harbourlane.example", "Re: Front room refit quote", "Thanks for the quote. We're keen but would like to talk through the lighting plan before we say yes. Is Sam free one afternoon this week?", "wants-time");
         Add(48, "Instant EV charging", "receipts@instantev.example", "Charging receipt", "Thanks for charging with us. 38.4 kWh at Wetherby services.", "fyi", seen: true);
+        // Two receipts the morning sweep matches to card spends: The Ivy's for certain (amount, day and shop), the
+        // timber order from a sender it can't tie to Travis Perkins, so it is left to check.
+        list.Add(new DemoMail($"demo-mail-{list.Count + 1:00}", "The Ivy Leeds", "receipts@theivyleeds.example", "Your receipt from The Ivy Leeds",
+            "Thank you for dining with us.\n\nTotal paid: £64.50 by card.\n\nYour receipt is attached.", now.AddHours(-70), "fyi", Seen: true)
+        {
+            AttachmentName = "Receipt-IVY-20931.pdf", AttachmentText = "The Ivy Leeds. Receipt 20931. Lunch for 2. Total £64.50. Paid by card.",
+        });
+        list.Add(new DemoMail($"demo-mail-{list.Count + 1:00}", "TP Online", "noreply@tp-online.example", "Your order confirmation",
+            "Order TP-88214: timber and fixings, for delivery to 14 Hollins Road.\n\nOrder total: £418.60\n\nYour invoice is attached.", now.AddHours(-20), "fyi", Seen: true)
+        {
+            AttachmentName = "Invoice-TP-88214.pdf", AttachmentText = "Invoice TP-88214. Timber and fixings. Total £418.60.",
+        });
         return list;
     }
+
+    // What the assistant sent lately: two questions gone quiet, one answered, and one that asked nothing.
+    private static List<DemoSentMail> SentMail(DateTimeOffset now) =>
+    [
+        new("demo-sent-01", "Daniel Ashby", "daniel@ashbycole.example", "Plot 6: which colour board?",
+            "Hi Daniel,\n\nCould you let me know which of the two colour boards you'd like for the Plot 6 show flat? Sam would like to order the fabrics this week.\n\nThanks,\nEddie",
+            now.AddHours(-5 * 24 - 2)),
+        new("demo-sent-02", "Oakwood Dental", "reception@oakwooddental.example", "Noah's check-up: can we move it?",
+            "Hello,\n\nCould Noah's check-up be moved to a Friday afternoon? Please let me know which dates you have.\n\nKind regards,\nEddie",
+            now.AddHours(-4 * 24 - 1)),
+        new("demo-sent-03", "Megan Doyle", "megan@harbourlane.example", "Front room refit quote",
+            "Hi Megan,\n\nHere is Sam's quote for the front room. Could you let us know if you'd like to go ahead?\n\nEddie",
+            now.AddHours(-3 * 24 - 4)),
+        new("demo-sent-04", "Hannah Lowe", "hannah@loweandpartners.example", "October receipts",
+            "Hi Hannah,\n\nHere are the receipts for October for both companies.\n\nEddie", now.AddHours(-6 * 24)),
+    ];
 
     private static List<Project> Projects() =>
     [
