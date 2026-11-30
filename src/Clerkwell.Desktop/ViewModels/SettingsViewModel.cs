@@ -597,7 +597,11 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
     public IReadOnlyList<CurrencyInfo> CurrencyChoices => Currencies.All;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OffersPayFast))]
     public partial CurrencyInfo CurrencyChoice { get; set; } = Currencies.Of(null);
+
+    /// <summary>PayFast's merchant ID is asked for only when amounts are in Rand, the one currency PayFast takes.</summary>
+    public bool OffersPayFast => PayFast.Takes(CurrencyChoice.Code);
 
     [ObservableProperty]
     public partial string ClientId { get; set; }
@@ -731,7 +735,7 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
     [ObservableProperty] public partial bool ThemeProblem { get; set; }
 
     public string ThemeText => services.Settings.Xero.BrandingThemeName is { } name
-        ? $"Quotes and invoices use the {name} theme in Xero, with its payment options (such as Payfast's Pay now) on the online invoice."
+        ? $"Quotes and invoices use the {name} theme in Xero, with its payment options (such as a Pay now button) on the online invoice."
         : "Quotes and invoices use Xero's default theme. Choose one to be sure clients get its Pay now button.";
 
     public bool HasThemes => BrandingThemes.Count > 0;

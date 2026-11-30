@@ -3074,18 +3074,18 @@ Save("invoice-sum");
     Save("menu-open");
     Check("Settings comes last in the menu", vm.MenuPart.MenuColumns[^1].Entries.Any(e => e.PageKey == "Settings") && !vm.MenuPart.MenuColumns[^1].CanFold);
     {
-        var tools = vm.MenuPart.MenuColumns.First(c => c.Title == "Web tools");
+        var tools = vm.MenuPart.MenuColumns.First(c => c.Title == "Tools");
         vm.MenuPart.FoldInMenuCommand.Execute(tools);
         vm.MenuPart.FoldInMenuCommand.Execute(vm.MenuPart.MenuColumns.First(c => c.Title == "Computer"));
         Dispatcher.UIThread.RunJobs();
         Check("A click on a group's heading folds it shut, and the menu stays open",
-            vm.MenuPart.IsMenuOpen && vm.MenuPart.MenuColumns.First(c => c.Title == "Web tools") is { IsFolded: true, Entries.Count: > 0 }
+            vm.MenuPart.IsMenuOpen && vm.MenuPart.MenuColumns.First(c => c.Title == "Tools") is { IsFolded: true, Entries.Count: > 0 }
             && services.Settings.Appearance.MenuFolded is { Count: 2 });
         Save("menu-open-folded");
         vm.MenuPart.ToggleMenuCommand.Execute(null);
         vm.MenuPart.ToggleMenuCommand.Execute(null);
         Check("It opens as it was left", vm.MenuPart.MenuColumns.First(c => c.Title == "Computer").IsFolded);
-        vm.MenuPart.FoldInMenuCommand.Execute(vm.MenuPart.MenuColumns.First(c => c.Title == "Web tools"));
+        vm.MenuPart.FoldInMenuCommand.Execute(vm.MenuPart.MenuColumns.First(c => c.Title == "Tools"));
         vm.MenuPart.FoldInMenuCommand.Execute(vm.MenuPart.MenuColumns.First(c => c.Title == "Computer"));
         Dispatcher.UIThread.RunJobs();
         Check("Another click opens it again", vm.MenuPart.MenuColumns.All(c => !c.IsFolded) && services.Settings.Appearance.MenuFolded is { Count: 0 });
