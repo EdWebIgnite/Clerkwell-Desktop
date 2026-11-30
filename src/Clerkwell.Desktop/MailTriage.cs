@@ -8,14 +8,14 @@ namespace Clerkwell.Desktop;
 /// </summary>
 public static class MailTriage
 {
-    /// <summary>Addresses of people in Contacts in a Family group: their mail goes to Family.</summary>
+    /// <summary>Addresses of people in Contacts in a Family group: their mail goes to Family. Read as stored, so Overview never starts Contacts' one-time import of people on client pages.</summary>
     public static IReadOnlyCollection<string> FamilyAddresses(AppServices services) =>
-        [.. services.Contacts.List().Where(p => p.Groups.Any(g => g.Equals("Family", StringComparison.OrdinalIgnoreCase)))
+        [.. services.Store.ListContacts().Where(p => p.Groups.Any(g => g.Equals("Family", StringComparison.OrdinalIgnoreCase)))
             .SelectMany(p => p.Emails.Select(e => e.Value.Trim().ToLowerInvariant()))];
 
     /// <summary>Addresses of people who matter for meeting requests: everyone in Contacts and every client's address.</summary>
     public static IReadOnlyCollection<string> ImportantAddresses(AppServices services) =>
-        [.. services.Contacts.List().SelectMany(p => p.Emails.Select(e => e.Value.Trim().ToLowerInvariant()))
+        [.. services.Store.ListContacts().SelectMany(p => p.Emails.Select(e => e.Value.Trim().ToLowerInvariant()))
             .Concat(services.Clients.List().Select(c => c.Email?.Trim().ToLowerInvariant()).OfType<string>().Where(a => a.Length > 0))
             .Distinct()];
 
