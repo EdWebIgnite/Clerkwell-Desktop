@@ -643,6 +643,11 @@
           <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding MyTodosPart.MyMessage}" IsVisible="{Binding MyTodosPart.HasMyMessage}" />
           <c:EmptyState IsVisible="{Binding MyTasksEmpty}" Icon="{StaticResource Icon.Check}" Title="All clear"
                         Text="Your tasks show here, soonest first: the ones you type above and the ones in your projects. Ones with a date show in the Calendar too." />
+          <!-- One line from the sweep; the whole list is on Overview. -->
+          <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding OpenSweepCommand}" IsVisible="{Binding HasSweepSummary}"
+                  ToolTip.Tip="See them all on Overview">
+            <TextBlock Text="{Binding SweepSummary}" TextWrapping="Wrap" Classes.problem="{Binding SweepUrgent}" />
+          </Button>
           <!-- Waiting on others: who, how long, a chase once it has been 3 days, and Got it. -->
           <Border Classes="card" Padding="16,12" IsVisible="{Binding HasWaiting}">
             <StackPanel Spacing="6">

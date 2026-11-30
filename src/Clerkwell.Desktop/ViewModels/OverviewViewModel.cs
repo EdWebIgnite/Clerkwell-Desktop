@@ -21,6 +21,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
         Approvals = new ApprovalsViewModel(services);
         DiaryPart = new OverviewDiaryPart(services, () => { });
         services.RepliesChanged += Refresh;
+        services.Sweep.Changed += ShowSweep;
         // The person's own widgets are only built when there are some, so a plain Overview starts as light as before.
         if (services.Settings.OverviewBoard is { Widgets.Count: > 0 })
             Board = new MyPagesViewModel(services, home: true);
@@ -30,6 +31,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
     public void Dispose()
     {
         services.RepliesChanged -= Refresh;
+        services.Sweep.Changed -= ShowSweep;
         Board?.Keep();
         Board?.Dispose();
     }
@@ -205,9 +207,33 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
     /// <summary>What is waiting to be approved or emailed: a card at the top, there only while something waits.</summary>
     public ApprovalsViewModel Approvals { get; }
 
+    /// <summary>What the sweep found, the first few (urgent first); empty when nothing needs doing.</summary>
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    [CommunityToolkit.Mvvm.ComponentModel.NotifyPropertyChangedFor(nameof(HasSweep))]
+    public partial IReadOnlyList<Clerkwell.Core.Alerts.SweepAlert> SweepRows { get; private set; } = [];
+
+    public bool HasSweep => SweepRows.Count > 0;
+
+    /// <summary>"Swept at 12:00. 2 more not shown."</summary>
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    public partial string SweepLine { get; private set; } = "";
+
+    /// <summary>How many of the sweep's finds are listed.</summary>
+    public const int SweepShown = 5;
+
+    private void ShowSweep()
+    {
+        var found = services.Settings.SweepFound;
+        SweepRows = [.. found.Alerts.Take(SweepShown)];
+        var more = found.Alerts.Count - SweepRows.Count;
+        SweepLine = (found.At.Ticks > 0 ? $"Swept at {found.At.ToLocalTime():HH:mm}." : "Not swept yet today.")
+            + (more > 0 ? $" {more} more not shown." : "");
+    }
+
     public void Refresh()
     {
         Board?.Refresh();
+        ShowSweep();
         Approvals.Refresh();
         var today = DateOnly.FromDateTime(DateTime.Today);
         // The assistant's headline cards: the diaries, receipts still to get in, and what waits on a decision.

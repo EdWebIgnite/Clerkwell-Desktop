@@ -1173,6 +1173,26 @@
       </StackPanel>
     </Border>
 
+    <!-- The sweep: what needs doing, checked at the times chosen; urgent things straight away. -->
+    <Border Classes="card" IsVisible="{Binding ShowReminders}">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="h2" Text="Sweeps" />
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="At the times below Clerkwell checks the diaries for the next two days, receipts past their 24 hours, overdue invoices and tasks, and people due a chase, and tells you in a note (and a Windows notification when it is behind). A clash or a call with no link today is told straight away. What it finds waits on Overview and My day." />
+        <CheckBox Content="Sweep at these times" IsChecked="{Binding SweepOn}" />
+        <StackPanel Orientation="Horizontal" Spacing="12" IsEnabled="{Binding SweepOn}">
+          <TextBox Text="{Binding SweepTimes}" Width="220" PlaceholderText="07:00, 12:00, 16:00" ToolTip.Tip="Times on this PC's clock, with commas between" />
+          <TextBlock Classes="muted" Text="{Binding SweepNext}" VerticalAlignment="Center" />
+        </StackPanel>
+        <CheckBox Content="Keep quiet outside my working day" IsChecked="{Binding SweepQuiet}" IsEnabled="{Binding SweepOn}"
+                  ToolTip.Tip="Your working day is set under Diaries and hours. What is found still waits on Overview." />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Button Classes="quiet" Content="Sweep now" Command="{Binding SweepNowCommand}" />
+          <TextBlock Classes="muted" Text="{Binding SweepMessage}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
     <Border Classes="card" IsVisible="{Binding ShowShortcuts}">
       <StackPanel Spacing="12">
         <TextBlock Classes="h2" Text="Keyboard shortcuts" />

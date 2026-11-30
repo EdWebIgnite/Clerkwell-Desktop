@@ -78,7 +78,24 @@ public partial class ProjectsViewModel
         foreach (var task in services.Projects.EveryTask().Where(Waiting.IsWaiting).OrderByDescending(t => Waiting.DaysWaiting(t, today)).Take(MatrixShown))
             WaitingRows.Add(new WaitingRow(task, today, this));
         OnPropertyChanged(nameof(HasWaiting));
+        var found = services.Settings.SweepFound.Alerts;
+        SweepSummary = found.Count == 0 ? ""
+            : $"The sweep found {Clerkwell.Core.Wording.Count(found.Count, "thing", "things")} to see to: {string.Join(", ", found.Take(2).Select(a => a.Title.ToLowerInvariant()))}{(found.Count > 2 ? " and more" : "")}.";
+        SweepUrgent = found.Any(a => a.Urgent);
     }
+
+    /// <summary>My day's one line from the sweep; the whole list is on Overview.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSweepSummary))]
+    public partial string SweepSummary { get; private set; } = "";
+
+    [ObservableProperty]
+    public partial bool SweepUrgent { get; private set; }
+
+    public bool HasSweepSummary => SweepSummary.Length > 0;
+
+    [RelayCommand]
+    private void OpenSweep() => services.Go.To(Page.Overview);
 
     /// <summary>Opens a short chase to the person waited on, by name from Contacts when there; nothing is sent until Send.</summary>
     internal void Chase(ProjectTask task)

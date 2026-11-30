@@ -2872,7 +2872,8 @@ Check("Clipboard history is gone from the tools and the widgets", vm.Sidebar.OnM
     var chatWindow = window.ShowChat(services);
     Check("With the chat open, messages are looked for every few seconds", services.ChatOpen);
     Check("The chat reads as WhatsApp's: a day chip, his name with online under it, two ticks on what he's read",
-        chatWindow.Chat.Messages[0].Day == "Today" && !chatWindow.Chat.Messages[1].HasDay && chatWindow.Chat.PartnerName == "Jaco"
+        // The first message is 40 minutes old, so just after midnight its chip says Yesterday.
+        chatWindow.Chat.Messages[0].Day == (chatStart.Date == DateTimeOffset.Now.Date ? "Today" : "Yesterday") && !chatWindow.Chat.Messages[1].HasDay && chatWindow.Chat.PartnerName == "Jaco"
         && chatWindow.Chat.PartnerLine == "online" && chatWindow.Chat.Messages[1].Tick == Clerkwell.Core.Chat.ChatTick.Read);
     Check("The chat shows my partner's status and lets me pick mine", chatWindow.Chat.PartnerShown == Clerkwell.Core.Chat.PresenceState.Available
         && chatWindow.Chat.PartnerStatusText == "Jaco is available" && chatWindow.Chat.StatusChoices.Count == 3);
@@ -5998,6 +5999,22 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     SaveDemo(Page.Quotes, "demo-quotes");
     SaveDemo(Page.Money, "demo-money");
     SaveDemo(Page.Approvals, "demo-to-approve");
+    {
+        // Step 9: the sweep finds the demo's clash today, tells it in a note, and lists what it found on Overview.
+        var swept = demoServices.Sweep.Run(DateTimeOffset.Now, sweeping: true, tellEvenIfQuiet: true);
+        Check("The sweep finds the demo's clash today as urgent, with receipts and a chase",
+            swept.Any(a => a.Urgent && a.Kind == Clerkwell.Core.Alerts.AlertKind.Diary) && swept.Any(a => a.Kind == Clerkwell.Core.Alerts.AlertKind.Receipt));
+        demoVm.GoTo(Page.Overview);
+        Dispatcher.UIThread.RunJobs();
+        var sweptOverview = (OverviewViewModel)demoVm[Page.Overview].Main.Page;
+        sweptOverview.Refresh();
+        Check("Overview lists what the sweep found, urgent first", sweptOverview.HasSweep && sweptOverview.SweepRows[0].Urgent);
+        SaveDemo(Page.Overview, "demo-sweep-overview");
+        demoVm.GoTo(Page.Settings);
+        Dispatcher.UIThread.RunJobs();
+        ((SettingsViewModel)demoVm[Page.Settings].Main.Page).Open("reminders");
+        SaveDemo(Page.Settings, "demo-settings-sweeps");
+    }
     SaveDemo(Page.Calendar, "demo-calendar");
     {
         // Step 7: the two weeks ahead, with busy days and clashes.

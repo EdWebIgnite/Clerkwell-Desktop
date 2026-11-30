@@ -54,6 +54,20 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("companies", value);
     }
 
+    /// <summary>When the sweep runs and whether it keeps quiet outside the working day (<see cref="Clerkwell.Core.Alerts.SweepSettings"/>). On this PC.</summary>
+    public Clerkwell.Core.Alerts.SweepSettings Sweep
+    {
+        get => store.GetSetting<Clerkwell.Core.Alerts.SweepSettings>("sweep-settings") ?? new Clerkwell.Core.Alerts.SweepSettings();
+        set => store.SetSetting("sweep-settings", value);
+    }
+
+    /// <summary>What the last sweep found and which of it has been told (<see cref="SweepWatch"/>).</summary>
+    public Clerkwell.Core.Alerts.SweepResult SweepFound
+    {
+        get => store.GetSetting<Clerkwell.Core.Alerts.SweepResult>("sweep") ?? new Clerkwell.Core.Alerts.SweepResult();
+        set => store.SetSetting("sweep", value);
+    }
+
     /// <summary>
     /// The company picked on Quotes, Invoices, Money and Bills: those pages show only its documents, and a new quote
     /// or invoice starts as its. Null shows every company. Kept on this PC.

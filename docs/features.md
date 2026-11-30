@@ -307,6 +307,8 @@ The shortcuts that work from any program can be changed in Settings.
 
 ## Background work
 
+- **Sweeps**: at the times you choose (07:00, 12:00 and 16:00 to start, Settings, Reminders and sweeps) Clerkwell checks the diaries for the next two days, card spends past their 24 hours without a receipt, overdue invoices and tasks, and people due a chase. What it finds comes as a note in the corner (and a Windows notification when Clerkwell is behind), is listed on Overview under From the sweep, and gets one line on My day. A clash or a call with no link today is told straight away, not at the next sweep. Each thing is told once. Outside your working day it keeps quiet; Sweep now in Settings runs one whenever you like.
+
 - **Mail**: checked every few minutes, and picked up the moment it lands through a second connection that waits on each inbox. Send later and snoozed mail are handled as each comes due.
 - **Payments**: open invoices are checked against Xero every 30 minutes, and what changed shows as notes and on Overview.
 - **Xero clients, quotes, invoices and bills**: read in every four hours.
@@ -322,7 +324,6 @@ The shortcuts that work from any program can be changed in Settings.
 
 The steps in the plan not yet done, one pull request each:
 
-- **Step 9**: sweeps and alerts.
 - **Step 10**: diary checks across three calendars.
 - **Step 11**: inbox triage and the meeting request matrix.
 - **Step 12**: card spends, budgets and receipts.
