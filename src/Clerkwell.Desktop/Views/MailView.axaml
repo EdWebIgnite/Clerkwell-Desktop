@@ -618,7 +618,7 @@
                         </DockPanel>
                         <DockPanel>
                           <Border DockPanel.Dock="Right" Classes="mailtag" Margin="6,0,0,0" IsVisible="{Binding ShowMailbox}">
-                            <TextBlock FontSize="{DynamicResource Text11}" Text="{Binding MailboxTag}" Foreground="{DynamicResource InvoiceTint}" />
+                            <TextBlock FontSize="{DynamicResource Text11}" Text="{Binding MailboxTag}" Foreground="{DynamicResource InvoiceText}" />
                           </Border>
                           <TextBlock Classes="subject" Text="{Binding Subject}" TextTrimming="CharacterEllipsis" />
                         </DockPanel>

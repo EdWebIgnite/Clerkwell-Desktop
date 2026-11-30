@@ -54,7 +54,7 @@
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="Button.tilepin.on">
-      <Setter Property="Foreground" Value="{DynamicResource Primary}" />
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
     </Style>
   </UserControl.Styles>
   <StackPanel Spacing="18">
