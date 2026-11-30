@@ -66,6 +66,8 @@ public static class Looks
         Style = settings.Style;
         if (Style != LookStyle.Classic && !Has(app.Styles, "Controls"))
             app.Styles.Add(Include("Controls"));
+        if (Style != LookStyle.Classic && !Has(app.Styles, "Tables"))
+            app.Styles.Add(Include("Tables"));
         pages.RemoveAll(p => !p.View.TryGetTarget(out _));
         foreach (var (view, page) in pages)
             if (view.TryGetTarget(out var target))
