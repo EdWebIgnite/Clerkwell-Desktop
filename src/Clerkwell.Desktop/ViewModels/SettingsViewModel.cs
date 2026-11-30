@@ -77,6 +77,7 @@ public partial class SettingsViewModel : ViewModelBase, IRefreshable, IHoldsWork
         Account.Dispose();
         Dock.Dispose();
         MailBrand.Dispose();
+        google?.Dispose();
         GC.SuppressFinalize(this);
     }
 

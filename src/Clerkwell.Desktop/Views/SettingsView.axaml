@@ -1525,18 +1525,10 @@
                    Text="Read each diary from its Google calendar, every 15 minutes, a week back and four weeks ahead. Nothing is written to Google except a change you click under Changes that would fix them on Overview, and Undo puts it back." />
         <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
         <StackPanel Spacing="12" IsVisible="{Binding !IsDemo}">
-          <Grid ColumnDefinitions="*,16,*">
-            <StackPanel>
-              <TextBlock Classes="label" Text="Client ID" />
-              <TextBox Text="{Binding ClientId}" PlaceholderText="From Google Cloud console, Credentials" />
-            </StackPanel>
-            <StackPanel Grid.Column="2">
-              <TextBlock Classes="label" Text="Client secret" />
-              <TextBox Text="{Binding Secret}" PasswordChar="•" PlaceholderText="Kept in Windows Credential Manager" />
-            </StackPanel>
-          </Grid>
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap"
+                     Text="The Google sign-in, shared with Gmail, Contacts and Drive, and your Google app's details are under Settings, Google. Sam's and Alex's calendars shared with you are named as theirs once their email is under People and companies." />
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Classes="primary" Content="Connect Google" Command="{Binding ConnectCommand}" IsEnabled="{Binding !Busy}" />
+            <Button Classes="primary" Content="Connect Google" Command="{Binding ConnectCommand}" IsEnabled="{Binding !Busy}" IsVisible="{Binding !IsConnected}" />
             <Button Classes="quiet" Content="Read now" Command="{Binding ReadNowCommand}" IsVisible="{Binding IsConnected}" IsEnabled="{Binding !Busy}" />
             <Button Classes="quiet" Content="List calendars again" Command="{Binding LoadCalendarsCommand}" IsVisible="{Binding IsConnected}" />
             <Button Classes="link" Content="Disconnect" Command="{Binding DisconnectCommand}" IsVisible="{Binding IsConnected}" VerticalAlignment="Center" />
@@ -1553,6 +1545,87 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Google: one sign-in for Calendar, Gmail, Send mail as, Contacts and Drive, each switched on here. -->
+    <Border Classes="card" IsVisible="{Binding ShowGoogle}">
+      <StackPanel Spacing="12" DataContext="{Binding Google}" x:DataType="vm:SettingsGoogleViewModel">
+        <TextBlock Classes="h2" Text="Google" />
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="One Google sign-in, your own Workspace account, for the parts switched on below. Google is asked only for what those parts need; switching another on asks for that part alone. The sign-in is kept in Windows Credential Manager, never in settings or files. Nothing is sent or changed in Google unless you click it." />
+        <TextBlock Text="{Binding AccountLine}" TextWrapping="Wrap" />
+        <StackPanel Spacing="12" IsVisible="{Binding !IsDemo}">
+          <ItemsControl ItemsSource="{Binding Parts}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:GooglePartRow">
+                <DockPanel Margin="0,0,0,8">
+                  <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsOn}" VerticalAlignment="Top" Margin="0,0,4,0" />
+                  <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding State}" VerticalAlignment="Top" Margin="8,4,0,0" />
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                    <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding What}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding MissingLine}" TextWrapping="Wrap" IsVisible="{Binding HasMissing}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="primary" Content="Sign in" Command="{Binding SignInCommand}" IsEnabled="{Binding !Busy}" IsVisible="{Binding !IsConnected}" />
+            <Button Classes="primary" Content="Sign in again" Command="{Binding SignInCommand}" IsEnabled="{Binding !Busy}" IsVisible="{Binding HasMissing}" />
+            <Button Classes="quiet" Content="Sync contacts now" Command="{Binding SyncContactsNowCommand}" IsEnabled="{Binding !Busy}" IsVisible="{Binding ContactsOn}" />
+            <Button Classes="link" Content="Sign out" IsVisible="{Binding IsConnected}" VerticalAlignment="Center"
+                    c:ConfirmFlyout.Question="Sign out of Google?" c:ConfirmFlyout.Detail="Google is told to take the sign-in back. Mail, meetings and contacts already here stay."
+                    c:ConfirmFlyout.Yes="Yes, sign out" c:ConfirmFlyout.Command="{Binding SignOutCommand}" />
+          </StackPanel>
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Message}" TextWrapping="Wrap"
+                     IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding LastSyncLine}" TextWrapping="Wrap"
+                     IsVisible="{Binding LastSyncLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+          <StackPanel Spacing="4" IsVisible="{Binding HasGranted}">
+            <TextBlock Classes="label" Text="Google has allowed" />
+            <ItemsControl ItemsSource="{Binding Granted}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <StackPanel Spacing="4" IsVisible="{Binding HasContactChanges}">
+            <TextBlock Classes="label" Text="The last contacts sync" />
+            <ItemsControl ItemsSource="{Binding ContactChanges}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="Drive for desktop folder (optional)" />
+            <TextBox Text="{Binding DriveFolder}" PlaceholderText="G:\My Drive is found by itself; type another folder if yours is elsewhere" />
+          </StackPanel>
+
+          <TextBlock Classes="label" Text="Your Google app" Margin="0,6,0,0" />
+          <Grid ColumnDefinitions="*,16,*">
+            <StackPanel>
+              <TextBlock Classes="label" Text="Client ID" />
+              <TextBox Text="{Binding ClientId}" PlaceholderText="From Google Cloud console, Credentials" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Classes="label" Text="Client secret" />
+              <TextBox Text="{Binding Secret}" PasswordChar="•" PlaceholderText="Kept in Windows Credential Manager" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap"
+                     Text="Make it once in Google Cloud console as a Desktop app, with the scopes for the parts above; on Workspace, your admin marks the app as trusted. The steps are in the handover notes." />
+          <Button Classes="link" Content="How to make the Google app" Command="{Binding OpenHelpCommand}" HorizontalAlignment="Left" />
         </StackPanel>
       </StackPanel>
     </Border>

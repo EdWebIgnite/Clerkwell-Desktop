@@ -21,6 +21,7 @@ public partial class SettingsViewModel
         new("documents", "Quotes and invoices"),
         new("shops", "Shops"),
         new("diaries", "Diaries and hours"),
+        new("google", "Google"),
         new("files", "Files"),
         new("notes", "Notes"),
         new("screenshots", "Screenshots and screen tools"),
@@ -38,7 +39,7 @@ public partial class SettingsViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowXero), nameof(ShowBackups), nameof(ShowLook), nameof(ShowMail), nameof(ShowFiles), nameof(ShowScreenshots), nameof(ShowNotes), nameof(ShowShortcuts), nameof(ShowReminders), nameof(ShowOrganisation), nameof(ShowAccount),
-        nameof(ShowAssistants), nameof(ShowEmails), nameof(ShowDocuments), nameof(ShowDemo), nameof(ShowHelp), nameof(ShowDiaries), nameof(DiariesSummary), nameof(ShowPeople), nameof(ShowClickUp))]
+        nameof(ShowAssistants), nameof(ShowEmails), nameof(ShowDocuments), nameof(ShowDemo), nameof(ShowHelp), nameof(ShowDiaries), nameof(DiariesSummary), nameof(ShowPeople), nameof(ShowClickUp), nameof(ShowGoogle))]
     public partial Section Current { get; set; } = Sections[0];
 
     /// <summary>Opens a section by its key, e.g. from a "Connect Xero in Settings first" note.</summary>
@@ -46,6 +47,9 @@ public partial class SettingsViewModel
 
     public bool ShowXero => Current.Key == "xero";
     public bool ShowClickUp => Current.Key == "clickup";
+
+    /// <summary>Settings, Google: the one sign-in and the parts it serves.</summary>
+    public bool ShowGoogle => Current.Key == "google";
 
     /// <summary>ClickUp both ways, made the first time its section shows.</summary>
     public SettingsClickUpViewModel ClickUp => field ??= new SettingsClickUpViewModel(services);
@@ -222,6 +226,7 @@ public partial class SettingsViewModel
     private void ChangeDiaries() => services.ChangeDiarySetup?.Invoke();
 
     /// <summary>Google Calendar for the diaries, made the first time Diaries and hours shows it.</summary>
-    public SettingsGoogleViewModel Google => field ??= new SettingsGoogleViewModel(services);
+    public SettingsGoogleViewModel Google => google ??= new SettingsGoogleViewModel(services);
+    private SettingsGoogleViewModel? google;
     public bool ShowHelp => Current.Key == "help";
 }
