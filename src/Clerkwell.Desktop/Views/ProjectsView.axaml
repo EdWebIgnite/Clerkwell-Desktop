@@ -4,6 +4,7 @@
              xmlns:c="using:Clerkwell.Desktop.Controls"
              xmlns:v="using:Clerkwell.Desktop.Views"
              xmlns:core="using:Clerkwell.Core.Projects"
+             xmlns:layout="using:Clerkwell.Core.Layout"
              x:Class="Clerkwell.Desktop.Views.ProjectsView"
              x:DataType="vm:ProjectsViewModel"
              x:Name="Root">
@@ -705,9 +706,11 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="vm:MyDayMeeting">
                     <!-- A click on the meeting opens the diary at its day: a plain line, as My day is kept light. -->
-                    <Grid ColumnDefinitions="72,*,Auto" Margin="0,3" Background="Transparent" Cursor="Hand" PointerPressed="MeetingPressed">
-                      <TextBlock Classes="muted" Text="{Binding Time}" VerticalAlignment="Center" />
-                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <Grid ColumnDefinitions="11,72,*,Auto" Margin="0,3" Background="Transparent" Cursor="Hand" PointerPressed="MeetingPressed">
+                      <!-- Its colour, as the calendar's chips have it (by diary, person or kind). -->
+                      <Border Width="3" CornerRadius="1.5" HorizontalAlignment="Left" Background="{Binding Colour}" />
+                      <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Time}" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="2" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Where}" IsVisible="{Binding HasWhere}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="problem" FontSize="{DynamicResource Text12}" Text="{Binding Problems}" IsVisible="{Binding HasProblems}" TextWrapping="Wrap" />
@@ -720,7 +723,7 @@
                           </ContentControl.ContentTemplate>
                         </ContentControl>
                       </StackPanel>
-                      <Button Grid.Column="2" Classes="link" Content="Join" Command="{Binding JoinCommand}" IsVisible="{Binding CanJoin}" VerticalAlignment="Center" />
+                      <Button Grid.Column="3" Classes="link" Content="Join" Command="{Binding JoinCommand}" IsVisible="{Binding CanJoin}" VerticalAlignment="Center" />
                     </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -921,30 +924,35 @@
             <WrapPanel ItemSpacing="6" LineSpacing="6">
               <Button Classes="projecthead" ToolTip.Tip="Set colour and icon">
                 <Border Classes="projecttile" Width="34" Height="34" CornerRadius="8" Background="{Binding EditColour, Converter={x:Static c:ProjectColours.Brush}}">
-                  <c:Icon Data="{Binding EditIcon, Converter={x:Static c:ProjectColours.Icon}}" Size="18" Foreground="{DynamicResource OnProject}"
+                  <c:Icon Data="{Binding EditIcon, Converter={x:Static c:ProjectColours.Icon}}" Size="18" Foreground="{Binding EditColour, Converter={x:Static c:ProjectColours.Ink}}"
                           HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <Button.Flyout>
                   <!-- As Asana's "Set colour & icon": the square as it will look, then its 16 colours and 32 icons -->
-                  <Flyout Placement="BottomEdgeAlignedLeft">
+                  <Flyout Placement="BottomEdgeAlignedLeft" Opening="ProjectLookOpening" Closed="ProjectLookClosed">
                     <StackPanel Spacing="10" Width="292">
                       <StackPanel Orientation="Horizontal" Spacing="12">
                         <Border Width="48" Height="48" CornerRadius="10" Background="{Binding EditColour, Converter={x:Static c:ProjectColours.Brush}}">
-                          <c:Icon Data="{Binding EditIcon, Converter={x:Static c:ProjectColours.Icon}}" Size="24" Foreground="{DynamicResource OnProject}"
+                          <c:Icon Data="{Binding EditIcon, Converter={x:Static c:ProjectColours.Icon}}" Size="24" Foreground="{Binding EditColour, Converter={x:Static c:ProjectColours.Ink}}"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <TextBlock Text="Set colour and icon" FontWeight="SemiBold" VerticalAlignment="Center" />
                       </StackPanel>
-                      <TextBlock Classes="label" Text="Colour" />
-                      <ItemsControl ItemsSource="{x:Static vm:ProjectsViewModel.ColourChoices}">
+                      <!-- The shared colour list (Settings, Colours), then any colour from the picker. -->
+                      <DockPanel>
+                        <!-- Any colour: a colour button put here as the pop-up opens and let go as it closes, as My day shares this view. -->
+                        <Panel x:Name="ProjectAnyColour" DockPanel.Dock="Right" />
+                        <TextBlock Classes="label" Text="Colour" VerticalAlignment="Center" />
+                      </DockPanel>
+                      <ItemsControl ItemsSource="{Binding ColourChoices}">
                         <ItemsControl.ItemsPanel>
                           <ItemsPanelTemplate><UniformGrid Columns="8" /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
-                          <DataTemplate x:DataType="x:String">
-                            <Button Classes="swatch" Margin="0,0,6,6" ToolTip.Tip="{Binding Converter={x:Static c:ProjectColours.ColourLabel}}"
-                                    Background="{Binding Converter={x:Static c:ProjectColours.Brush}}"
-                                    Command="{Binding #Root.((vm:ProjectsViewModel)DataContext).PickColourCommand}" CommandParameter="{Binding}" />
+                          <DataTemplate x:DataType="layout:LibraryColour">
+                            <Button Classes="swatch" Margin="0,0,6,6" ToolTip.Tip="{Binding Name}"
+                                    Background="{Binding Hex, Converter={x:Static c:ColourBrushes.Brush}}"
+                                    Command="{Binding #Root.((vm:ProjectsViewModel)DataContext).PickColourCommand}" CommandParameter="{Binding Hex}" />
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
@@ -1577,7 +1585,7 @@
                                               PointerPressed="BarPressed" PointerMoved="BarMoved" PointerReleased="BarReleased" PointerCaptureLost="BarLost"
                                               ContextRequested="BarMenu" ToolTip.Tip="{Binding Dates}">
                                         <Panel>
-                                          <TextBlock Classes="barname" Text="{Binding Title}" IsVisible="{Binding NameInside}" />
+                                          <TextBlock Classes="barname" Text="{Binding Title}" IsVisible="{Binding NameInside}" Foreground="{Binding #Root.((vm:ProjectsViewModel)DataContext).EditColour, Converter={x:Static c:ProjectColours.Ink}}" />
                                           <Border Classes="baredge" Tag="start" HorizontalAlignment="Left"
                                                   PointerPressed="BarPressed" PointerMoved="BarMoved" PointerReleased="BarReleased" PointerCaptureLost="BarLost" />
                                           <Border Classes="baredge" Tag="end" HorizontalAlignment="Right"
@@ -2463,8 +2471,8 @@
             <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="x:String">
-              <Border Classes="pill"><TextBlock Text="{Binding}" FontSize="{DynamicResource Text11}" /></Border>
+            <DataTemplate x:DataType="vm:TagChip">
+              <Border Classes="pill" Background="{Binding Back}" BorderBrush="{Binding Back}"><TextBlock Text="{Binding Name}" Foreground="{Binding Ink}" FontSize="{DynamicResource Text11}" /></Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -2482,8 +2490,8 @@
             <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="x:String">
-              <Border Classes="pill"><TextBlock Text="{Binding}" FontSize="{DynamicResource Text11}" /></Border>
+            <DataTemplate x:DataType="vm:TagChip">
+              <Border Classes="pill" Background="{Binding Back}" BorderBrush="{Binding Back}"><TextBlock Text="{Binding Name}" Foreground="{Binding Ink}" FontSize="{DynamicResource Text11}" /></Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>

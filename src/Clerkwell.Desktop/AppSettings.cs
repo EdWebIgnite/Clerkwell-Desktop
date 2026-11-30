@@ -398,6 +398,31 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("bank", value);
     }
 
+    /// <summary>The colours the person added to the shared list offered everywhere a colour is picked (<see cref="Clerkwell.Core.Layout.ColourLibrary"/>). Shared with the other PC.</summary>
+    public Clerkwell.Core.Layout.ColourLibrarySettings ColourLibrary
+    {
+        get => store.GetSetting<Clerkwell.Core.Layout.ColourLibrarySettings>(Clerkwell.Core.Layout.ColourLibrary.SettingName) ?? new Clerkwell.Core.Layout.ColourLibrarySettings();
+        set
+        {
+            store.SetSetting(Clerkwell.Core.Layout.ColourLibrary.SettingName, value);
+            ColoursChanged?.Invoke();
+        }
+    }
+
+    /// <summary>The colours of the top bar's areas, entry kinds and task labels, and what calendar chips are coloured by (<see cref="Clerkwell.Core.Layout.ColourCoding"/>). Shared with the other PC.</summary>
+    public Clerkwell.Core.Layout.ColourCodingSettings ColourCoding
+    {
+        get => store.GetSetting<Clerkwell.Core.Layout.ColourCodingSettings>(Clerkwell.Core.Layout.ColourCoding.SettingName) ?? new Clerkwell.Core.Layout.ColourCodingSettings();
+        set
+        {
+            store.SetSetting(Clerkwell.Core.Layout.ColourCoding.SettingName, value);
+            ColoursChanged?.Invoke();
+        }
+    }
+
+    /// <summary>Raised when the colour list or a colour-coding choice changes here, so the top bar takes an area's new colour at once.</summary>
+    public event Action? ColoursChanged;
+
     public IReadOnlyList<MailCategory> MailCategories
     {
         get => store.GetSetting<List<MailCategory>>("mail-categories") ?? [];

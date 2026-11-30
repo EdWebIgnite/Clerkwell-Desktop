@@ -530,7 +530,7 @@
     <Setter Property="FontSize" Value="{DynamicResource Text13}" />
   </Style>
   <!-- A recent colour under the picker: a round dot, ringed when it is the colour now. -->
-  <Style Selector="c|SimpleColourPicker Button.pickerdot">
+  <Style Selector="c|SimpleColourPicker Button.pickerdot, c|ColourChoices Button.pickerdot">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="BorderThickness" Value="1.5" />
@@ -538,14 +538,14 @@
     <Setter Property="CornerRadius" Value="12" />
     <Setter Property="MinHeight" Value="0" />
   </Style>
-  <Style Selector="c|SimpleColourPicker Button.pickerdot:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="c|SimpleColourPicker Button.pickerdot:pointerover /template/ ContentPresenter#PART_ContentPresenter, c|ColourChoices Button.pickerdot:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Surface2}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Line2}" />
   </Style>
-  <Style Selector="c|SimpleColourPicker Button.pickerdot.on">
+  <Style Selector="c|SimpleColourPicker Button.pickerdot.on, c|ColourChoices Button.pickerdot.on">
     <Setter Property="BorderBrush" Value="{DynamicResource Ink}" />
   </Style>
-  <Style Selector="c|SimpleColourPicker Button.pickerdot.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="c|SimpleColourPicker Button.pickerdot.on:pointerover /template/ ContentPresenter#PART_ContentPresenter, c|ColourChoices Button.pickerdot.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BorderBrush" Value="{DynamicResource Ink}" />
   </Style>
   <!-- A day in the date box's month: a round button; today has a ring, the day picked is filled. -->

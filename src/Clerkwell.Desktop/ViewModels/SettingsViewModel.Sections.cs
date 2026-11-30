@@ -27,6 +27,7 @@ public partial class SettingsViewModel
         new("reminders", "Reminders and sweeps"),
         new("shortcuts", "Shortcuts"),
         new("look", "Look and feel"),
+        new("colours", "Colours"),
         new("xero", "Xero"),
         new("clickup", "ClickUp"),
         new("assistants", "Claude and ChatGPT"),

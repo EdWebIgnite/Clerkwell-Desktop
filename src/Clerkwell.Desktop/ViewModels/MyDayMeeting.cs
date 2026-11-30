@@ -4,8 +4,11 @@ using Clerkwell.Core.Calendar;
 namespace Clerkwell.Desktop.ViewModels;
 
 /// <summary>A meeting on My day: when, what, where, and Join when it is held online.</summary>
-public sealed partial class MyDayMeeting(CalendarEvent meeting, string problems = "", string? hint = null)
+public sealed partial class MyDayMeeting(CalendarEvent meeting, string problems = "", string? hint = null, Avalonia.Media.IBrush? colour = null)
 {
+    /// <summary>The bar beside it, in its diary's, person's or kind's colour as the calendar's chips are; null shows none.</summary>
+    public Avalonia.Media.IBrush? Colour { get; } = colour;
+
     /// <summary>Notes on someone at the meeting ("Notes on Sam: Takes coffee black"), or null, so nothing is built for it.</summary>
     public string? Hint { get; } = hint;
 

@@ -55,6 +55,7 @@ public static class DemoLoader
             store.SaveEvent(calendarEvent);
         services.Settings.Diaries = DemoData.DiarySetup;
         services.Settings.Team = services.Team() with { People = DemoData.People };
+        services.Settings.ColourCoding = DemoData.ColourCoding;
         services.Settings.Companies = DemoData.Companies;
         services.Settings.Cards = DemoData.CardSetup;
         services.Settings.Shops = DemoData.ShopSetup;
