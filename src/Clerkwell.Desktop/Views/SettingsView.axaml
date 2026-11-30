@@ -17,7 +17,7 @@
                VerticalAlignment="Top">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:SettingsViewModel+Section">
-            <TextBlock Text="{Binding Title}" />
+            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
