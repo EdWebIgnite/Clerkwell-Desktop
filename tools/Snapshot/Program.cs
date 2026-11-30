@@ -1203,6 +1203,10 @@ Open(Page.Money);
 (window.GetVisualDescendants().OfType<MoneyView>().FirstOrDefault()?.DataContext as MoneyViewModel)?.Refresh();
 Dispatcher.UIThread.RunJobs();
 Save("money");
+// The whole month at once: the bills, money received, expenses, monthly expenses and how the months compare.
+window.Height = 2300;
+Save("money-tall");
+window.Height = 860;
 Check("Money shows the bills to pay from Xero", window.GetVisualDescendants().OfType<MoneyView>().FirstOrDefault()?.DataContext is MoneyViewModel billsPage && billsPage.BillRows.Count == 3 && billsPage.BillRows[0].IsOverdue);
 {
     // A supplier's PDF read into the bill boxes, to check before it goes to Xero as a draft.
@@ -5219,7 +5223,7 @@ SaveLooks("planner-home");
     {
         Open(page);
         Dispatcher.UIThread.RunJobs();
-        return window.GetVisualDescendants().OfType<T>().Where(c => c.Classes.Contains("row") || c.Classes.Contains("taskrow"))
+        return window.GetVisualDescendants().OfType<T>().Where(c => c.Classes.Contains("row") || c.Classes.Contains("trow") || c.Classes.Contains("taskrow"))
             .Select(c => c.ContextMenu?.Items.Count ?? 0).DefaultIfEmpty(0).Max();
     }
     Check("Clients have a right-click menu", MenuSize<Avalonia.Controls.Button>(Page.Clients) >= 8);

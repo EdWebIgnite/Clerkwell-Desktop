@@ -65,13 +65,13 @@
             <c:EmptyState IsVisible="{Binding NoMatches}" Icon="{StaticResource Icon.Search}" Title="No client matches that search"
                           Text="Try part of the name, the contact person, an email address or a phone number." />
 
-            <Border Classes="card" Padding="0" IsVisible="{Binding !NoMatches}">
+            <Border Classes="card" Padding="0" IsVisible="{Binding !NoMatches}" c:Table.Columns="*>140,100>70,=40" c:Table.Key="clients">
               <StackPanel>
-                <Border Classes="stickyhead" Padding="12,0">
-                  <Grid ColumnDefinitions="*,Auto,28">
-                    <TextBlock Grid.Column="0" Classes="label tablehead" Text="Client" />
-                    <TextBlock Grid.Column="1" Classes="label tablehead" Text="Owed" HorizontalAlignment="Right" />
-                  </Grid>
+                <Border Classes="tablehead">
+                  <c:TableHead>
+                    <TextBlock Grid.Column="0" Text="Client" />
+                    <TextBlock Grid.Column="1" Text="Owed" HorizontalAlignment="Right" />
+                  </c:TableHead>
                 </Border>
                 <ItemsControl ItemsSource="{Binding Rows}">
                   <!-- Only the rows in sight are built, so a list of thousands opens and filters at once. -->
@@ -82,7 +82,7 @@
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ClientRow">
-                      <Button Classes="row" Classes.open="{Binding IsOpen}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                      <Button Classes="trow" Classes.open="{Binding IsOpen}"
                               Command="{Binding #Root.((vm:ClientsViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}">
                         <Button.ContextMenu>
                           <ContextMenu>
@@ -102,9 +102,10 @@
                             <MenuItem Header="Copy phone number" Command="{Binding #Root.((vm:ClientsViewModel)DataContext).CopyPhoneCommand}" CommandParameter="{Binding}" IsVisible="{Binding HasPhone}" />
                           </ContextMenu>
                         </Button.ContextMenu>
-                        <Grid ColumnDefinitions="*,Auto,28">
-                          <Border Grid.ColumnSpan="3" Classes="edge" IsVisible="{Binding HasOverdue}" Margin="-12,-11,0,-11" />
-                          <Grid Grid.Column="0" ColumnDefinitions="Auto,12,*" Margin="8,0">
+                        <Panel>
+                          <Border Classes="edge" IsVisible="{Binding HasOverdue}" />
+                          <c:TableRow>
+                          <Grid Grid.Column="0" ColumnDefinitions="Auto,12,*">
                             <c:Monogram Text="{Binding Name}" Size="34" />
                             <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
                               <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
@@ -112,10 +113,11 @@
                               <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Work}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Work}" />
                             </StackPanel>
                           </Grid>
-                          <TextBlock Grid.Column="1" Classes="amount" Classes.problem="{Binding HasOverdue}" Text="{Binding Owed}" Margin="8,0" VerticalAlignment="Center"
+                          <TextBlock Grid.Column="1" Classes="amount" Classes.problem="{Binding HasOverdue}" Text="{Binding Owed}"
                                      ToolTip.Tip="{Binding OverdueTip}" />
                           <c:Icon Grid.Column="2" Classes="chevron" Data="{StaticResource Icon.ChevronRight}" HorizontalAlignment="Right" />
-                        </Grid>
+                          </c:TableRow>
+                        </Panel>
                       </Button>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
