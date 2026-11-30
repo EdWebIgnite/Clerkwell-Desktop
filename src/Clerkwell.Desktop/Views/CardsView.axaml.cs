@@ -14,13 +14,20 @@ public partial class CardsView : UserControl
         DataContextChanged += (_, _) =>
         {
             if (DataContext is CardsViewModel cards)
+            {
                 cards.PickReceipt = async () => (await Picker.Files(this, "Pick the receipt", Clerkwell.Core.Finance.Receipts.Patterns, kindName: "Receipts")).FirstOrDefault();
+                cards.AskShopName = start => ShopNameFlyout.Ask(menuRow ?? this, start);
+            }
         };
     }
 
     // A spend waiting for its receipt: attach, find in Mail, move, chase.
+    // The row last right-clicked, so New shop name… opens beside it.
+    private Control? menuRow;
+
     private void ReceiptMenu(object? sender, Avalonia.Input.ContextRequestedEventArgs e)
     {
+        menuRow = sender as Control;
         if ((sender as Control)?.DataContext is ReceiptRow row)
             e.Handled = Menus.Show(sender as Control, row.Menu());
     }

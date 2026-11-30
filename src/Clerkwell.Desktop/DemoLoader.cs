@@ -51,6 +51,7 @@ public static class DemoLoader
         services.Settings.Team = services.Team() with { People = DemoData.People };
         services.Settings.Companies = DemoData.Companies;
         services.Settings.Cards = DemoData.CardSetup;
+        services.Settings.Shops = DemoData.ShopSetup;
         services.Settings.Trips = demo.Trips;
         services.Settings.Family = demo.Family;
         // Two things Claude prepared, waiting on Overview for Confirm or Decline.

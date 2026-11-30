@@ -153,6 +153,21 @@ public static partial class Shops
         NameFor(party, shops) is { } name && !string.Equals(name, party?.Trim(), StringComparison.OrdinalIgnoreCase) ? party!.Trim() : null;
 
     /// <summary>
+    /// One line with both, where there is room for one: "Pret A Manger · PRET A MANGER 123 LONDON" for a named shop,
+    /// else the bank's text as it came; null for no text.
+    /// </summary>
+    public static string? Both(string? party, ShopSettings? shops) =>
+        string.IsNullOrWhiteSpace(party) ? null : Raw(party, shops) is { } raw ? Show(party, shops) + " · " + raw : party.Trim();
+
+    /// <summary>Whether a search finds the spend: every word typed is in the shop's name or in the bank's own text.</summary>
+    public static bool Finds(string query, string? party, ShopSettings? shops)
+    {
+        var words = Normalise(query).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var text = " " + Normalise(NameFor(party, shops) + " " + party);
+        return words.Length > 0 && words.All(w => text.Contains(" " + w, StringComparison.Ordinal));
+    }
+
+    /// <summary>
     /// The spelling to keep from a bank's text: the text before its first digit, upper case, as the bank wrote it
     /// ("PRET*A*MANGER LDN" stays so, its stars matching anything; "PRET A MANGER 123 LONDON" is "PRET A MANGER").
     /// </summary>

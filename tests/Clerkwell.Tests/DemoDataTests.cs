@@ -46,7 +46,9 @@ public sealed class DemoDataTests
         Assert.All(Demo.Spends, s => Assert.InRange(Today.DayNumber - s.Entry.Date.DayNumber, 0, 45));
         var timber = Assert.Single(Demo.Spends, s => s.Entry.Party == "Travis Perkins" && Today.DayNumber - s.Entry.Date.DayNumber <= 31);
         Assert.Equal(DemoData.Studio, DemoData.CardOwner(timber.Card));
-        Assert.Equal(2, Demo.Spends.Count(s => s.Entry.Party == "Travis Perkins" && DemoData.CardOwner(s.Card) == DemoData.Homes));
+        Assert.Equal(2, Demo.Spends.Count(s => Shops.NameFor(s.Entry.Party, DemoData.ShopSetup) == "Travis Perkins" && DemoData.CardOwner(s.Card) == DemoData.Homes));
+        // One of them is in the bank's own spelling, which the shop's spellings tie to Travis Perkins.
+        Assert.Contains(Demo.Spends, s => s.Entry.Party == "TRAVISPERKINS.CO.UK");
         Assert.Contains(Demo.Spends, s => DemoData.CardOwner(s.Card) == DemoData.Homes);
     }
 

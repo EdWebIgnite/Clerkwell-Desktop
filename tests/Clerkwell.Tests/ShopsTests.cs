@@ -95,6 +95,19 @@ public sealed class ShopsTests
     }
 
     [Fact]
+    public void Both_show_on_one_line_and_a_search_finds_either()
+    {
+        Assert.Equal("Pret A Manger · PRET A MANGER 123 LONDON", Shops.Both("PRET A MANGER 123 LONDON", Named));
+        Assert.Equal("COSTA 12", Shops.Both("COSTA 12", Named));
+        Assert.Null(Shops.Both(" ", Named));
+        Assert.True(Shops.Finds("pret", "PRET*A*MANGER LDN", Named));
+        Assert.True(Shops.Finds("ldn", "PRET*A*MANGER LDN", Named));
+        Assert.True(Shops.Finds("travis perkins", "TP ONLINE 88214", Named));
+        Assert.True(Shops.Finds("tp online", "TP ONLINE 88214", Named));
+        Assert.False(Shops.Finds("costa", "TP ONLINE 88214", Named));
+    }
+
+    [Fact]
     public void Spellings_and_names_are_offered_from_the_bank_s_text()
     {
         Assert.Equal("PRET A MANGER", Shops.SpellingFrom("PRET A MANGER 123 LONDON"));
