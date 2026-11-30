@@ -130,8 +130,8 @@
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
-            <!-- The pen's colour: the one in use, the recent ones as small dots, and the wheel for any other
-                 (with a hex box and a pastel switch), made when it opens (MarkupView.axaml.cs). -->
+            <!-- The pen's colour: the one in use, the recent ones as small dots, and the colour picker for any other
+                 (with a code box, a pastel switch and the recent ones), made when it opens (MarkupView.axaml.cs). -->
             <TextBlock Classes="label" Text="COLOUR" Margin="0,4,0,0" />
             <WrapPanel ItemSpacing="6" LineSpacing="6">
               <Border Width="26" Height="26" CornerRadius="13" Background="{Binding PenBrush}" BorderBrush="{DynamicResource Line2}" BorderThickness="1"
@@ -149,8 +149,9 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <Button x:Name="WheelButton" Classes="pendot" Click="OpenWheel" ToolTip.Tip="Any colour: the wheel, a hex code, or pastels" VerticalAlignment="Center">
-                <c:ColourWheel Width="18" Height="18" IsHitTestVisible="False" />
+              <Button x:Name="PickerButton" Classes="pendot" Click="OpenPicker" ToolTip.Tip="Any colour: the colour picker, a colour code, or pastels" VerticalAlignment="Center"
+                      AutomationProperties.Name="Any colour">
+                <c:ColourSwatch Rainbow="True" Width="18" Height="18" Corner="9" />
               </Button>
             </WrapPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">

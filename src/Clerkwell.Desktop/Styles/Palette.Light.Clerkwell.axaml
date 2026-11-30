@@ -192,4 +192,11 @@
   <!-- The same two for the submenus Fluent draws itself. -->
   <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FBFCFE" />
   <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#262E3440" />
+  <!-- Colour picker: the thumbs' white ring, a faint edge round it and its soft shadow, and the checks seen
+       through a see-through colour (Controls/ColourPickerParts.cs). -->
+  <SolidColorBrush x:Key="PickerThumb" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="PickerThumbEdge" Color="#2E000000" />
+  <SolidColorBrush x:Key="PickerCheckerLight" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="PickerCheckerDark" Color="#DCE0E3" />
+  <BoxShadows x:Key="PickerShadow">0 1 4 0 #47000000</BoxShadows>
 </ResourceDictionary>

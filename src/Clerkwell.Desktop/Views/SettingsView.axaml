@@ -841,14 +841,18 @@
         <ItemsControl ItemsSource="{Binding FileTags.FileTagRows}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:FileTagRow">
+              <!-- The name, the colours offered and any other colour from the colour picker (ringed when the tag has
+                   a colour of its own), then Remove. -->
               <Border Classes="trow">
               <c:TableRow>
                 <TextBox Grid.Column="0" Text="{Binding Name}" LostFocus="FileTagNameLost" KeyDown="FileTagNameKeys" />
-                <ItemsControl Grid.Column="1" ItemsSource="{Binding Colours}">
-                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <DockPanel Grid.Column="1">
+                <c:ColourButton DockPanel.Dock="Right" Code="{Binding Colour}" ShowAlpha="False" ShowText="False" MarkOwn="True" PickCommand="{Binding PickOwnColourCommand}" Margin="6,0,8,0" VerticalAlignment="Center" />
+                <ItemsControl ItemsSource="{Binding Colours}" VerticalAlignment="Center">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:FileTagColour">
-                      <Button Classes="link" Padding="4" Command="{Binding PickCommand}" ToolTip.Tip="{Binding Colour}">
+                      <Button Classes="link" Padding="2" Command="{Binding PickCommand}" ToolTip.Tip="{Binding Colour}">
                         <Border Classes="swatch" Classes.chosen="{Binding Chosen}">
                           <c:CategoryDot Colour="{Binding Colour}" Size="12" />
                         </Border>
@@ -856,6 +860,7 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                </DockPanel>
                 <Button Grid.Column="2" Classes="link" Content="Remove" Command="{Binding RemoveCommand}" HorizontalAlignment="Right"
                         ToolTip.Tip="Takes the tag off the list and off every file. The files themselves stay." />
               </c:TableRow>

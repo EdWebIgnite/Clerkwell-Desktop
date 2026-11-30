@@ -49,6 +49,19 @@
     <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
     <Setter Property="Background" Value="{DynamicResource Surface}" />
   </Style>
+  <!-- The colour picker's row is narrow: its boxes keep Airy's soft fill and corners with less room inside. -->
+  <Style Selector="Window.look-airy c|SimpleColourPicker TextBox">
+    <Setter Property="Padding" Value="4,5" />
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+  <Style Selector="Window.look-airy c|SimpleColourPicker ComboBox">
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+  <Style Selector="Window.look-airy Button.colourbutton">
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+  </Style>
   <Style Selector="Window.look-airy TextBox.inline">
     <Setter Property="MinHeight" Value="32" />
     <Setter Property="Padding" Value="8,5" />
