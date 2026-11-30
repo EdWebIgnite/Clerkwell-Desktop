@@ -3,9 +3,10 @@
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
              xmlns:c="using:Clerkwell.Desktop.Controls"
              x:Class="Clerkwell.Desktop.Views.RetainersView"
-             x:DataType="vm:RetainersViewModel">
+             x:DataType="vm:RetainersViewModel"
+             ClipToBounds="False">
   <Panel>
-    <ContentControl Content="{Binding Editor}" IsVisible="{Binding !IsListing}" c:Entrance.OnContent="True" />
+    <ContentControl Content="{Binding Editor}" IsVisible="{Binding !IsListing}" ClipToBounds="False" c:Entrance.OnContent="True" />
 
     <StackPanel Spacing="18" IsVisible="{Binding IsListing}">
       <DockPanel>

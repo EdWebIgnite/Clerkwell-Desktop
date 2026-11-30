@@ -6,7 +6,8 @@
              xmlns:layout="using:Clerkwell.Core.Layout"
              x:Class="Clerkwell.Desktop.Views.MyPagesView"
              x:DataType="vm:MyPagesViewModel"
-             x:Name="Root">
+             x:Name="Root"
+             ClipToBounds="False">
   <UserControl.Styles>
     <!-- Each widget sits at its own cell on the grid. -->
     <Style Selector="ItemsControl.widgets > ContentPresenter" x:DataType="vm:WidgetViewModel">
@@ -385,7 +386,7 @@
     <!-- The page on screen -->
     <c:EmptyState IsVisible="{Binding IsEmptyPage}" Icon="{StaticResource Icon.Tiles}" Title="An empty page"
                   Text="Click Add widget to put something on it. Then drag widgets by their heading and size them from their corner." />
-    <ItemsControl x:Name="Board" Classes="widgets" ItemsSource="{Binding Widgets}" IsVisible="{Binding IsPage}">
+    <ItemsControl x:Name="Board" Classes="widgets" ItemsSource="{Binding Widgets}" IsVisible="{Binding IsPage}" ClipToBounds="False">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
           <c:WidgetGrid ExtraRows="{Binding #Root.((vm:MyPagesViewModel)DataContext).ExtraRows}" />

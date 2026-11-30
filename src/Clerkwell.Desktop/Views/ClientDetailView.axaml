@@ -5,9 +5,10 @@
              xmlns:cc="using:Clerkwell.Core.Clients"
              x:Class="Clerkwell.Desktop.Views.ClientDetailView"
              x:DataType="vm:ClientDetailViewModel"
-             x:Name="Root">
+             x:Name="Root"
+             ClipToBounds="False">
   <Panel>
-    <ContentControl Content="{Binding Editor}" IsVisible="{Binding !IsShowingClient}" c:Entrance.OnContent="True" />
+    <ContentControl Content="{Binding Editor}" IsVisible="{Binding !IsShowingClient}" ClipToBounds="False" c:Entrance.OnContent="True" />
 
     <StackPanel Spacing="18" IsVisible="{Binding IsShowingClient}" c:Entrance.OnShow="True">
       <DockPanel>

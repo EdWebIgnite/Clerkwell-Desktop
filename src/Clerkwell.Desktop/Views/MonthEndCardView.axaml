@@ -3,7 +3,8 @@
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
              xmlns:c="using:Clerkwell.Desktop.Controls"
              x:Class="Clerkwell.Desktop.Views.MonthEndCardView"
-             x:DataType="vm:MonthEndCardPart">
+             x:DataType="vm:MonthEndCardPart"
+             ClipToBounds="False">
   <!-- Your month-end: one line per step of the month-end; the lists behind them are made only when opened. -->
   <Border Classes="card" Padding="16,12">
     <StackPanel Spacing="6">

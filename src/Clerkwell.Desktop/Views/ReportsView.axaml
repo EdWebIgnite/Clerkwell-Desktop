@@ -3,7 +3,8 @@
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
              xmlns:c="using:Clerkwell.Desktop.Controls"
              x:Class="Clerkwell.Desktop.Views.ReportsView"
-             x:DataType="vm:ReportsViewModel">
+             x:DataType="vm:ReportsViewModel"
+             ClipToBounds="False">
   <StackPanel Spacing="18">
     <!-- Shown inside Money, under its Reports tab, which has the heading. -->
     <c:EmptyState IsVisible="{Binding IsEmpty}" Icon="{StaticResource Icon.Reports}" Title="Nothing to report yet"

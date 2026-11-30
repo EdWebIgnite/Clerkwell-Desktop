@@ -119,6 +119,8 @@
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="Cursor" Value="Hand" />
+    <!-- A button clips to its edge, which would cut off the shadow its inside draws. -->
+    <Setter Property="ClipToBounds" Value="False" />
   </Style>
   <!-- It sits on the page as a card does, and lifts under the mouse (Styles/Motion.axaml moves it). -->
   <Style Selector="Button.tile /template/ ContentPresenter#PART_ContentPresenter">
@@ -204,6 +206,7 @@
     <Setter Property="MinWidth" Value="64" />
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="ClipToBounds" Value="False" />
   </Style>
   <!-- Under the mouse an icon rises a touch; the page on screen sits up off the band on a soft shadow. -->
   <Style Selector="Button.ribbonitem:pointerover /template/ ContentPresenter">
@@ -277,7 +280,7 @@
   </Style>
   <!-- A like I gave, as Asana's: the thumbs-up in the primary colour. -->
   <Style Selector="c|Icon.liked">
-    <Setter Property="Foreground" Value="{DynamicResource Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
   </Style>
   <!-- A handle to drag something taller or shorter (Calendar's month, Planner's days): a short bar, darker on hover. -->
   <Style Selector="Border.sizegrip">
@@ -878,6 +881,7 @@
     <Setter Property="VerticalAlignment" Value="Stretch" />
     <Setter Property="MinHeight" Value="96" />
     <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="ClipToBounds" Value="False" />
   </Style>
   <Style Selector="Button.gallerycard /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BoxShadow" Value="{DynamicResource ShadowCard}" />
@@ -914,6 +918,8 @@
 
   <!-- Empty pages: a quiet icon in a soft circle, a heading, one line, and the button that adds the first one. -->
   <Style Selector="c|EmptyState">
+    <!-- Its card's shadow reaches past its edge: Avalonia clips a templated control to its own edge unless told not to. -->
+    <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
         <Border Classes="card" Padding="32,40">
