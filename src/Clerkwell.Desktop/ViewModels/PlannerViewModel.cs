@@ -99,6 +99,9 @@ public partial class PlannerViewModel : ViewModelBase, IRefreshable
         Refresh();
     }
 
+    /// <summary>The chips' colours for this showing of the week.</summary>
+    internal ChipPainter? Painter { get; private set; }
+
     public void Refresh()
     {
         var end = weekStart.AddDays(6);
@@ -117,6 +120,7 @@ public partial class PlannerViewModel : ViewModelBase, IRefreshable
         for (var hour = FirstHour; hour < LastHour; hour++)
             HourLabels.Add($"{hour:00}:00");
         Days.Clear();
+        Painter = new ChipPainter(services);
         for (var day = weekStart; day <= end; day = day.AddDays(1))
             Days.Add(new PlannerDayViewModel(day, day == Today, [.. items[day]], this));
 
@@ -148,14 +152,14 @@ public sealed partial class PlannerDayViewModel : ObservableObject
         this.week = week;
         Date = date;
         IsToday = isToday;
-        Items = [.. items.Select(i => new AgendaItemViewModel(i))];
+        Items = [.. items.Select(i => new AgendaItemViewModel(i) { Look = week.Painter?.Look(i) })];
         var allDay = Items.Where(i => !i.HasTime).ToList();
         // A long list costs a row each, so a day shows its first few with how many more; the month and the day have them all.
         AllDay = [.. allDay.Take(AllDayShown)];
         AllDayMore = allDay.Count > AllDayShown ? $"+{allDay.Count - AllDayShown} more" : "";
         var timed = items.Where(i => i.Time is not null).ToList();
         var places = DayHours.Place([.. timed.Select(i => (i.Time!.Value, i.End))]);
-        Timed = [.. timed.Select((item, n) => new TimedItem(new AgendaItemViewModel(item), places[n]))];
+        Timed = [.. timed.Select((item, n) => new TimedItem(new AgendaItemViewModel(item) { Look = week.Painter?.Look(item) }, places[n]))];
     }
 
     public DateOnly Date { get; }

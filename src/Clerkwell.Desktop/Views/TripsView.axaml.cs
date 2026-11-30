@@ -33,6 +33,13 @@ public partial class TripsView : UserControl
             Menus.Show(sender as Control, row.CopyMenu());
     }
 
+    // A trip's right-click menu in the list: Open, Remove the trip.
+    private void TripMenu(object? sender, ContextRequestedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is TripRow row)
+            e.Handled = Menus.Show(sender as Control, row.Menu());
+    }
+
     // A leg's right-click menu: into the diary, its booking file, Remove.
     private void LegMenu(object? sender, ContextRequestedEventArgs e)
     {

@@ -250,7 +250,7 @@ public sealed record Project : ITracked
     /// <summary>Its picture in the sidebar and on Home: an icon's name from <see cref="ProjectLooks.Icons"/>.</summary>
     public string Icon { get; init; } = "";
 
-    /// <summary>Its colour from <see cref="ProjectLooks.Colours"/>; empty picks one from its name.</summary>
+    /// <summary>Its colour: any colour as #RRGGBB, or one of <see cref="ProjectLooks.Colours"/> as kept before; empty picks one from its name.</summary>
     public string Colour { get; init; } = "";
 
     public ProjectHealth Health { get; init; }
@@ -1247,8 +1247,22 @@ public static class ProjectLooks
     public static string IconOf(Project project) =>
         Icons.Contains(project.Icon) ? project.Icon : OldIcons.GetValueOrDefault(project.Icon) ?? Icons[0];
 
+    // Category colour names ("teal", "purple"), as the demo and older projects were given, onto the nearest of Asana's.
+    private static readonly Dictionary<string, string> CategoryColours = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["red"] = "Red", ["orange"] = "Orange", ["yellow"] = "Yellow", ["lime"] = "YellowGreen", ["green"] = "Green",
+        ["mint"] = "BlueGreen", ["teal"] = "BlueGreen", ["cyan"] = "Aqua", ["blue"] = "Blue", ["indigo"] = "Indigo",
+        ["purple"] = "Purple", ["magenta"] = "Magenta", ["pink"] = "Pink", ["brown"] = "YellowOrange", ["grey"] = "CoolGrey", ["graphite"] = "CoolGrey",
+    };
+
+    /// <summary>
+    /// A project's colour as it shows: any colour picked as #RRGGBB, one of Asana's names as kept before the shared
+    /// colour list, an older name moved onto Asana's, or one from its name when it has none it can use.
+    /// </summary>
     public static string ColourOf(Project project) =>
-        Colours.Contains(project.Colour) ? project.Colour : OldColours.GetValueOrDefault(project.Colour) ?? ColourFor(project.Name);
+        Colours.Contains(project.Colour) ? project.Colour
+        : Layout.ColourLibrary.Hex(project.Colour) is { } hex && project.Colour.TrimStart().StartsWith('#') ? hex
+        : OldColours.GetValueOrDefault(project.Colour) ?? CategoryColours.GetValueOrDefault(project.Colour ?? "") ?? ColourFor(project.Name);
 
     /// <summary>A colour from a name, always the same for the same name.</summary>
     public static string ColourFor(string name)

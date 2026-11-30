@@ -10,18 +10,18 @@ public static partial class DemoData
 {
     private static List<Project> Projects(DateOnly today) =>
     [
-        new() { Id = "demo-proj-pa", Name = "PA routines", Colour = "teal",
+        new() { Id = "demo-proj-pa", Name = "PA routines", Colour = "#2A9D8F",
             Notes = "The daily, weekly and monthly routines: inbox, voice notes into ClickUp, reconcile, diaries two weeks ahead, the daily summary, Monday's Zoom and the month-end." },
-        new() { Id = "demo-proj-sales", Name = "Mercer Sales Systems admin", For = "sam", Colour = "purple", Notes = "Everything for Sam and the company that isn't a client project." },
-        new() { Id = "demo-proj-books", Name = "Alex Mercer Books admin", For = "alex", Colour = "orange", Notes = "Everything for Alex and the company: festivals, schools, contracts, royalties." },
-        new() { Id = "demo-proj-launch", Name = "The Salt Road: launch", For = "alex", Colour = "orange", Due = today.AddDays(12), Health = ProjectHealth.AtRisk,
+        new() { Id = "demo-proj-sales", Name = "Mercer Sales Systems admin", For = "sam", Colour = "#324376", Notes = "Everything for Sam and the company that isn't a client project." },
+        new() { Id = "demo-proj-books", Name = "Alex Mercer Books admin", For = "alex", Colour = "#F68E5F", Notes = "Everything for Alex and the company: festivals, schools, contracts, royalties." },
+        new() { Id = "demo-proj-launch", Name = "The Salt Road: launch", For = "alex", Colour = "#F76C5E", Due = today.AddDays(12), Health = ProjectHealth.AtRisk,
             Notes = "Alex's new novel, out in launch week. Radio, launch night, signings, the podcast and the paperback cover." },
-        new() { Id = "demo-proj-brightwater", Name = "Brightwater: sales coaching programme", For = "sam", ClientId = "demo-brightwater", Colour = "blue",
+        new() { Id = "demo-proj-brightwater", Name = "Brightwater: sales coaching programme", For = "sam", ClientId = "demo-brightwater", Colour = "#586BA4",
             Notes = "Monthly coaching for Daniel's team of 14, plus the January kick-off." },
-        new() { Id = "demo-proj-greenway", Name = "Greenway: CRM and pipeline rebuild", For = "sam", ClientId = "demo-greenway", Colour = "blue", Health = ProjectHealth.OnTrack,
+        new() { Id = "demo-proj-greenway", Name = "Greenway: CRM and pipeline rebuild", For = "sam", ClientId = "demo-greenway", Colour = "#5E9E6E", Health = ProjectHealth.OnTrack,
             Notes = "Phase 1 (pipeline stages) done; phase 2 (reporting and forecasting) quoted." },
-        new() { Id = "demo-proj-family", Name = "Family admin", For = "family", Colour = "pink", Notes = "School, nursery, clubs, birthdays, bookings and the house." },
-        new() { Id = "demo-proj-clickup", Name = ClickUp.ProjectName, Colour = "indigo", Notes = "Tasks in ClickUp, from Sam's voice notes, kept in step every 15 minutes (off in the demo)." },
+        new() { Id = "demo-proj-family", Name = "Family admin", For = "family", Colour = "#E07AA6", Notes = "School, nursery, clubs, birthdays, bookings and the house." },
+        new() { Id = "demo-proj-clickup", Name = ClickUp.ProjectName, Colour = "#8E6CC4", Notes = "Tasks in ClickUp, from Sam's voice notes, kept in step every 15 minutes (off in the demo)." },
     ];
 
     // The board columns of each project.
@@ -157,6 +157,26 @@ public static partial class DemoData
         list[^1] = Up(list[^1], "86c1a7f3");
         Add("demo-proj-clickup", "Chase Kestrel on MSS-0136 before the Manchester visit", 1, "sam", TaskPriority.High, notes: "From Sam's voice note.");
         list[^1] = Up(list[^1], "86c1a7f4");
+
+        // Labels, each in its own colour on the board, the list and My day (Settings, Colours).
+        var labels = new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            ["Pick cover A or B for the paperback"] = ["Decision"],
+            ["Launch night running order to Helen"] = ["Events"],
+            ["Bunting and table for the launch"] = ["Events", "Buy"],
+            ["Radio York: directions and parking"] = ["Travel"],
+            ["Launch week: hotel in York for the signing?"] = ["Travel", "Decision"],
+            ["Order Isla's Lego Friends treehouse for her birthday"] = ["Buy"],
+            ["Present for Maisie's party (unicorns, about £15)"] = ["Buy"],
+            ["Childcare for Noah and Isla on the inset day"] = ["School"],
+            ["Book Ella's parents' evening slots"] = ["School"],
+            ["Nativity tickets: reply to St Anne's"] = ["School", "Events"],
+            ["Ski trip deposit for Ella"] = ["School", "Pay"],
+            ["Pay Noah's football subs and tournament entry"] = ["Pay"],
+        };
+        for (var i = 0; i < list.Count; i++)
+            if (labels.TryGetValue(list[i].Title, out var tags))
+                list[i] = list[i] with { Tags = tags };
         return list;
     }
 

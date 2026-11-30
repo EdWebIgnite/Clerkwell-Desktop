@@ -1205,4 +1205,22 @@ public partial class ProjectsView : FullBleedView
             page.OpenTaskById(row.Task.Id);
         }
     }
+
+    // The project's colour and icon pop-up: its "any colour" button is made as it opens and let go as it closes.
+    private static Panel? AnyColourHolder(object? sender) =>
+        (sender as Flyout)?.Content is Control content
+            ? Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(content).OfType<Panel>().FirstOrDefault(p => p.Name == "ProjectAnyColour")
+            : null;
+
+    private void ProjectLookOpening(object? sender, EventArgs e)
+    {
+        if (AnyColourHolder(sender) is not { } holder || DataContext is not ProjectsViewModel page)
+            return;
+        holder.Children.Clear();
+        var button = new ColourButton { Code = page.EditColourCode, ShowAlpha = false, ShowText = false, PickCommand = page.PickColourCommand };
+        ToolTip.SetTip(button, "Any colour");
+        holder.Children.Add(button);
+    }
+
+    private void ProjectLookClosed(object? sender, EventArgs e) => AnyColourHolder(sender)?.Children.Clear();
 }

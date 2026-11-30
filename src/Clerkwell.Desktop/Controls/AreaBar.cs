@@ -51,7 +51,12 @@ public sealed class AreaBar : Control
         AffectsMeasure<AreaBar>(TabsProperty, TextElement.FontSizeProperty, TextElement.FontFamilyProperty, CardsProperty);
     }
 
-    public AreaBar() => Cursor = new Cursor(StandardCursorType.Hand);
+    public AreaBar()
+    {
+        Cursor = new Cursor(StandardCursorType.Hand);
+        // An area's colour changed in Settings, Colours (or another look) is in the resources: draw it again.
+        ResourcesChanged += (_, _) => InvalidateVisual();
+    }
 
     public IReadOnlyList<BarTab>? Tabs { get => GetValue(TabsProperty); set => SetValue(TabsProperty, value); }
 

@@ -96,7 +96,8 @@
         <ItemsControl ItemsSource="{Binding Trips}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:TripRow">
-              <Button Classes="folder" Classes.current="{Binding IsOpen}" Command="{Binding PickCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="10,8" Margin="0,0,0,4">
+              <Button Classes="folder" Classes.current="{Binding IsOpen}" Command="{Binding PickCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="10,8" Margin="0,0,0,4"
+                      ContextRequested="TripMenu" ToolTip.Tip="Right-click to remove the trip">
                 <StackPanel Spacing="2">
                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                   <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding When}" />

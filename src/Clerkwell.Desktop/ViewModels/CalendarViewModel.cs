@@ -355,6 +355,8 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
     /// <summary>A double-click on an item: opens what it is about, or the diary at its day (<see cref="AgendaLinks"/>).</summary>
     public void Open(AgendaItem item) => AgendaLinks.Open(services, item);
 
+    private ChipPainter? painter;
+
     public void Refresh()
     {
         if (IsFortnight)
@@ -368,6 +370,7 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
             services.Projects.Agenda(first, last, services.Me().Id));
         byDay = items.ToLookup(i => i.Date);
         shown = (first, last);
+        var paint = painter = new ChipPainter(services);
 
         MonthTitle = month.ToString("MMMM yyyy", CultureInfo.CurrentCulture);
         FillDays();
@@ -382,7 +385,7 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
         {
             var e = item.Kind == AgendaKind.Event ? services.Store.GetEvent(item.SourceId) : null;
             return new AgendaItemViewModel(item, DeleteEvent, e?.JoinLink,
-                abroad: e is null ? null : Clerkwell.Core.Calendar.TimeZones.Others(e, services.Settings.Diaries.TheirZone, zones));
+                abroad: e is null ? null : Clerkwell.Core.Calendar.TimeZones.Others(e, services.Settings.Diaries.TheirZone, zones)) { Look = paint.Look(item) };
         }));
         OnPropertyChanged(nameof(SelectedIsEmpty));
     }
@@ -407,7 +410,7 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
     {
         Days.Clear();
         for (var day = shown.First; day <= shown.Last; day = day.AddDays(1))
-            Days.Add(new DayCellViewModel(day, month.Month, Today, SelectedDate, byDay[day].Select(i => new AgendaItemViewModel(i)).ToList(), perDay));
+            Days.Add(new DayCellViewModel(day, month.Month, Today, SelectedDate, byDay[day].Select(i => new AgendaItemViewModel(i) { Look = painter?.Look(i) }).ToList(), perDay));
     }
 }
 
