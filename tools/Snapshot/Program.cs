@@ -1373,7 +1373,7 @@ pageScroller.Offset = default;
 window.Height = 860;
 
 // Dark mode: each dark look on Overview, Money and Settings, then back to light.
-foreach (var look in new[] { DarkPalette.Graphite, DarkPalette.Midnight, DarkPalette.Warm, DarkPalette.Dusk })
+foreach (var look in new[] { DarkPalette.Graphite, DarkPalette.Midnight, DarkPalette.Warm, DarkPalette.Dusk, DarkPalette.Clerkwell })
 {
     services.Settings.Appearance = services.Settings.Appearance with { Theme = Theme.Dark, DarkPalette = look };
     var name = look.ToString().ToLowerInvariant();
@@ -1495,7 +1495,7 @@ SaveLooks("mail");
     vm.Mail.Reader.ToggleRecipientsCommand.Execute(null);
 }
 // The same mail in a dark look: it stays on white paper so it can be read.
-services.Settings.Appearance = services.Settings.Appearance with { Theme = Theme.Dark, DarkPalette = DarkPalette.Graphite };
+services.Settings.Appearance = services.Settings.Appearance with { Theme = Theme.Dark, DarkPalette = DarkPalette.Clerkwell };
 Save("dark-mail");
 // Asana's dark look, as Eddie uses it: calm rows, and a mailbox folded up to its name and Inbox.
 services.Settings.Appearance = services.Settings.Appearance with { Theme = Theme.Dark, DarkPalette = DarkPalette.Asana };
@@ -1855,11 +1855,11 @@ Save("client-mail");
         Check("The folder you're in is picked in the side list",
             files.Places.SelectMany(g => g.Places).Any(p => p.IsCurrent) && files.Places.SelectMany(g => g.Places).Where(p => p.IsCurrent).All(p => p.Path == site));
         LookGrid("files-look-light-grid");
-        foreach (var (look, name) in new[] { (DarkPalette.Graphite, "dark"), (DarkPalette.Midnight, "midnight"), (DarkPalette.Dusk, "dusk") })
+        foreach (var (look, name) in new[] { (DarkPalette.Clerkwell, "dark"), (DarkPalette.Midnight, "midnight"), (DarkPalette.Dusk, "dusk") })
         {
             services.Settings.Appearance = appearance with { Theme = Theme.Dark, DarkPalette = look };
             LookDetails($"files-look-{name}-details");
-            if (look == DarkPalette.Graphite)
+            if (look == DarkPalette.Clerkwell)
                 LookGrid("files-look-dark-grid");
         }
         foreach (var (light, name) in new[] { (LightPalette.Standard, "plain"), (LightPalette.Asana, "asana") })
@@ -3579,7 +3579,7 @@ Save("invoice-sum");
         }
         var was = services.Settings.Appearance;
         ShootPicker("colour-picker-light");
-        foreach (var look in new[] { DarkPalette.Graphite, DarkPalette.Midnight, DarkPalette.Dusk })
+        foreach (var look in new[] { DarkPalette.Clerkwell, DarkPalette.Midnight, DarkPalette.Dusk })
         {
             services.Settings.Appearance = was with { Theme = Theme.Dark, DarkPalette = look };
             Dispatcher.UIThread.RunJobs();
@@ -4293,7 +4293,7 @@ SaveLooks("projects");
         // The board in a dark look: columns a step lighter than the page, cards a step lighter than their column.
         {
             var lookWas = services.Settings.Appearance;
-            services.Settings.Appearance = lookWas with { Theme = Theme.Dark, DarkPalette = DarkPalette.Graphite };
+            services.Settings.Appearance = lookWas with { Theme = Theme.Dark, DarkPalette = DarkPalette.Clerkwell };
             Dispatcher.UIThread.RunJobs();
             Save("projects-board-dark");
             services.Settings.Appearance = lookWas;
@@ -5056,7 +5056,7 @@ SaveLooks("planner-home");
             Save($"asana-{name}-picker");
             picker.Flyout?.Hide();
         }
-        services.Settings.Appearance = services.Settings.Appearance with { Theme = Theme.Light, LightPalette = LightPalette.Clerkwell, DarkPalette = DarkPalette.Graphite };
+        services.Settings.Appearance = services.Settings.Appearance with { Theme = Theme.Light, LightPalette = LightPalette.Clerkwell, DarkPalette = DarkPalette.Clerkwell };
         Dispatcher.UIThread.RunJobs();
         window.Width = 1280;
         window.Height = 860;
@@ -6189,7 +6189,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         Check("J skips to the next mail", demoMail.FocusPart.Left == focusLeft - 1);
         // The look follows the app's own settings, which the demo window shares.
         var appearanceBefore = services.Settings.Appearance;
-        services.Settings.Appearance = appearanceBefore with { Theme = Theme.Dark, DarkPalette = DarkPalette.Graphite };
+        services.Settings.Appearance = appearanceBefore with { Theme = Theme.Dark, DarkPalette = DarkPalette.Clerkwell };
         SaveDemo(Page.Mail, "focus-dark");
         services.Settings.Appearance = appearanceBefore;
         Dispatcher.UIThread.RunJobs();
@@ -6326,10 +6326,10 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         lookCalendar.ShowMonthCommand.Execute(null);
         // The windows follow the app's own settings for their look, so the demo is drawn dark through those.
         var lightLook = services.Settings.Appearance;
-        foreach (var dark in new[] { DarkPalette.Graphite, DarkPalette.Midnight, DarkPalette.Dusk, DarkPalette.Warm, DarkPalette.Asana })
+        foreach (var dark in new[] { DarkPalette.Clerkwell, DarkPalette.Midnight, DarkPalette.Dusk, DarkPalette.Warm, DarkPalette.Asana })
         {
             services.Settings.Appearance = lightLook with { Theme = Theme.Dark, DarkPalette = dark };
-            SaveDemo(Page.Calendar, dark == DarkPalette.Graphite ? "demo-calendar-dark" : $"demo-calendar-dark-{dark.ToString().ToLowerInvariant()}");
+            SaveDemo(Page.Calendar, dark == DarkPalette.Clerkwell ? "demo-calendar-dark" : $"demo-calendar-dark-{dark.ToString().ToLowerInvariant()}");
         }
         lookCalendar.ShowWeekCommand.Execute(null);
         SaveDemo(Page.Calendar, "demo-calendar-week-dark-asana");
@@ -6641,7 +6641,7 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     foreach (var (look, name) in new[]
     {
         (wasLook with { Theme = Theme.Light, LightPalette = LightPalette.Clerkwell, Style = LookStyle.Classic }, "light"),
-        (wasLook with { Theme = Theme.Dark, DarkPalette = DarkPalette.Graphite, Style = LookStyle.Classic }, "dark"),
+        (wasLook with { Theme = Theme.Dark, DarkPalette = DarkPalette.Clerkwell, Style = LookStyle.Classic }, "dark"),
         (wasLook with { Theme = Theme.Light, LightPalette = LightPalette.Asana, Style = LookStyle.Classic }, "asana-light"),
         (wasLook with { Theme = Theme.Dark, DarkPalette = DarkPalette.Midnight, Style = LookStyle.Classic }, "midnight"),
         (wasLook with { Theme = Theme.Dark, DarkPalette = DarkPalette.Dusk, Style = LookStyle.Classic }, "dusk"),

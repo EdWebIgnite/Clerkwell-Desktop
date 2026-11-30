@@ -14,6 +14,7 @@ public partial class SettingsView : UserControl
     {
         InitializeComponent();
         // Each preview carries its own palette, so it shows that look whatever the app is using now.
+        PreviewClerkwellDark.Resources.MergedDictionaries.Add(Palettes.Load(DarkPalette.Clerkwell));
         PreviewGraphite.Resources.MergedDictionaries.Add(Palettes.Load(DarkPalette.Graphite));
         PreviewMidnight.Resources.MergedDictionaries.Add(Palettes.Load(DarkPalette.Midnight));
         PreviewWarm.Resources.MergedDictionaries.Add(Palettes.Load(DarkPalette.Warm));

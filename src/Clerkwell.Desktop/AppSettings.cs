@@ -221,7 +221,7 @@ public sealed class AppSettings(LocalStore store)
     }
 
     /// <summary>
-    /// The light look moved once from the plain one to Clerkwell's pastels (Nov 2026), so a PC that had the plain
+    /// The light look moved once from the plain one to Clerkwell's own (Nov 2026), so a PC that had the plain
     /// one saved by default gets the new look; picking Plain in Settings after that keeps it.
     /// </summary>
     public void MoveToClerkwellLook()
@@ -231,6 +231,19 @@ public sealed class AppSettings(LocalStore store)
         if (Appearance.LightPalette == LightPalette.Standard)
             Appearance = Appearance with { LightPalette = LightPalette.Clerkwell };
         store.SetSetting("light-look-moved", true);
+    }
+
+    /// <summary>
+    /// The dark look moved once from Graphite to Clerkwell's own dark look, the brand colours on graphite (Nov 2026),
+    /// so a PC that had Graphite saved by default gets the new look; picking Graphite in Settings after that keeps it.
+    /// </summary>
+    public void MoveToClerkwellDark()
+    {
+        if (store.GetSetting<bool?>("dark-look-moved") == true)
+            return;
+        if (Appearance.DarkPalette == DarkPalette.Graphite)
+            Appearance = Appearance with { DarkPalette = DarkPalette.Clerkwell };
+        store.SetSetting("dark-look-moved", true);
     }
 
     /// <summary>The first-run card was answered or skipped, so it doesn't come back.</summary>

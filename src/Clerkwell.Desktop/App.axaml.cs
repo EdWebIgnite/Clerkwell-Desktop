@@ -42,6 +42,7 @@ public partial class App : Application
             // Cards the person coloured are painted as they come on screen, and a right-click on a card colours it.
             Controls.TileColours.Watch();
             Services.Settings.MoveToClerkwellLook();
+            Services.Settings.MoveToClerkwellDark();
             // The first time on real data, a short card asks who you are and who you work for.
             ViewModels.MainFirstRunPart.OfferAtStart = true;
             var main = new MainViewModel(Services);

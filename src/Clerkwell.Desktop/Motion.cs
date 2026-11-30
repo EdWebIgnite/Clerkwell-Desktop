@@ -41,7 +41,7 @@ public sealed record AppearanceSettings
 {
     public Motion Motion { get; init; } = Motion.Full;
     public Theme Theme { get; init; } = Theme.Light;
-    public DarkPalette DarkPalette { get; init; } = DarkPalette.Graphite;
+    public DarkPalette DarkPalette { get; init; } = DarkPalette.Clerkwell;
     public LightPalette LightPalette { get; init; } = LightPalette.Clerkwell;
 
     /// <summary>Spacing, corners and text sizes; see <see cref="Looks"/>.</summary>
@@ -94,7 +94,10 @@ public enum Theme
     FollowWindows,
 }
 
-/// <summary>The dark looks, in Styles/Palette.Dark.*.axaml. Asana's is read from Asana's own colours.</summary>
+/// <summary>
+/// The dark looks, in Styles/Palette.Dark.*.axaml: Clerkwell's own (the one a new install starts with, the brand
+/// colours on graphite, the pair of the Clerkwell light look) and the others. Asana's is read from Asana's own colours.
+/// </summary>
 public enum DarkPalette
 {
     Graphite,
@@ -104,11 +107,14 @@ public enum DarkPalette
 
     /// <summary>A dusky slate with muted pastels on it (Styles/Palette.Dark.Dusk.axaml).</summary>
     Dusk,
+
+    /// <summary>Clerkwell's brand colours on graphite (Styles/Palette.Dark.Clerkwell.axaml), the default.</summary>
+    Clerkwell,
 }
 
 /// <summary>
-/// The light looks: Clerkwell's soft pastels (Styles/Palette.Light.Clerkwell.axaml, the one a new install starts
-/// with), the plain one the app came with (Styles/Palette.axaml), or Asana's (Styles/Palette.Light.Asana.axaml).
+/// The light looks: Clerkwell's brand colours on a light grey (Styles/Palette.Light.Clerkwell.axaml, the one a new
+/// install starts with), the plain one the app came with (Styles/Palette.axaml), or Asana's (Styles/Palette.Light.Asana.axaml).
 /// </summary>
 public enum LightPalette
 {
