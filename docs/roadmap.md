@@ -102,3 +102,7 @@ The app is getting more than one style to try side by side, so we can see what w
 - Still to build: **Compact** (dense, small corners, thin lines) and **Soft** (rounder, pill buttons, tinted panels).
 - Later, if styles aren't enough: a density choice, and bigger layout changes such as a top bar.
 - Small text sizes now have names every page uses, and Airy makes each a size bigger. Body text and headings are unchanged.
+
+## Ideas for later
+
+- **Journey map (Trips):** an interactive map of a trip, drawn by the app itself (map tiles from OpenStreetMap through a native map control such as Mapsui, no browser engine). Each leg is a node on the route: home, stations, airports, hotels, restaurants, venues and EV chargers along the drive. Each node shows what is booked and what isn't, with a link to where to book it (the rail operator or Trainline, the airline or airport, the hotel or Booking.com, the restaurant, the charging network or Zap-Map). Airports from an open airports list; EV chargers from Open Charge Map near the route, with the charge stops the trip already plans. Picking a node fills the leg from the booking mail as now. Needs: the map control kept out of start-up, tile and charger look-ups cached and light, and an API key for Open Charge Map (in the secret store).
