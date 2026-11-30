@@ -3,7 +3,8 @@
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
              xmlns:c="using:Clerkwell.Desktop.Controls"
              x:Class="Clerkwell.Desktop.Views.ExpectedIncomeView"
-             x:DataType="vm:ExpectedIncomeViewModel">
+             x:DataType="vm:ExpectedIncomeViewModel"
+             ClipToBounds="False">
   <!-- Shown inside Money, under its Expected tab, which has the heading. -->
   <StackPanel Spacing="18">
     <UniformGrid Columns="3">
@@ -77,7 +78,7 @@
         <Border Classes="card" IsVisible="{Binding NoMonths}">
           <TextBlock Classes="muted" TextWrapping="Wrap" Text="Nothing expected yet. Add what you think is coming, and each month shows what it is likely worth." />
         </Border>
-        <ItemsControl ItemsSource="{Binding Months}">
+        <ItemsControl ItemsSource="{Binding Months}" ClipToBounds="False">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><StackPanel Spacing="14" /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>

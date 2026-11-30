@@ -5,7 +5,8 @@
              xmlns:v="using:Clerkwell.Desktop.Views"
              x:Class="Clerkwell.Desktop.Views.RetainerEditorView"
              x:DataType="vm:RetainerEditorViewModel"
-             x:Name="Root">
+             x:Name="Root"
+             ClipToBounds="False">
   <StackPanel Spacing="18" c:FormKeys.Escape="{Binding CancelCommand}">
     <StackPanel Spacing="4">
       <Button Classes="link" Content="← Back to retainers" Command="{Binding CancelCommand}" Padding="0,2" Margin="0,0,0,6" />

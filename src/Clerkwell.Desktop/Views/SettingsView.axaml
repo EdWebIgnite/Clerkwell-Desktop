@@ -8,7 +8,8 @@
              xmlns:v="using:Clerkwell.Desktop.Views"
              x:Class="Clerkwell.Desktop.Views.SettingsView"
              x:DataType="vm:SettingsViewModel"
-             x:Name="Root">
+             x:Name="Root"
+             ClipToBounds="False">
   <StackPanel Spacing="18">
     <TextBlock Classes="h1" Text="Settings" />
     <Grid ColumnDefinitions="208,*" ColumnSpacing="28">

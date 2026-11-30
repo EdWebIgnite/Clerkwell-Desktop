@@ -6,7 +6,8 @@
              xmlns:v="using:Clerkwell.Desktop.Views"
              xmlns:cal="using:Clerkwell.Core.Calendar"
              x:Class="Clerkwell.Desktop.Views.OverviewView"
-             x:DataType="vm:OverviewViewModel">
+             x:DataType="vm:OverviewViewModel"
+             ClipToBounds="False">
   <UserControl.Styles>
     <!-- Needs you stays calm: a line's action and its extra links show only while the pointer is on the line. -->
     <Style Selector="DockPanel.needsrow > Button.needsextra">
@@ -32,6 +33,7 @@
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="20" />
+      <Setter Property="ClipToBounds" Value="False" />
     </Style>
     <Style Selector="Button.figurecard /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="BoxShadow" Value="{DynamicResource ShadowCard}" />

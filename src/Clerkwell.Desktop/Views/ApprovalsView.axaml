@@ -3,7 +3,8 @@
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
              xmlns:c="using:Clerkwell.Desktop.Controls"
              x:Class="Clerkwell.Desktop.Views.ApprovalsView"
-             x:DataType="vm:ApprovalsViewModel">
+             x:DataType="vm:ApprovalsViewModel"
+             ClipToBounds="False">
   <UserControl.Styles>
     <Style Selector="Border.kind">
       <Setter Property="CornerRadius" Value="4" />

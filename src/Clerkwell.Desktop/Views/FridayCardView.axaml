@@ -3,7 +3,8 @@
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
              xmlns:c="using:Clerkwell.Desktop.Controls"
              x:Class="Clerkwell.Desktop.Views.FridayCardView"
-             x:DataType="vm:FridayCardPart">
+             x:DataType="vm:FridayCardPart"
+             ClipToBounds="False">
   <!-- Your Friday reconcile: one line per step of the week's reconcile; the lists behind them are made only when opened. -->
   <Border Classes="card" Padding="16,12">
     <StackPanel Spacing="6">
