@@ -1,111 +1,44 @@
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
+using Clerkwell.Core.Google;
 using Clerkwell.Xero.Auth;
 
 namespace Clerkwell.Services.Google;
 
 /// <summary>
-/// Signs in to Google from the desktop (the person's own browser, back to this PC) and reads and changes the
-/// calendars looked after. The client id and secret are Clerkwell's own Google app, typed in Settings (a desktop
-/// app's secret isn't secret, but it stays off the code all the same); the refresh token lives in Credential
-/// Manager. Only what the person clicks is ever written: a proposed change to one event.
+/// Google Calendar for the diaries, over the one shared Google sign-in (<see cref="GoogleAccountSession"/>): reads
+/// the calendars looked after and changes one event when the person clicks a change. Nothing else is written.
 /// </summary>
-public sealed class GoogleCalendarSession(string clientId, string clientSecret, HttpClient http, ITokenStore store, TimeProvider? clock = null) : IDisposable
+public sealed class GoogleCalendarSession : IDisposable
 {
-    public const int RedirectPort = 53682;
-    private const string Scope = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly";
+    public const int RedirectPort = GoogleAccountSession.RedirectPort;
     private const string Api = "https://www.googleapis.com/calendar/v3/";
-    private readonly TimeProvider clock = clock ?? TimeProvider.System;
-    private readonly SemaphoreSlim gate = new(1, 1);
-    private (string Token, DateTimeOffset Until)? access;
+    private readonly bool ownsAccount;
 
-    public bool HasSavedSignIn => store.ReadRefreshToken() is not null;
+    /// <summary>Calendar over the shared sign-in, which stays the caller's to dispose.</summary>
+    public GoogleCalendarSession(GoogleAccountSession account) => Account = account;
 
-    public void Dispose() => gate.Dispose();
-
-    private static string RedirectUri => $"http://localhost:{RedirectPort}/callback/";
-
-    /// <summary>Opens Google's sign-in in the person's browser and waits for them to finish.</summary>
-    public async Task SignInAsync(Func<Uri, Task> openBrowser, CancellationToken cancel)
+    /// <summary>Calendar with a sign-in of its own (tests, and older callers).</summary>
+    public GoogleCalendarSession(string clientId, string clientSecret, HttpClient http, ITokenStore store, TimeProvider? clock = null)
     {
-        var verifier = Pkce.NewVerifier();
-        var state = Pkce.NewState();
-        using var receiver = new LoopbackReceiver(RedirectPort, "Google");
-        var query = string.Join("&", new Dictionary<string, string>
-        {
-            ["response_type"] = "code",
-            ["client_id"] = clientId,
-            ["redirect_uri"] = RedirectUri,
-            ["scope"] = Scope,
-            ["state"] = state,
-            ["code_challenge"] = Pkce.Challenge(verifier),
-            ["code_challenge_method"] = "S256",
-            ["access_type"] = "offline",
-            ["prompt"] = "consent",
-        }.Select(p => p.Key + "=" + Uri.EscapeDataString(p.Value)));
-        await openBrowser(new Uri("https://accounts.google.com/o/oauth2/v2/auth?" + query));
-        var code = await receiver.WaitForCodeAsync(state, cancel);
-        await ExchangeAsync(new()
-        {
-            ["grant_type"] = "authorization_code",
-            ["client_id"] = clientId,
-            ["client_secret"] = clientSecret,
-            ["code"] = code,
-            ["redirect_uri"] = RedirectUri,
-            ["code_verifier"] = verifier,
-        }, cancel);
+        Account = new GoogleAccountSession(clientId, clientSecret, http, store, clock);
+        ownsAccount = true;
     }
 
-    public void SignOut()
+    public GoogleAccountSession Account { get; }
+
+    public bool HasSavedSignIn => Account.HasSavedSignIn;
+
+    public void Dispose()
     {
-        store.Clear();
-        access = null;
+        if (ownsAccount)
+            Account.Dispose();
     }
 
-    private async Task<string> TokenAsync(CancellationToken cancel)
-    {
-        await gate.WaitAsync(cancel);
-        try
-        {
-            if (access is { } a && clock.GetUtcNow() < a.Until - TimeSpan.FromMinutes(1))
-                return a.Token;
-            var refresh = store.ReadRefreshToken() ?? throw new GoogleCalendarException("Not signed in to Google.");
-            await ExchangeAsync(new()
-            {
-                ["grant_type"] = "refresh_token",
-                ["client_id"] = clientId,
-                ["client_secret"] = clientSecret,
-                ["refresh_token"] = refresh,
-            }, cancel);
-            return access!.Value.Token;
-        }
-        finally
-        {
-            gate.Release();
-        }
-    }
+    /// <summary>Opens Google's sign-in for Calendar alone (and anything granted before) and waits for the person to finish.</summary>
+    public Task<GoogleSignIn> SignInAsync(Func<Uri, Task> openBrowser, CancellationToken cancel) =>
+        Account.SignInAsync(GoogleScopes.ToAsk([GooglePart.Calendar]), openBrowser, cancel);
 
-    private async Task ExchangeAsync(Dictionary<string, string> form, CancellationToken cancel)
-    {
-        using var response = await http.PostAsync(new Uri("https://oauth2.googleapis.com/token"), new FormUrlEncodedContent(form), cancel);
-        if (!response.IsSuccessStatusCode)
-        {
-            if (form["grant_type"] == "refresh_token" && (int)response.StatusCode is 400 or 401)
-            {
-                SignOut();
-                throw new GoogleCalendarException("The Google sign-in has expired or was taken back. Connect Google again in Settings, Diaries and hours.");
-            }
-            throw new GoogleCalendarException($"Google sign-in failed ({(int)response.StatusCode}).");
-        }
-        var token = await response.Content.ReadFromJsonAsync<TokenReply>(CancellationToken.None)
-                    ?? throw new GoogleCalendarException("Google sent an empty sign-in reply.");
-        // Google sends a refresh token on the first sign-in only; a refresh keeps the one there is.
-        if (token.RefreshToken is { Length: > 0 } refresh)
-            store.WriteRefreshToken(refresh);
-        access = (token.AccessToken, clock.GetUtcNow().AddSeconds(token.ExpiresIn));
-    }
+    public void SignOut() => Account.SignOut();
 
     /// <summary>The calendars the signed-in account can see: id and name.</summary>
     public async Task<IReadOnlyList<(string Id, string Name)>> CalendarsAsync(CancellationToken cancel)
@@ -141,25 +74,15 @@ public sealed class GoogleCalendarSession(string clientId, string clientSecret, 
 
     private async Task<JsonObject> SendAsync(HttpMethod method, string path, JsonObject? body, CancellationToken cancel)
     {
-        using var request = new HttpRequestMessage(method, new Uri(Api + path));
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await TokenAsync(cancel));
-        if (body is not null)
-            request.Content = JsonContent.Create(body);
-        using var response = await http.SendAsync(request, cancel);
-        if (!response.IsSuccessStatusCode)
-            throw new GoogleCalendarException((int)response.StatusCode switch
-            {
-                403 => "Google says this account can't do that on this calendar.",
-                404 => "Google doesn't have that calendar or event any more.",
-                _ => $"Google Calendar answered {(int)response.StatusCode}.",
-            });
-        return await response.Content.ReadFromJsonAsync<JsonObject>(cancel) ?? [];
+        try
+        {
+            return await Account.SendAsync(method, new Uri(Api + path), body, cancel);
+        }
+        catch (GoogleException e) when (e.Status is 403 or 404)
+        {
+            throw new GoogleCalendarException(e.Status == 403 ? "Google says this account can't do that on this calendar." : "Google doesn't have that calendar or event any more.", e.Status);
+        }
     }
-
-    private sealed record TokenReply(
-        [property: JsonPropertyName("access_token")] string AccessToken,
-        [property: JsonPropertyName("refresh_token")] string? RefreshToken,
-        [property: JsonPropertyName("expires_in")] int ExpiresIn);
 }
 
-public sealed class GoogleCalendarException(string message) : Exception(message);
+public sealed class GoogleCalendarException(string message, int? status = null) : GoogleException(message, status);

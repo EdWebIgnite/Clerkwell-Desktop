@@ -625,18 +625,45 @@ public sealed class AppServices : IDisposable
     /// <summary>Where the Google app's secret is kept (Credential Manager on Windows), under the name typed with its id.</summary>
     public const string GoogleSecretName = "google-client-secret";
 
-    /// <summary>Google Calendar for the diaries, once Clerkwell's Google app is typed in Settings; null in the demo or before.</summary>
-    public GoogleCalendarSession? Google =>
-        IsDemo ? null
-        : google ??= Settings.Google.ClientId is { Length: > 0 } id && Secrets.Read(GoogleSecretName) is { Length: > 0 } secret
-            ? new GoogleCalendarSession(id, secret, XeroHttp, new SecretTokenStore(Secrets, "google-sign-in")) : null;
+    /// <summary>
+    /// The one Google sign-in, shared by Calendar, Gmail, Contacts and Drive, once the person's Google app is typed
+    /// in Settings; null in the demo or before. Made the first time something asks, never at start-up.
+    /// </summary>
+    public GoogleAccountSession? GoogleAccount
+    {
+        get
+        {
+            if (IsDemo)
+                return null;
+            if (googleAccount is null && Settings.Google.ClientId is { Length: > 0 } id && Secrets.Read(GoogleSecretName) is { Length: > 0 } secret)
+            {
+                googleAccount = new GoogleAccountSession(id, secret, XeroHttp, new SecretTokenStore(Secrets, "google-sign-in"))
+                {
+                    Granted = Settings.Google.Granted.ToHashSet(StringComparer.Ordinal),
+                };
+                googleAccount.GrantedChanged += granted => Settings.Google = Settings.Google with { Granted = [.. granted.Order(StringComparer.Ordinal)] };
+            }
+            return googleAccount;
+        }
+    }
+    private GoogleAccountSession? googleAccount;
+
+    /// <summary>Google Calendar for the diaries, over <see cref="GoogleAccount"/>; null in the demo or before.</summary>
+    public GoogleCalendarSession? Google => google ??= GoogleAccount is { } account ? new GoogleCalendarSession(account) : null;
     private GoogleCalendarSession? google;
+
+    /// <summary>Whether a Google part is switched on in Settings and granted by Google (always false in the demo).</summary>
+    public bool GoogleHas(Clerkwell.Core.Google.GooglePart part) =>
+        !IsDemo && Settings.Google.Parts.Contains(part) && GoogleAccount is { HasSavedSignIn: true } account
+        && Clerkwell.Core.Google.GoogleScopes.Has(part, account.Granted);
 
     /// <summary>Lets go of the Google session, after its app details change or it is disconnected.</summary>
     public void ForgetGoogle()
     {
         google?.Dispose();
         google = null;
+        googleAccount?.Dispose();
+        googleAccount = null;
     }
 
     /// <summary>What Claude and ChatGPT prepared, to Confirm or Decline (<see cref="AssistantProposals"/>).</summary>

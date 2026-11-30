@@ -76,7 +76,7 @@ public sealed partial class SettingsGoogleViewModel : ObservableObject
             Message = "Connected. Pick the Google calendar for each diary below.";
             await LoadCalendars();
         }
-        catch (Exception e) when (e is Clerkwell.Services.Google.GoogleCalendarException or Clerkwell.Xero.XeroException or HttpRequestException or OperationCanceledException)
+        catch (Exception e) when (e is Clerkwell.Services.Google.GoogleException or Clerkwell.Xero.XeroException or HttpRequestException or OperationCanceledException)
         {
             Message = e is OperationCanceledException ? "The sign-in took too long. Try again." : e.Message;
         }
@@ -97,7 +97,7 @@ public sealed partial class SettingsGoogleViewModel : ObservableObject
         {
             ShowDiaries(await google.CalendarsAsync(CancellationToken.None));
         }
-        catch (Exception e) when (e is Clerkwell.Services.Google.GoogleCalendarException or HttpRequestException)
+        catch (Exception e) when (e is Clerkwell.Services.Google.GoogleException or HttpRequestException)
         {
             Message = e.Message;
         }

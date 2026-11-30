@@ -33,13 +33,25 @@ public sealed record XeroSettings
     public string? PaymentAccountId { get; init; }
 }
 
-/// <summary>Clerkwell's own Google app, for reading the diaries. The id isn't secret; the secret is in Credential Manager.</summary>
+/// <summary>
+/// The person's own Google app and the one sign-in shared by Calendar, Gmail, Contacts and Drive. The id isn't
+/// secret; the secret and the sign-in are in Credential Manager. Nothing here is a token.
+/// </summary>
 public sealed record GoogleSettings
 {
     public string? ClientId { get; init; }
 
     /// <summary>The Google account signed in, to show in Settings.</summary>
     public string? Account { get; init; }
+
+    /// <summary>The parts switched on in Settings, Google. Calendar alone until the person switches more on.</summary>
+    public IReadOnlyList<Clerkwell.Core.Google.GooglePart> Parts { get; init; } = [Clerkwell.Core.Google.GooglePart.Calendar];
+
+    /// <summary>The scopes Google last said were granted, to show and to know what a new part must still ask for.</summary>
+    public IReadOnlyList<string> Granted { get; init; } = [];
+
+    /// <summary>When Contacts were last put in step with Google Contacts.</summary>
+    public DateTimeOffset? ContactsSynced { get; init; }
 }
 
 /// <summary>

@@ -61,7 +61,7 @@ public sealed class GoogleDiaries(AppServices services)
             LastRead = DateTimeOffset.Now;
             Problem = null;
         }
-        catch (Exception e) when (e is GoogleCalendarException or HttpRequestException or Clerkwell.Xero.XeroException)
+        catch (Exception e) when (e is GoogleException or HttpRequestException or Clerkwell.Xero.XeroException)
         {
             Problem = e is HttpRequestException ? "Google couldn't be reached. It will try again in 15 minutes." : e.Message;
             Clerkwell.Data.AppLog.Write("Reading the diaries from Google", e);
@@ -93,7 +93,7 @@ public sealed class GoogleDiaries(AppServices services)
             {
                 await google.PatchEventAsync(calendar, googleId, GoogleEvents.Patch(changed, services.Settings.Diaries.TheirZone), CancellationToken.None);
             }
-            catch (Exception e) when (e is GoogleCalendarException or HttpRequestException or Clerkwell.Xero.XeroException)
+            catch (Exception e) when (e is GoogleException or HttpRequestException or Clerkwell.Xero.XeroException)
             {
                 Clerkwell.Data.AppLog.Write("Changing a meeting in Google", e);
                 return e is HttpRequestException ? "Google couldn't be reached, so nothing was changed." : e.Message;
