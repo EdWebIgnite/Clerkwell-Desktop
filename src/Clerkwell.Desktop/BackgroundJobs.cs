@@ -131,6 +131,16 @@ public sealed class BackgroundJobs(AppServices services) : IDisposable
             // And repeating tasks ticked off earlier come back onto the lists when their day arrives.
             services.Projects.BringBackRepeating();
         }
+        // The sweep: at the times chosen, and a look for anything urgent every few minutes.
+        // A sweep that fails is logged and tried again next minute.
+        try
+        {
+            services.Sweep.Tick(now);
+        }
+        catch (Exception problem) when (problem is not OutOfMemoryException)
+        {
+            Clerkwell.Data.AppLog.Write("Sweeping for what needs doing", problem);
+        }
         // Lists kept unlocked for quick reading are let go once nothing has asked for them for a few minutes.
         services.Store.LetGoOfUnused(TimeSpan.FromMinutes(3));
         EveryMinute?.Invoke();

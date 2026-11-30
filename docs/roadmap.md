@@ -25,7 +25,7 @@ How it is hosted (built in step 4): Microsoft's own small wrapper (`Microsoft.We
 6. ~~Planner: priority matrix view and waiting on~~ Done: Matrix as a project view and on My day, drag between boxes to change priority; Waiting for on a task, Waiting on others on My day with a chase after 3 days. Meeting requests get the same matrix in step 11.
 7. ~~Planner: two weeks ahead, recurring routines, my day~~ Done: the Calendar's Two weeks view (meetings, tasks due, clashes, busy and overloaded days, the busy peaks); routines as repeating templates (Assistant routines, step 4); My day with today's meetings and their diary problems, waiting on others and the matrix. The sweep's alerts join My day in step 9.
 8. ~~Two companies in billing and money~~ Done: each company has its own Xero organisation, numbering, branding, mailbox, currency and VAT; a company switch on Quotes, Invoices and Money, a badge on each row, and a company on every quote, invoice, bill and money entry. Card spends get theirs from the card in step 12.
-9. Sweeps and alerts.
+9. ~~Sweeps and alerts~~ Done: a sweep at the times chosen (07:00, 12:00 and 16:00 to start) checks the diaries for two days, receipts past 24 hours, overdue invoices and tasks and chases due; a clash or a call with no link today is told at once; notes in the corner and Windows notifications, kept on Overview and My day; quiet outside the working day. Triage groups, budgets, trip gaps and family dates join it with their steps.
 10. Diary checks across three calendars.
 11. Inbox triage and the meeting request matrix.
 12. Card spends, budgets and receipts.

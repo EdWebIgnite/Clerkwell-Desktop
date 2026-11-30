@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="using:Clerkwell.Desktop.Controls"
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
+             xmlns:alerts="using:Clerkwell.Core.Alerts"
              xmlns:v="using:Clerkwell.Desktop.Views"
              xmlns:cal="using:Clerkwell.Core.Calendar"
              x:Class="Clerkwell.Desktop.Views.OverviewView"
@@ -120,6 +121,29 @@
         </StackPanel>
       </Button>
     </UniformGrid>
+
+    <!-- What the sweep found: told in a note when found, kept here until it is dealt with. -->
+    <Border Classes="card" IsVisible="{Binding HasSweep}">
+      <StackPanel Spacing="8">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding SweepLine}" VerticalAlignment="Center" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:Icon Classes="cardicon" Data="{StaticResource Icon.Alert}" />
+            <TextBlock Classes="h2" Text="From the sweep" VerticalAlignment="Center" />
+          </StackPanel>
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding SweepRows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="alerts:SweepAlert">
+              <StackPanel Margin="0,2" Spacing="1">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Classes.problem="{Binding Urgent}" />
+                <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Text}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
 
     <!-- The diaries: the week ahead across every calendar looked after, changed right here. -->
     <Border Classes="card" IsVisible="{Binding DiaryPart.HasCalendars}">

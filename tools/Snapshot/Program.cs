@@ -5998,6 +5998,22 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     SaveDemo(Page.Quotes, "demo-quotes");
     SaveDemo(Page.Money, "demo-money");
     SaveDemo(Page.Approvals, "demo-to-approve");
+    {
+        // Step 9: the sweep finds the demo's clash today, tells it in a note, and lists what it found on Overview.
+        var swept = demoServices.Sweep.Run(DateTimeOffset.Now, sweeping: true, tellEvenIfQuiet: true);
+        Check("The sweep finds the demo's clash today as urgent, with receipts and a chase",
+            swept.Any(a => a.Urgent && a.Kind == Clerkwell.Core.Alerts.AlertKind.Diary) && swept.Any(a => a.Kind == Clerkwell.Core.Alerts.AlertKind.Receipt));
+        demoVm.GoTo(Page.Overview);
+        Dispatcher.UIThread.RunJobs();
+        var sweptOverview = (OverviewViewModel)demoVm[Page.Overview].Main.Page;
+        sweptOverview.Refresh();
+        Check("Overview lists what the sweep found, urgent first", sweptOverview.HasSweep && sweptOverview.SweepRows[0].Urgent);
+        SaveDemo(Page.Overview, "demo-sweep-overview");
+        demoVm.GoTo(Page.Settings);
+        Dispatcher.UIThread.RunJobs();
+        ((SettingsViewModel)demoVm[Page.Settings].Main.Page).Open("reminders");
+        SaveDemo(Page.Settings, "demo-settings-sweeps");
+    }
     SaveDemo(Page.Calendar, "demo-calendar");
     {
         // Step 7: the two weeks ahead, with busy days and clashes.

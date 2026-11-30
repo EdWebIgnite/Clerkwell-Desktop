@@ -65,7 +65,8 @@ dotnet run --project tools/Measure --no-build
 - Step 7: the two weeks ahead view, and today's meetings with their problems on My day.
 - Step 8: two companies in billing and money (`CompanyBilling` in Core). Each company's Xero organisation is used when its quotes, invoices, credit notes and bills are written or sent; the background reads (payments, documents, clients, bills from Xero) still read the organisation connected in Settings only, so a second organisation's payments aren't picked up yet.
 - Studio and Domains and hosting are off (Eddie: not for the PA job). The image tools in Tools stay. Renewals' rules (`Core/Renewals`, the store's `renewals` table, `AssistantBusiness.ListRenewals` and the rest) are left in but nothing reaches them; take them out in a cleanup PR. Other website-business words are still about (hosting in placeholders and help text); a wording pass can go with that cleanup.
-- Next: step 9, sweeps and alerts.
+- Step 9: sweeps and alerts (`Core/Alerts/Sweep.cs`, `SweepWatch`). Steps 11, 12, 15 and 16 add their checks to `SweepFacts` and `Sweeps.Check`: triage groups, budgets, trip gaps and family dates.
+- Next: step 10, diary checks across three calendars.
 - The menu is a ribbon as in Word: tabs Mail, Planner, Accounts (was Business), Computer, Tools, with the top bar's buttons on the same row and the tab's pages beneath; the hover drawers are gone.
 - Next from Eddie's list: assistant actions to confirm or decline in the app with Undo (step 17).
 - The side tray's own UI is still in `MainWindow.axaml` and its code-behind (the `Nav` and `PlannerNav` lists, Ctrl+B folding it, the pane chips), never shown now. Take it out in a cleanup PR.

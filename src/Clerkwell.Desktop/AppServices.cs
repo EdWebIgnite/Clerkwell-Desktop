@@ -330,6 +330,10 @@ public sealed class AppServices : IDisposable
     /// <summary>Background jobs, shown with a spinner in the sidebar.</summary>
     public WorkInProgress Work { get; } = new();
 
+    /// <summary>The sweep: what needs doing, checked at the times chosen and told in notes (<see cref="SweepWatch"/>).</summary>
+    public SweepWatch Sweep => sweep ??= new SweepWatch(this);
+    private SweepWatch? sweep;
+
     /// <summary>Set by the main window: shows a note in the corner. The action runs when the note is clicked.</summary>
     public Action<string, string, Action?>? ShowNote { get; set; }
 

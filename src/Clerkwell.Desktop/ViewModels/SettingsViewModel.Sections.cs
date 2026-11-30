@@ -18,7 +18,7 @@ public partial class SettingsViewModel
         new("files", "Files"),
         new("screenshots", "Screenshots"),
         new("notes", "Notes"),
-        new("reminders", "Reminders"),
+        new("reminders", "Reminders and sweeps"),
         new("shortcuts", "Shortcuts"),
         new("organisation", "Your organisation"),
         new("assistants", "Claude and ChatGPT"),
@@ -97,6 +97,63 @@ public partial class SettingsViewModel
         services.ShowNote?.Invoke(title, text, null);
         if (WindowsNotes)
             services.ShowWindowsNote?.Invoke(title, text, null);
+    }
+
+    /// <summary>Whether the sweep runs at the times chosen and tells what needs doing.</summary>
+    public bool SweepOn
+    {
+        get => services.Settings.Sweep.On;
+        set
+        {
+            services.Settings.Sweep = services.Settings.Sweep with { On = value };
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SweepNext));
+        }
+    }
+
+    /// <summary>Whether it keeps quiet outside the working day (Diaries and hours).</summary>
+    public bool SweepQuiet
+    {
+        get => services.Settings.Sweep.QuietOutsideHours;
+        set
+        {
+            services.Settings.Sweep = services.Settings.Sweep with { QuietOutsideHours = value };
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>The sweep's times as typed, "07:00, 12:00, 16:00". Saved when they can all be read.</summary>
+    public string SweepTimes
+    {
+        get => field ??= Clerkwell.Core.Alerts.Sweeps.ShowTimes(services.Settings.Sweep.Times);
+        set
+        {
+            field = value;
+            if (Clerkwell.Core.Alerts.Sweeps.ReadTimes(value) is { Count: > 0 } times)
+            {
+                services.Settings.Sweep = services.Settings.Sweep with { Times = times };
+                SweepMessage = "";
+            }
+            else
+                SweepMessage = "Type times such as 07:00, 12:00, 16:00.";
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SweepNext));
+        }
+    }
+
+    /// <summary>"Next sweep at 16:00", or why there is none.</summary>
+    public string SweepNext => Clerkwell.Core.Alerts.Sweeps.Next(services.Settings.Sweep, DateTimeOffset.Now) is { } next
+        ? $"Next sweep {(next.Date == DateTime.Today ? "at" : "tomorrow at")} {next:HH:mm}."
+        : "The sweep is off.";
+
+    [ObservableProperty] public partial string SweepMessage { get; set; } = "";
+
+    /// <summary>Sweeps now and tells what it finds, even outside the working day.</summary>
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void SweepNow()
+    {
+        var found = services.Sweep.Run(DateTimeOffset.Now, sweeping: true, tellEvenIfQuiet: true);
+        SweepMessage = found.Count == 0 ? "Swept: nothing needs doing." : $"Swept: {Clerkwell.Core.Wording.Count(found.Count, "thing", "things")} to see to, on Overview.";
     }
 
     /// <summary>Every keyboard shortcut with a search box, as F1 shows it. Filled only while its section is open.</summary>
