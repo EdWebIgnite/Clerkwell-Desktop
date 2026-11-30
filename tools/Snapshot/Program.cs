@@ -2872,7 +2872,8 @@ Check("Clipboard history is gone from the tools and the widgets", vm.Sidebar.OnM
     var chatWindow = window.ShowChat(services);
     Check("With the chat open, messages are looked for every few seconds", services.ChatOpen);
     Check("The chat reads as WhatsApp's: a day chip, his name with online under it, two ticks on what he's read",
-        chatWindow.Chat.Messages[0].Day == "Today" && !chatWindow.Chat.Messages[1].HasDay && chatWindow.Chat.PartnerName == "Jaco"
+        // The first message is 40 minutes old, so just after midnight its chip says Yesterday.
+        chatWindow.Chat.Messages[0].Day == (chatStart.Date == DateTimeOffset.Now.Date ? "Today" : "Yesterday") && !chatWindow.Chat.Messages[1].HasDay && chatWindow.Chat.PartnerName == "Jaco"
         && chatWindow.Chat.PartnerLine == "online" && chatWindow.Chat.Messages[1].Tick == Clerkwell.Core.Chat.ChatTick.Read);
     Check("The chat shows my partner's status and lets me pick mine", chatWindow.Chat.PartnerShown == Clerkwell.Core.Chat.PresenceState.Available
         && chatWindow.Chat.PartnerStatusText == "Jaco is available" && chatWindow.Chat.StatusChoices.Count == 3);
