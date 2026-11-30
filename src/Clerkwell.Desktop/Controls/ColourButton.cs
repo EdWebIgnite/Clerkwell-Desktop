@@ -41,7 +41,7 @@ public sealed class ColourButton : Button
         Looks.Attach(this, "ColourButton");
         var chevron = new Icon { Size = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
         chevron.Bind(Icon.DataProperty, chevron.GetResourceObservable("Icon.ChevronDown"));
-        chevron.Bind(Icon.ForegroundProperty, chevron.GetResourceObservable("Primary"));
+        chevron.Bind(Icon.ForegroundProperty, chevron.GetResourceObservable("PrimaryText"));
         DockPanel.SetDock(swatch, Dock.Left);
         DockPanel.SetDock(chevron, Dock.Right);
         words.FontFeatures = FontFeatureCollection.Parse("+tnum");

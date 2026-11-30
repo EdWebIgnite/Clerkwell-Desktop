@@ -47,12 +47,17 @@
   <SolidColorBrush x:Key="Primary" Color="#4075CF" />
   <SolidColorBrush x:Key="PrimaryHover" Color="#2C60B8" />
   <SolidColorBrush x:Key="OnPrimary" Color="#FFFFFF" />
+  <!-- The accent as words and small icons (a like, a pinned tool, a link-like line): the same as Primary, except in
+       Clerkwell dark, where Smart Blue words would vanish on graphite, so a light tint of it is used. -->
+  <SolidColorBrush x:Key="PrimaryText" Color="#4075CF" />
 
   <SolidColorBrush x:Key="Attention" Color="#FF7263" />
   <SolidColorBrush x:Key="AttentionSoft" Color="#5D0404" />
   <SolidColorBrush x:Key="AttentionLine" Color="#BE241E" />
   <SolidColorBrush x:Key="InvoiceTint" Color="#6CA0F8" />
   <SolidColorBrush x:Key="InvoiceSoft" Color="#001B4E" />
+  <!-- Invoice words, on InvoiceSoft or the page: the same as InvoiceTint, except where that would not read. -->
+  <SolidColorBrush x:Key="InvoiceText" Color="#6CA0F8" />
   <SolidColorBrush x:Key="QuoteTint" Color="#9E8FFC" />
   <SolidColorBrush x:Key="QuoteSoft" Color="#281568" />
   <SolidColorBrush x:Key="Ok" Color="#48B560" />

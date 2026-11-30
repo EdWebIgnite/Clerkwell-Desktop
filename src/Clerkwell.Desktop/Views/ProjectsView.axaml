@@ -741,10 +741,10 @@
           <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding MyTodosPart.MyMessage}" IsVisible="{Binding MyTodosPart.HasMyMessage}" />
           <!-- A plain clickable line rather than a button: My day is kept light, as every part on it costs memory. -->
           <StackPanel Orientation="Horizontal" Spacing="18">
-            <TextBlock Text="Plan my day" Foreground="{DynamicResource Primary}" Cursor="Hand" FontSize="{DynamicResource Text12}"
+            <TextBlock Text="Plan my day" Foreground="{DynamicResource PrimaryText}" Cursor="Hand" FontSize="{DynamicResource Text12}"
                        IsVisible="{Binding IsMyDay}" PointerPressed="PlanDayClicked"
                        ToolTip.Tip="Times in the day's free time for the tasks due soon, to look over before they go in the diary" />
-            <TextBlock Text="Make tasks from a voice note" Foreground="{DynamicResource Primary}" Cursor="Hand" FontSize="{DynamicResource Text12}"
+            <TextBlock Text="Make tasks from a voice note" Foreground="{DynamicResource PrimaryText}" Cursor="Hand" FontSize="{DynamicResource Text12}"
                        IsVisible="{Binding !HasVoiceNote}" PointerPressed="VoiceNoteClicked"
                        ToolTip.Tip="A recording written out on this PC, or the words a phone wrote out, split into one task each" />
           </StackPanel>
