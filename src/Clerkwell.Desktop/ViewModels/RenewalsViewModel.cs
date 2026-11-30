@@ -23,6 +23,7 @@ public sealed partial class RenewalsViewModel : ViewModelBase, IRefreshable
     {
         this.services = services;
         Refresh();
+        OnKindChanged(Kind);
     }
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);

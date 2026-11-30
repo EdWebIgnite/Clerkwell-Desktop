@@ -44,6 +44,16 @@ The owner's top goal: the app does the routine steps and the person only checks,
 2. ~~Friday reconcile~~ Done: once a week (Friday 15:00 to start; later that day or the next working day if the app wasn't open, never twice for one week) it goes over every card spend since the last one: receipts matched from the week's mail again, spends on the other company with Move, categories set from the shop's past when sure and suggested otherwise, a receipt chase drafted to each card holder, budgets over or within 10%, overdue invoices with Draft a chase and the payments in, and the weekly summary with a card spends section; Your Friday reconcile on My day, with Undo; the connector reads it (friday_reconcile).
 3. ~~Month-end~~ Done: once a month (the first working day at 09:00 to start; later that month if the app wasn't open, never twice for one month) each company gets a pack in its folder (`Month-end/2026-11 November`): every card spend's receipt, the month's bills and card statements copied in, a spends sheet keeping each spend's own words, the personal spending sheet and a one-page summary; the receipts still missing with a chase per card holder, spends on the wrong company and categories with Undo, and a mail to each company's accountant with the pack attached, opened in Mail; Your month-end on My day; the connector reads it (month_end).
 
+## Planner picks
+
+Features the owner picked for the Planner after the plan was done, built on branches of their own.
+
+6. ~~Renewals and important dates~~ Done (branch `planner-b`): Planner, Renewals for what expires or renews (MOT, car, home and travel insurance, passports, driving licences, the TV licence, contracts, memberships, subscriptions, warranties), each with who or which company it is for, the date, how often, cost, provider, notes, files and reminders (30 and 7 days before; a passport six months). Reminders go in the sweep (so the morning card and Overview) with Make a task, Put in diary and Renewed, each with Undo. Webignite's dormant renewals (`Core/Renewals`, the `renewals` table) are the base, with the household's kinds added.
+7. ~~Travel profiles~~ Done (`planner-b`): Trips, Travel profiles: per person (passport with its number in Windows' password store and shown masked, issuing country and expiry; frequent flyer, railcard and hotel cards, numbers masked; seat; food; airports, stations; hotels). A trip lists its travellers with their summary and Copy to booking; a passport running out before the trip ends or within six months of coming home is warned of on the trip and in the sweep, and each passport keeps a renewal in step.
+8. ~~Time zones~~ Done (`planner-b`): a time zone on contacts (and on diary entries from an invite that names one); the diary, the Calendar's day panel and Overview's Diaries card show the time abroad beside it ("15:00 UK · 10:00 New York"); the diary checks flag a meeting outside 08:00 to 20:00 for anyone whose zone is known. IANA and Windows ids both read.
+9. ~~School calendar and kit lists~~ Done (`planner-b`): Family, Import term dates from a school's calendar link (https or webcal) or an .ics file: holidays, half terms, INSET days and term starts and ends, updated on a second import and never added twice, with Undo. Kit and packing lists per club, weekday or trip, ticks starting again each week (or per trip), on My day on the day ("Noah: PE kit: shorts, ...").
+10. ~~Tuck the timer away~~ Done (`planner-b`): the work isn't billed by the hour, so Time is off the Planner ribbon (still last under More and in search, its data kept), the timer is off the bar beside the dock and the task panel and isn't offered as a widget; a timer left running still shows in the top bar.
+
 ## Fitted to the job
 
 What the PA role in the brief needs on top of the order above, agreed with Eddie. Each goes into the step it belongs to, or a step of its own after 17.
@@ -52,9 +62,9 @@ What the PA role in the brief needs on top of the order above, agreed with Eddie
 - Mail groups are the person's own: the five triage groups are only where it starts, and triage learns whatever groups there are.
 - The books, for reconciling, not invoicing: a reconcile list per company (what needs a receipt, a category or a match, with the likely match; Xero's API can't press Reconcile, so Clerkwell prepares it and lists what to tick off in Xero), a receipt inbox (dropped, photographed or forwarded, booking mails picked up by themselves, matched by amount, date and shop), the 24 hour receipt clock with draft chases, the wrong-company flag with the fix suggested, card budgets by kind with a warning before one runs out, the personal spending sheet kept as it goes and exported, and a month-end checklist per company. Quotes and invoices stay in the app, out of the way.
 - Meeting prep for tomorrow: who, agenda, link, travel time and notes for each meeting, ready for the daily summary.
-- Travel profiles: rail card, seat and hotel preferences, loyalty numbers, the EV's range and charging card, per person.
-- Document expiry: passports, licences, insurance and the car's MOT, reminded well before a trip.
-- Children: a card per child with school, term dates (school calendars read in), clubs, kit, sizes and what they need next.
+- Done (Planner pick 7): travel profiles. Still to come: the EV's range and charging card.
+- Done (Planner picks 6 and 7): document expiry, on Renewals, with passports checked against trips.
+- Children: a card per child with school, clubs, sizes and what they need next. Term dates read in and kit lists are done (Planner pick 9).
 - Gifts and occasions: birthdays, who is buying what, the budget, bought and sent.
 - Household contacts: school, GP, dentist, cleaner, garage, kept apart from business contacts.
 - Holidays and leave: their holidays block the diaries; the assistant's 10 paid days tracked.

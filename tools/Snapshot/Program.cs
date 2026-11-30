@@ -347,8 +347,9 @@ using (services.Work.Start("Checking mail"))
 Open(Page.Retainers);
 Save("empty-retainers");
 Open(Page.Renewals);
-Check("Domains and hosting is gone: its old link opens Recurring", vm.Selected.Key == Page.Retainers && vm.Current.Page is RetainersViewModel
+Check("Domains and hosting is gone: its old link opens the Planner's Renewals, empty to begin with", vm.Selected.Key == Page.Renewals && vm.Current.Page is RenewalsViewModel { IsEmpty: true, HasDue: false }
     && vm.Modules.All(m => m.Title != "Domains and hosting"));
+Save("empty-renewals");
 
 Open(Page.Invoices);
 Check("Invoices open on three figures: owed, overdue and paid this month",
@@ -847,7 +848,7 @@ var started = store.RunningTimer! with { Started = DateTimeOffset.Now.AddMinutes
 services.Timer.Start(started);
 Save("time-running");
 Open(Page.Overview);
-Check("The running timer shows beside the dock with Time let go", vm.ReleaseIdle(TimeSpan.Zero) > 0 && !vm[Page.Time].Main.IsBuilt && vm.Timer.IsRunning);
+Check("A timer left running still shows in the bar across the top, with Time let go", vm.ReleaseIdle(TimeSpan.Zero) > 0 && !vm[Page.Time].Main.IsBuilt && vm.Timer.IsRunning);
 Open(Page.Time);
 services.Timer.Stop();
 vm.Time.Note = "";
@@ -3244,10 +3245,12 @@ Save("invoice-sum");
     Check("On another page the dock lights that one", vm.MenuPart.Dock.Single(e => e.IsCurrent).PageKey == "Mail");
     Save("menu-dock-mail");
     // Beside the dock and on it: the person's own choice. A tool or a whole group can go on the dock, and the small
-    // things left and right of it (the day, the timer, chat, a clock) are moved, taken off and put back.
-    Check("A new install has the day and the timer left of the dock, chat and a clock right of it",
-        vm.DockBarPart.BarLeft.Select(b => b.Widget).SequenceEqual(DockBar.Usual.Left) && vm.DockBarPart.BarRight.Select(b => b.Widget).SequenceEqual(DockBar.Usual.Right)
-        && vm.DockBarPart.ClockText.Length > 0 && vm.DockBarPart.TodayText.Length > 0 && !vm.DockBarPart.DockFloats);
+    // things left and right of it (the day, chat, a clock) are moved, taken off and put back.
+    Check("A new install has only the day left of the dock (the timer is tucked away), chat and a clock right of it",
+        vm.DockBarPart.BarLeft.Select(b => b.Widget).SequenceEqual([BarWidget.Today]) && vm.DockBarPart.BarRight.Select(b => b.Widget).SequenceEqual(DockBar.Usual.Right)
+        && vm.DockBarPart.ClockText.Length > 0 && vm.DockBarPart.TodayText.Length > 0 && !vm.DockBarPart.DockFloats
+        && vm.DockBarPart.BarAvailable.All(b => !b.IsTimer));
+    Save("dock-bar-no-timer");
     vm.MenuPart.TakeOffDockCommand.Execute(vm.MenuPart.Dock.First(e => e.PageKey == "Notes"));
     vm.MenuPart.ToggleMenuCommand.Execute(null);
     var webTools = vm.MenuPart.MenuColumns.First(c => c.Heading?.PageKey == DockKeys.Group("computer")).Heading!;
@@ -3332,12 +3335,12 @@ Save("invoice-sum");
     Open(dockGroup.Inside.Select(e => e.Item).OfType<Module>().First(m => m.Key == Page.Pdf).Key);
     Check("With a page of the group on screen, the group is the lit one", vm.MenuPart.Dock.Single(e => e.IsCurrent).IsGroup);
     Open(Page.Mail);
-    vm.DockBarPart.MoveBarAcrossCommand.Execute(vm.DockBarPart.BarLeft.First(b => b.IsTimer));
+    vm.DockBarPart.MoveBarAcrossCommand.Execute(vm.DockBarPart.BarRight.First(b => b.Widget == BarWidget.Chat));
     vm.DockBarPart.TakeOffBarCommand.Execute(vm.DockBarPart.BarRight.First(b => b.IsClock));
     vm.DockBarPart.AddToBarLeftCommand.Execute(vm.DockBarPart.BarAvailable.First(b => b.IsSearch));
     Check("What is beside the dock is moved across, taken off and added",
-        vm.DockBarPart.BarLeft.Select(b => b.Widget).SequenceEqual([BarWidget.Today, BarWidget.Search])
-        && vm.DockBarPart.BarRight.Select(b => b.Widget).SequenceEqual([BarWidget.Chat, BarWidget.Timer]) && vm.DockBarPart.BarAvailable.Any(b => b.IsClock));
+        vm.DockBarPart.BarLeft.Select(b => b.Widget).SequenceEqual([BarWidget.Today, BarWidget.Chat, BarWidget.Search])
+        && vm.DockBarPart.BarRight.Count == 0 && vm.DockBarPart.BarAvailable.Any(b => b.IsClock));
     services.Settings.Appearance = services.Settings.Appearance with { DockFloats = true };
     Dispatcher.UIThread.RunJobs();
     Check("The dock can float over the page", vm.DockBarPart.DockFloats);
@@ -4705,9 +4708,9 @@ SaveLooks("projects");
         vm.MenuPart.PickFromMenuCommand.Execute(vm.MenuPart.Dock.Single(e => e.PageKey == "Home"));
         Dispatcher.UIThread.RunJobs();
         var myDayPage = (ProjectsViewModel)vm.Current.Page;
-        Check("Planner on the dock opens My day, and Planner's menu has My day, Inbox, Projects, Calendar, Time, Trips and Family",
+        Check("Planner on the dock opens My day, and Planner's menu has My day, Inbox, Projects, Calendar, Trips, Family, Renewals and, tucked at the end, Time",
             vm.Selected.Key == Page.Home && vm.Selected.InPlanner && myDayPage.IsMyDay && myDayPage.IsMyTasks
-            && vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Title).SequenceEqual(["My day", "Inbox", "Projects", "Calendar", "Time", "Trips", "Family"])
+            && vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Title).SequenceEqual(["My day", "Inbox", "Projects", "Calendar", "Trips", "Family", "Renewals", "Time"])
             && !vm.Sidebar.PlannerItems.OfType<ProjectLink>().Any(l => l.Kind == ProjectLinkKind.MyTasks));
         Check("My day says the day, then lists my tasks by when they're due, with nothing of the old Home left", myDayPage.MyHeading == "My day"
             && myDayPage.MyDayLine.EndsWith(DateTime.Today.ToString("dddd d MMMM", System.Globalization.CultureInfo.CurrentCulture) + ".", StringComparison.Ordinal)
@@ -6562,6 +6565,103 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         demoWindow.Height = 1400;
         SaveDemo(Page.Family, "demo-family");
         demoWindow.Height = 860;
+    }
+    {
+        // Planner picks: renewals, travel profiles on a trip, both times for someone abroad, term dates and kit lists,
+        // kit on My day, a contact's time zone; one dark shot.
+        demoVm.GoTo(Page.Renewals);
+        Dispatcher.UIThread.RunJobs();
+        var demoRenewals = (RenewalsViewModel)demoVm[Page.Renewals].Main.Page;
+        Check("Renewals has the demo's car insurance coming up in six days and Sam's passport from his profile",
+            demoRenewals.Due.Any(r => r.Title == "Sam's car insurance (the Volvo)" && r.DueWords == "Renews in 6 days") && demoRenewals.Due.Any(r => r.Title == "Sam's passport")
+            && demoRenewals.All.Count >= 4);
+        demoWindow.Height = 1300;
+        SaveDemo(Page.Renewals, "planner-renewals");
+        demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = Theme.Dark, DarkPalette = DarkPalette.Midnight };
+        Palettes.Apply(demoServices.Settings.Appearance);
+        SaveDemo(Page.Renewals, "planner-renewals-dark");
+        demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = Theme.Light };
+        Palettes.Apply(demoServices.Settings.Appearance);
+        demoRenewals.Edit(demoRenewals.Due[0].Renewal);
+        SaveDemo(Page.Renewals, "planner-renewals-change");
+        demoRenewals.ClearCommand.Execute(null);
+
+        demoVm.GoTo(Page.Trips);
+        Dispatcher.UIThread.RunJobs();
+        var pickTrips = (TripsViewModel)demoVm[Page.Trips].Main.Page;
+        pickTrips.OpenTrip("demo-trip-york");
+        Check("The York trip lists Sam with his profile and warns his passport runs out within six months of coming home",
+            pickTrips.Travellers.Count == 1 && pickTrips.Travellers[0].HasWarning && pickTrips.Gaps.Any(g => g.Contains("Sam's passport", StringComparison.Ordinal)));
+        Check("Copy to booking offers the passport number masked", pickTrips.Travellers[0].CopyMenu().Any(l => l.Header == "Passport number: •••••• 345"));
+        demoWindow.Height = 1100;
+        SaveDemo(Page.Trips, "planner-trip-travellers");
+        pickTrips.ToggleProfilesCommand.Execute(null);
+        Check("Travel profiles list Sam, Alex and Ella", pickTrips.Profiles!.Profiles.Select(p => p.Name).SequenceEqual(["Alex", "Sam", "Ella"]));
+        pickTrips.Profiles.Edit(pickTrips.Profiles.Profiles.Single(p => p.Name == "Sam").Profile);
+        Check("A profile's passport number shows masked, never in full", pickTrips.Profiles.PassportKept == "•••••• 345" && pickTrips.Profiles.PassportNumber.Length == 0);
+        demoWindow.Height = 1300;
+        SaveDemo(Page.Trips, "planner-travel-profiles");
+        pickTrips.ToggleProfilesCommand.Execute(null);
+
+        demoVm.GoTo(Page.Family);
+        Dispatcher.UIThread.RunJobs();
+        var pickFamily = (FamilyViewModel)demoVm[Page.Family].Main.Page;
+        pickFamily.ImportWho = "Ella and Noah";
+        string Day(int days) => DateOnly.FromDateTime(DateTime.Today).AddDays(days).ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
+        var schoolIcs = "BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:inset@stannes.example\nSUMMARY:INSET day\nDTSTART;VALUE=DATE:" + Day(8)
+            + "\nEND:VEVENT\nBEGIN:VEVENT\nUID:spring@stannes.example\nSUMMARY:Spring term starts\nDTSTART;VALUE=DATE:" + Day(36)
+            + "\nEND:VEVENT\nBEGIN:VEVENT\nUID:sports@stannes.example\nSUMMARY:Sports day\nDTSTART;VALUE=DATE:" + Day(40) + "\nEND:VEVENT\nEND:VCALENDAR";
+        var familyBefore = demoServices.Settings.Family.Count;
+        pickFamily.Import(schoolIcs);
+        pickFamily.Import(schoolIcs);
+        Check("Term dates import once: a second import adds nothing", demoServices.Settings.Family.Count == familyBefore + 2 && pickFamily.Message.StartsWith("No new term dates", StringComparison.Ordinal));
+        demoWindow.Height = 2100;
+        SaveDemo(Page.Family, "planner-family-kit-and-term-dates");
+        demoWindow.Height = 860;
+        demoServices.UndoLast();
+        Check("Undo takes the imported term dates off again", demoServices.Settings.Family.Count == familyBefore);
+
+        demoVm.GoTo(Page.Home);
+        for (var i = 0; i < 4; i++)
+            Dispatcher.UIThread.RunJobs();
+        var kitDay = (ProjectsViewModel)demoVm[Page.Home].Main.Page;
+        Check("My day shows today's kit: Noah's PE kit", kitDay.KitToday?.Lines.Any(l => l.StartsWith("Noah: PE kit", StringComparison.Ordinal)) == true);
+        demoWindow.Height = 2600;
+        SaveDemo(Page.Home, "planner-myday-kit");
+        demoWindow.Height = 860;
+
+        demoVm.GoTo(Page.Overview);
+        Dispatcher.UIThread.RunJobs();
+        var zonesOverview = (OverviewViewModel)demoVm[Page.Overview].Main.Page;
+        zonesOverview.Refresh();
+        Check("Overview's Diaries card shows New York's time beside the call with Hudson Fabrics, and the 3am Sydney call is a problem",
+            zonesOverview.DiaryPart.Days.SelectMany(d => d.Rows).Any(r => r.Title == "Call with Hudson Fabrics" && r.Time.Contains("New York", StringComparison.Ordinal))
+            && zonesOverview.DiaryPart.Flags.Any(f => f.Kind == Clerkwell.Core.Calendar.DiaryFlagKind.OutsideTheirHours));
+        demoWindow.Height = 2800;
+        SaveDemo(Page.Overview, "planner-overview-time-zones");
+        demoWindow.Height = 860;
+        demoVm.GoTo(Page.Calendar);
+        Dispatcher.UIThread.RunJobs();
+        var zonesCalendar = (CalendarViewModel)demoVm[Page.Calendar].Main.Page;
+        zonesCalendar.IsWeek = false;
+        zonesCalendar.IsDiary = false;
+        zonesCalendar.Refresh();
+        Check("The Calendar's day panel shows both times", zonesCalendar.SelectedItems.Any(i => i.TimeAndAbroad.Contains("New York", StringComparison.Ordinal)));
+        SaveDemo(Page.Calendar, "planner-calendar-day-both-times");
+        zonesCalendar.IsDiary = true;
+        for (var i = 0; i < 4; i++)
+            Dispatcher.UIThread.RunJobs();
+        demoWindow.Height = 1800;
+        SaveDemo(Page.Calendar, "planner-diary-both-times");
+        demoWindow.Height = 860;
+        zonesCalendar.IsDiary = false;
+
+        demoVm.GoTo(Page.Contacts);
+        Dispatcher.UIThread.RunJobs();
+        var zonesContacts = (ContactsViewModel)demoVm[Page.Contacts].Main.Page;
+        zonesContacts.OpenPerson("demo-p-jordan");
+        Check("A contact keeps their time zone", zonesContacts.EditTimeZone?.Value == "America/New_York");
+        SaveDemo(Page.Contacts, "planner-contact-time-zone");
     }
     demoVm.GoTo(Page.Settings);
     Dispatcher.UIThread.RunJobs();

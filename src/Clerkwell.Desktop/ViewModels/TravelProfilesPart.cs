@@ -58,7 +58,7 @@ public sealed partial class TravelProfilesPart : ObservableObject
 
     public ObservableCollection<CardEditRow> Cards { get; } = [];
 
-    public string PassportHint => PassportKept.Length > 0 ? $"Number kept ({PassportKept}); type to change it" : "Passport number (kept in the password store)";
+    public string PassportHint => PassportKept.Length > 0 ? $"Kept: {PassportKept}" : "Passport number";
 
     partial void OnPassportKeptChanged(string value) => OnPropertyChanged(nameof(PassportHint));
 
@@ -233,7 +233,7 @@ public sealed partial class CardEditRow(string id, TravelProfilesPart owner) : O
     [ObservableProperty] public partial string Number { get; set; } = "";
     [ObservableProperty] public partial DateTime? Expires { get; set; }
     public string Kept { get; init; } = "";
-    public string NumberHint => Kept.Length > 0 ? $"Kept ({Kept}); type to change" : "Number";
+    public string NumberHint => Kept.Length > 0 ? $"Kept: {Kept}" : "Number";
 
     [RelayCommand]
     private void Remove() => owner.RemoveCard(this);

@@ -40,7 +40,7 @@
               <ComboBox Grid.Column="2" ItemsSource="{Binding PersonChoices}" SelectedItem="{Binding Person}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
               <ComboBox Grid.Column="4" ItemsSource="{x:Static vm:TravelProfilesPart.Seats}" SelectedItem="{Binding Seat}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
               <TextBox Grid.Row="2" Text="{Binding PassportName}" PlaceholderText="Name exactly as on the passport" />
-              <TextBox Grid.Row="2" Grid.Column="2" Text="{Binding PassportNumber}" PasswordChar="•" PlaceholderText="{Binding PassportHint}" />
+              <TextBox Grid.Row="2" Grid.Column="2" Text="{Binding PassportNumber}" PasswordChar="•" PlaceholderText="{Binding PassportHint}" ToolTip.Tip="Kept in Windows' password store on this PC, never shown in full. Type to change it." />
               <TextBox Grid.Row="4" Text="{Binding PassportCountry}" PlaceholderText="Issued by, e.g. United Kingdom" />
               <c:DateBox Grid.Row="2" Grid.Column="4" SelectedDate="{Binding PassportExpires}" PlaceholderText="Passport expires" />
               <TextBox Grid.Row="4" Grid.Column="2" Text="{Binding Dietary}" PlaceholderText="Dietary needs, e.g. vegetarian" />
@@ -56,7 +56,7 @@
                   <Grid ColumnDefinitions="150,8,*,8,*,8,140,8,Auto" Margin="0,0,0,6">
                     <ComboBox ItemsSource="{x:Static vm:TravelProfilesPart.CardKinds}" SelectedItem="{Binding Kind}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
                     <TextBox Grid.Column="2" Text="{Binding Name}" PlaceholderText="Scheme, e.g. BA Executive Club" />
-                    <TextBox Grid.Column="4" Text="{Binding Number}" PasswordChar="•" PlaceholderText="{Binding NumberHint}" />
+                    <TextBox Grid.Column="4" Text="{Binding Number}" PasswordChar="•" PlaceholderText="{Binding NumberHint}" ToolTip.Tip="Kept in Windows' password store on this PC, never shown in full. Type to change it." />
                     <c:DateBox Grid.Column="6" SelectedDate="{Binding Expires}" PlaceholderText="Expires" />
                     <Button Grid.Column="8" Classes="link" Padding="6,2" Command="{Binding RemoveCommand}" ToolTip.Tip="Take it off" VerticalAlignment="Center">
                       <c:Icon Data="{StaticResource Icon.Close}" Size="12" />

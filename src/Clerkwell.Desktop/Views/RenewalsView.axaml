@@ -71,11 +71,14 @@
           <ComboBox ItemsSource="{x:Static vm:RenewalsViewModel.Kinds}" SelectedItem="{Binding Kind}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
           <TextBox Grid.Column="2" Grid.ColumnSpan="3" Text="{Binding Name}" PlaceholderText="What, e.g. Car insurance (the Volvo)" />
           <ComboBox Grid.Column="6" ItemsSource="{Binding ForChoices}" SelectedItem="{Binding For}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" ToolTip.Tip="Who or which company it is for" />
-          <c:DateBox Grid.Row="2" SelectedDate="{Binding Date}" PlaceholderText="Renews or expires on" />
+          <c:DateBox Grid.Row="2" SelectedDate="{Binding Date}" PlaceholderText="Renews or expires on" HorizontalAlignment="Stretch" />
           <ComboBox Grid.Row="2" Grid.Column="2" ItemsSource="{x:Static vm:RenewalsViewModel.Repeats}" SelectedItem="{Binding Repeat}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
           <TextBox Grid.Row="2" Grid.Column="4" Text="{Binding Cost}" PlaceholderText="Cost, e.g. 420" />
           <TextBox Grid.Row="2" Grid.Column="6" Text="{Binding Provider}" PlaceholderText="With, e.g. Direct Line" />
-          <TextBox Grid.Row="4" Text="{Binding RemindDays}" PlaceholderText="Days before, e.g. 30, 7" ToolTip.Tip="Each a reminder of its own, in days before" />
+          <DockPanel Grid.Row="4">
+            <TextBlock DockPanel.Dock="Left" Classes="muted" FontSize="{DynamicResource Text12}" Text="Remind, days before" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox Text="{Binding RemindDays}" PlaceholderText="e.g. 30, 7" ToolTip.Tip="Each a reminder of its own, in days before" />
+          </DockPanel>
           <TextBox Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="5" Text="{Binding Notes}" PlaceholderText="Notes, e.g. policy number is on the PDF" />
         </Grid>
         <StackPanel Orientation="Horizontal" Spacing="8">
