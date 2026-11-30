@@ -103,10 +103,11 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 
 ### Calendar
 
+- **One calm card**: the whole calendar sits in one white card on the grey page, as ActiveCollab's. Its header row has the view picker (Month, Week, Two weeks, Diary), back and forward joined round the month with Today beside them, and the month big on the right. The weekdays run across a pale band in small capitals, each day's number sits small at its top right (the 1st names its month, in your region's order), the lines are faint, and today is a soft warm fill with a line along its top. The week, the two weeks and the diary wear the same frame, and the day panel beside the month matches it. It reads the same in the dark looks.
 - **Month**: the month filling the window, with a day panel beside it; drag the handle to make it shorter.
 - **Week from today**: today to six days on, each day with its hours. Meetings sit by time, clashes side by side and outlined, and + on a day adds a task.
 - **Drag between days**: move a meeting or task to another day, or to a time in the week's hours, with Undo.
-- **Two weeks ahead**: the next 14 days, a line each with meetings and their hours, tasks due, a bar for how full the working window is and what clashes. Busy and overloaded days are marked and the busy peaks named at the top.
+- **Two weeks ahead**: the next 14 days, a line each with meetings and their hours, tasks due, a bar for how full the working window is and what clashes. Busy and overloaded days are marked and the busy peaks named under the list.
 - **Diary**: a day to a page, two pages open like a book, with page turns. Write on an hour's line to add an event, type a task on a page, and keep notes at the foot of each day.
 - **Join links**: meetings with a link show Join in the diary and the day list.
 

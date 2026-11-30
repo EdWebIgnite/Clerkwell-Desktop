@@ -6048,6 +6048,33 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     }
     SaveDemo(Page.Calendar, "demo-calendar");
     {
+        // The calendar's look across its views: one card, the weekday band, today's warm fill; and in the dark looks and Airy.
+        var lookCalendar = (CalendarViewModel)demoVm[Page.Calendar].Main.Page;
+        Check("The calendar's month names the view and the month, and each 1st in the grid names its month",
+            lookCalendar.ViewName == "Month" && lookCalendar.BigTitle == lookCalendar.MonthTitle && lookCalendar.ShowsStepper
+            && lookCalendar.Days.Where(d => d.Date.Day == 1).All(d => d.DayLabel != d.DayNumber) && lookCalendar.WeekdayHeads.Count == 7);
+        lookCalendar.ShowWeekCommand.Execute(null);
+        SaveDemo(Page.Calendar, "demo-calendar-week");
+        Check("The week's big title is the month or months it falls in", lookCalendar.ViewName == "Week" && lookCalendar.BigTitle.Length > 0 && lookCalendar.ShowsStepper);
+        lookCalendar.ShowDiaryViewCommand.Execute(null);
+        SaveDemo(Page.Calendar, "demo-calendar-diary");
+        lookCalendar.ShowMonthCommand.Execute(null);
+        // The windows follow the app's own settings for their look, so the demo is drawn dark through those.
+        var lightLook = services.Settings.Appearance;
+        foreach (var dark in new[] { DarkPalette.Graphite, DarkPalette.Midnight, DarkPalette.Dusk, DarkPalette.Warm, DarkPalette.Asana })
+        {
+            services.Settings.Appearance = lightLook with { Theme = Theme.Dark, DarkPalette = dark };
+            SaveDemo(Page.Calendar, dark == DarkPalette.Graphite ? "demo-calendar-dark" : $"demo-calendar-dark-{dark.ToString().ToLowerInvariant()}");
+        }
+        lookCalendar.ShowWeekCommand.Execute(null);
+        SaveDemo(Page.Calendar, "demo-calendar-week-dark-asana");
+        lookCalendar.ShowMonthCommand.Execute(null);
+        services.Settings.Appearance = lightLook with { Style = LookStyle.Airy };
+        SaveDemo(Page.Calendar, "demo-calendar-airy");
+        services.Settings.Appearance = lightLook;
+        Dispatcher.UIThread.RunJobs();
+    }
+    {
         // Step 7: the two weeks ahead, with busy days and clashes.
         var demoCalendar = (CalendarViewModel)demoVm[Page.Calendar].Main.Page;
         demoCalendar.ShowFortnightCommand.Execute(null);
