@@ -4507,9 +4507,9 @@ SaveLooks("projects");
         vm.MenuPart.PickFromMenuCommand.Execute(vm.MenuPart.Dock.Single(e => e.PageKey == "Home"));
         Dispatcher.UIThread.RunJobs();
         var myDayPage = (ProjectsViewModel)vm.Current.Page;
-        Check("Planner on the dock opens My day, and Planner's menu has My day, Inbox, Projects, Calendar and Time",
+        Check("Planner on the dock opens My day, and Planner's menu has My day, Inbox, Projects, Calendar, Time and Trips",
             vm.Selected.Key == Page.Home && vm.Selected.InPlanner && myDayPage.IsMyDay && myDayPage.IsMyTasks
-            && vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Title).SequenceEqual(["My day", "Inbox", "Projects", "Calendar", "Time"])
+            && vm.Sidebar.PlannerItems.OfType<Module>().Select(m => m.Title).SequenceEqual(["My day", "Inbox", "Projects", "Calendar", "Time", "Trips"])
             && !vm.Sidebar.PlannerItems.OfType<ProjectLink>().Any(l => l.Kind == ProjectLinkKind.MyTasks));
         Check("My day says the day, then lists my tasks by when they're due, with nothing of the old Home left", myDayPage.MyHeading == "My day"
             && myDayPage.MyDayLine.EndsWith(DateTime.Today.ToString("dddd d MMMM", System.Globalization.CultureInfo.CurrentCulture) + ".", StringComparison.Ordinal)
