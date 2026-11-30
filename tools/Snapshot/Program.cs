@@ -1957,11 +1957,11 @@ Save("client-mail");
         Check("A tag's colour button starts from its colour", own.Colour == Avalonia.Media.Color.FromRgb(0x2A, 0x9D, 0x8F));
         SaveBeside(own, own.Picture(), "settings-file-tags-colour-picker");
         var offered = own.Choices();
-        Check("A colour button offers the shared colour list first, the tag's colour ringed", offered is ColourChoices { ShowsPicker: false } list
-            && list.Dots.Count >= Clerkwell.Core.Layout.ColourLibrary.Presets.Count && list.Dots.Count(d => d.Classes.Contains("on")) == 1);
+        Check("A colour button opens on the picker, with only the person's own colours as a small row under it", offered is ColourChoices { ShowsPicker: true } list
+            && list.Dots.Count == (App.Services?.Settings.ColourLibrary.Mine.Count ?? 0));
         SaveBeside(own, offered, "colour-button-choices");
         var otherButton = new ColourButton { Code = "#0B6E4F", ShowAlpha = false };
-        Check("A colour that isn't in the list opens on the picker with Add to my colours", otherButton.Choices() is ColourChoices { ShowsPicker: true });
+        Check("Any colour opens on the picker, ready to save to your colours", otherButton.Choices() is ColourChoices { ShowsPicker: true });
         SaveBeside(own, otherButton.Choices(), "colour-button-choices-other");
     }
     Open(Page.Files);

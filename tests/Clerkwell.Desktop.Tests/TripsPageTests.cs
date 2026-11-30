@@ -51,4 +51,18 @@ public sealed class TripsPageTests
         trips.ReadBookingCommand.Execute(null);
         Assert.Equal((LegKind.Train, "ABX7Q2P", "09:00"), (trips.LegKindPicked.Value, trips.LegReference, trips.LegStarts));
     });
+
+    [Fact]
+    public Task A_trip_is_removed_from_its_right_click_menu() => Ui.Run(() =>
+    {
+        using var app = new TestApp();
+        var trips = new TripsViewModel(app.Services) { NewName = "London", NewStarts = new DateTime(2026, 12, 8) };
+        trips.AddTripCommand.Execute(null);
+        var row = Assert.Single(trips.Trips);
+        var menu = row.Menu();
+        Assert.Equal(["Open", "Remove the trip"], menu.Select(m => m.Header));
+        menu[1].Run!();
+        Assert.Empty(app.Services.Settings.Trips);
+        Assert.Empty(trips.Trips);
+    });
 }

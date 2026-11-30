@@ -145,14 +145,15 @@ public sealed class ColourCodingPageTests
         {
             var button = new ColourButton { Code = "#123456", ShowAlpha = false };
             var choices = Assert.IsType<ColourChoices>(button.Choices());
-            Assert.Equal(ColourLibrary.Presets.Count + 1, choices.Dots.Count);
-            Assert.False(choices.ShowsPicker);
+            // The picker opens first; under it only the person's own colours, as one small row.
+            Assert.True(choices.ShowsPicker);
+            Assert.Single(choices.Dots);
             string? picked = null;
             button.PickCommand = new CommunityToolkit.Mvvm.Input.RelayCommand<string>(c => picked = c);
             choices.Pick("#586BA4");
             Assert.Equal("#586BA4", button.Kept);
 
-            // A colour not in the list opens on the picker, ready to add.
+            // Any colour can be saved to the person's own.
             var other = new ColourButton { Code = "#0A0B0C", ShowAlpha = false };
             var otherChoices = Assert.IsType<ColourChoices>(other.Choices());
             Assert.True(otherChoices.ShowsPicker);

@@ -311,6 +311,13 @@ public sealed partial class TripsViewModel : ViewModelBase, IRefreshable, ITabTi
     internal void AddToDiary(Leg leg) => Message = TripLegs.AddToDiary(services, leg, Open?.For) ?? "";
 
     /// <summary>A leg's right-click menu: into the diary, its booking file, and Remove.</summary>
+    /// <summary>A trip's right-click menu in the list: open it, or take it off (with Undo).</summary>
+    public IReadOnlyList<MenuLine> TripMenu(Trip trip) =>
+    [
+        new("Open", () => Show(trip)),
+        new("Remove the trip", () => RemoveTrip(trip)) { Tip = "Take the trip off, with Undo" },
+    ];
+
     public IReadOnlyList<MenuLine> LegMenu(Leg leg)
     {
         var lines = new List<MenuLine> { new("Add to the diary", () => AddToDiary(leg)) { Tip = "An entry on its day and time, with where and the reference. A note lets you take it out again." } };
@@ -352,6 +359,8 @@ public sealed partial class TripRow(Trip trip, TripsViewModel owner, AppServices
 
     [RelayCommand]
     private void Remove() => owner.RemoveTrip(trip);
+
+    public IReadOnlyList<MenuLine> Menu() => owner.TripMenu(trip);
 }
 
 public sealed record TripDayRow(string Day, IReadOnlyList<LegRow> Legs)
