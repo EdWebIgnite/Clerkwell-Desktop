@@ -543,15 +543,7 @@ public static class WidgetLooks
     public const double LeastContrast = 4.5;
 
     /// <summary>A colour as it is kept: a category colour's name, or a code as #RRGGBB. Null for anything else.</summary>
-    public static string? Known(string? colour)
-    {
-        var text = (colour ?? "").Trim();
-        if (Colours.Contains(text))
-            return text;
-        // Only codes count here: "red" or "rgb(…)" typed in the box would be a guess at what was meant.
-        var code = text.TrimStart('#');
-        return code.Length is 3 or 6 && code.All(Uri.IsHexDigit) && Clerkwell.Core.Tools.Colours.Parse("#" + code) is { } rgb ? rgb.Hex : null;
-    }
+    public static string? Known(string? colour) => Clerkwell.Core.Mail.MailCategories.Usable(colour);
 
     /// <summary>The colour of a kept code; null for a name, which the palette of the look on screen gives.</summary>
     public static Clerkwell.Core.Tools.Rgb? Code(string? colour) =>
