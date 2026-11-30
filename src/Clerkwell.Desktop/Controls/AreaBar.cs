@@ -27,6 +27,8 @@ public sealed class AreaBar : Control
     public static readonly StyledProperty<IBrush?> ForegroundProperty = TextElement.ForegroundProperty.AddOwner<AreaBar>();
     public static readonly StyledProperty<IBrush?> OnForegroundProperty = AvaloniaProperty.Register<AreaBar, IBrush?>(nameof(OnForeground));
     public static readonly StyledProperty<IBrush?> OnBackgroundProperty = AvaloniaProperty.Register<AreaBar, IBrush?>(nameof(OnBackground));
+    public static readonly StyledProperty<BoxShadows> OnShadowProperty = AvaloniaProperty.Register<AreaBar, BoxShadows>(nameof(OnShadow));
+    public static readonly StyledProperty<BoxShadows> HoverShadowProperty = AvaloniaProperty.Register<AreaBar, BoxShadows>(nameof(HoverShadow));
 
     private readonly List<Rect> places = [];
     private IReadOnlyList<BarTab>? watched;
@@ -41,7 +43,7 @@ public sealed class AreaBar : Control
 
     static AreaBar()
     {
-        AffectsRender<AreaBar>(ForegroundProperty, OnForegroundProperty, OnBackgroundProperty, SlideProperty);
+        AffectsRender<AreaBar>(ForegroundProperty, OnForegroundProperty, OnBackgroundProperty, OnShadowProperty, HoverShadowProperty, SlideProperty);
         AffectsMeasure<AreaBar>(TabsProperty, TextElement.FontSizeProperty, TextElement.FontFamilyProperty);
     }
 
@@ -57,6 +59,12 @@ public sealed class AreaBar : Control
 
     /// <summary>What the lit tab sits on; the tab under the pointer gets a fainter wash of it.</summary>
     public IBrush? OnBackground { get => GetValue(OnBackgroundProperty); set => SetValue(OnBackgroundProperty, value); }
+
+    /// <summary>The soft shadow the lit tab is raised on, so it sits up off the row.</summary>
+    public BoxShadows OnShadow { get => GetValue(OnShadowProperty); set => SetValue(OnShadowProperty, value); }
+
+    /// <summary>The fainter shadow under the tab the pointer is on.</summary>
+    public BoxShadows HoverShadow { get => GetValue(HoverShadowProperty); set => SetValue(HoverShadowProperty, value); }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -177,9 +185,9 @@ public sealed class AreaBar : Control
         {
             if (hover >= 0 && hover < places.Count && hover != lit)
                 using (context.PushOpacity(0.6))
-                    context.DrawRectangle(wash, null, places[hover], Corner, Corner);
+                    context.DrawRectangle(wash, null, new RoundedRect(places[hover], Corner), HoverShadow);
             if (lit >= 0 && lit < places.Count)
-                context.DrawRectangle(wash, null, Current(lit), Corner, Corner);
+                context.DrawRectangle(wash, null, new RoundedRect(Current(lit), Corner), OnShadow);
         }
         for (var i = 0; i < tabs.Count && i < places.Count; i++)
         {

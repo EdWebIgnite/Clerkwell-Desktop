@@ -137,4 +137,13 @@
   <SolidColorBrush x:Key="CalendarOtherDay" Color="#7A7592" />
   <SolidColorBrush x:Key="CalendarToday" Color="#4A4339" />
   <BoxShadows x:Key="CalendarTodayLine">inset 0 2 0 0 #BBAEEA</BoxShadows>
+  <!-- Shadows: soft depth, as ActiveCollab's cards float on the page. Faint is a small control under the mouse, Low a
+       small control that is picked or raised (a ribbon icon, a top tab, a top bar button), Card every card and panel on a page, Lift a card
+       under the mouse and things that float. Darker and stronger than the light looks', as shadows barely show on a
+       dark page; CardLine, the card's own edge, stays the whole line so cards still stand apart. -->
+  <BoxShadows x:Key="ShadowFaint">0 1 2 0 #40000000</BoxShadows>
+  <BoxShadows x:Key="ShadowLow">0 1 2 0 #59000000, 0 2 6 0 #33000000</BoxShadows>
+  <BoxShadows x:Key="ShadowCard">0 1 2 0 #59000000, 0 3 14 0 #4D000000</BoxShadows>
+  <BoxShadows x:Key="ShadowLift">0 2 4 0 #66000000, 0 10 28 0 #80000000</BoxShadows>
+  <SolidColorBrush x:Key="CardLine" Color="#3F425E" />
 </ResourceDictionary>

@@ -21,24 +21,25 @@
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="BorderThickness" Value="0" />
     </Style>
-    <!-- A headline card that opens where its figure is dealt with: drawn as a card, with a coloured edge under the pointer. -->
+    <!-- A headline card that opens where its figure is dealt with: drawn as a card, its shadow growing under the pointer. -->
     <Style Selector="Button.figurecard">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="VerticalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="VerticalContentAlignment" Value="Top" />
       <Setter Property="Background" Value="{DynamicResource Surface}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardLine}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="20" />
     </Style>
     <Style Selector="Button.figurecard /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource ShadowCard}" />
     </Style>
     <Style Selector="Button.figurecard:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource Surface}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardLine}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource ShadowLift}" />
     </Style>
   </UserControl.Styles>
 
