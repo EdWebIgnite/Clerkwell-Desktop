@@ -97,6 +97,12 @@ public sealed partial class SettingsMorningSweepViewModel : ObservableObject
         set => Settings = Settings with { KeepInTouch = value };
     }
 
+    public bool MeetingBriefs
+    {
+        get => Settings.MeetingBriefs;
+        set => Settings = Settings with { MeetingBriefs = value };
+    }
+
     /// <summary>"Next morning sweep tomorrow at 08:00", or why there is none.</summary>
     public string Next => MorningSweepSchedule.Next(Settings, services.Settings.MorningLastRun, DateTimeOffset.Now) is { } next
         ? $"Next morning sweep {(next.Date == DateTime.Today ? "today" : next.Date == DateTime.Today.AddDays(1) ? "tomorrow" : next.ToString("dddd", CultureInfo.CurrentCulture))} at {next.ToString("t", CultureInfo.CurrentCulture)}."

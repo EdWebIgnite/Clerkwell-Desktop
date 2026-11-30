@@ -57,6 +57,17 @@ Chosen by Eddie from a list of eight Mail ideas.
 7. ~~Dates in a mail become the task's due date~~ Done: `DueFromText`, for tasks made from mail and the add box.
 8. ~~People notes~~ Done: preferences, their assistant, birthdays, Keep in touch and Haven't been in touch.
 
+## Planner picks
+
+Four Planner features the owner picked, built together on branch `planner-a` (renewals, travel profiles, time zones, the school calendar and the timer are on `planner-b`).
+
+1. ~~Sam's list and Alex's list~~ Done: Planner, Lists, a tab per person worked for with In hand, Waiting on, Done this week and Need from you, from their tasks, their mail by triage group and their diary asks; Draft the update (a status mail to them) and Add to Monday's agenda (a section per person in `Briefs.Weekly`), both drafts (`Core/Projects/PersonLists.cs`).
+2. ~~Plan my day~~ Done: on My day, times for the tasks due soon in today's or tomorrow's free time (working hours, meetings with gaps and travel, matrix order, an estimate on each task, 30 minutes by default); Put these in the diary makes private task blocks linked to their tasks, with Undo (`Core/Calendar/DayPlan.cs`, `FreeTime.cs`). Dragging a task onto the week's hours was already there (step 4) and sets its due time.
+3. ~~Meeting prep pack~~ Done: Planner, Briefs, and Prepare a brief on a meeting's right-click: who's coming, their client, the last three mails, open tasks, invoices and quotes, files changed lately, the agenda and the link; Draft the brief and Save as PDF; the morning sweep's Briefs for tomorrow's meetings step (`Core/Calendar/MeetingBriefs.cs`).
+4. ~~Find a time~~ Done: Planner, Find a time (and from the Calendar's header, a contact's right-click, and Overview's meeting requests): 3 to 5 times free in every diary picked, with working hours, gaps, travel and all-day entries; Draft the mail, then Book this when they answer (Google too, with Undo). Suggest a time's reply uses the same rules (`Core/Calendar/FindTime.cs`).
+
+Next for these: contacts' own time zones in the offer (planner-b), task blocks written to the assistant's own Google calendar once there is one, and reading the whole reply body (not just the preview) to tell which time was picked.
+
 ## Fitted to the job
 
 What the PA role in the brief needs on top of the order above, agreed with Eddie. Each goes into the step it belongs to, or a step of its own after 17.
@@ -64,7 +75,7 @@ What the PA role in the brief needs on top of the order above, agreed with Eddie
 - Done: Overview for an assistant. Three headline cards (diary problems, receipts to get in, needs a decision) in place of the money cards, and a Diaries card to schedule and change all three calendars from the page. Diaries have calendars, the diary checks run two weeks ahead, and times show in the diaries' zone first with the assistant's beside it, the working window following UK summer time.
 - Mail groups are the person's own: the five triage groups are only where it starts, and triage learns whatever groups there are.
 - The books, for reconciling, not invoicing: a reconcile list per company (what needs a receipt, a category or a match, with the likely match; Xero's API can't press Reconcile, so Clerkwell prepares it and lists what to tick off in Xero), a receipt inbox (dropped, photographed or forwarded, booking mails picked up by themselves, matched by amount, date and shop), the 24 hour receipt clock with draft chases, the wrong-company flag with the fix suggested, card budgets by kind with a warning before one runs out, the personal spending sheet kept as it goes and exported, and a month-end checklist per company. Quotes and invoices stay in the app, out of the way.
-- Meeting prep for tomorrow: who, agenda, link, travel time and notes for each meeting, ready for the daily summary.
+- ~~Meeting prep for tomorrow~~ Done in Planner picks (Meeting briefs): who, agenda, link and notes for each meeting; travel time is checked by the diary checks.
 - Travel profiles: rail card, seat and hotel preferences, loyalty numbers, the EV's range and charging card, per person.
 - Document expiry: passports, licences, insurance and the car's MOT, reminded well before a trip.
 - Children: a card per child with school, term dates (school calendars read in), clubs, kit, sizes and what they need next.

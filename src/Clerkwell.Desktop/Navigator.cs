@@ -20,6 +20,22 @@ public enum Page
     Diary,
     Trips,
     Family,
+    Lists,
+    Briefs,
+    FindTime,
+}
+
+/// <summary>
+/// What Find a time opens with: the people worked for to include (by id), others by name and address, what the meeting
+/// is about and how long, and the mail it answers when it came from a request for time.
+/// </summary>
+public sealed record FindTimeStart
+{
+    public IReadOnlyList<string> PeopleIds { get; init; } = [];
+    public IReadOnlyList<MailPerson> Others { get; init; } = [];
+    public string? Title { get; init; }
+    public int? Minutes { get; init; }
+    public MailSummary? ReplyTo { get; init; }
 }
 
 /// <summary>
@@ -174,6 +190,21 @@ public sealed class Navigator
 
     /// <summary>Opens the diary at a day.</summary>
     public void Diary(DateOnly day) => OpenDiaryAction?.Invoke(day);
+
+    internal Action<string>? OpenBriefAction { get; set; }
+
+    /// <summary>Opens Meeting briefs on a meeting's brief.</summary>
+    public void Brief(string eventId) => OpenBriefAction?.Invoke(eventId);
+
+    internal Action<FindTimeStart>? FindTimeAction { get; set; }
+
+    /// <summary>Opens Find a time with these people (and the request it answers) filled in.</summary>
+    public void FindTime(FindTimeStart start) => FindTimeAction?.Invoke(start);
+
+    internal Action<string>? OpenPersonListAction { get; set; }
+
+    /// <summary>Opens Lists on one person's list, by their id.</summary>
+    public void PersonList(string personId) => OpenPersonListAction?.Invoke(personId);
 
     internal Action<string>? OpenTripAction { get; set; }
 

@@ -1242,6 +1242,8 @@
                     ToolTip.Tip="Sure means the same amount to the penny, within 3 days and from the shop. The rest are listed for you to check." />
           <CheckBox Content="List people I keep in touch with who haven't heard from me for a while" IsChecked="{Binding KeepInTouch}"
                     ToolTip.Tip="Set Keep in touch every… on a person in Contacts. Mail and diary meetings with them count." />
+          <CheckBox Content="Briefs for tomorrow's meetings" IsChecked="{Binding MeetingBriefs}"
+                    ToolTip.Tip="Lists the next working day's meetings with someone in them, each with Open for its brief on Meeting briefs" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="12">
           <Button Classes="quiet" Content="Run the morning sweep now" Command="{Binding RunNowCommand}" IsEnabled="{Binding !Running}" />

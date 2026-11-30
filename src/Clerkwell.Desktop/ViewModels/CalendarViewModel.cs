@@ -60,6 +60,12 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
     [RelayCommand]
     private void ShowFortnight() => IsFortnight = true;
 
+    [RelayCommand]
+    private void FindTime() => services.Go.FindTime(new FindTimeStart());
+
+    [RelayCommand]
+    private void OpenBriefs() => services.Go.To(Page.Briefs);
+
     /// <summary>The two weeks ahead from today (Fortnight in Core).</summary>
     public void ListFortnight()
     {

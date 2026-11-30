@@ -739,9 +739,15 @@
           </DockPanel>
           <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding MyTodosPart.MyMessage}" IsVisible="{Binding MyTodosPart.HasMyMessage}" />
           <!-- A plain clickable line rather than a button: My day is kept light, as every part on it costs memory. -->
-          <TextBlock Text="Make tasks from a voice note" Foreground="{DynamicResource Primary}" Cursor="Hand" FontSize="{DynamicResource Text12}"
-                     HorizontalAlignment="Left" IsVisible="{Binding !HasVoiceNote}" PointerPressed="VoiceNoteClicked"
-                     ToolTip.Tip="A recording written out on this PC, or the words a phone wrote out, split into one task each" />
+          <StackPanel Orientation="Horizontal" Spacing="18">
+            <TextBlock Text="Plan my day" Foreground="{DynamicResource Primary}" Cursor="Hand" FontSize="{DynamicResource Text12}"
+                       IsVisible="{Binding IsMyDay}" PointerPressed="PlanDayClicked"
+                       ToolTip.Tip="Times in the day's free time for the tasks due soon, to look over before they go in the diary" />
+            <TextBlock Text="Make tasks from a voice note" Foreground="{DynamicResource Primary}" Cursor="Hand" FontSize="{DynamicResource Text12}"
+                       IsVisible="{Binding !HasVoiceNote}" PointerPressed="VoiceNoteClicked"
+                       ToolTip.Tip="A recording written out on this PC, or the words a phone wrote out, split into one task each" />
+          </StackPanel>
+          <ContentControl Content="{Binding PlanDay}" />
           <ContentControl Content="{Binding VoiceNote}" />
           <c:EmptyState IsVisible="{Binding MyTasksEmpty}" Icon="{StaticResource Icon.Check}" Title="All clear"
                         Text="Your tasks show here, soonest first: the ones you type above and the ones in your projects. Ones with a date show in the Calendar too." />
@@ -1998,7 +2004,12 @@
                           SelectionChanged="HeadingPicked" HorizontalAlignment="Stretch" ToolTip.Tip="Its heading in the project" />
               </Grid>
               <TextBlock Grid.Row="4" Classes="field" Text="Priority" />
-              <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{Binding Priorities}" SelectedItem="{Binding Priority}" MinWidth="140" HorizontalAlignment="Left" />
+              <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <ComboBox ItemsSource="{Binding Priorities}" SelectedItem="{Binding Priority}" MinWidth="140" />
+                <TextBlock Classes="muted" Text="takes" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{x:Static vm:TaskDetail.MinuteChoices}" SelectedItem="{Binding Minutes}" MinWidth="110"
+                          ToolTip.Tip="How long it should take, for Plan my day. Half an hour when not said." />
+              </StackPanel>
               <TextBlock Grid.Row="5" Classes="field" Text="Tags" VerticalAlignment="Top" Margin="0,8,0,0" />
               <StackPanel Grid.Row="5" Grid.Column="1" Spacing="6">
                 <TextBox Text="{Binding TagsText}" PlaceholderText="e.g. Hosting, SEO" />
@@ -2306,6 +2317,48 @@
       <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding OpenCommand}" ToolTip.Tip="See them all on Overview">
         <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Classes.problem="{Binding Urgent}" />
       </Button>
+    </DataTemplate>
+    <!-- Plan my day: suggested times for the tasks due soon, then Put these in the diary (with Undo). -->
+    <DataTemplate DataType="vm:PlanDayPart">
+      <Border Classes="card" Padding="16,12">
+        <StackPanel Spacing="8">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="link" Padding="6,2" Command="{Binding CloseCommand}" ToolTip.Tip="Close">
+              <c:Icon Data="{StaticResource Icon.Close}" Size="12" />
+            </Button>
+            <c:TabRow DockPanel.Dock="Right" Classes="tabs-line" Margin="0,0,12,0">
+              <StackPanel Orientation="Horizontal">
+                <Button Classes="tab" Classes.on="{Binding IsToday}" Content="Today" Command="{Binding PlanTodayCommand}" />
+                <Button Classes="tab" Classes.on="{Binding IsNext}" Content="{Binding NextLabel}" Command="{Binding PlanNextCommand}" />
+              </StackPanel>
+            </c:TabRow>
+            <TextBlock Classes="h2" Text="{Binding Heading}" VerticalAlignment="Center" />
+          </DockPanel>
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Hours}" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PlanSlotRow">
+                <Grid ColumnDefinitions="110,*,Auto" Margin="0,2">
+                  <TextBlock Classes="muted" Text="{Binding Time}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <Button Grid.Column="2" Classes="link" Padding="6,2" Command="{Binding RemoveCommand}" ToolTip.Tip="Leave this one out">
+                    <c:Icon Data="{StaticResource Icon.Close}" Size="10" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding NoRoom}" TextWrapping="Wrap"
+                     IsVisible="{Binding NoRoom, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasRows}">
+            <Button Classes="primary" Content="Put these in the diary" Command="{Binding PutInDiaryCommand}"
+                    ToolTip.Tip="A private block for each, linked to its task. A note lets you take them out again." />
+            <Button Classes="quiet" Content="Work it out again" Command="{Binding SuggestCommand}" />
+          </StackPanel>
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Message}" TextWrapping="Wrap"
+                     IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </Border>
     </DataTemplate>
     <!-- A voice note made into tasks: the words, then one task each to tick, change and send to ClickUp. -->
     <DataTemplate DataType="vm:VoiceNotePart">

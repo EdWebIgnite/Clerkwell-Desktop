@@ -271,7 +271,7 @@ public static class DemoData
                 Birthday = In(9, 1990),
                 KeepInTouchMonths = 1,
             },
-            Contact("demo-p-tom", "Tom Reid", Homes, "Site manager", "tom@northfieldhomes.example", "07700 900104"),
+            Contact("demo-p-tom", "Tom Reid", Homes, "Site manager", "tom@northfieldhomes.example", "07700 900104") with { Notes = "On site most mornings: a call before 9 gets him. Prefers a call to a long mail." },
             Contact("demo-p-hannah", "Hannah Lowe", "Lowe and Partners", "Accountant, " + Studio, "hannah@loweandpartners.example", "0113 496 0105") with
             {
                 Assistant = new PersonAssistant("Ben Carter", "ben@loweandpartners.example", "0113 496 0115"),
@@ -498,6 +498,9 @@ public static class DemoData
         Add("alex", "Investor lunch", 5, 12, 30, 90, "Covent Garden, London", notes: "Agenda: the Oakridge numbers.", who: ["Northfield's investors"]);
         Add("family", "Grandma Jean's birthday", 9, notes: "Gift still to choose.");
         Add("family", "Parents' evening", 10, 18, 0, 60, "St Anne's Primary");
+        // Tomorrow afternoon: a client call with an agenda, so the morning sweep has a brief ready for it.
+        Add("alex", "Greenway Lettings: handover review", 1, 15, 30, 45, "Zoom", Zoom, "Agenda: the handover pack for 14 Hollins Road.\nThe turf question on NH-1090.\nKeys and meter readings.",
+            "Greenway Lettings", ["Leah Patel", "Tom Reid"]);
         // The weekly Zoom with both of them, on the next two Mondays.
         var toMonday = ((int)DayOfWeek.Monday - (int)today.DayOfWeek + 7) % 7;
         foreach (var week in new[] { 0, 7 })
@@ -513,6 +516,7 @@ public static class DemoData
 
         Add(1, Sam, "sam@mercerstudio.example", "Train to London next week", "Hi,\n\nCan you book me on the early train to London next Thursday and back the same evening? Standard is fine.\n\nThanks,\nSam", "wants-time", flagged: true);
         Add(2, "Daniel Ashby", "daniel@ashbycole.example", "Snagging list for Plot 6", "Hello,\n\nCould we find an hour next week to go through the snagging list with Sam? Tuesday or Wednesday morning suits us best.\n\nDaniel", "wants-time");
+        Add(4, Alex, "alex@northfieldhomes.example", "Dinner with the Hollises", "Hi,\n\nCould you find an evening next week for dinner with Graham and Sue Hollis? Not Wednesday. Somewhere near Harrogate.\n\nThanks,\nAlex", "wants-time");
         Add(3, "Tom Reid", "tom@northfieldhomes.example", "Kitchen supplier: need a decision by Friday", "Alex,\n\nThe two kitchen quotes for Hollins Road are attached. The cheaper one has a six-week lead time. I need a yes on one of them by Friday to hold the slot.\n\nTom", "decision", flagged: true);
         Add(5, "Leah Patel", "leah@greenway.example", "Query on invoice NH-1090", "Hi,\n\nBefore we pay NH-1090, can you confirm whether the landscaping figure includes the turf for the back garden?\n\nThanks,\nLeah", "wants-money");
         Add(6, "Hannah Lowe", "hannah@loweandpartners.example", "Missing receipts for last month", "Hi,\n\nI'm closing the month for both companies and I'm still missing receipts for a few card spends, including LNER, The Ivy and Premier Inn. Could you send them over by Wednesday?\n\nHannah", "wants-money");
@@ -531,6 +535,7 @@ public static class DemoData
             "Agreed, let's go with Thursday. Can you also send me the photographer's quote before the 12th?\n\nSam", "wants-time", seen: true);
         Add(4, "Daniel Ashby", "daniel@ashbycole.example", "Re: Plot 6 show flat: furniture delivery",
             "Thursday is confirmed with the van company and the lift is booked from 9am. I still need the code for the side gate. Can you send it over by end of the day?\n\nDaniel", "wants-time");
+        Add(2, "Megan Doyle", "megan@harbourlane.example", "Re: Lighting plan call", "Hi Eddie,\n\nThe second one works for us. See you then.\n\nMegan", "wants-time", seen: true);
         Add(48, "Instant EV charging", "receipts@instantev.example", "Charging receipt", "Thanks for charging with us. 38.4 kWh at Wetherby services.", "fyi", seen: true);
         // Two receipts the morning sweep matches to card spends: The Ivy's for certain (amount, day and shop), the
         // timber order from a sender it can't tie to Travis Perkins, so it is left to check.
@@ -576,7 +581,7 @@ public static class DemoData
         var list = new List<ProjectTask>();
         // Each task is for one of the people the assistant works for, and belongs to a company (none for the family).
         void Add(string project, string title, int? due, string tag, TaskPriority priority = TaskPriority.Normal, bool done = false,
-            string? waitingFor = null, int waitingDays = 0) =>
+            string? waitingFor = null, int waitingDays = 0, int? minutes = null) =>
             list.Add(new ProjectTask
             {
                 Id = $"demo-t-{list.Count + 1:00}",
@@ -589,24 +594,29 @@ public static class DemoData
                 Done = done,
                 WaitingFor = waitingFor,
                 WaitingSince = waitingFor is null ? null : today.AddDays(-waitingDays),
+                Minutes = minutes,
                 Order = list.Count,
             });
 
-        Add("demo-proj-studio", "Book Sam's train to London", 1, Studio, TaskPriority.High);
+        Add("demo-proj-studio", "Book Sam's train to London", 1, Studio, TaskPriority.High, minutes: 20);
         Add("demo-proj-studio", "Find a time for the Plot 6 snagging walk-round", 2, Studio);
         Add("demo-proj-studio", "Send receipts to Hannah", 3, Studio);
         Add("demo-proj-studio", "Signed LNER refund form", 6, Studio, waitingFor: "LNER customer services", waitingDays: 5);
         Add("demo-proj-studio", "Friday reconcile", (5 - (int)today.DayOfWeek + 7) % 7, Studio);
         Add("demo-proj-homes", "Get Alex's decision on the kitchen supplier", 3, Homes, TaskPriority.High, waitingFor: "Alex Mercer", waitingDays: 1);
-        Add("demo-proj-homes", "Answer Greenway's query on NH-1090", 1, Homes);
+        Add("demo-proj-homes", "Answer Greenway's query on NH-1090", 1, Homes, minutes: 15);
+        list[^1] = list[^1] with { ClientId = "demo-greenway" };
         Add("demo-proj-homes", "Add a Zoom link to the planning officer call", 0, Homes);
-        Add("demo-proj-homes", "Hotel and drive home for Alex's London trip", 4, Homes);
+        Add("demo-proj-homes", "Hotel and drive home for Alex's London trip", 4, Homes, minutes: 45);
         Add("demo-proj-homes", "Move the Leeds-Harrogate meetings so there's time to travel", 1, Homes);
         Add("demo-proj-family", "Childcare for Jamie on inset day", 3, Family, TaskPriority.High);
         Add("demo-proj-family", "Confirm Ruby's swimming place", 7, Family);
         Add("demo-proj-family", "Choose and order Grandma Jean's present", 6, Family);
         Add("demo-proj-harbour", "Set up a call about the lighting plan", 2, Studio);
         Add("demo-proj-harbour", "Order fabric samples", null, Studio, done: true);
+        // Done this week, for Sam's and Alex's lists.
+        Add("demo-proj-studio", "Renew the studio's contents insurance", null, Studio, done: true);
+        Add("demo-proj-homes", "Send Oakridge the revised drawings", null, Homes, done: true);
         return list;
     }
 

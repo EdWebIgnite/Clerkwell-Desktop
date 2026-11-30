@@ -333,6 +333,8 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
             lines.Add(new("Write a mail", () => services.Go.WriteMail([new MailPerson(person.Name, email)])));
         if (row.Client is { } client)
             lines.Add(new($"Open {client.Name}", () => services.Go.Client(client)));
+        lines.Add(new("Find a time", () => services.Go.FindTime(new FindTimeStart { Others = [new MailPerson(person.Name, person.Email ?? "")] }))
+            { Tip = "Times free in the diaries of the people you work for, to offer them by mail" });
         lines.Add(MenuLine.Separator);
         if (person.Email is { } address)
             lines.Add(new("Copy email address", () => CopyText?.Invoke(address).Forget("Copying an address")));

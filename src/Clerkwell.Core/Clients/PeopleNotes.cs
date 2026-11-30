@@ -173,6 +173,28 @@ public static class PeopleNotes
         return $"Notes on {first}: {string.Join(" · ", person.Preferences)}";
     }
 
+    /// <summary>
+    /// Everything kept on someone, as one line for a meeting brief: their preferences, the notes typed on them, and their
+    /// assistant. "Allergic to nuts · Likes drawings printed. Their assistant is Chloe Hart (chloe@ashbycole.example)." Null with nothing kept.
+    /// </summary>
+    public static string? ForBrief(Person person)
+    {
+        var parts = new List<string>();
+        if (person.Preferences.Count > 0)
+            parts.Add(string.Join(" · ", person.Preferences));
+        if (!string.IsNullOrWhiteSpace(person.Notes))
+            parts.Add(person.Notes.Trim());
+        if (person.Assistant is { IsEmpty: false } assistant)
+        {
+            var reach = string.Join(", ", new[] { assistant.Email, assistant.Phone }.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s!.Trim()));
+            var who = string.IsNullOrWhiteSpace(assistant.Name) ? reach : assistant.Name.Trim() + (reach.Length > 0 ? $" ({reach})" : "");
+            parts.Add("their assistant is " + who);
+        }
+        if (parts.Count == 0)
+            return null;
+        return string.Join(" ", parts.Select(p => p.TrimEnd('.', ' ')).Select(p => char.ToUpperInvariant(p[0]) + p[1..] + "."));
+    }
+
     /// <summary>The people at a meeting who have notes, for My day's hint.</summary>
     public static IReadOnlyList<Person> WithNotesAt(IEnumerable<Person> people, CalendarEvent meeting) =>
         [.. people.Where(p => p.Preferences.Count > 0 && At(p, meeting))];
