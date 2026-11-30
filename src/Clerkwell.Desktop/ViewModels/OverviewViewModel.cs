@@ -25,6 +25,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
         services.MorningSweep.Changed += ShowSweep;
         services.FridayReconcile.Changed += ShowSweep;
         services.MonthEnd.Changed += ShowSweep;
+        services.Contacts.Changed += ShowTouch;
         // The person's own widgets are only built when there are some, so a plain Overview starts as light as before.
         if (services.Settings.OverviewBoard is { Widgets.Count: > 0 })
             Board = new MyPagesViewModel(services, home: true);
@@ -38,6 +39,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
         services.MorningSweep.Changed -= ShowSweep;
         services.FridayReconcile.Changed -= ShowSweep;
         services.MonthEnd.Changed -= ShowSweep;
+        services.Contacts.Changed -= ShowTouch;
         Board?.Keep();
         Board?.Dispose();
     }
@@ -325,8 +327,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
         FridayLine = FridayReconciler.Shows(friday, DateOnly.FromDateTime(DateTime.Today))
             ? "Your Friday reconcile: " + string.Join(". ", Clerkwell.Core.Alerts.FridayLines.All(friday, services.Settings.Cards).Take(4)) + "." : "";
         var morning = services.Settings.Morning;
-        var lines = new[] { Clerkwell.Core.Alerts.MorningLines.Sorting(morning), Clerkwell.Core.Alerts.MorningLines.Quiet(morning),
-            Clerkwell.Core.Alerts.MorningLines.Diary(morning), Clerkwell.Core.Alerts.MorningLines.Receipts(morning) }.OfType<string>().ToList();
+        var lines = Clerkwell.Core.Alerts.MorningLines.All(morning);
         MorningLine = morning.Day == DateOnly.FromDateTime(DateTime.Today) && !morning.Dismissed && lines.Count > 0
             ? "Your morning: " + string.Join(". ", lines) + "." : "";
         var found = services.Settings.SweepFound;
@@ -336,10 +337,21 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
             + (more > 0 ? $" {more} more not shown." : "");
     }
 
+    /// <summary>Haven't been in touch, made only when someone is due (<see cref="KeepInTouch"/>); null otherwise.</summary>
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    public partial OverviewTouchCard? TouchCard { get; private set; }
+
+    private void ShowTouch()
+    {
+        var due = KeepInTouch.Find(services, DateOnly.FromDateTime(DateTime.Today));
+        TouchCard = due.Count == 0 ? null : new OverviewTouchCard(services, due, ShowTouch);
+    }
+
     public void Refresh()
     {
         Board?.Refresh();
         ShowSweep();
+        ShowTouch();
         Requests = [.. MailTriage.Requests(services, RequestsShown).Select(a => new MeetingRequestRow(a, this))];
         Proposals = [.. services.Proposals.Waiting.OrderBy(p => p.Created).Take(8).Select(p => new ProposalWaitingRow(p, this))];
         Approvals.Refresh();

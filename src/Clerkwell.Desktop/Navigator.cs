@@ -232,6 +232,9 @@ public sealed class Navigator
             case Clerkwell.Core.Alerts.AlertKind.Family:
                 To(Page.Family);
                 break;
+            case Clerkwell.Core.Alerts.AlertKind.Birthday when link.Id is { } person:
+                Person(person);
+                break;
             case Clerkwell.Core.Alerts.AlertKind.Trip:
                 To(Page.Trips);
                 break;

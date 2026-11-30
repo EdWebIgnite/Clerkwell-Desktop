@@ -14,6 +14,7 @@ Before writing a new helper, use the one that is there. Each of these is the onl
 |---|---|
 | "1 day", "yesterday", "5 days ago", "Friday", "the 22nd" | `Wording` |
 | week start, month start, the tax year | `Dates` |
+| a due date in words ("by Friday", "before the 12th", "EOD") | `DueFromText` |
 | something every month (a day in the month, months due, pausing) | `MonthlySchedule` |
 | comparing or finding a client by name | `ClientDirectory.Key` and `Find` |
 | whose email address this is, a client's first address | `ClientMail.For`, `IsOwn` and `First` |

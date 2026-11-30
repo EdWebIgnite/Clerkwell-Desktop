@@ -105,6 +105,15 @@ public partial class MailReaderViewModel(MailSummary summary, MailAccount accoun
     /// <summary>The sender in Contacts, as a small chip that opens them; null when they aren't in Contacts.</summary>
     public SenderChip? PersonChip => Chips.Person;
 
+    /// <summary>What to remember about the sender, from their notes in Contacts ("Notes on Sam: Takes coffee black"); null when none.</summary>
+    public string? NotesHint => notesHint ??= Clerkwell.Core.Clients.ContactRules.WithEmail(services.Contacts.List(), Summary.From?.Address) is { } person
+        ? Clerkwell.Core.Clients.PeopleNotes.Hint(person) ?? "" : "";
+
+    /// <summary>The hint to show, null when there is none so nothing is built.</summary>
+    public string? NotesCard => NotesHint is { Length: > 0 } hint ? hint : null;
+
+    private string? notesHint;
+
     /// <summary>The client the sender belongs to, whose folder an attachment can be saved in.</summary>
     internal string? ClientFolder()
     {
@@ -213,6 +222,19 @@ public partial class MailReaderViewModel(MailSummary summary, MailAccount accoun
         if (mime is not null)
             owner.Compose(MailComposer.Forward(mime, account), source: mime);
     }
+
+    /// <summary>Forwards the mail to one person with a short note on top, opened to check and send (Focus's Delegate). False when it can't open.</summary>
+    internal bool ForwardTo(MailPerson to, string note) =>
+        mime is not null && owner.Compose(MailComposer.Forward(mime, account) with { To = [to], Body = note }, source: mime);
+
+    /// <summary>The task just made from a mail, with its due date to change.</summary>
+    public MailTaskPart TaskPart => owner.TaskPart;
+
+    /// <summary>The page's summary of the conversation, for the panel above the mail.</summary>
+    public MailSummaryPart SummaryPart => owner.SummaryPart;
+
+    /// <summary>A conversation long enough to be worth a summary (three mails or more).</summary>
+    public bool CanSummarise => ThreadSummaries.WorthIt(Thread.Count);
 
     [RelayCommand]
     private void EditDraft()

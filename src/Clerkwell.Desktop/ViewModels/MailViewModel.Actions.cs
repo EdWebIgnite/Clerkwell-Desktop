@@ -83,15 +83,17 @@ public partial class MailViewModel
     }
 
     [RelayCommand]
-    private async Task Archive()
+    private Task Archive() => ArchiveMail(Targets());
+
+    /// <summary>Archives this mail, with Undo (from the note or Ctrl+Z).</summary>
+    internal async Task ArchiveMail(IReadOnlyList<MailSummary> mail)
     {
-        var mail = Targets();
         if (mail.Count == 0)
             return;
         var gone = new List<MailSummary>();
         var moved = new List<MailMoved>();
         foreach (var (account, group) in ByMailbox(mail))
-            if (await Run(async () => moved.AddRange(await services.Mail.ArchiveAsync(account, group)), quiet: true))
+            if (await Run(async () => moved.AddRange(await ArchiveMailAsync(account, group)), quiet: true))
                 gone.AddRange(group);
         if (gone.Count == 0)
             return;
@@ -133,7 +135,7 @@ public partial class MailViewModel
             return;
         }
         IReadOnlyList<MailMoved> moved = [];
-        if (!await Run(async () => moved = await services.Mail.MoveAsync(folder.Mailbox, moving, folder.Path), quiet: true))
+        if (!await Run(async () => moved = await MoveMailAsync(folder.Mailbox, moving, folder.Path), quiet: true))
             return;
         RemovedAndReload(moving);
         var stayed = all.Count(m => m.AccountId != folder.Mailbox.Id);
@@ -156,13 +158,21 @@ public partial class MailViewModel
         foreach (var (accountId, folder, mail) in MailMoves.PutBack(moved))
             if (mailboxes.FirstOrDefault(a => a.Id == accountId) is { } account)
             {
-                await services.Mail.MoveAsync(account, mail, folder);
-                await services.Mail.SyncFolderAsync(account, folder);
+                await MoveMailAsync(account, mail, folder);
+                if (!services.IsDemo)
+                    await services.Mail.SyncFolderAsync(account, folder);
             }
         if (!letGo)
             Reload();
         services.MailCountsChanged?.Invoke();
     }
+
+    /// <summary>Moves mail on the server, or for the demo's mailbox (which has none) the copy on this PC. Returns where each went, for Undo.</summary>
+    internal async Task<IReadOnlyList<MailMoved>> MoveMailAsync(MailAccount account, IReadOnlyList<MailSummary> mail, string target) =>
+        services.IsDemo ? DemoMailbox.Move(services.Store, account, mail, target) : await services.Mail.MoveAsync(account, mail, target);
+
+    private async Task<IReadOnlyList<MailMoved>> ArchiveMailAsync(MailAccount account, IReadOnlyList<MailSummary> mail) =>
+        services.IsDemo ? DemoMailbox.Move(services.Store, account, mail, DemoMailbox.ArchivePath(services.Store, account)) : await services.Mail.ArchiveAsync(account, mail);
 
     /// <summary>Takes the mail off the list. In views that gather mail from many folders, the list is read again.</summary>
     internal void RemovedAndReload(IReadOnlyCollection<MailSummary> gone)
@@ -239,8 +249,15 @@ public partial class MailViewModel
         if (one is not null)
         {
             items.Add(MailMenuItem.Separator);
+            if (OpenReaderOf(one) is { CanSummarise: true })
+                items.Add(new("Summarise this conversation", () => SummaryPart.Summarise()) { Icon = "Notes" });
             items.AddRange(MoreForOne(one));
         }
+        items.Add(new("Go through these one by one", () =>
+        {
+            FocusPart.Start();
+            return Task.CompletedTask;
+        }) { Icon = "MailOpen" });
         items.Add(MailMenuItem.Separator);
         items.Add(new("Select all", () =>
         {

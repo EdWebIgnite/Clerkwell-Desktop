@@ -6160,6 +6160,69 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         Check("Skip closes it", !window.GetVisualDescendants().OfType<FirstRunView>().Any());
     }
     SaveDemo(Page.Mail, "demo-mail");
+    {
+        // The Mail picks: Summarise this conversation, one mail at a time (Focus), people notes and Haven't been in touch.
+        var demoMail = (MailViewModel)demoVm[Page.Mail].Main.Page;
+        var threadRow = demoMail.Messages.FirstOrDefault(r => r.Thread.Count == 4);
+        Check("The demo has a long conversation to summarise", threadRow is not null);
+        if (threadRow is not null)
+        {
+            Wait(demoMail.Select(threadRow), "The conversation opened");
+            Check("A long conversation offers Summarise this conversation", demoMail.Reader?.CanSummarise == true);
+            Wait(demoMail.SummaryPart.Summarise(), "The conversation was summarised");
+            Check("The summary says who wants what, what was agreed and what's still open, with a brief for Sam and Alex",
+                demoMail.SummaryPart.Card is { } summaryCard && summaryCard.Text.Contains("Who wants what:", StringComparison.Ordinal)
+                && summaryCard.Text.Contains("Agreed:", StringComparison.Ordinal) && summaryCard.Briefs.Count == 2);
+            SaveDemo(Page.Mail, "summary");
+            demoMail.SummaryPart.CloseCommand.Execute(null);
+        }
+        demoMail.FocusPart.Start(demoMail.Categories.Single(c => c.Name == "Wants time"));
+        Until(() => demoMail.Reader is { IsLoading: false });
+        SaveDemo(Page.Mail, "focus");
+        Check("Focus fills Mail with one mail, its big actions and how many are left",
+            demoMail.FocusPart.Showing is not null && demoMail.FocusPart.Progress.EndsWith("left in Wants time", StringComparison.Ordinal)
+            && demoWindow.GetVisualDescendants().OfType<MailFocusView>().Any(v => v.IsEffectivelyVisible)
+            && !demoWindow.GetVisualDescendants().OfType<PanelGrid>().Any(g => g.IsEffectivelyVisible && g.DataContext is MailViewModel));
+        var focusLeft = demoMail.FocusPart.Left;
+        demoMail.FocusPart.HandleKey("J");
+        Until(() => demoMail.Reader is { IsLoading: false });
+        Check("J skips to the next mail", demoMail.FocusPart.Left == focusLeft - 1);
+        // The look follows the app's own settings, which the demo window shares.
+        var appearanceBefore = services.Settings.Appearance;
+        services.Settings.Appearance = appearanceBefore with { Theme = Theme.Dark, DarkPalette = DarkPalette.Graphite };
+        SaveDemo(Page.Mail, "focus-dark");
+        services.Settings.Appearance = appearanceBefore;
+        Dispatcher.UIThread.RunJobs();
+        demoMail.FocusPart.HandleKey("Escape");
+        Dispatcher.UIThread.RunJobs();
+        Check("Esc leaves Focus and lets its screen go", !demoMail.FocusPart.IsOn && !demoWindow.GetVisualDescendants().OfType<MailFocusView>().Any());
+
+        demoVm.GoTo(Page.Contacts);
+        Dispatcher.UIThread.RunJobs();
+        var demoPeople = (ContactsViewModel)demoVm[Page.Contacts].Main.Page;
+        demoPeople.OpenPerson("demo-p-daniel");
+        Wait(demoPeople.LastInTouchLoaded, "Last in touch was worked out");
+        Check("Daniel's notes, assistant and Keep in touch show on his page",
+            demoPeople.EditPreferences.Contains("Allergic to nuts", StringComparison.Ordinal) && demoPeople.EditAssistantName == "Chloe Hart"
+            && demoPeople.EditKeepInTouch?.Value == 1 && demoPeople.LastInTouchText.StartsWith("Last in touch", StringComparison.Ordinal));
+        Dispatcher.UIThread.RunJobs();
+        if (demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.Button>().LastOrDefault(b => b.Content as string == "Save" && b.IsEffectivelyVisible) is { } notesEnd)
+            Avalonia.Controls.ControlExtensions.BringIntoView(notesEnd);
+        SaveDemo(Page.Contacts, "contact-notes");
+
+        demoVm.GoTo(Page.Overview);
+        Dispatcher.UIThread.RunJobs();
+        var touchOverview = (OverviewViewModel)demoVm[Page.Overview].Main.Page;
+        touchOverview.Refresh();
+        Dispatcher.UIThread.RunJobs();
+        Check("Overview lists Grace under Haven't been in touch", touchOverview.TouchCard?.Rows.Any(r => r.Name == "Grace Whitfield") == true);
+        demoWindow.Height = 1100;
+        Dispatcher.UIThread.RunJobs();
+        if (demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.Button>().LastOrDefault(b => b.Content as string == "Snooze 2 weeks") is { } touchEnd)
+            Avalonia.Controls.ControlExtensions.BringIntoView(touchEnd);
+        SaveDemo(Page.Overview, "keep-in-touch");
+        demoWindow.Height = 860;
+    }
     SaveDemo(Page.Invoices, "demo-invoices");
     {
         // Step 8: two companies, each billing its own way. The switch shows one company's; Northfield Homes adds VAT.
