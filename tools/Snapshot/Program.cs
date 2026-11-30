@@ -6036,6 +6036,9 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         if (requestsShot is not null)
             Avalonia.Controls.ControlExtensions.BringIntoView(requestsShot);
         SaveDemo(Page.Overview, "demo-meeting-requests");
+        // Step 14: the daily summary and weekly agenda, written from the demo.
+        var (_, demoDaily) = Clerkwell.Core.Overview.Briefs.Daily(BriefDrafts.Facts(demoServices), "Eddie");
+        Check("Today's summary is written from the demo, with what needs a decision", demoDaily.Contains("Approve the invoice", StringComparison.Ordinal));
         demoVm.GoTo(Page.Settings);
         Dispatcher.UIThread.RunJobs();
         ((SettingsViewModel)demoVm[Page.Settings].Main.Page).Open("reminders");

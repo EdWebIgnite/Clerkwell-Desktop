@@ -70,7 +70,8 @@ dotnet run --project tools/Measure --no-build
 - Step 11: inbox triage (`Core/Mail/Triage.cs`, Sort into groups in Mail, learning in setting `triage-learned`, shared) and meeting requests (`Core/Mail/MeetingRequests.cs`, `MailTriage`, Overview's Meeting requests). Who matters is everyone in Contacts and every client; a VIP list could come later.
 - Step 12: cards, budgets and receipts (`Core/Finance/Cards.cs`, `CardsViewModel`, setting `cards`, shared). Personal spends are a Personal category, which the books file under Other expenses; ask the accountant whether they should go to a director's loan account instead.
 - Step 13: ClickUp (`Core/Projects/ClickUp.cs`, `Services/ClickUp/ClickUpClient.cs`, `ClickUpSync`; token in the secret store as `clickup-token`, setting `clickup`) and voice notes (`Core/Projects/VoiceNotes.cs`, `Clerkwell.Tools/VoiceNoteReader.cs` with System.Speech, Windows only, WAV only). Untested against ClickUp itself: try it with the free ClickUp account the brief names. Windows' dictation is rough; a phone's own written-out words are better when there are any.
-- Next: step 14, daily summary and weekly agenda.
+- Step 14: the daily summary and weekly agenda (`Core/Overview/Briefs.cs`, `BriefDrafts`). The call is taken to be on Mondays; make it a setting if the job's call is another day.
+- Next: step 15, the travel planner.
 - The menu is a ribbon as in Word: tabs Mail, Planner, Accounts (was Business), Computer, Tools, with the top bar's buttons on the same row and the tab's pages beneath; the hover drawers are gone.
 - Next from Eddie's list: assistant actions to confirm or decline in the app with Undo (step 17).
 - The side tray's own UI is still in `MainWindow.axaml` and its code-behind (the `Nav` and `PlannerNav` lists, Ctrl+B folding it, the pane chips), never shown now. Take it out in a cleanup PR.
