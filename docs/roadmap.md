@@ -57,6 +57,24 @@ Chosen by Eddie from a list of eight Mail ideas.
 7. ~~Dates in a mail become the task's due date~~ Done: `DueFromText`, for tasks made from mail and the add box.
 8. ~~People notes~~ Done: preferences, their assistant, birthdays, Keep in touch and Haven't been in touch.
 
+## Planner picks
+
+Features the owner picked for the Planner after the plan was done, built on branches of their own: 2 to 5 on `planner-a`, 6 to 10 on `planner-b`.
+
+1. ~~Routines that run themselves~~ Done as PA automation: the morning sweep, the Friday reconcile and the month-end.
+
+2. ~~Sam's list and Alex's list~~ Done: Planner, Lists, a tab per person worked for with In hand, Waiting on, Done this week and Need from you, from their tasks, their mail by triage group and their diary asks; Draft the update (a status mail to them) and Add to Monday's agenda (a section per person in `Briefs.Weekly`), both drafts (`Core/Projects/PersonLists.cs`).
+3. ~~Plan my day~~ Done: on My day, times for the tasks due soon in today's or tomorrow's free time (working hours, meetings with gaps and travel, matrix order, an estimate on each task, 30 minutes by default); Put these in the diary makes private task blocks linked to their tasks, with Undo (`Core/Calendar/DayPlan.cs`, `FreeTime.cs`). Dragging a task onto the week's hours was already there (step 4) and sets its due time.
+4. ~~Meeting prep pack~~ Done: Planner, Briefs, and Prepare a brief on a meeting's right-click: who's coming, their client, the last three mails, open tasks, invoices and quotes, files changed lately, the agenda and the link; Draft the brief and Save as PDF; the morning sweep's Briefs for tomorrow's meetings step (`Core/Calendar/MeetingBriefs.cs`).
+5. ~~Find a time~~ Done: Planner, Find a time (and from the Calendar's header, a contact's right-click, and Overview's meeting requests): 3 to 5 times free in every diary picked, with working hours, gaps, travel and all-day entries; Draft the mail, then Book this when they answer (Google too, with Undo). Suggest a time's reply uses the same rules (`Core/Calendar/FindTime.cs`).
+6. ~~Renewals and important dates~~ Done (branch `planner-b`): Planner, Renewals for what expires or renews (MOT, car, home and travel insurance, passports, driving licences, the TV licence, contracts, memberships, subscriptions, warranties), each with who or which company it is for, the date, how often, cost, provider, notes, files and reminders (30 and 7 days before; a passport six months). Reminders go in the sweep (so the morning card and Overview) with Make a task, Put in diary and Renewed, each with Undo. Webignite's dormant renewals (`Core/Renewals`, the `renewals` table) are the base, with the household's kinds added.
+7. ~~Travel profiles~~ Done (`planner-b`): Trips, Travel profiles: per person (passport with its number in Windows' password store and shown masked, issuing country and expiry; frequent flyer, railcard and hotel cards, numbers masked; seat; food; airports, stations; hotels). A trip lists its travellers with their summary and Copy to booking; a passport running out before the trip ends or within six months of coming home is warned of on the trip and in the sweep, and each passport keeps a renewal in step.
+8. ~~Time zones~~ Done (`planner-b`): a time zone on contacts (and on diary entries from an invite that names one); the diary, the Calendar's day panel and Overview's Diaries card show the time abroad beside it ("15:00 UK · 10:00 New York"); the diary checks flag a meeting outside 08:00 to 20:00 for anyone whose zone is known. IANA and Windows ids both read.
+9. ~~School calendar and kit lists~~ Done (`planner-b`): Family, Import term dates from a school's calendar link (https or webcal) or an .ics file: holidays, half terms, INSET days and term starts and ends, updated on a second import and never added twice, with Undo. Kit and packing lists per club, weekday or trip, ticks starting again each week (or per trip), on My day on the day ("Noah: PE kit: shorts, ...").
+10. ~~Tuck the timer away~~ Done (`planner-b`): the work isn't billed by the hour, so Time is off the Planner ribbon (still last under More and in search, its data kept), the timer is off the bar beside the dock and the task panel and isn't offered as a widget; a timer left running still shows in the top bar.
+
+Next for these: contacts' own time zones in Find a time's offer (they are on contacts now), task blocks written to the assistant's own Google calendar once there is one, and reading the whole reply body (not just the preview) to tell which time was picked.
+
 ## Fitted to the job
 
 What the PA role in the brief needs on top of the order above, agreed with Eddie. Each goes into the step it belongs to, or a step of its own after 17.
@@ -64,10 +82,10 @@ What the PA role in the brief needs on top of the order above, agreed with Eddie
 - Done: Overview for an assistant. Three headline cards (diary problems, receipts to get in, needs a decision) in place of the money cards, and a Diaries card to schedule and change all three calendars from the page. Diaries have calendars, the diary checks run two weeks ahead, and times show in the diaries' zone first with the assistant's beside it, the working window following UK summer time.
 - Mail groups are the person's own: the five triage groups are only where it starts, and triage learns whatever groups there are.
 - The books, for reconciling, not invoicing: a reconcile list per company (what needs a receipt, a category or a match, with the likely match; Xero's API can't press Reconcile, so Clerkwell prepares it and lists what to tick off in Xero), a receipt inbox (dropped, photographed or forwarded, booking mails picked up by themselves, matched by amount, date and shop), the 24 hour receipt clock with draft chases, the wrong-company flag with the fix suggested, card budgets by kind with a warning before one runs out, the personal spending sheet kept as it goes and exported, and a month-end checklist per company. Quotes and invoices stay in the app, out of the way.
-- Meeting prep for tomorrow: who, agenda, link, travel time and notes for each meeting, ready for the daily summary.
-- Travel profiles: rail card, seat and hotel preferences, loyalty numbers, the EV's range and charging card, per person.
-- Document expiry: passports, licences, insurance and the car's MOT, reminded well before a trip.
-- Children: a card per child with school, term dates (school calendars read in), clubs, kit, sizes and what they need next.
+- ~~Meeting prep for tomorrow~~ Done in Planner picks (Meeting briefs): who, agenda, link and notes for each meeting; travel time is checked by the diary checks.
+- Done (Planner pick 7): travel profiles. Still to come: the EV's range and charging card.
+- Done (Planner picks 6 and 7): document expiry, on Renewals, with passports checked against trips.
+- Children: a card per child with school, clubs, sizes and what they need next. Term dates read in and kit lists are done (Planner pick 9).
 - Gifts and occasions: birthdays, who is buying what, the budget, bought and sent.
 - Household contacts: school, GP, dentist, cleaner, garage, kept apart from business contacts.
 - Holidays and leave: their holidays block the diaries; the assistant's 10 paid days tracked.

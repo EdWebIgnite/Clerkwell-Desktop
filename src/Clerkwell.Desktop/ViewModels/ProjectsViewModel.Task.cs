@@ -224,6 +224,12 @@ public sealed partial class TaskDetail : ObservableObject
     [ObservableProperty] public partial string NewSubtask { get; set; } = "";
     [ObservableProperty] public partial string MailSearch { get; set; } = "";
     [ObservableProperty] public partial Choice<TaskPriority>? Priority { get; set; }
+
+    /// <summary>How long it should take, for Plan my day; the first choice is none (half an hour is used).</summary>
+    [ObservableProperty] public partial Choice<int?>? Minutes { get; set; }
+
+    public static IReadOnlyList<Choice<int?>> MinuteChoices { get; } =
+        [new("Not said", null), new("15 min", 15), new("30 min", 30), new("45 min", 45), new("1 hour", 60), new("1½ hours", 90), new("2 hours", 120), new("3 hours", 180)];
     [ObservableProperty] public partial Choice<TaskRepeat>? Repeat { get; set; }
 
     public IReadOnlyList<Choice<TaskRepeat>> Repeats => ProjectsViewModel.Repeats;
@@ -356,6 +362,7 @@ public sealed partial class TaskDetail : ObservableObject
         Start = Task.Start?.ToDateTime(TimeOnly.MinValue);
         Due = Task.Due?.ToDateTime(TimeOnly.MinValue);
         Priority = ProjectsViewModel.Priorities.First(p => p.Value == Task.Priority);
+        Minutes = MinuteChoices.FirstOrDefault(m => m.Value == Task.Minutes) ?? (Task.Minutes is { } m ? new Choice<int?>($"{m} min", m) : MinuteChoices[0]);
         Repeat = ProjectsViewModel.Repeats.First(r => r.Value == Task.Repeat);
         RepeatEvery = ProjectRules.Every(Task.RepeatEvery);
         RepeatByWeekday = Task.RepeatOn is not null;
@@ -500,6 +507,12 @@ public sealed partial class TaskDetail : ObservableObject
     {
         if (value is { } picked)
             Change(t => t with { Priority = picked.Value });
+    }
+
+    partial void OnMinutesChanged(Choice<int?>? value)
+    {
+        if (value is { } picked)
+            Change(t => t with { Minutes = picked.Value });
     }
 
     private void ShowOtherTags()

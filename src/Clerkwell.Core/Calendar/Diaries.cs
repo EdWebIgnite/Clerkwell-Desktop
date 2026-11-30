@@ -32,7 +32,7 @@ public sealed record DiarySettings
     public int TravelMinutes { get; init; } = 30;
 }
 
-public enum DiaryFlagKind { Clash, NoJoinLink, NoOneInvited, NoTravelTime, NoAgenda }
+public enum DiaryFlagKind { Clash, NoJoinLink, NoOneInvited, NoTravelTime, NoAgenda, OutsideTheirHours }
 
 /// <summary>Something in a diary that needs fixing before it becomes a problem, with the events it is about.</summary>
 public sealed record DiaryFlag(DiaryFlagKind Kind, DateOnly Date, string Text, IReadOnlyList<CalendarEvent> Events)
@@ -65,8 +65,12 @@ public static class Diaries
     private static bool IsFamily(CalendarEvent e, DiarySettings settings) =>
         settings.Calendars.FirstOrDefault(c => c.Key == e.Calendar) is { Family: true };
 
-    /// <summary>What needs fixing between two days, soonest first.</summary>
-    public static IReadOnlyList<DiaryFlag> Check(IEnumerable<CalendarEvent> events, DiarySettings settings, DateOnly from, DateOnly to)
+    /// <summary>
+    /// What needs fixing between two days, soonest first. With people's zones (<see cref="TimeZones.ByAttendee"/>), a
+    /// meeting outside 08:00 to 20:00 for someone abroad is flagged too.
+    /// </summary>
+    public static IReadOnlyList<DiaryFlag> Check(IEnumerable<CalendarEvent> events, DiarySettings settings, DateOnly from, DateOnly to,
+        IReadOnlyDictionary<string, string>? zones = null)
     {
         var flags = new List<DiaryFlag>();
         var inRange = events.Where(e => e.Date >= from && e.Date <= to).ToList();
@@ -98,6 +102,8 @@ public static class Diaries
                 flags.Add(new DiaryFlag(DiaryFlagKind.NoOneInvited, e.Date, $"Nobody is invited to {e.Title}", [e]));
             else if (e.Attendees.Count > 0 && string.IsNullOrWhiteSpace(e.Notes))
                 flags.Add(new DiaryFlag(DiaryFlagKind.NoAgenda, e.Date, $"{e.Title} has no agenda", [e]));
+            foreach (var them in TimeZones.Abroad(e, settings.TheirZone, zones ?? new Dictionary<string, string>()).Where(TimeZones.OutsideTheirDay))
+                flags.Add(new DiaryFlag(DiaryFlagKind.OutsideTheirHours, e.Date, TimeZones.OutsideText(e, them), [e]));
         }
         return [.. flags.OrderBy(f => f.Date).ThenBy(f => f.Events[0].Start).ThenBy(f => f.Kind)];
     }

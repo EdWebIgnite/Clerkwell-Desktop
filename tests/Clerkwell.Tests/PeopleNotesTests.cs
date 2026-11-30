@@ -28,6 +28,21 @@ public sealed class PeopleNotesTests
     private static CalendarEvent Meeting(DateOnly day, params string[] who) => new() { Id = "m" + day.DayNumber, Title = "Lunch", Date = day, Attendees = who };
 
     [Fact]
+    public void A_brief_line_has_their_preferences_notes_and_assistant()
+    {
+        var daniel = new Person
+        {
+            Id = "d", Name = "Daniel Ashby", Preferences = ["Allergic to nuts", "Likes drawings printed"], Notes = "Prefers mornings.",
+            Assistant = new PersonAssistant("Chloe Hart", "chloe@ashbycole.example", null),
+        };
+        Assert.Equal("Allergic to nuts · Likes drawings printed. Prefers mornings. Their assistant is Chloe Hart (chloe@ashbycole.example).", PeopleNotes.ForBrief(daniel));
+        Assert.Equal("On site most mornings.", PeopleNotes.ForBrief(new Person { Id = "t", Name = "Tom Reid", Notes = " On site most mornings. " }));
+        Assert.Equal("Their assistant is ben@lowe.example, 0113 496 0115.",
+            PeopleNotes.ForBrief(new Person { Id = "h", Name = "Hannah Lowe", Assistant = new PersonAssistant(" ", "ben@lowe.example", "0113 496 0115") }));
+        Assert.Null(PeopleNotes.ForBrief(new Person { Id = "n", Name = "Nobody", Assistant = new PersonAssistant(null, null, null) }));
+    }
+
+    [Fact]
     public void Last_in_touch_is_the_latest_mail_either_way_or_meeting_up_to_today()
     {
         var mail = new[] { Mail(Today.AddDays(-50), "grace@whitfield.example"), Mail(Today.AddDays(-20), "me@mercer.example", "GRACE@whitfield.example"), Mail(Today.AddDays(-2), "someone@else.example") };
@@ -125,7 +140,7 @@ public sealed class PeopleNotesTests
     [Fact]
     public void The_sweep_tells_a_contact_s_birthday_two_weeks_ahead()
     {
-        var found = Sweeps.Check(new SweepFacts { People = [Grace() with { Birthday = new Birthday(9, 12) }] }, new DateTimeOffset(Today.ToDateTime(new TimeOnly(9, 0))));
+        var found = Sweeps.Check(new SweepFacts { Contacts = [Grace() with { Birthday = new Birthday(9, 12) }] }, new DateTimeOffset(Today.ToDateTime(new TimeOnly(9, 0))));
         var alert = Assert.Single(found, a => a.Kind == AlertKind.Birthday);
         Assert.Equal("grace", Sweeps.Link(alert).Id);
         Assert.Contains("Allergic to nuts", alert.Text, StringComparison.Ordinal);
@@ -139,6 +154,20 @@ public sealed class PeopleNotesTests
         Assert.True(MorningLines.HasAnything(result));
         Assert.Equal("2 people to keep in touch with", MorningLines.Touch(result with { Touch = [.. result.Touch, new TouchPerson("p", "Priya", null, null)] }));
         Assert.Null(MorningLines.Touch(result with { TouchChecked = false }));
+    }
+
+    [Fact]
+    public void The_morning_card_has_keep_in_touch_and_briefs_together()
+    {
+        var result = new MorningResult
+        {
+            Day = Today, TouchChecked = true, Touch = [new TouchPerson("grace", "Grace Whitfield", null, null)],
+            BriefsChecked = true, Briefs = [new BriefMeeting("e1", "Greenway call", Today.AddDays(1), new TimeOnly(10, 0))],
+        };
+        Assert.Equal(["Keep in touch with Grace Whitfield", "Briefs ready for 1 meeting tomorrow"], MorningLines.All(result));
+        Assert.Equal("Keep in touch with Grace Whitfield. Briefs ready for 1 meeting tomorrow. Click to see it on My day.", MorningLines.Note(result));
+        Assert.True(MorningLines.HasAnything(result with { TouchChecked = false }));
+        Assert.True(new MorningSweepSettings().KeepInTouch && new MorningSweepSettings().MeetingBriefs);
     }
 
     [Fact]

@@ -31,6 +31,9 @@ public sealed record FamilyDate
     public int? RemindDaysBefore { get; init; }
     public string? Notes { get; init; }
 
+    /// <summary>Where it came from when imported: "ics:{the event's UID}" from a school's calendar, so importing again updates it rather than adding it twice.</summary>
+    public string? Source { get; init; }
+
     public static string NewId() => Guid.CreateVersion7().ToString("N");
 }
 

@@ -25,7 +25,13 @@ public static class AgendaMenu
                 Changed(services, refresh);
             }));
         if (calendarEvent is not null)
+        {
             lines.Add(new("Make a task", () => MakeTask(services, calendarEvent)) { Tip = "A to-do in My tasks, due that day" });
+            if (calendarEvent.Start is not null && !DayPlan.IsBlock(calendarEvent))
+                lines.Add(new("Prepare a brief", () => services.Go.Brief(calendarEvent.Id)) { Tip = "Who's coming, their client, the last mails, what's open and owed, and the agenda" });
+            if (calendarEvent.TaskId is { } taskId && services.Projects.GetTask(taskId) is { } blocked)
+                lines.Add(new($"Open {blocked.Title}", () => services.Go.ProjectTask(taskId)) { Tip = "The task this time is set aside for" });
+        }
         if (item.Kind == AgendaKind.ProjectTask && services.Projects.GetTask(item.SourceId) is { } task)
         {
             lines.Add(MenuLine.Separator);

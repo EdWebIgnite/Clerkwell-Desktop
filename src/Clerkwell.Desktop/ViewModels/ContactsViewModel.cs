@@ -111,6 +111,14 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
     [ObservableProperty] public partial string EditCompany { get; set; } = "";
     [ObservableProperty] public partial string EditGroups { get; set; } = "";
     [ObservableProperty] public partial string EditNotes { get; set; } = "";
+
+    /// <summary>Their time zone, so meetings show their time and one at 3am for them is flagged.</summary>
+    [ObservableProperty] public partial Choice<string?>? EditTimeZone { get; set; }
+
+    [ObservableProperty] public partial IReadOnlyList<Choice<string?>> TimeZoneChoices { get; private set; } = [];
+
+    private static Choice<string?> ZoneChoice(string zone) =>
+        new($"{Clerkwell.Core.Calendar.TimeZones.Label(zone)} ({zone})", zone);
     [ObservableProperty] public partial Choice<Client?>? EditClient { get; private set; }
 
     /// <summary>The client picked in the list; the list is one-way, so only a real pick counts.</summary>
@@ -163,6 +171,8 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
         EditCompany = person.Company ?? "";
         EditGroups = string.Join(", ", person.Groups);
         EditNotes = person.Notes ?? "";
+        TimeZoneChoices = [new("Not known", null), .. Clerkwell.Core.Calendar.TimeZones.Common.Append(person.TimeZone ?? "").Where(z => z.Length > 0).Distinct().Select(ZoneChoice)];
+        EditTimeZone = TimeZoneChoices.FirstOrDefault(c => c.Value == person.TimeZone) ?? TimeZoneChoices[0];
         EditClient = ClientChoices.FirstOrDefault(c => c.Value?.Id == person.ClientId) ?? ClientChoices.FirstOrDefault();
         ShowNotes(person);
         // Someone new gets an empty email and number to type into; someone saved without one just gets the link to add it.
@@ -207,6 +217,7 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
         Company = EditCompany,
         Notes = EditNotes,
         Groups = [EditGroups],
+        TimeZone = EditTimeZone?.Value,
         ClientId = EditClient?.Value?.Id,
         Emails = [.. Emails.Select(e => new ContactWay(e.Label, e.Value))],
         Phones = [.. Phones.Select(p => new ContactWay(p.Label, p.Value))],
@@ -233,6 +244,7 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
             Notes = Pick(p => p.Notes),
             ClientId = Pick(p => p.ClientId),
             Groups = PickList(p => p.Groups),
+            TimeZone = Pick(p => p.TimeZone),
             Emails = PickList(p => p.Emails),
             Phones = PickList(p => p.Phones),
             Preferences = PickList(p => p.Preferences),
@@ -249,7 +261,7 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
             return false;
         var (edited, before) = (ContactRules.Tidy(AsTyped()), ContactRules.Tidy(open));
         return edited.Name != before.Name || edited.Role != before.Role || edited.Company != before.Company || edited.Notes != before.Notes
-            || edited.ClientId != before.ClientId || !edited.Groups.SequenceEqual(before.Groups)
+            || edited.ClientId != before.ClientId || !edited.Groups.SequenceEqual(before.Groups) || edited.TimeZone != before.TimeZone
             || !edited.Emails.SequenceEqual(before.Emails) || !edited.Phones.SequenceEqual(before.Phones)
             || NotesDiffer(edited, before) || TypedBirthday().Problem is not null;
     }
@@ -333,6 +345,8 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
             lines.Add(new("Write a mail", () => services.Go.WriteMail([new MailPerson(person.Name, email)])));
         if (row.Client is { } client)
             lines.Add(new($"Open {client.Name}", () => services.Go.Client(client)));
+        lines.Add(new("Find a time", () => services.Go.FindTime(new FindTimeStart { Others = [new MailPerson(person.Name, person.Email ?? "")] }))
+            { Tip = "Times free in the diaries of the people you work for, to offer them by mail" });
         lines.Add(MenuLine.Separator);
         if (person.Email is { } address)
             lines.Add(new("Copy email address", () => CopyText?.Invoke(address).Forget("Copying an address")));

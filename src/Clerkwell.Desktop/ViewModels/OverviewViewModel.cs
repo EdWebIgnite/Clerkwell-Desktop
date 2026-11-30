@@ -498,6 +498,15 @@ public sealed partial class MeetingRequestRow(Clerkwell.Core.Mail.MeetingAsk ask
     /// <summary>Opens the request in Mail, to read it in full.</summary>
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void Open() => owner.Go.Mail(ask.Mail);
+
+    /// <summary>More times than the reply offers: Find a time with the sender and the request filled in, answered as a reply.</summary>
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void FindTime() => owner.Go.FindTime(new FindTimeStart
+    {
+        Others = ask.Mail.From is { } from ? [from] : [],
+        Title = System.Text.RegularExpressions.Regex.Replace(ask.Mail.Subject, @"^\s*(re|fwd?)\s*:\s*", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase),
+        ReplyTo = ask.Mail,
+    });
 }
 
 /// <summary>Something Claude or ChatGPT prepared, on Overview: what, why, who, and Confirm or Decline.</summary>

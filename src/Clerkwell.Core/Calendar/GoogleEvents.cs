@@ -43,7 +43,28 @@ public static class GoogleEvents
                 .Select(a => Str(a["displayName"]) ?? Str(a["email"])).OfType<string>()],
             GoogleId = id,
             GoogleCalendarId = googleCalendarId,
+            TaskId = Str(e["extendedProperties"]?["private"]?[TaskProperty]),
+            Private = Str(e["visibility"]) is "private" or "confidential",
         };
+    }
+
+    /// <summary>Where a task block keeps its task's id in Google, out of sight of everyone else.</summary>
+    public const string TaskProperty = "clerkwellTask";
+
+    /// <summary>
+    /// A new event to add in Google, the person clicked: its times in the diaries' zone, the people invited by address
+    /// (names with no address can't be invited there), private when it is, and a task block's task kept out of sight.
+    /// </summary>
+    public static JsonObject New(CalendarEvent made, string zoneId, IReadOnlyList<string> inviteAddresses)
+    {
+        var body = Patch(made, zoneId);
+        if (inviteAddresses.Count > 0)
+            body["attendees"] = new JsonArray([.. inviteAddresses.Select(a => (JsonNode)new JsonObject { ["email"] = a })]);
+        if (made.Private)
+            body["visibility"] = "private";
+        if (made.TaskId is { Length: > 0 } task)
+            body["extendedProperties"] = new JsonObject { ["private"] = new JsonObject { [TaskProperty] = task } };
+        return body;
     }
 
     // A timed start in the diaries' zone, or an all-day date.
@@ -71,7 +92,7 @@ public static class GoogleEvents
         var gone = stored.Where(e => e.GoogleCalendarId == googleCalendarId && e.Date >= from && e.Date <= to && !readIds.Contains(e.Id)).Select(e => e.Id).ToList();
         var byId = stored.ToDictionary(e => e.Id, StringComparer.Ordinal);
         // An event read again keeps what only Clerkwell knows about it: the mail it came from and the customer.
-        var save = read.Select(e => byId.TryGetValue(e.Id, out var was) ? e with { MailId = was.MailId, Customer = was.Customer } : e)
+        var save = read.Select(e => byId.TryGetValue(e.Id, out var was) ? e with { MailId = was.MailId, Customer = was.Customer, TaskId = e.TaskId ?? was.TaskId } : e)
             .Where(e => !byId.TryGetValue(e.Id, out var was) || was != e).ToList();
         return (save, gone);
     }

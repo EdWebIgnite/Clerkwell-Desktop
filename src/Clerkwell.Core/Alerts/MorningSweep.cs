@@ -33,10 +33,16 @@ public sealed record MorningSweepSettings
 
     /// <summary>Lists people with a Keep in touch choice who haven't been in touch for that long.</summary>
     public bool KeepInTouch { get; init; } = true;
+
+    /// <summary>Lists the next working day's meetings with a brief ready for each (<see cref="MeetingBriefs"/>).</summary>
+    public bool MeetingBriefs { get; init; } = true;
 }
 
 /// <summary>Someone due to be in touch with, as the card lists them: who, their address, and when it last was.</summary>
 public sealed record TouchPerson(string PersonId, string Name, string? Email, DateOnly? Last);
+
+/// <summary>A meeting the morning sweep has a brief ready for: which, what, and when (in the diaries' time).</summary>
+public sealed record BriefMeeting(string EventId, string Title, DateOnly Date, TimeOnly? Start);
 
 /// <summary>How many mails a run put in each group.</summary>
 public sealed record GroupCount(string Keyword, int Count);
@@ -108,6 +114,10 @@ public sealed record MorningResult
 
     /// <summary>People with a Keep in touch choice not in touch for that long.</summary>
     public IReadOnlyList<TouchPerson> Touch { get; init; } = [];
+
+    /// <summary>Whether the briefs step ran, and the meetings on the next working day it found worth a brief.</summary>
+    public bool BriefsChecked { get; init; }
+    public IReadOnlyList<BriefMeeting> Briefs { get; init; } = [];
 
     public int SortedCount => Groups.Sum(g => g.Count);
 }
@@ -247,14 +257,24 @@ public static class MorningLines
     public static string? Touch(MorningResult result) => !result.TouchChecked || result.Touch.Count == 0 ? null
         : result.Touch.Count == 1 ? $"Keep in touch with {result.Touch[0].Name}" : $"{result.Touch.Count} people to keep in touch with";
 
+    /// <summary>"Briefs ready for 2 meetings tomorrow", or Monday after a Friday.</summary>
+    public static string? Briefs(MorningResult result)
+    {
+        if (!result.BriefsChecked || result.Briefs.Count == 0)
+            return null;
+        var day = result.Briefs[0].Date;
+        var when = day == result.Day.AddDays(1) ? "tomorrow" : "on " + day.ToString("dddd", CultureInfo.InvariantCulture);
+        return $"Briefs ready for {Wording.Count(result.Briefs.Count, "meeting")} {when}";
+    }
+
     /// <summary>Whether the card has anything to say.</summary>
     public static bool HasAnything(MorningResult result) =>
         Sorting(result) is not null || Quiet(result) is not null || Diary(result) is not null || Receipts(result) is not null
-        || Touch(result) is not null || result.Problems.Count > 0;
+        || Touch(result) is not null || Briefs(result) is not null || result.Problems.Count > 0;
 
     /// <summary>Every line the card has, in order, for Overview's one line and the note.</summary>
     public static IReadOnlyList<string> All(MorningResult result) =>
-        [.. new[] { Sorting(result), Quiet(result), Diary(result), Receipts(result), Touch(result) }.OfType<string>()];
+        [.. new[] { Sorting(result), Quiet(result), Diary(result), Receipts(result), Touch(result), Briefs(result) }.OfType<string>()];
 
     /// <summary>The note when it ran in the background: the lines, short.</summary>
     public static string Note(MorningResult result)

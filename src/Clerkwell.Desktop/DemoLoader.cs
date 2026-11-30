@@ -57,6 +57,17 @@ public static class DemoLoader
         services.Settings.Bank = DemoData.BankSetup;
         services.Settings.Trips = demo.Trips;
         services.Settings.Family = demo.Family;
+        services.Settings.KitLists = demo.KitLists;
+        services.Settings.TravelProfiles = demo.Profiles;
+        // Numbers go to the password store; the demo's is in memory only (AppServices.ForDemo).
+        if (services.IsDemo)
+            foreach (var (name, number) in DemoData.ProfileNumbers)
+                services.Secrets.Write(name, number);
+        var renewals = demo.Renewals.ToList();
+        foreach (var profile in demo.Profiles)
+            renewals = [.. Clerkwell.Core.Travel.TravelProfiles.WithPassport(renewals, profile, DateTimeOffset.UtcNow)];
+        foreach (var renewal in renewals)
+            store.SaveRenewal(renewal);
         // Two things Claude prepared, waiting on Overview for Confirm or Decline.
         var now = DateTimeOffset.UtcNow;
         services.Store.SetSetting("assistant-proposals", new List<Clerkwell.Core.Assistants.AssistantProposal>
@@ -82,6 +93,20 @@ public static class DemoLoader
         foreach (var todo in demo.Todos)
             store.SaveTask(todo);
         LoadMail(services, demo.Mail, demo.Sent);
+        // Times offered to Megan for the lighting plan call yesterday, which she has answered: Find a time shows Book this.
+        var options = Clerkwell.Core.Calendar.FindTime.Find(new Clerkwell.Core.Calendar.FindTimeAsk
+        {
+            Diaries = ["sam"], Minutes = 30, From = DateOnly.FromDateTime(DateTime.Today).AddDays(1), To = DateOnly.FromDateTime(DateTime.Today).AddDays(10), Count = 3,
+            DayStarts = MeetingRequests.DayStarts, DayEnds = MeetingRequests.DayEnds,
+        }, demo.Events);
+        services.Settings.FindTimeOffers =
+        [
+            new Clerkwell.Core.Calendar.FindTimeOffer
+            {
+                Id = "demo-offer-lighting", Title = "Lighting plan call", Subject = "Lighting plan call", ToName = "Megan Doyle", ToAddress = "megan@harbourlane.example",
+                Diaries = ["sam"], Attendees = ["megan@harbourlane.example"], Options = options, Made = now.AddDays(-1),
+            },
+        ];
         // The morning sweep as if it ran at 08:00 today, so My day opens on Your morning.
         var today = DateOnly.FromDateTime(DateTime.Today);
         var eight = today.ToDateTime(new TimeOnly(8, 0));

@@ -8,8 +8,8 @@ namespace Clerkwell.Desktop;
 
 /// <summary>
 /// The morning sweep (<see cref="MorningSweepSchedule"/>): once a day at the time chosen it sorts every inbox into the
-/// triage groups, finds sent mail gone quiet, checks the diaries and matches receipts in mail to card spends, keeping
-/// the sure ones. What it did is kept (setting <c>morning-sweep</c>) for My day's Your morning card, Overview and the
+/// triage groups, finds sent mail gone quiet, checks the diaries, matches receipts in mail to card spends, keeping
+/// the sure ones, and lists the next working day's meetings with a brief ready for each (Meeting briefs). What it did is kept (setting <c>morning-sweep</c>) for My day's Your morning card, Overview and the
 /// connector, and a note says it is ready (not outside the working day). Runs from <see cref="BackgroundJobs"/>'
 /// minute with no page open; the reading runs off the screen's thread. Nothing is sent: a chase only opens in Mail.
 /// </summary>
@@ -94,7 +94,8 @@ public sealed class MorningSweeper(AppServices services)
 
     /// <summary>What the read-only steps found: mail gone quiet, diary problems, receipt matches with the sure ones' files.</summary>
     private sealed record Looked(IReadOnlyList<UnansweredMail>? Quiet, IReadOnlyList<DiaryFlag>? Diary,
-        IReadOnlyList<(ReceiptMatch Match, ReceiptFound Found, byte[]? File)>? Receipts, IReadOnlyList<Clerkwell.Core.Clients.TouchDue>? Touch);
+        IReadOnlyList<(ReceiptMatch Match, ReceiptFound Found, byte[]? File)>? Receipts, IReadOnlyList<Clerkwell.Core.Clients.TouchDue>? Touch,
+        IReadOnlyList<BriefMeeting>? Briefs = null);
 
     // Reads the store only (and PDFs' words), so it runs off the screen's thread.
     private Looked Look(MorningSweepSettings settings, DateTimeOffset now, bool readPdf)
@@ -105,16 +106,23 @@ public sealed class MorningSweeper(AppServices services)
         if (settings.DiaryCheck)
         {
             var events = services.Store.ListEvents(today, today.AddDays(14));
-            diary = Problems(events, services.Settings.Diaries, today);
+            diary = Problems(events, services.Settings.Diaries, today, AttendeeZones.Of(services));
         }
         var receipts = settings.Receipts ? Receipts(now, readPdf) : null;
         var touch = settings.KeepInTouch ? KeepInTouch.Find(services, today) : null;
-        return new Looked(quiet, diary, receipts, touch);
+        IReadOnlyList<BriefMeeting>? briefs = null;
+        if (settings.MeetingBriefs)
+        {
+            var next = MeetingBriefs.NextWorkingDay(today);
+            briefs = [.. MeetingBriefs.Worth(services.Store.ListEvents(next, next), services.Settings.Diaries, next).Select(e => new BriefMeeting(e.Id, e.Title, e.Date, e.Start))];
+        }
+        return new Looked(quiet, diary, receipts, touch, briefs);
     }
 
     /// <summary>The diary problems the morning cares about: serious ones today and tomorrow, and clashes in the two weeks ahead.</summary>
-    internal static IReadOnlyList<DiaryFlag> Problems(IReadOnlyList<CalendarEvent> events, DiarySettings diaries, DateOnly today) =>
-        [.. Diaries.Check(events, diaries, today, today.AddDays(14))
+    internal static IReadOnlyList<DiaryFlag> Problems(IReadOnlyList<CalendarEvent> events, DiarySettings diaries, DateOnly today,
+        IReadOnlyDictionary<string, string>? zones = null) =>
+        [.. Diaries.Check(events, diaries, today, today.AddDays(14), zones)
             .Where(f => (f.Date <= today.AddDays(1) && f.Serious) || f.Kind == DiaryFlagKind.Clash)];
 
     // Puts what was found into the result, keeping the sure receipts now (on the screen's thread).
@@ -135,6 +143,8 @@ public sealed class MorningSweeper(AppServices services)
                 TouchChecked = true,
                 Touch = [.. touch.Take(10).Select(t => new TouchPerson(t.Person.Id, t.Person.Name, t.Person.Email, t.Last))],
             };
+        if (looked.Briefs is { } briefs)
+            result = result with { BriefsChecked = true, Briefs = briefs };
         if (looked.Receipts is { } receipts)
         {
             var (kept, check) = ReceiptFinding.Keep(services, receipts);

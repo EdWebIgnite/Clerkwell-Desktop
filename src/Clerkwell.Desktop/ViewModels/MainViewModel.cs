@@ -288,10 +288,15 @@ public partial class MainViewModel : ViewModelBase
             new Module(Page.Home, "My day", () => new ProjectsViewModel(services, myDay: true), "Home", fullBleed: true) { InPlanner = true },
             new Module(Page.Inbox, "Inbox", () => new InboxViewModel(services), "Inbox") { InPlanner = true },
             new Module(Page.Projects, "Projects", () => new ProjectsViewModel(services), "Projects", fullBleed: true) { InPlanner = true },
+            new Module(Page.Lists, "Lists", () => new PersonListsViewModel(services), "Lists") { InPlanner = true },
             new Module(Page.Calendar, "Calendar", () => new CalendarViewModel(services), "Calendar", fullBleed: true) { InPlanner = true },
-            new Module(Page.Time, "Time", () => new TimeViewModel(services), "Time") { InPlanner = true },
+            new Module(Page.Briefs, "Briefs", () => new MeetingBriefsViewModel(services), "Briefs") { InPlanner = true },
+            new Module(Page.FindTime, "Find a time", () => new FindTimeViewModel(services), "FindTime") { InPlanner = true },
             new Module(Page.Trips, "Trips", () => new TripsViewModel(services), "Trips") { InPlanner = true },
             new Module(Page.Family, "Family", () => new FamilyViewModel(services), "Family") { InPlanner = true },
+            new Module(Page.Renewals, "Renewals", () => new RenewalsViewModel(services), "Renewals") { InPlanner = true },
+            // Tucked away: the work isn't billed by the hour, so Time is off the ribbon, last under More and in search.
+            new Module(Page.Time, "Time", () => new TimeViewModel(services), "Time") { InPlanner = true, OffRibbon = true },
             new Module(Page.MyPages, "My pages", () => new MyPagesViewModel(services), "Tiles"),
             Tab(AppArea.Business, "accounts"),
             // The pages behind the tabs across the top: everything in an area as tiles. The tabs open them; they
@@ -487,6 +492,21 @@ public partial class MainViewModel : ViewModelBase
             Selected = this[Page.Calendar];
             PageOf<CalendarViewModel>(Page.Calendar).ShowDiary(day);
         };
+        go.OpenBriefAction = id =>
+        {
+            Selected = this[Page.Briefs];
+            PageOf<MeetingBriefsViewModel>(Page.Briefs).ShowMeeting(id);
+        };
+        go.FindTimeAction = start =>
+        {
+            Selected = this[Page.FindTime];
+            PageOf<FindTimeViewModel>(Page.FindTime).Start(start);
+        };
+        go.OpenPersonListAction = id =>
+        {
+            Selected = this[Page.Lists];
+            PageOf<PersonListsViewModel>(Page.Lists).Show(id);
+        };
         go.OpenTripAction = id =>
         {
             Selected = this[Page.Trips];
@@ -615,7 +635,6 @@ public partial class MainViewModel : ViewModelBase
         Page.Planner => Page.Calendar,
         Page.Diary => Page.Calendar,
         Page.Reports => Page.Money,
-        Page.Renewals => Page.Retainers,
         Page.Approvals => Page.Overview,
         _ => page,
     };

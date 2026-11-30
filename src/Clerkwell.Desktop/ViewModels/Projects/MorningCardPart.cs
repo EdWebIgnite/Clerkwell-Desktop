@@ -46,6 +46,8 @@ public sealed partial class MorningCardPart : ObservableObject
             FillReceipts();
         if (TouchOpen)
             FillTouch();
+        if (BriefsOpen)
+            FillBriefs();
     }
 
     public string When => $"Swept at {result.At.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)}";
@@ -94,6 +96,31 @@ public sealed partial class MorningCardPart : ObservableObject
 
     [RelayCommand]
     private void OpenSweep() => services.Go.To(Page.Overview);
+
+    // Briefs for the next working day's meetings
+
+    public string? BriefsLine => MorningLines.Briefs(result);
+    public bool HasBriefsLine => BriefsLine is not null;
+
+    [ObservableProperty] public partial bool BriefsOpen { get; set; }
+    public ObservableCollection<MorningBriefRow> BriefRows { get; } = [];
+
+    [RelayCommand]
+    private void ToggleBriefs()
+    {
+        BriefsOpen = !BriefsOpen;
+        if (BriefsOpen)
+            FillBriefs();
+        else
+            BriefRows.Clear();
+    }
+
+    private void FillBriefs()
+    {
+        BriefRows.Clear();
+        foreach (var brief in result.Briefs)
+            BriefRows.Add(new MorningBriefRow(brief, services));
+    }
 
     // Gone quiet
 
@@ -266,4 +293,14 @@ public sealed partial class MorningReceiptRow(ReceiptFound found, bool kept, Mor
 
     [RelayCommand]
     private void NotThis() => card.NotThis(found);
+}
+
+/// <summary>A meeting the morning has a brief ready for, with Open.</summary>
+public sealed partial class MorningBriefRow(BriefMeeting brief, AppServices services)
+{
+    public string Time => brief.Start?.ToString("t", CultureInfo.CurrentCulture) ?? "All day";
+    public string Title => brief.Title;
+
+    [RelayCommand]
+    private void Open() => services.Go.Brief(brief.EventId);
 }

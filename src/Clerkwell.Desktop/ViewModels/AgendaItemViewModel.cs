@@ -3,12 +3,15 @@ using Clerkwell.Core.Calendar;
 namespace Clerkwell.Desktop.ViewModels;
 
 /// <summary>An agenda item as shown in the calendar, planner and Today.</summary>
-public sealed class AgendaItemViewModel(AgendaItem item, Action<AgendaItemViewModel>? delete = null, string? joinLink = null, Action<AgendaItemViewModel>? clear = null)
+public sealed class AgendaItemViewModel(AgendaItem item, Action<AgendaItemViewModel>? delete = null, string? joinLink = null, Action<AgendaItemViewModel>? clear = null, string? abroad = null)
 {
     public AgendaItem Item { get; } = item;
     public string Title => Item.Title;
     public string Time => Item.Time?.ToString("HH:mm") ?? "";
     public bool HasTime => Item.Time is not null;
+
+    /// <summary>The time with anyone abroad's beside it, for the day panel: "15:00 · 10:00 New York".</summary>
+    public string TimeAndAbroad => string.IsNullOrEmpty(abroad) ? Time : $"{Time} · {abroad}";
     public bool IsEvent => Item.Kind == AgendaKind.Event;
     public bool IsTask => Item.Kind is AgendaKind.Task or AgendaKind.ProjectTask;
     public bool IsQuote => Item.Kind == AgendaKind.QuoteExpires;
