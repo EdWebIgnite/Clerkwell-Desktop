@@ -6216,9 +6216,12 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         touchOverview.Refresh();
         Dispatcher.UIThread.RunJobs();
         Check("Overview lists Grace under Haven't been in touch", touchOverview.TouchCard?.Rows.Any(r => r.Name == "Grace Whitfield") == true);
+        demoWindow.Height = 1100;
+        Dispatcher.UIThread.RunJobs();
         if (demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.Button>().LastOrDefault(b => b.Content as string == "Snooze 2 weeks") is { } touchEnd)
             Avalonia.Controls.ControlExtensions.BringIntoView(touchEnd);
         SaveDemo(Page.Overview, "keep-in-touch");
+        demoWindow.Height = 860;
     }
     SaveDemo(Page.Invoices, "demo-invoices");
     {
