@@ -45,6 +45,44 @@ public sealed class AssistantPaTests : IDisposable
     }
 
     [Fact]
+    public void The_morning_sweep_reads_today_s_result_and_says_when_it_hasn_t_run()
+    {
+        Assert.Null(pa.MorningSweep().Date);
+        store.SetSetting("morning-sweep", new Clerkwell.Core.Alerts.MorningResult
+        {
+            Day = Today, At = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero), Sorted = true, Groups = [new("decision", 2)],
+            QuietChecked = true,
+            Quiet = [new("acc", "Sent", 4, "m@x", "Daniel Ashby", "daniel@ashbycole.example", "Snagging dates", new DateTimeOffset(2026, 11, 26, 9, 0, 0, TimeSpan.Zero), 5, false)],
+        });
+        var morning = pa.MorningSweep();
+        Assert.Equal("2026-12-01", morning.Date);
+        Assert.Equal("08:00", morning.Ran);
+        Assert.Equal(["Sorted 2 mails: 2 need a decision", "1 mail has gone quiet"], morning.Lines);
+        Assert.Single(morning.GoneQuiet);
+    }
+
+    [Fact]
+    public void The_friday_reconcile_reads_this_week_s_result_and_says_when_it_hasn_t_run()
+    {
+        Assert.Null(pa.FridayReconcile().Date);
+        store.SetSetting("friday-reconcile", new Clerkwell.Core.Alerts.FridayResult
+        {
+            Day = Today.AddDays(-4), At = new DateTimeOffset(2026, 11, 27, 15, 0, 0, TimeSpan.Zero), From = Today.AddDays(-10),
+            Spends = [new() { EntryId = "a", Date = Today.AddDays(-5), Party = "LNER", Amount = 42.80m }, new() { EntryId = "b", Date = Today.AddDays(-5), Party = "Zoom", Amount = 11.99m, HasReceipt = true, Category = "Software" }],
+            MoneyChecked = true,
+        });
+        var friday = pa.FridayReconcile();
+        Assert.Equal("2026-11-27", friday.Date);
+        Assert.Equal("15:00", friday.Ran);
+        Assert.Equal(["2 spends this week: 1 has a receipt, 1 missing; 1 needs a category", "Money in: nothing overdue"], friday.Lines);
+        Assert.Single(friday.MissingReceipts);
+
+        // More than a week old: not this week's.
+        store.SetSetting("friday-reconcile", new Clerkwell.Core.Alerts.FridayResult { Day = Today.AddDays(-8), At = new DateTimeOffset(2026, 11, 23, 15, 0, 0, TimeSpan.Zero) });
+        Assert.Null(pa.FridayReconcile().Date);
+    }
+
+    [Fact]
     public void A_prepared_task_and_meeting_move_wait_and_change_nothing()
     {
         pa.Who = "ChatGPT";

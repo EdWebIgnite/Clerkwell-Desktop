@@ -56,7 +56,11 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
             Panels["task"].IsShown = false;
         Refresh();
         if (myDay)
+        {
+            services.MorningSweep.Changed += MorningChanged;
+            services.FridayReconcile.Changed += FridayChanged;
             ShowMine();
+        }
     }
 
     /// <summary>This page is the Planner's My day (see the constructor).</summary>
@@ -1364,6 +1368,8 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         SaveTyped();
         typing.Stop();
         services.Projects.Changed -= ElsewhereChanged;
+        services.MorningSweep.Changed -= MorningChanged;
+        services.FridayReconcile.Changed -= FridayChanged;
     }
 }
 

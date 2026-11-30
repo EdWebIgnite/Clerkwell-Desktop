@@ -94,9 +94,10 @@ public static class Briefs
 
     /// <summary>
     /// The agenda for the weekly Zoom: last week, the week ahead in the diaries, decisions, money, who is being waited
-    /// on, and anything else. The week ahead starts on <paramref name="meeting"/>, the day of the call.
+    /// on, and anything else. The week ahead starts on <paramref name="meeting"/>, the day of the call. With
+    /// <paramref name="spends"/> (the Friday reconcile's), a section on the week's card spends follows Money.
     /// </summary>
-    public static (string Subject, string Body) Weekly(BriefFacts facts, string myName, DateOnly meeting)
+    public static (string Subject, string Body) Weekly(BriefFacts facts, string myName, DateOnly meeting, IReadOnlyList<string>? spends = null)
     {
         var text = new StringBuilder($"Hi,\n\nHere's the agenda for our call on {Day(meeting)}.\n\n");
         var lastWeek = DoneBetween(facts, meeting.AddDays(-7), meeting.AddDays(-1)).ToList();
@@ -131,10 +132,13 @@ public static class Briefs
             money.Add($"{Wording.Count(receipts, "card receipt", "card receipts")} still to get in");
         Section(text, "4. Money", money, "");
 
-        Section(text, "5. Waiting on others",
+        var next = 5;
+        if (spends is { Count: > 0 })
+            Section(text, $"{next++}. Card spends this week", [.. spends], "");
+        Section(text, $"{next++}. Waiting on others",
             [.. facts.Tasks.Where(Waiting.IsWaiting).OrderByDescending(t => Waiting.DaysWaiting(t, meeting)).Select(t => $"{t.WaitingFor}: {t.Title} ({Waiting.Line(t, meeting).ToLowerInvariant()})")],
             "Nobody.");
-        text.Append("6. Anything else\n\nKind regards,\n").Append(myName);
+        text.Append(CultureInfo.InvariantCulture, $"{next}. Anything else\n\nKind regards,\n").Append(myName);
         return ($"Agenda for {Day(meeting)}", text.ToString());
     }
 }

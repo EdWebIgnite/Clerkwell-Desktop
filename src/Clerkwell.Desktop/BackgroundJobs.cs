@@ -145,6 +145,24 @@ public sealed class BackgroundJobs(AppServices services) : IDisposable
         {
             Clerkwell.Data.AppLog.Write("Sweeping for what needs doing", problem);
         }
+        // The morning sweep, once a day at its time (or the first minute after it that the app is open).
+        try
+        {
+            services.MorningSweep.Tick(now);
+        }
+        catch (Exception problem) when (problem is not OutOfMemoryException)
+        {
+            Clerkwell.Data.AppLog.Write("Starting the morning sweep", problem);
+        }
+        // The Friday reconcile, once a week at its day and time (or the first start after it that day or the next working day).
+        try
+        {
+            services.FridayReconcile.Tick(now);
+        }
+        catch (Exception problem) when (problem is not OutOfMemoryException)
+        {
+            Clerkwell.Data.AppLog.Write("Starting the Friday reconcile", problem);
+        }
         // Lists kept unlocked for quick reading are let go once nothing has asked for them for a few minutes.
         services.Store.LetGoOfUnused(TimeSpan.FromMinutes(3));
         EveryMinute?.Invoke();

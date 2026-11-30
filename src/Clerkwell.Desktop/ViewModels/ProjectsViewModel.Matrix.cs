@@ -83,7 +83,49 @@ public partial class ProjectsViewModel
             : $"The sweep found {Clerkwell.Core.Wording.Count(found.Count, "thing", "things")} to see to: {string.Join(", ", found.Take(2).Select(a => a.Title.ToLowerInvariant()))}{(found.Count > 2 ? " and more" : "")}.";
         SweepUrgent = found.Any(a => a.Urgent);
         SweepLine = SweepSummary.Length == 0 ? null : new SweepLineRow(SweepSummary, SweepUrgent, () => services.Go.To(Page.Overview));
+        ShowMorning();
+        ShowFriday();
     }
+
+    /// <summary>My day's Your morning card, or null so nothing is built: the morning sweep hasn't run today, was dismissed or found nothing.</summary>
+    [ObservableProperty]
+    public partial MorningCardPart? Morning { get; private set; }
+
+    // The card is kept while it shows, so an open list stays open when a button changes the result.
+    private void ShowMorning()
+    {
+        if (!IsMyDay)
+            return;
+        var fresh = MorningCardPart.For(services);
+        if (fresh is null)
+            Morning = null;
+        else if (Morning is { } card)
+            card.Reload(services.Settings.Morning);
+        else
+            Morning = fresh;
+    }
+
+    private void MorningChanged() => ShowMorning();
+
+    /// <summary>My day's Your Friday reconcile card, or null so nothing is built: it hasn't run in the last week, or was dismissed.</summary>
+    [ObservableProperty]
+    public partial FridayCardPart? Friday { get; private set; }
+
+    // Kept while it shows, so an open list stays open when a button changes the result.
+    private void ShowFriday()
+    {
+        if (!IsMyDay)
+            return;
+        var fresh = FridayCardPart.For(services);
+        if (fresh is null)
+            Friday = null;
+        else if (Friday is { } card)
+            card.Reload(services.Settings.Friday);
+        else
+            Friday = fresh;
+    }
+
+    private void FridayChanged() => ShowFriday();
 
     /// <summary>The sweep's line as something to show, or null so nothing is built for it.</summary>
     [ObservableProperty]

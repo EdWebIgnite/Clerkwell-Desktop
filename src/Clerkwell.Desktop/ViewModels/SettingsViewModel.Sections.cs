@@ -57,6 +57,12 @@ public partial class SettingsViewModel
     public bool ShowShortcuts => Current.Key == "shortcuts";
     public bool ShowReminders => Current.Key == "reminders";
 
+    /// <summary>The morning sweep's card under Reminders and sweeps, made the first time its section shows.</summary>
+    public SettingsMorningSweepViewModel MorningSweep => field ??= new SettingsMorningSweepViewModel(services);
+
+    /// <summary>The Friday reconcile's card under Reminders and sweeps, made the first time its section shows.</summary>
+    public SettingsFridayReconcileViewModel FridayReconcile => field ??= new SettingsFridayReconcileViewModel(services);
+
     /// <summary>Whether tasks and events with a time are announced a little before.</summary>
     public bool RemindersOn
     {

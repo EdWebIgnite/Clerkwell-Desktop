@@ -1,0 +1,221 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Clerkwell.Core;
+using Clerkwell.Core.Alerts;
+using Clerkwell.Core.Calendar;
+
+namespace Clerkwell.Desktop.ViewModels;
+
+/// <summary>
+/// My day's Your morning card: one line for each step of today's morning sweep (<see cref="MorningSweeper"/>), with
+/// Undo for the sorting and the receipts kept, and a list behind each line, made only when opened: the mail gone quiet
+/// with Draft a chase and Stop waiting, the diary problems with their fixes, the receipts to check with Use this and Not
+/// this. Made only when the sweep ran today and has something to say; Dismiss hides it until tomorrow.
+/// </summary>
+public sealed partial class MorningCardPart : ObservableObject
+{
+    private readonly AppServices services;
+    private MorningResult result;
+
+    public MorningCardPart(AppServices services, MorningResult result)
+    {
+        this.services = services;
+        this.result = result;
+    }
+
+    /// <summary>The card to show for today, or null so nothing is built: not run today, dismissed, or nothing to say.</summary>
+    public static MorningCardPart? For(AppServices services)
+    {
+        var result = services.Settings.Morning;
+        return result.Day == DateOnly.FromDateTime(DateTime.Today) && !result.Dismissed && MorningLines.HasAnything(result)
+            ? new MorningCardPart(services, result) : null;
+    }
+
+    /// <summary>The result changed (a button here, or a fresh run): the lines are read again; open lists are made again.</summary>
+    public void Reload(MorningResult changed)
+    {
+        result = changed;
+        OnPropertyChanged(string.Empty);
+        if (QuietOpen)
+            FillQuiet();
+        if (DiaryOpen)
+            FillDiary();
+        if (ReceiptsOpen)
+            FillReceipts();
+    }
+
+    public string When => $"Swept at {result.At.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)}";
+
+    public string? SortLine => MorningLines.Sorting(result);
+    public bool HasSortLine => SortLine is not null;
+    public bool CanUndoSort => !result.SortUndone && result.SortedMail.Count > 0;
+
+    public string? QuietLine => MorningLines.Quiet(result);
+    public bool HasQuietLine => QuietLine is not null;
+
+    public string? DiaryLine => MorningLines.Diary(result);
+    public bool HasDiaryLine => DiaryLine is not null;
+
+    public string? ReceiptsLine => MorningLines.Receipts(result);
+    public bool HasReceiptsLine => ReceiptsLine is not null;
+    public bool CanUndoReceipts => !result.KeptUndone && result.Kept.Count > 0;
+    public bool CanOpenReceipts => result.ToCheck.Count > 0 || (!result.KeptUndone && result.Kept.Count > 0);
+
+    /// <summary>What the regular sweep found too (budgets, trips, family), short; all of it on Overview.</summary>
+    public string SweepLine
+    {
+        get
+        {
+            var alerts = services.Settings.SweepFound.Alerts.Where(a => a.Kind is not (AlertKind.Diary or AlertKind.Receipt)).ToList();
+            return alerts.Count == 0 ? ""
+                : string.Join("; ", alerts.Take(3).Select(a => a.Title)) + (alerts.Count > 3 ? $"; and {alerts.Count - 3} more on Overview" : "");
+        }
+    }
+
+    public bool HasSweepLine => SweepLine.Length > 0;
+
+    public string ProblemLine => string.Join(" ", result.Problems);
+    public bool HasProblems => result.Problems.Count > 0;
+
+    [ObservableProperty] public partial string Message { get; set; } = "";
+
+    [RelayCommand]
+    private void Dismiss() => services.MorningSweep.Dismiss();
+
+    [RelayCommand]
+    private Task UndoSort() => services.MorningSweep.UndoSortAsync();
+
+    [RelayCommand]
+    private void UndoReceipts() => services.MorningSweep.UndoReceipts();
+
+    [RelayCommand]
+    private void OpenSweep() => services.Go.To(Page.Overview);
+
+    // Gone quiet
+
+    [ObservableProperty] public partial bool QuietOpen { get; set; }
+    public ObservableCollection<MorningQuietRow> QuietRows { get; } = [];
+
+    [RelayCommand]
+    private void ToggleQuiet()
+    {
+        QuietOpen = !QuietOpen;
+        if (QuietOpen)
+            FillQuiet();
+        else
+            QuietRows.Clear();
+    }
+
+    private void FillQuiet()
+    {
+        QuietRows.Clear();
+        foreach (var quiet in result.Quiet)
+            QuietRows.Add(new MorningQuietRow(quiet, this));
+    }
+
+    internal void DraftChase(QuietMail quiet) => Message = services.MorningSweep.DraftChase(quiet) ?? "The chase is open in Mail. Nothing goes until you click Send.";
+
+    internal void StopWaiting(QuietMail quiet) => services.MorningSweep.StopWaiting(quiet);
+
+    // Diary
+
+    [ObservableProperty] public partial bool DiaryOpen { get; set; }
+    public ObservableCollection<MorningDiaryRow> DiaryRows { get; } = [];
+
+    [RelayCommand]
+    private void ToggleDiary()
+    {
+        DiaryOpen = !DiaryOpen;
+        if (DiaryOpen)
+            FillDiary();
+        else
+            DiaryRows.Clear();
+    }
+
+    private void FillDiary()
+    {
+        DiaryRows.Clear();
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        foreach (var (problem, fix) in services.MorningSweep.DiaryFixes())
+            DiaryRows.Add(new MorningDiaryRow(problem, fix, today, this));
+    }
+
+    internal async Task Fix(DiaryProblem problem, DiaryProposal fix) =>
+        Message = await services.MorningSweep.FixAsync(problem, fix) ?? "";
+
+    internal void OpenDay(DateOnly day) => services.Go.Diary(day);
+
+    // Receipts
+
+    [ObservableProperty] public partial bool ReceiptsOpen { get; set; }
+    public ObservableCollection<MorningReceiptRow> ReceiptRows { get; } = [];
+
+    [RelayCommand]
+    private void ToggleReceipts()
+    {
+        ReceiptsOpen = !ReceiptsOpen;
+        if (ReceiptsOpen)
+            FillReceipts();
+        else
+            ReceiptRows.Clear();
+    }
+
+    private void FillReceipts()
+    {
+        ReceiptRows.Clear();
+        if (!result.KeptUndone)
+            foreach (var kept in result.Kept)
+                ReceiptRows.Add(new MorningReceiptRow(kept, true, this));
+        foreach (var check in result.ToCheck)
+            ReceiptRows.Add(new MorningReceiptRow(check, false, this));
+    }
+
+    internal void UseThis(ReceiptFound found) => services.MorningSweep.UseThis(found);
+
+    internal void NotThis(ReceiptFound found) => services.MorningSweep.NotThis(found);
+}
+
+/// <summary>A sent mail gone quiet: to whom, how long, and Draft a chase or Stop waiting.</summary>
+public sealed partial class MorningQuietRow(QuietMail quiet, MorningCardPart card)
+{
+    public string Line => $"{quiet.To}, {Wording.Days(quiet.Days)}{(quiet.Nudged ? ", nudge asked for" : "")}";
+    public string Subject => quiet.Subject.Length > 0 ? quiet.Subject : "(no subject)";
+
+    [RelayCommand]
+    private void DraftChase() => card.DraftChase(quiet);
+
+    [RelayCommand]
+    private void StopWaiting() => card.StopWaiting(quiet);
+}
+
+/// <summary>A diary problem: what and when, and the change that would fix it, or the diary at its day.</summary>
+public sealed partial class MorningDiaryRow(DiaryProblem problem, DiaryProposal? fix, DateOnly today, MorningCardPart card)
+{
+    public string Day => Wording.Capital(Wording.Day(problem.Date, today));
+    public string Text => problem.Text;
+    public bool CanFix => fix is not null;
+    public string FixTip => fix?.Text ?? "";
+
+    [RelayCommand]
+    private Task Fix() => fix is null ? Task.CompletedTask : card.Fix(problem, fix);
+
+    [RelayCommand]
+    private void Open() => card.OpenDay(problem.Date);
+}
+
+/// <summary>A receipt from mail: the spend, the mail it came in, why it matched, and Use this or Not this when not sure.</summary>
+public sealed partial class MorningReceiptRow(ReceiptFound found, bool kept, MorningCardPart card)
+{
+    public string Spend => $"{found.Party ?? "A spend"}, {Clerkwell.Core.Documents.Money.Show(found.Amount)}, {found.EntryDate.ToString("d MMM", CultureInfo.CurrentCulture)}";
+    public string About => $"{found.FileName} from {found.From}. {found.Why}.";
+    public bool Kept => kept;
+    public bool ToCheck => !kept;
+
+    [RelayCommand]
+    private void UseThis() => card.UseThis(found);
+
+    [RelayCommand]
+    private void NotThis() => card.NotThis(found);
+}
