@@ -142,6 +142,13 @@ public sealed partial class CardsViewModel : ObservableObject
         var settings = services.Settings.Cards;
         services.Settings.Cards = settings with { Budgets = [.. settings.Budgets.Where(b => b != state.Budget)] };
         Refresh();
+        var budget = state.Budget;
+        services.OfferUndo($"Took the budget {state.Title} off", () =>
+        {
+            var now = services.Settings.Cards;
+            services.Settings.Cards = now with { Budgets = [.. now.Budgets.Where(b => b.CardId != budget.CardId || b.Category != budget.Category), budget] };
+            Refresh();
+        });
     }
 
     internal void Chase(ReceiptDue due)

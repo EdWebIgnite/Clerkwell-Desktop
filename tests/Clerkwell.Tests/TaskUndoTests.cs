@@ -54,6 +54,9 @@ public sealed class TaskUndoTests
     {
         Assert.True(TaskUndo.Worth(Train, Train with { For = "sam" }));
         Assert.Equal("Book the train is for Sam", TaskUndo.Describe(Train, Train with { For = "sam" }, Today, _ => "Sam"));
+        var waiting = Train with { WaitingFor = "Sam", WaitingSince = Today };
+        Assert.Equal("Got it: Book the train isn't waiting any more", TaskUndo.Describe(waiting, Train, Today));
+        Assert.Equal("Book the train is waiting on Sam", TaskUndo.Describe(Train, waiting, Today));
         Assert.Null(TaskUndo.PutBack(Train with { CompanyId = "homes" }, Train, Train with { CompanyId = "homes" }).CompanyId);
     }
 }

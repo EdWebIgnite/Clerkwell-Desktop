@@ -33,6 +33,8 @@ public static class TaskUndo
             return $"Changed {title}'s company";
         if (changed is ["Priority"])
             return $"{title} is {after.Priority.ToString().ToLowerInvariant()} priority";
+        if (changed is ["Waiting"])
+            return string.IsNullOrWhiteSpace(after.WaitingFor) ? $"Got it: {title} isn't waiting any more" : $"{title} is waiting on {after.WaitingFor.Trim()}";
         if (changed is ["HeadingId"])
             return $"Moved {title}";
         return $"Changed {title}";
