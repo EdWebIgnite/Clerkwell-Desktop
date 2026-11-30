@@ -195,10 +195,29 @@ public sealed partial class TripsViewModel : ViewModelBase, IRefreshable, ITabTi
     internal void AddFile(Leg leg, string path)
     {
         if (Open is { } trip)
-            Save(trip with { Legs = [.. trip.Legs.Select(l => l.Id == leg.Id ? l with { Files = [.. l.Files, path] } : l)] });
+            Save(Clerkwell.Core.Travel.Trips.WithFile(trip, leg.Id, path));
     }
 
-    internal void OpenFile(string path) => services.Go.ShowFile(path);
+    internal void OpenFile(string path) => FileOpening.Open(services, path, Path.GetFileName(path));
+
+    /// <summary>
+    /// Puts a leg in the diary of whoever the trip is for (or no diary in particular), with Undo. Asked twice, it
+    /// says it's there already.
+    /// </summary>
+    internal void AddToDiary(Leg leg) => Message = TripLegs.AddToDiary(services, leg, Open?.For) ?? "";
+
+    /// <summary>A leg's right-click menu: into the diary, its booking file, and Remove.</summary>
+    public IReadOnlyList<MenuLine> LegMenu(Leg leg)
+    {
+        var lines = new List<MenuLine> { new("Add to the diary", () => AddToDiary(leg)) { Tip = "An entry on its day and time, with where and the reference. A note lets you take it out again." } };
+        if (leg.Files.Count == 1)
+            lines.Add(new("Open the booking file", () => OpenFile(leg.Files[0])) { Tip = leg.Files[0] });
+        else if (leg.Files.Count > 1)
+            lines.Add(new("Open a booking file") { Items = [.. leg.Files.Select(f => new MenuLine(Path.GetFileName(f), () => OpenFile(f)))] });
+        lines.Add(MenuLine.Separator);
+        lines.Add(new("Remove", () => RemoveLeg(leg)));
+        return lines;
+    }
 
     /// <summary>The travel document for the open trip, as a PDF.</summary>
     public byte[]? MakeDocument()

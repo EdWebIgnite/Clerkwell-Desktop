@@ -764,25 +764,21 @@ public partial class ProjectsView : FullBleedView
         flyout.Items.Add(remove);
     }
 
-    // Right-click on a task: move it to another heading, or delete it.
+    // Right-click on a task, wherever it shows (the list, the board, the calendar, My day, the matrix): when it's due,
+    // the diary, ClickUp, its client and who it waits on (TaskMenus), then moving it under another heading, a
+    // milestone, and Remove.
     private void TaskMenu(object? sender, ContextRequestedEventArgs e)
     {
-        if (Projects is not { } projects || (sender as Control)?.DataContext is not TaskRow row)
+        if (Projects is not { } projects || (sender as Control)?.DataContext is not TaskRow row || App.Services is not { } services)
             return;
-        var move = new MenuItem { Header = "Move to" };
-        foreach (var section in projects.Sections.Where(s => s != row.Section))
-        {
-            var item = new MenuItem { Header = section.IsHeading ? section.Name : "Not under a heading" };
-            item.Click += (_, _) => projects.MoveTo(row, section);
-            move.Items.Add(item);
-        }
-        move.IsEnabled = move.Items.Count > 0;
-        var milestone = new MenuItem { Header = row.IsMilestone ? "Make it a task again" : "Mark as milestone" };
-        milestone.Click += (_, _) => projects.OverviewPart.SetMilestone(row, !row.IsMilestone);
-        var delete = new MenuItem { Header = "Delete the task" };
-        delete.Click += (_, _) => row.DeleteCommand.Execute(null);
-        new ContextMenu { ItemsSource = new object[] { move, milestone, new Separator(), delete } }.Open(sender as Control);
-        e.Handled = true;
+        var lines = new List<MenuLine>(TaskMenus.For(services, services.Projects.GetTask(row.Task.Id) ?? row.Task)) { MenuLine.Separator };
+        if (row.Section is not null)
+            lines.Add(MenuLine.Sub("Move to", [.. projects.Sections.Where(s => s != row.Section)
+                .Select(section => new MenuLine(section.IsHeading ? section.Name : "Not under a heading", () => projects.MoveTo(row, section)))], "No other heading"));
+        lines.Add(new(row.IsMilestone ? "Make it a task again" : "Mark as milestone", () => projects.OverviewPart.SetMilestone(row, !row.IsMilestone)));
+        lines.Add(MenuLine.Separator);
+        lines.Add(new("Remove", () => row.DeleteCommand.Execute(null)));
+        e.Handled = Menus.Show(sender as Control, lines);
     }
 
     // The calendar day a task lands on: the day itself, or the day of the task it's dropped on.

@@ -14,6 +14,7 @@ public partial class OverviewView : UserControl
     public OverviewView()
     {
         InitializeComponent();
+        AgendaChipMenus.Listen(this, () => DataContext is ViewModels.OverviewViewModel overview ? overview.Refresh : null);
         Lower.SizeChanged += (_, _) => Arrange();
         DataContextChanged += (_, _) => Follow();
         NeedsCard.PropertyChanged += (_, e) =>

@@ -69,7 +69,7 @@
                   <ItemsControl ItemsSource="{Binding Legs}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:LegRow">
-                        <DockPanel Margin="0,3">
+                        <DockPanel Margin="0,3" Background="Transparent" ContextRequested="LegMenu">
                           <Button DockPanel.Dock="Right" Classes="link" Padding="6,2" Command="{Binding RemoveCommand}" ToolTip.Tip="Take it off, with Undo">
                             <c:Icon Data="{StaticResource Icon.Close}" Size="12" />
                           </Button>

@@ -78,14 +78,21 @@ public partial class MoneyViewModel
         if (SupplierBills.Pay(bill, Today, DateTimeOffset.UtcNow) is not { } paid)
             return;
         services.Store.SavePaidBill(paid.Bill, paid.Expense);
-        services.ShowNote?.Invoke($"Paid {bill.Supplier}", $"{Money.Show(bill.Total)} is in this month's expenses.", null);
         Refresh();
+        services.OfferUndo($"Paid {bill.Supplier}: {Money.Show(bill.Total)} is in this month's expenses", () =>
+        {
+            services.Store.DeleteEntry(paid.Expense.Id);
+            services.Store.SaveSupplierBill(bill);
+            Refresh();
+        });
     }
 
     internal void OpenBill(SupplierBill bill)
     {
         if (services.Receipts.PathOf(bill) is { } path)
-            services.Go.ShowFile(path);
+            FileOpening.Open(services, path, bill.Receipt?.FileName ?? "The bill");
+        else
+            services.ShowNote?.Invoke("Bill not found", $"The bill from {bill.Supplier} isn't in the receipts folder on this PC.", null);
     }
 
     /// <summary>Removes a bill still owed; Undo puts it back.</summary>
