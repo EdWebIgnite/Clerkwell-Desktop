@@ -11,7 +11,7 @@ public static class AgendaLinks
 {
     /// <summary>Whether the item points somewhere other than the diary.</summary>
     public static bool HasLink(AgendaKind kind) =>
-        kind is AgendaKind.ProjectTask or AgendaKind.InvoiceDue or AgendaKind.QuoteExpires or AgendaKind.Renewal or AgendaKind.Retainer;
+        kind is AgendaKind.ProjectTask or AgendaKind.InvoiceDue or AgendaKind.QuoteExpires or AgendaKind.Retainer;
 
     public static void Open(AppServices services, AgendaItem item)
     {

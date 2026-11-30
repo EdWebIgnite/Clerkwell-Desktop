@@ -6,7 +6,7 @@ using Clerkwell.Desktop.ViewModels;
 namespace Clerkwell.Desktop.Views;
 
 /// <summary>
-/// A small window holding one tool, opened from the sidebar beside whatever page is open. Each tool has one
+/// A small window holding one tool, opened from the ribbon or the menu beside whatever page is open. Each tool has one
 /// window; closing it lets go of the tool and everything it held.
 /// </summary>
 public sealed class ToolWindow : Window
@@ -82,20 +82,6 @@ public sealed class ToolWindow : Window
 
     public ToolsViewModel Tools { get; }
 
-    public static string TitleOf(ToolKind kind) => kind switch
-    {
-        ToolKind.Calculator => "Calculator",
-        ToolKind.Passwords => "Password generator",
-        ToolKind.Colours => "Colours",
-        ToolKind.Qr => "QR code",
-        ToolKind.PageCapture => "Page to PDF or picture",
-        ToolKind.Browser => "Browser and responsive preview",
-        ToolKind.Snippets => "Text snippets",
-        ToolKind.ScreenText => "Text from the screen",
-        ToolKind.Compare => "Compare",
-        ToolKind.Duplicates => "Duplicate files",
-        ToolKind.Logos => "Logo pack, favicons and brand sheet",
-        ToolKind.Social => "Social images",
-        _ => "Website images",
-    };
+    /// <summary>The window's title: the tool's name as the ribbon and its area's page have it.</summary>
+    public static string TitleOf(ToolKind kind) => ToolCatalogue.Of(kind).Title;
 }

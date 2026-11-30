@@ -39,7 +39,7 @@
       <StackPanel>
         <v:LinesEditor Lines="{Binding Lines}" RemoveCommand="{Binding RemoveLineCommand}" Placeholder="What it covers" />
         <DockPanel Margin="12,12,20,16">
-          <TextBlock DockPanel.Dock="Right" Classes="figure" FontSize="18" Text="{Binding Total}" VerticalAlignment="Center" />
+          <TextBlock DockPanel.Dock="Right" Classes="figure" FontSize="{DynamicResource Text18}" Text="{Binding Total}" VerticalAlignment="Center" />
           <Button Classes="quiet" Content="+ Add line" Command="{Binding AddLineCommand}" />
         </DockPanel>
         <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Margin="20,0,20,16" TextWrapping="Wrap"

@@ -73,7 +73,6 @@ public sealed partial class QuickSearchViewModel(AppServices services, Action<Se
             Clients = services.Clients.List(),
             Documents = services.Documents.List(),
             Tasks = services.Store.ListTasks(),
-            Renewals = [],
             Notes = services.Notes.List(),
             Logins = services.Clients.AllLogins(),
             People = services.Contacts.List(),

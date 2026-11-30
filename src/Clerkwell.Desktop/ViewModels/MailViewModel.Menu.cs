@@ -40,7 +40,7 @@ public partial class MailViewModel
                 services.Go.WriteMail([new MailPerson(from.Name, from.Address)]);
                 return Task.CompletedTask;
             }) { Icon = "Send" };
-            yield return new("Copy their address", () => CopyText?.Invoke(from.Address) ?? Task.CompletedTask);
+            yield return new("Copy email address", () => CopyText?.Invoke(from.Address) ?? Task.CompletedTask);
             var client = ClientMail.For(services.Clients.List(), from.Address);
             yield return client is not null
                 ? new($"Open {client.Name}", () =>

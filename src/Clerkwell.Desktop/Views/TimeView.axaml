@@ -50,7 +50,7 @@
                 <TextBlock Text="Stop" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
-            <TextBlock Classes="figure" FontSize="22" Text="{Binding Clock}" VerticalAlignment="Center" Classes.muted="{Binding !IsRunning}" />
+            <TextBlock Classes="figure" FontSize="{DynamicResource Text22}" Text="{Binding Clock}" VerticalAlignment="Center" Classes.muted="{Binding !IsRunning}" />
             <TextBlock Classes="muted" Text="{Binding RunningFor}" VerticalAlignment="Center" IsVisible="{Binding IsRunning}"
                        TextTrimming="CharacterEllipsis" MaxWidth="220" />
           </StackPanel>

@@ -27,7 +27,7 @@
                 <TextBlock Text="···" />
                 <Button.Flyout>
                   <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                    <MenuItem Header="Import from a vCard or CSV file..." Click="ImportClicked"
+                    <MenuItem Header="Import from a vCard or CSV file…" Click="ImportClicked"
                               ToolTip.Tip="People from a vCard (.vcf) or CSV file, e.g. from your phone, Outlook or Google" />
                     <Separator />
                     <MenuItem Header="Export everyone as vCard (phones, Outlook, Google)" Click="ExportVCardClicked" />
@@ -117,10 +117,10 @@
                 <TextBlock Text="···" />
                 <Button.Flyout>
                   <MenuFlyout Placement="BottomEdgeAlignedRight">
-                    <MenuItem Header="Copy email" Command="{Binding CopyEmailCommand}" IsVisible="{Binding HasEmail}" />
-                    <MenuItem Header="Copy number" Command="{Binding CopyPhoneCommand}" IsVisible="{Binding HasPhone}" />
+                    <MenuItem Header="Copy email address" Command="{Binding CopyEmailCommand}" IsVisible="{Binding HasEmail}" />
+                    <MenuItem Header="Copy phone number" Command="{Binding CopyPhoneCommand}" IsVisible="{Binding HasPhone}" />
                     <Separator IsVisible="{Binding IsSaved}" />
-                    <MenuItem Header="Delete (Undo brings them back)" Command="{Binding DeleteCommand}" IsVisible="{Binding IsSaved}" />
+                    <MenuItem Header="Remove" Command="{Binding DeleteCommand}" IsVisible="{Binding IsSaved}" />
                   </MenuFlyout>
                 </Button.Flyout>
               </Button>

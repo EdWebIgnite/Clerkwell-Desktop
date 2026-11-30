@@ -36,7 +36,7 @@ Things shown on one page that should open where they live.
 - Enter saves and Esc cancels in every small form (Overview appointment, Add an event, add a leg, add a family date, payment and credit panes, Money's add boxes, budget and card boxes, contact and client edits, mail setup, templates).
 - Esc closes the tool windows.
 
-## 4. Tidy and the same everywhere
+## 4. Tidy and the same everywhere (done)
 
 - The old side tray goes: its hidden UI, Ctrl+B and "sidebar" in the copy. The More menu follows the ribbon's tabs.
 - Contacts sits on one ribbon tab only, so the ribbon doesn't jump.

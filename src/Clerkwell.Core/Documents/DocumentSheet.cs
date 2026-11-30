@@ -92,7 +92,7 @@ public static class DocumentSheets
             Notes = Blank(doc.Notes),
             Terms = Blank(doc.Terms) ?? (Blank(brand.TermsLink) is { } link ? "Terms and conditions: " + link : null),
             Bank = quote ? [] : Lines(brand.BankDetails),
-            PayLink = quote || due <= 0 || number is null ? null : PayFast.Link(brand.PayFastMerchantId, due, "Invoice " + number, number),
+            PayLink = quote || due <= 0 || number is null || !PayFast.Takes(doc.Currency) ? null : PayFast.Link(brand.PayFastMerchantId, due, "Invoice " + number, number),
             Footer = Blank(brand.CompanyName) is { } name ? "Thank you for your business. " + name : null,
         };
     }
@@ -147,6 +147,13 @@ public static class DocumentSheets
 /// <summary>PayFast's "Pay Now" link: a web address that opens PayFast with the amount and what it's for filled in.</summary>
 public static class PayFast
 {
+    /// <summary>
+    /// PayFast takes Rand only, so the link and its setting are only for a document, or a default currency, in Rand.
+    /// A document with no currency of its own is in the currency picked in Settings.
+    /// </summary>
+    public static bool Takes(string? currency) =>
+        string.Equals(currency is { Length: 3 } ? currency : Money.Currency, "ZAR", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>The link, or null without a merchant ID or an amount to pay. The ID is digits only.</summary>
     public static string? Link(string? merchantId, decimal amount, string what, string reference)
     {

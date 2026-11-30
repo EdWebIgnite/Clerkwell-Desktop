@@ -26,10 +26,9 @@ public partial class MainViewModel
     public static IReadOnlyList<Shortcut> AllShortcuts(ScreenshotSettings shots, string quickNote) =>
     [
         new("Ctrl+K", "Search clients, people, quotes, invoices, mail, tasks, notes, site logins and files (while writing, it adds a link)", ShortcutList.Everywhere),
-        new("Ctrl+N", "New on this page: quote, invoice, client, retainer, domain, mail or note", ShortcutList.Everywhere),
+        new("Ctrl+N", "New on this page: quote, invoice, client, recurring invoice, mail or note", ShortcutList.Everywhere),
         new("Ctrl+M", "Open or close the menu of every page, tool and project", ShortcutList.Everywhere),
-        new("Ctrl+1 to Ctrl+9", "Jump to a page, in sidebar order", ShortcutList.Everywhere),
-        new("Ctrl+B", "Fold the sidebar to icons, tuck it away, or bring it back (while writing, it is bold)", ShortcutList.Everywhere),
+        new("Ctrl+1 to Ctrl+9", "Jump to a page, in the order the menu lists them", ShortcutList.Everywhere),
         new("Ctrl+Shift+1 to 4", "Show or hide the first, second, third or fourth pane (Mail, Clients, Notes, Files)", ShortcutList.Everywhere),
         new("F5", "Read this page again, or check for mail on Mail", ShortcutList.Everywhere),
         new("F1", "Show or hide this list", ShortcutList.Everywhere),
@@ -43,7 +42,6 @@ public partial class MainViewModel
         new("Ctrl+T", "New tab", ShortcutList.Tabs),
         new("Ctrl+W", "Close this tab (in a popped-out window: close the window)", ShortcutList.Tabs),
         new("Ctrl+Tab", "Next tab (with Shift, the one before)", ShortcutList.Tabs),
-        new("Ctrl+click", "In the sidebar: open the page in a new tab (or click with the middle button)", ShortcutList.Tabs),
         new("Middle click", "On an open tab: close it. On a tab across the top, the ribbon or the dock: open it in a window of its own", ShortcutList.Tabs),
         new("Down, Up", "Move between rows", ShortcutList.Lists),
         new("Enter", "Open the row", ShortcutList.Lists),
@@ -147,7 +145,7 @@ public partial class MainViewModel
         }
     }
 
-    /// <summary>Ctrl+1 to Ctrl+9: the pages in sidebar order.</summary>
+    /// <summary>Ctrl+1 to Ctrl+9: the pages in the order the menu lists them.</summary>
     [RelayCommand]
     private void GoTo(string number)
     {
