@@ -19,7 +19,7 @@ public sealed record SweepSettings
     public bool QuietOutsideHours { get; init; } = true;
 }
 
-public enum AlertKind { Diary, Receipt, Invoice, Task, Waiting, Budget, WrongCompany }
+public enum AlertKind { Diary, Receipt, Invoice, Task, Waiting, Budget, WrongCompany, Trip }
 
 /// <summary>
 /// One thing the sweep found. The key stays the same while it stays a problem, so each is told only once; urgent
@@ -47,6 +47,7 @@ public sealed record SweepFacts
     public IReadOnlyList<ProjectTask> Tasks { get; init; } = [];
     public CardSettings Cards { get; init; } = new();
     public People.CompanySettings Companies { get; init; } = new();
+    public IReadOnlyList<Travel.Trip> Trips { get; init; } = [];
 }
 
 /// <summary>
@@ -163,6 +164,12 @@ public static class Sweeps
             alerts.Add(new($"wrong:{string.Join(",", wrong.Select(w => w.Entry.Id).Order(StringComparer.Ordinal))}", AlertKind.WrongCompany,
                 Wording.Count(wrong.Count, "spend on the wrong company?", "spends on the wrong company?"),
                 string.Join(" ", wrong.Take(2).Select(w => w.Why + ".")), false));
+
+        // A trip in the next two weeks with something missing: somewhere to stay, a way between, a charge.
+        foreach (var trip in facts.Trips.Where(t => t.Ends >= today && t.Starts <= today.AddDays(14)))
+            if (Travel.Trips.Gaps(trip) is { Count: > 0 } gaps)
+                alerts.Add(new($"trip:{trip.Id}:{string.Join("|", gaps.Select(g => g.Text))}", AlertKind.Trip,
+                    $"{trip.Name}: {Wording.Count(gaps.Count, "gap")}", string.Join(" ", gaps.Take(2).Select(g => g.Text + ".")), trip.Starts <= today.AddDays(1)));
 
         return [.. alerts.OrderByDescending(a => a.Urgent)];
     }

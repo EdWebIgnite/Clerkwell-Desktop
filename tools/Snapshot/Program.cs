@@ -6118,6 +6118,17 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         demoWindow.Height = 860;
     }
     SaveDemo(Page.Projects, "demo-projects");
+    {
+        // Step 15: the travel planner, the demo trip with its electric drive flagged.
+        demoVm.GoTo(Page.Trips);
+        Dispatcher.UIThread.RunJobs();
+        var demoTrips = (TripsViewModel)demoVm[Page.Trips].Main.Page;
+        Check("The demo trip is open, its electric drive with no charge flagged", demoTrips.HasOpen && demoTrips.Gaps.Any(g => g.Contains("no charge", StringComparison.Ordinal)));
+        Check("The travel document is made as a PDF", demoTrips.MakeDocument() is { Length: > 1000 });
+        demoWindow.Height = 1500;
+        SaveDemo(Page.Trips, "demo-trips");
+        demoWindow.Height = 860;
+    }
     demoVm.GoTo(Page.Settings);
     Dispatcher.UIThread.RunJobs();
     ((SettingsViewModel)demoVm[Page.Settings].Main.Page).Open("demo");

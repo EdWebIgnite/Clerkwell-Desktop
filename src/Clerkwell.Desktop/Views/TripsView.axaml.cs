@@ -1,0 +1,40 @@
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Clerkwell.Desktop.Files;
+using Clerkwell.Desktop.ViewModels;
+
+namespace Clerkwell.Desktop.Views;
+
+/// <summary>The travel planner: trips, their days and legs, gaps, and the travel document.</summary>
+public partial class TripsView : UserControl
+{
+    public TripsView() => InitializeComponent();
+
+    private void SaveDocument(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is TripsViewModel trips)
+            Save(trips).Forget("Making the travel document", tell: true);
+    }
+
+    private async Task Save(TripsViewModel trips)
+    {
+        if (await Picker.Save(this, "Save the travel document", trips.DocumentName, ["*.pdf"]) is { } path && trips.MakeDocument() is { } pdf)
+        {
+            await File.WriteAllBytesAsync(path, pdf);
+            trips.Message = $"Saved {Path.GetFileName(path)}.";
+        }
+    }
+
+    private void AddFile(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is LegRow leg && DataContext is TripsViewModel trips)
+            Pick(trips, leg).Forget("Keeping a file with the trip", tell: true);
+    }
+
+    private async Task Pick(TripsViewModel trips, LegRow leg)
+    {
+        var picked = await Picker.Files(this, "Pick the e-ticket or confirmation", null, kindName: "Files");
+        foreach (var path in picked)
+            trips.AddFile(leg.Leg, path);
+    }
+}

@@ -60,6 +60,7 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 ### Tasks and projects
 
 - **One kind of task**: everything to do is a task, in a project or in none. Tasks nobody was given count as yours, so they show in My day, the Calendar and reminders.
+- **Trips**: a Planner page for travel. Each trip shows day by day with its legs: trains, flights, hotels, taxis, the car and its charges, dinners and venues, with times, places, who it's with and the booking reference. Still to sort lists what's missing: a night with nowhere to stay, nothing getting from one place to the next, a connection that leaves before the last arrives, a long drive in an electric car with no charge planned. Paste a booking mail to fill the boxes; keep the e-ticket or confirmation with its leg; Travel document (PDF) makes the whole trip into one PDF to send or print. The sweep warns of gaps in a trip in the next two weeks.
 - **Voice notes**: Make tasks from a voice note on My day. Paste the words a phone wrote out, or pick the recording (WAV) and Windows writes it out on this PC. It splits into one task per thing asked, leaving out greetings and sign-offs; change any, untick any, tick ClickUp too, then Add the ticked ones.
 - **ClickUp**: tasks assigned to you in ClickUp come into a ClickUp project every 15 minutes (Settings, ClickUp: your API token, the workspace and the list tasks go to). Send to ClickUp on a task's panel makes it there and links the two; Open in ClickUp opens it in the browser. Ticking a ClickUp task off here shows a note to tick it off there too. Nothing changes in ClickUp without a click.
 - **For and Company**: each task can say who it is for (Sam, Alex, the family) and which company, shown as coloured dots on its row.
@@ -334,7 +335,6 @@ The shortcuts that work from any program can be changed in Settings.
 
 The steps in the plan not yet done, one pull request each:
 
-- **Step 15**: travel planner.
 - **Step 16**: family.
 - **Step 17**: connector tools and routines for anything not yet covered.
 - **Step 18**: showcase pack: a short screen recording, a one-page PDF mapping each duty to a tool, and the application note.
