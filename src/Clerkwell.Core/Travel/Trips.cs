@@ -58,6 +58,9 @@ public sealed record Trip
     public IReadOnlyList<Leg> Legs { get; init; } = [];
     public string? Notes { get; init; }
 
+    /// <summary>Who else is going, by travel profile id (<see cref="TravelProfile.Id"/>); the person it is for comes with their own profile.</summary>
+    public IReadOnlyList<string> Travellers { get; init; } = [];
+
     public static string NewId() => Guid.CreateVersion7().ToString("N");
 }
 

@@ -30,6 +30,9 @@ public sealed record CalendarEvent
     /// <summary>For an event read from Google Calendar: its id there, so a change made here can be written back.</summary>
     public string? GoogleId { get; init; }
 
+    /// <summary>The time zone the invite was sent in (IANA or Windows id), when it said one; its times are still kept in the diaries' zone.</summary>
+    public string? TimeZone { get; init; }
+
     /// <summary>The Google calendar it was read from.</summary>
     public string? GoogleCalendarId { get; init; }
 

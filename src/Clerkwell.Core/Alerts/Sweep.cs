@@ -19,7 +19,7 @@ public sealed record SweepSettings
     public bool QuietOutsideHours { get; init; } = true;
 }
 
-public enum AlertKind { Diary, Receipt, Invoice, Task, Waiting, Budget, WrongCompany, Trip, Family }
+public enum AlertKind { Diary, Receipt, Invoice, Task, Waiting, Budget, WrongCompany, Trip, Family, Renewal, Passport }
 
 /// <summary>
 /// One thing the sweep found. The key stays the same while it stays a problem, so each is told only once; urgent
@@ -55,6 +55,18 @@ public sealed record SweepFacts
     public ShopSettings Shops { get; init; } = new();
     public IReadOnlyList<Travel.Trip> Trips { get; init; } = [];
     public IReadOnlyList<Family.FamilyDate> Family { get; init; } = [];
+
+    /// <summary>Things that expire or renew (car insurance, passports, the TV licence), each reminded at its days before.</summary>
+    public IReadOnlyList<Renewals.Renewal> Renewals { get; init; } = [];
+
+    /// <summary>Travel profiles, so a passport running out near a trip is told.</summary>
+    public IReadOnlyList<Travel.TravelProfile> Profiles { get; init; } = [];
+
+    /// <summary>The people worked for, to name whose a renewal is.</summary>
+    public IReadOnlyList<Projects.Principal> People { get; init; } = [];
+
+    /// <summary>People's time zones by address and name (<see cref="TimeZones.ByAttendee"/>), so a meeting at 3am for someone is told.</summary>
+    public IReadOnlyDictionary<string, string> Zones { get; init; } = new Dictionary<string, string>();
 }
 
 /// <summary>
@@ -133,13 +145,18 @@ public static class Sweeps
         var today = DateOnly.FromDateTime(now.LocalDateTime);
         var alerts = new List<SweepAlert>();
 
-        foreach (var flag in Diaries.Check(facts.Events, facts.Diaries, today, today.AddDays(DiaryDays)).Where(f => f.Serious))
+        foreach (var flag in Diaries.Check(facts.Events, facts.Diaries, today, today.AddDays(DiaryDays), facts.Zones).Where(f => f.Serious))
         {
             var urgent = flag.Date == today && flag.Kind is DiaryFlagKind.Clash or DiaryFlagKind.NoJoinLink;
             var day = Wording.Day(flag.Date, today);
             var when = char.ToUpperInvariant(day[0]) + day[1..];
             alerts.Add(new($"diary:{flag.Kind}:{flag.Date:yyyy-MM-dd}:{string.Join(",", flag.Events.Select(e => e.Id).Order(StringComparer.Ordinal))}",
-                AlertKind.Diary, flag.Kind == DiaryFlagKind.Clash ? $"{when}: a clash" : $"{when}: diary problem", flag.Text, urgent));
+                AlertKind.Diary, flag.Kind switch
+                {
+                    DiaryFlagKind.Clash => $"{when}: a clash",
+                    DiaryFlagKind.OutsideTheirHours => $"{when}: outside someone's day",
+                    _ => $"{when}: diary problem",
+                }, flag.Text, urgent));
         }
 
         var late = facts.Entries.Where(e => e.Kind == EntryKind.Expense && e.Receipt is null && e.BillId is null
@@ -185,6 +202,24 @@ public static class Sweeps
         foreach (var reminder in Family.FamilyDates.Due(facts.Family, today))
             alerts.Add(new($"family:{reminder.Occasion.Key}", AlertKind.Family, reminder.Title, reminder.Text, false));
 
+        // Renewals at each of their reminders (30 and 7 days, a passport six months), and any gone past their date.
+        foreach (var due in Renewals.RenewalRules.RemindersDue(facts.Renewals, today))
+        {
+            var who = facts.People.FirstOrDefault(p => p.Id == due.Renewal.For && !p.Family)?.Name;
+            alerts.Add(new(due.Key, AlertKind.Renewal, Renewals.RenewalRules.Title(due.Renewal, who) + ": " + Renewals.RenewalRules.DueWords(due.Renewal, today).ToLowerInvariant(),
+                string.Join(" ", new[]
+                {
+                    due.Renewal.RenewsOn.ToString("dddd d MMMM yyyy", CultureInfo.InvariantCulture) + ".",
+                    due.Renewal.Provider is { Length: > 0 } p ? $"With {p.Trim()}." : null,
+                    due.Renewal.Cost is > 0 and var cost ? $"Last time {Money.Show(cost)}." : null,
+                }.OfType<string>()), due.Late || due.DaysLeft <= 1));
+        }
+
+        // A passport that runs out before a trip ends, or within six months of coming home.
+        foreach (var warning in Travel.TravelProfiles.Warnings(facts.Trips, facts.Profiles, today))
+            alerts.Add(new(string.Create(CultureInfo.InvariantCulture, $"passport:{warning.Trip.Id}:{warning.Profile.Id}:{warning.Profile.PassportExpires:yyyy-MM-dd}"),
+                AlertKind.Passport, $"{warning.Profile.Name}'s passport and {warning.Trip.Name}", warning.Text + ".", warning.BeforeReturn && warning.Trip.Starts <= today.AddDays(30)));
+
         return [.. alerts.OrderByDescending(a => a.Urgent)];
     }
 
@@ -201,7 +236,7 @@ public static class Sweeps
             AlertKind.Diary => new(alert.Kind, null,
                 DateOnly.TryParseExact(Part(2), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null),
             AlertKind.Task => new(alert.Kind, Part(1)?.Split(',')[0], null),
-            AlertKind.Waiting or AlertKind.Trip or AlertKind.Budget => new(alert.Kind, Part(1), null),
+            AlertKind.Waiting or AlertKind.Trip or AlertKind.Budget or AlertKind.Renewal or AlertKind.Passport => new(alert.Kind, Part(1), null),
             _ => new(alert.Kind, null, null),
         };
     }

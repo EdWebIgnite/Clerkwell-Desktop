@@ -162,13 +162,18 @@ public sealed class MenuRulesTests
     public void Beside_the_dock_starts_with_the_usual_and_keeps_what_was_saved()
     {
         Assert.Same(DockBar.Usual, DockBar.Shown(null, null));
+        // The timer is tucked away: the usual bar has only the day on the left.
+        Assert.Equal([BarWidget.Today], DockBar.Usual.Left);
         // Emptied on purpose stays empty: that is a bare dock.
         var bare = DockBar.Shown([], []);
         Assert.Empty(bare.All);
 
-        var saved = DockBar.Shown(["Clock", "Gone", "Chat"], ["Chat", "Timer", "Clock", "7"]);
+        var saved = DockBar.Shown(["Clock", "Gone", "Chat"], ["Chat", "Search", "Clock", "7"]);
         Assert.Equal([BarWidget.Clock, BarWidget.Chat], saved.Left);
-        Assert.Equal([BarWidget.Timer], saved.Right); // one saved on both sides stays where it comes first
+        Assert.Equal([BarWidget.Search], saved.Right); // one saved on both sides stays where it comes first
+
+        // A bar saved with the timer shows without it.
+        Assert.Equal([BarWidget.Today], DockBar.Shown(["Today", "Timer"], ["Chat"]).Left);
 
         // Only one side saved: the other is empty, not the usual.
         Assert.Empty(DockBar.Shown(["Clock"], null).Right);
@@ -185,17 +190,17 @@ public sealed class MenuRulesTests
 
         // Adding one already there moves it, so it is never on the bar twice.
         bar = DockBar.Add(bar, BarWidget.Search, BarSide.Left);
-        Assert.Equal([BarWidget.Today, BarWidget.Timer, BarWidget.Search], bar.Left);
+        Assert.Equal([BarWidget.Today, BarWidget.Search], bar.Left);
         Assert.Equal([BarWidget.Chat, BarWidget.Clock], bar.Right);
 
-        bar = DockBar.Across(bar, BarWidget.Timer);
-        Assert.Equal([BarWidget.Today, BarWidget.Search], bar.Left);
-        Assert.Equal([BarWidget.Chat, BarWidget.Clock, BarWidget.Timer], bar.Right);
+        bar = DockBar.Across(bar, BarWidget.Search);
+        Assert.Equal([BarWidget.Today], bar.Left);
+        Assert.Equal([BarWidget.Chat, BarWidget.Clock, BarWidget.Search], bar.Right);
         Assert.Equal(bar, DockBar.Across(bar, BarWidget.QuickNote)); // not on the bar: nothing to move
 
         bar = DockBar.Remove(bar, BarWidget.Chat);
         Assert.DoesNotContain(BarWidget.Chat, bar.All);
-        Assert.Equal(["Clock", "Timer"], DockBar.Saved(bar.Right));
+        Assert.Equal(["Clock", "Search"], DockBar.Saved(bar.Right));
 
         // What is saved reads back the same.
         var again = DockBar.Shown(DockBar.Saved(bar.Left), DockBar.Saved(bar.Right));
