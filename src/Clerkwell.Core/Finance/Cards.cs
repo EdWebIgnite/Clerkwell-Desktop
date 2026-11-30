@@ -158,6 +158,23 @@ public static class Cards
 
     private static string Key(string party) => new string([.. party.ToLowerInvariant().Where(char.IsLetterOrDigit)]);
 
+    /// <summary>How many days either side of a mail or file's date a spend may be, to be offered its receipt.</summary>
+    public const int ReceiptDaysNear = 3;
+
+    /// <summary>
+    /// The card spends still wanting a receipt that a mail or file from <paramref name="around"/> could be the receipt
+    /// for: within a few days of it, nearest first (then the larger), at most <paramref name="most"/>.
+    /// </summary>
+    public static IReadOnlyList<ReceiptDue> ReceiptsNear(CardSettings settings, IEnumerable<MoneyEntry> entries, DateOnly around, DateTimeOffset now, int most = 8) =>
+        [.. ReceiptsDue(settings, entries, now)
+            .Where(d => Math.Abs(d.Entry.Date.DayNumber - around.DayNumber) <= ReceiptDaysNear)
+            .OrderBy(d => Math.Abs(d.Entry.Date.DayNumber - around.DayNumber)).ThenByDescending(d => d.Entry.Amount)
+            .Take(most)];
+
+    /// <summary>One line for a spend in a menu of receipts: "LNER, £42.80, 28 Nov".</summary>
+    public static string ReceiptChoice(ReceiptDue due, IFormatProvider culture) =>
+        $"{due.Entry.Party ?? "A spend"}, {Money.Show(due.Entry.Amount)}, {due.Entry.Date.ToString("d MMM", culture)}";
+
     /// <summary>
     /// The personal spending sheet: every spend marked Personal in a month, as CSV for a spreadsheet, with a total to
     /// be paid back. Dates and amounts are written the invariant way so the sheet reads the same anywhere.

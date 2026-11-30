@@ -194,6 +194,46 @@ public static partial class Trips
         return days;
     }
 
+    /// <summary>The trips not over yet, soonest first: the ones a booking mail or a file is offered to.</summary>
+    public static IReadOnlyList<Trip> Upcoming(IEnumerable<Trip> trips, DateOnly today) =>
+        [.. trips.Where(t => t.Ends >= today).OrderBy(t => t.Starts).ThenBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)];
+
+    /// <summary>A trip with a leg added; the trip's days stretch to take it when it falls outside them.</summary>
+    public static Trip WithLeg(Trip trip, Leg leg) => trip with
+    {
+        Legs = [.. trip.Legs.Where(l => l.Id != leg.Id), leg],
+        Starts = leg.Date < trip.Starts ? leg.Date : trip.Starts,
+        Ends = leg.LastDay > trip.Ends ? leg.LastDay : trip.Ends,
+    };
+
+    /// <summary>A new trip made from one leg, named after it, over the leg's days.</summary>
+    public static Trip FromLeg(Leg leg, string? forWhom = null) => new()
+    {
+        Id = Trip.NewId(), Name = leg.Title.Length > 0 ? leg.Title : Name(leg.Kind), Starts = leg.Date, Ends = leg.LastDay, For = forWhom, Legs = [leg],
+    };
+
+    /// <summary>A trip with a file kept with one of its legs; the same file isn't kept twice.</summary>
+    public static Trip WithFile(Trip trip, string legId, string path) => trip with
+    {
+        Legs = [.. trip.Legs.Select(l => l.Id == legId && !l.Files.Contains(path, StringComparer.OrdinalIgnoreCase) ? l with { Files = [.. l.Files, path] } : l)],
+    };
+
+    /// <summary>
+    /// A diary entry for a leg: what it is and its title, on its day, from its start to its end when it ends the same
+    /// day (an hour when only the start is known), where it goes from and to, and the booking reference.
+    /// </summary>
+    public static Calendar.CalendarEvent ToEvent(Leg leg, string? diary) => new()
+    {
+        Id = "leg-" + leg.Id,
+        Title = $"{Name(leg.Kind)}: {leg.Title}",
+        Date = leg.Date,
+        Start = leg.Starts,
+        End = leg.Starts is { } start ? (leg.Ends is { } end && end > start && leg.LastDay == leg.Date ? end : start.AddHours(1)) : null,
+        Location = leg.From is not null && leg.To is not null ? $"{leg.From} to {leg.To}" : leg.To ?? leg.From,
+        Notes = string.Join(", ", new[] { leg.Provider, leg.Reference is { } r ? "ref " + r : null }.Where(p => !string.IsNullOrWhiteSpace(p))) is { Length: > 0 } notes ? notes : null,
+        Calendar = diary,
+    };
+
     public static string Day(DateOnly day) => day.ToString("dddd d MMMM", CultureInfo.InvariantCulture);
     private static string Clock(TimeOnly t) => t.ToString("HH:mm", CultureInfo.InvariantCulture);
 }
