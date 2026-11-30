@@ -17,7 +17,8 @@ public static class KeepInTouch
     /// <summary>Everyone due to be in touch with today, longest ago first.</summary>
     public static IReadOnlyList<TouchDue> Find(AppServices services, DateOnly today)
     {
-        var people = services.Contacts.List().Where(p => p.KeepInTouchMonths > 0).ToList();
+        // Read as stored, so looking never makes contacts from the clients (ContactService.List does that once, on Contacts).
+        var people = services.Store.ListContacts().Where(p => p.KeepInTouchMonths > 0).ToList();
         if (people.Count == 0)
             return [];
         var lastOf = LastInTouch(services, people, today);
