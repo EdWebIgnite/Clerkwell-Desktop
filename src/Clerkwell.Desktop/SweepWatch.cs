@@ -67,6 +67,7 @@ public sealed class SweepWatch(AppServices services)
             Cards = services.Settings.Cards,
             Companies = services.Settings.Companies,
             Trips = services.Settings.Trips,
+            Family = services.Settings.Family,
         };
     }
 }

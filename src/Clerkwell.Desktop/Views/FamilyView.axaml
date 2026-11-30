@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Clerkwell.Desktop.ViewModels"
+             xmlns:c="using:Clerkwell.Desktop.Controls"
+             x:Class="Clerkwell.Desktop.Views.FamilyView"
+             x:DataType="vm:FamilyViewModel">
+  <StackPanel Spacing="18">
+    <StackPanel Spacing="4">
+      <TextBlock Classes="h1" Text="Family" />
+      <TextBlock Classes="muted" TextWrapping="Wrap"
+                 Text="School terms and holidays, clubs, appointments and birthdays, with reminders: a birthday two weeks ahead until the gift is bought, a holiday a week ahead, an appointment the day before. Family mail has its own group in Mail." />
+    </StackPanel>
+    <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+    <Border Classes="card" IsVisible="{Binding HasReminders}">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="h2" FontSize="{DynamicResource Text14}" Text="Reminders" />
+        <ItemsControl ItemsSource="{Binding Reminders}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:FamilyReminderRow">
+              <DockPanel Margin="0,3">
+                <Button DockPanel.Dock="Right" Classes="quiet" Content="Gift bought" Command="{Binding BoughtCommand}" IsVisible="{Binding IsBirthday}" Margin="12,0,0,0" />
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Classes.problem="{Binding Soon}" />
+                  <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Text}" TextWrapping="Wrap" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="h2" FontSize="{DynamicResource Text14}" Text="The next eight weeks" />
+        <c:EmptyState IsVisible="{Binding IsEmpty}" Icon="{StaticResource Icon.Family}" Title="Nothing yet" Text="Add the school terms, clubs, appointments and birthdays below." />
+        <ItemsControl ItemsSource="{Binding Coming}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:FamilyOccasionRow">
+              <DockPanel Margin="0,4">
+                <Button DockPanel.Dock="Right" Classes="link" Padding="6,2" Command="{Binding RemoveCommand}" ToolTip.Tip="Take it off, with Undo">
+                  <c:Icon Data="{StaticResource Icon.Close}" Size="12" />
+                </Button>
+                <Button DockPanel.Dock="Right" Classes="quiet" Content="Put in the family diary" Command="{Binding PutInDiaryCommand}" IsVisible="{Binding CanPutInDiary}" Margin="12,0,6,0" />
+                <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Text="In the diary" IsVisible="{Binding InDiary}" VerticalAlignment="Center" Margin="12,0,6,0" />
+                <TextBlock DockPanel.Dock="Left" Classes="muted" Text="{Binding Day}" Width="170" VerticalAlignment="Center" />
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" FontSize="{DynamicResource Text14}" Text="Add" />
+        <Grid ColumnDefinitions="*,8,*,8,*,8,*" RowDefinitions="Auto,8,Auto">
+          <ComboBox ItemsSource="{x:Static vm:FamilyViewModel.Kinds}" SelectedItem="{Binding Kind}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+          <TextBox Grid.Column="2" Grid.ColumnSpan="3" Text="{Binding Title}" PlaceholderText="What, e.g. Swimming, or Ella's birthday" />
+          <TextBox Grid.Column="6" Text="{Binding Who}" PlaceholderText="Who, e.g. Ella" />
+          <c:DateBox Grid.Row="2" SelectedDate="{Binding Date}" PlaceholderText="Day (first one)" />
+          <c:DateBox Grid.Row="2" Grid.Column="2" SelectedDate="{Binding Until}" PlaceholderText="Until (term, club)" />
+          <TextBox Grid.Row="2" Grid.Column="4" Text="{Binding Time}" PlaceholderText="Time, e.g. 16:00" />
+          <TextBox Grid.Row="2" Grid.Column="6" Text="{Binding Where}" PlaceholderText="Where" />
+        </Grid>
+        <TextBox Text="{Binding Gift}" PlaceholderText="Gift idea, for a birthday" />
+        <Button Classes="primary" Content="Add" Command="{Binding AddCommand}" HorizontalAlignment="Left" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>
