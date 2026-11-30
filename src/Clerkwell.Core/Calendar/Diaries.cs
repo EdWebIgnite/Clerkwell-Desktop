@@ -3,7 +3,11 @@ using System.Globalization;
 namespace Clerkwell.Core.Calendar;
 
 /// <summary>One diary looked after: whose it is, its short key and the colour it shows in.</summary>
-public sealed record DiaryCalendar(string Key, string Name, string Colour, bool Family = false);
+public sealed record DiaryCalendar(string Key, string Name, string Colour, bool Family = false)
+{
+    /// <summary>The Google calendar this diary is read from (its id, often an address); null for one kept on this PC only.</summary>
+    public string? GoogleId { get; init; }
+}
 
 /// <summary>
 /// The diaries looked after and the clock they run on. Diaries are kept in their owners' time (the UK for the

@@ -157,6 +157,27 @@
           </StackPanel>
         </DockPanel>
         <ContentControl Content="{Binding DiaryPart.Editor}" IsVisible="{Binding DiaryPart.IsEditing}" />
+        <!-- Changes that would fix a clash or make room to travel: nothing moves until one is clicked, then Undo. -->
+        <Border Classes="inset" Padding="12,10" CornerRadius="8" Background="{DynamicResource Surface2}" IsVisible="{Binding DiaryPart.HasProposals}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="label" Text="CHANGES THAT WOULD FIX THEM" />
+            <ItemsControl ItemsSource="{Binding DiaryPart.Proposals}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ProposalRow">
+                  <DockPanel Margin="0,3">
+                    <Button DockPanel.Dock="Right" Classes="quiet" Content="Make this change" Command="{Binding MakeCommand}" IsEnabled="{Binding !Making}"
+                            VerticalAlignment="Center" Margin="12,0,0,0" ToolTip.Tip="{Binding Where}" />
+                    <StackPanel Spacing="1" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                      <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Day}" />
+                    </StackPanel>
+                  </DockPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="problem" FontSize="{DynamicResource Text12}" Text="{Binding DiaryPart.ProposalMessage}" IsVisible="{Binding DiaryPart.HasProposalMessage}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
         <TextBlock Classes="muted" Text="Nothing in the diaries this week." IsVisible="{Binding DiaryPart.IsEmpty}" />
         <ItemsControl ItemsSource="{Binding DiaryPart.Days}">
           <ItemsControl.ItemTemplate>

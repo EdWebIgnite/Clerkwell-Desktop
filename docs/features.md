@@ -210,6 +210,7 @@ One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a c
 
 - **Overview**: the start page, with what needs you today.
 - **Headline cards**: Diary problems over the next 14 days, Receipts to get in (card spends with no receipt, and those past 24 hours), and Needs a decision (unanswered mail in the decisions category). Each opens where it is dealt with.
+- **Changes that would fix them**: on Overview's Diaries card, a clash gets a proposal to move the later meeting to the first free time that day, and a visit with no time to travel one to start it after the travel time. Make this change moves it (in Google too, which tells the guests), with Undo.
 - **Diaries card**: the week ahead across every diary, each appointment in its diary's colour, its time in the diaries' zone and yours, and what is wrong with it. Add, change or remove appointments there, with Undo.
 - **To approve**: a card at the top while anything waits for you, such as quotes and invoices Claude or ChatGPT prepared or changed.
 - **Needs you**: lines on what needs doing. Any line can be dismissed; a problem comes back after a week.
@@ -307,6 +308,8 @@ The shortcuts that work from any program can be changed in Settings.
 
 ## Background work
 
+- **Google diaries**: each diary can be read from one of the Google calendars (Settings, Diaries and hours, Google Calendar: type Clerkwell's Google app's client ID and secret, Connect Google, then pick a calendar per diary). They are read every 15 minutes, a week back and four weeks ahead, into the Calendar, Overview and the diary checks. Nothing is written to Google except a change you click.
+
 - **Sweeps**: at the times you choose (07:00, 12:00 and 16:00 to start, Settings, Reminders and sweeps) Clerkwell checks the diaries for the next two days, card spends past their 24 hours without a receipt, overdue invoices and tasks, and people due a chase. What it finds comes as a note in the corner (and a Windows notification when Clerkwell is behind), is listed on Overview under From the sweep, and gets one line on My day. A clash or a call with no link today is told straight away, not at the next sweep. Each thing is told once. Outside your working day it keeps quiet; Sweep now in Settings runs one whenever you like.
 
 - **Mail**: checked every few minutes, and picked up the moment it lands through a second connection that waits on each inbox. Send later and snoozed mail are handled as each comes due.
@@ -324,7 +327,6 @@ The shortcuts that work from any program can be changed in Settings.
 
 The steps in the plan not yet done, one pull request each:
 
-- **Step 10**: diary checks across three calendars.
 - **Step 11**: inbox triage and the meeting request matrix.
 - **Step 12**: card spends, budgets and receipts.
 - **Step 13**: ClickUp both ways, and voice notes to tasks.

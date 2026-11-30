@@ -1345,6 +1345,46 @@
       </StackPanel>
     </Border>
 
+    <!-- Google Calendar: each diary read from one of the Google calendars, and a change clicked on Overview written back. -->
+    <Border Classes="card" IsVisible="{Binding ShowDiaries}">
+      <StackPanel Spacing="12" DataContext="{Binding Google}" x:DataType="vm:SettingsGoogleViewModel">
+        <TextBlock Classes="h2" Text="Google Calendar" />
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="Read each diary from its Google calendar, every 15 minutes, a week back and four weeks ahead. Nothing is written to Google except a change you click under Changes that would fix them on Overview, and Undo puts it back." />
+        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+        <StackPanel Spacing="12" IsVisible="{Binding !IsDemo}">
+          <Grid ColumnDefinitions="*,16,*">
+            <StackPanel>
+              <TextBlock Classes="label" Text="Client ID" />
+              <TextBox Text="{Binding ClientId}" PlaceholderText="From Google Cloud console, Credentials" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Classes="label" Text="Client secret" />
+              <TextBox Text="{Binding Secret}" PasswordChar="•" PlaceholderText="Kept in Windows Credential Manager" />
+            </StackPanel>
+          </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="primary" Content="Connect Google" Command="{Binding ConnectCommand}" IsEnabled="{Binding !Busy}" />
+            <Button Classes="quiet" Content="Read now" Command="{Binding ReadNowCommand}" IsVisible="{Binding IsConnected}" IsEnabled="{Binding !Busy}" />
+            <Button Classes="quiet" Content="List calendars again" Command="{Binding LoadCalendarsCommand}" IsVisible="{Binding IsConnected}" />
+            <Button Classes="link" Content="Disconnect" Command="{Binding DisconnectCommand}" IsVisible="{Binding IsConnected}" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Message}" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding Diaries}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:GoogleDiaryRow">
+                <DockPanel Margin="0,0,0,6">
+                  <c:CategoryDot DockPanel.Dock="Left" Colour="{Binding Colour}" Size="10" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" Width="140" VerticalAlignment="Center" />
+                  <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Picked}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
     <Border Classes="card" IsVisible="{Binding ShowPeople}">
       <StackPanel Spacing="12">
         <TextBlock Classes="h2" Text="People and companies" />

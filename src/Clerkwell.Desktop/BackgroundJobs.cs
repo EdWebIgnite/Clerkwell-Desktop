@@ -133,6 +133,8 @@ public sealed class BackgroundJobs(AppServices services) : IDisposable
         }
         // The sweep: at the times chosen, and a look for anything urgent every few minutes.
         // A sweep that fails is logged and tried again next minute.
+        // The diaries given a Google calendar are read every 15 minutes.
+        services.GoogleDiaries.Tick(now);
         try
         {
             services.Sweep.Tick(now);
