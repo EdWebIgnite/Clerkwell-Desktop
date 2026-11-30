@@ -10,7 +10,7 @@ Things done in Clerkwell that may be worth carrying back to Webignite. Each line
 | Tasks given to nobody count as mine, and "task" instead of "to-do" on screen | `ProjectRules.IsMine`, step 4b PR | For Webignite with a partner, "given to nobody" might better stay strict; the plates widget already keeps it strict for the partner. |
 | My day: Home and My tasks as one page, with today's meetings | `ProjectsViewModel` `myDay`, `MyDayMeeting`, step 4c PR | Webignite's Home widgets would be lost; it may want My day as a widget instead. |
 | Diary as a third view of the Calendar | `CalendarViewModel.IsDiary`, step 4c/4d PR | Same as Week was folded in; `NowIn` sends the old Diary page to the Calendar. |
-| My tasks groups show their first eight with Show more | `ProjectsViewModel.GroupFirst`, `MyMoreRow` | Webignite's My tasks draws every row too; worth it with a long list. |
+| My tasks groups show their first six with Show more | `ProjectsViewModel.GroupFirst`, `MyMoreRow` | Webignite's My tasks draws every row too; worth it with a long list. |
 | Drawers under the top tabs, in place of a side tray | `MainWindow.Drawer.cs`, `MainDrawerPart`, `AreaBar.Hovered` | Eddie wanted the app not to look like every other one with a side tray. |
 | Middle button opens a page in a window of its own, and the dock as a choice (top tabs, dock or both) | `BarTab.PopOut`, `DrawerItem.PopOut`, `MenuPlaces`, `MenuBarView` | In Webignite the middle button on the dock opens a new tab; a window of its own may suit there too. |
 | Dusk: a dark look with muted pastels, not as dark as the others | `Styles/Palette.Dark.Dusk.axaml`, `DarkPalette.Dusk` | Only colours; drop in the file and the Settings button. |
