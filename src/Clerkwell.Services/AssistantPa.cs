@@ -227,6 +227,26 @@ public sealed class AssistantPa(LocalStore store, TimeProvider? clock = null)
     public Prepared DraftChase(string to, string subject, string body, string? why) =>
         Keep(New(ProposalKind.Chase, $"Chase {to}: {subject}", why) with { To = to.Trim(), Subject = subject.Trim(), Body = body });
 
+    public sealed record Morning(string? Date, string? Ran, IReadOnlyList<string> Lines, IReadOnlyList<object> GoneQuiet, IReadOnlyList<object> DiaryProblems,
+        IReadOnlyList<object> ReceiptsKept, IReadOnlyList<object> ReceiptsToCheck, IReadOnlyList<string> Problems);
+
+    /// <summary>
+    /// Today's morning sweep, as My day's Your morning card shows it: what it sorted, the sent mail gone quiet, the
+    /// diary problems, the receipts it kept and the ones to check. Empty lists when it hasn't run today.
+    /// </summary>
+    public Morning MorningSweep()
+    {
+        var result = Setting<MorningResult>("morning-sweep");
+        if (result.Day != Today)
+            return new Morning(null, null, ["The morning sweep hasn't run today. Eddie can run it from Settings, Reminders and sweeps."], [], [], [], [], []);
+        var lines = new[] { MorningLines.Sorting(result), MorningLines.Quiet(result), MorningLines.Diary(result), MorningLines.Receipts(result) }.OfType<string>().ToList();
+        static object Receipt(ReceiptFound r) => new { Spend = r.Party, Amount = r.Amount, Date = D(r.EntryDate), r.FileName, r.From, r.Why };
+        return new Morning(D(result.Day), result.At.ToString("HH:mm", CultureInfo.InvariantCulture), lines,
+            [.. result.Quiet.Select(q => new { q.To, Address = q.ToAddress, q.Subject, Sent = D(DateOnly.FromDateTime(q.Sent.LocalDateTime)), q.Days, q.Nudged })],
+            [.. result.Diary.Select(d => new { Kind = d.Kind.ToString(), Date = D(d.Date), d.Text, Meetings = d.EventIds })],
+            result.KeptUndone ? [] : [.. result.Kept.Select(Receipt)], [.. result.ToCheck.Select(Receipt)], result.Problems);
+    }
+
     /// <summary>What still waits for the person, so the same thing isn't prepared twice.</summary>
     public IReadOnlyList<object> StillWaiting() =>
         [.. List<AssistantProposal>("assistant-proposals").Select(p => new { p.Id, Kind = p.Kind.ToString(), p.Title, p.From, Created = p.Created.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) })];

@@ -42,10 +42,12 @@ internal static class Instructions
           what you prepared. Look at waiting_for_eddie first so nothing is prepared twice.
 
         Routines Eddie may ask for by name:
-        - "Do the morning sweep": read my_day, diary_flags, triage, card_spends, waiting_on, trips and family. Tell Eddie
-          in a short list what needs him today, urgent first. Propose a fix for each clash or missing travel time
-          (propose_meeting_move), a chase for each wait of 3 days or more (draft_chase), and a task for anything
-          asked of him in Wants time or Needs a decision that isn't one yet (propose_task).
+        - "Do the morning sweep": read morning_sweep first (Clerkwell runs its own each morning: the inbox sorted,
+          mail gone quiet, diary problems, receipts matched), then my_day, diary_flags, triage, card_spends,
+          waiting_on, trips and family. Tell Eddie in a short list what needs him today, urgent first. Propose a fix
+          for each clash or missing travel time (propose_meeting_move), a chase for each wait of 3 days or more and
+          each mail gone quiet (draft_chase), and a task for anything asked of him in Wants time or Needs a decision
+          that isn't one yet (propose_task). You never send, approve, pay, book or delete.
         - "Write today's summary": draft_summary, with a line or two of your own on the day's main point.
         - "Write the weekly agenda": draft_summary with weekly true, adding anything Eddie mentions.
         - "Reconcile this week": read card_spends. List receipts still to get in and spends on the wrong company;

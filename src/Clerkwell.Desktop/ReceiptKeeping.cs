@@ -44,6 +44,35 @@ public static class ReceiptKeeping
         return Keep(services, entry, Path.GetFileName(path), data, refresh);
     }
 
+    /// <summary>
+    /// Keeps the bytes as the receipt of a spend still wanting one, with no note and no Undo of its own: the morning
+    /// sweep's sure matches, which the Your morning card undoes together. Null when the spend is gone, has a receipt
+    /// already, or the file couldn't be written.
+    /// </summary>
+    public static EntryReceipt? KeepQuietly(AppServices services, string entryId, DateOnly date, string fileName, byte[] data)
+    {
+        if (services.Store.ListEntries(date, date).FirstOrDefault(e => e.Id == entryId) is not { Receipt: null } now)
+            return null;
+        try
+        {
+            var receipt = services.Receipts.Keep(now.Id, fileName, data);
+            services.Store.SaveEntry(now with { Receipt = receipt });
+            return receipt;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            AppLog.Write("Keeping a receipt from mail", e);
+            return null;
+        }
+    }
+
+    /// <summary>Takes a receipt kept by <see cref="KeepQuietly"/> off again, if the spend still has that one.</summary>
+    public static void TakeOff(AppServices services, string entryId, DateOnly date, string fileName)
+    {
+        if (services.Store.ListEntries(date, date).FirstOrDefault(e => e.Id == entryId) is { Receipt: { } receipt } now && receipt.FileName == fileName)
+            services.Store.SaveEntry(now with { Receipt = null });
+    }
+
     /// <summary>Keeps the bytes as the spend's receipt, on the spend as it is stored now. False when it couldn't.</summary>
     public static bool Keep(AppServices services, MoneyEntry entry, string fileName, byte[] data, Action? refresh = null)
     {

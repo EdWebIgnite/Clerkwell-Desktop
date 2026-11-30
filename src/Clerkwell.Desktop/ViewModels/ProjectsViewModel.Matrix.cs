@@ -83,7 +83,28 @@ public partial class ProjectsViewModel
             : $"The sweep found {Clerkwell.Core.Wording.Count(found.Count, "thing", "things")} to see to: {string.Join(", ", found.Take(2).Select(a => a.Title.ToLowerInvariant()))}{(found.Count > 2 ? " and more" : "")}.";
         SweepUrgent = found.Any(a => a.Urgent);
         SweepLine = SweepSummary.Length == 0 ? null : new SweepLineRow(SweepSummary, SweepUrgent, () => services.Go.To(Page.Overview));
+        ShowMorning();
     }
+
+    /// <summary>My day's Your morning card, or null so nothing is built: the morning sweep hasn't run today, was dismissed or found nothing.</summary>
+    [ObservableProperty]
+    public partial MorningCardPart? Morning { get; private set; }
+
+    // The card is kept while it shows, so an open list stays open when a button changes the result.
+    private void ShowMorning()
+    {
+        if (!IsMyDay)
+            return;
+        var fresh = MorningCardPart.For(services);
+        if (fresh is null)
+            Morning = null;
+        else if (Morning is { } card)
+            card.Reload(services.Settings.Morning);
+        else
+            Morning = fresh;
+    }
+
+    private void MorningChanged() => ShowMorning();
 
     /// <summary>The sweep's line as something to show, or null so nothing is built for it.</summary>
     [ObservableProperty]

@@ -77,14 +77,18 @@ public static class DemoLoader
             services.Projects.AddTask(task);
         foreach (var todo in demo.Todos)
             store.SaveTask(todo);
-        LoadMail(services, demo.Mail);
+        LoadMail(services, demo.Mail, demo.Sent);
+        // The morning sweep as if it ran at 08:00 today, so My day opens on Your morning.
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var eight = today.ToDateTime(new TimeOnly(8, 0));
+        services.MorningSweep.SeedDemo(new DateTimeOffset(eight, TimeZoneInfo.Local.GetUtcOffset(eight)));
     }
 
     private static string ReceiptText(DemoSpend spend) => string.Create(CultureInfo.InvariantCulture,
         $"Demo receipt\n{spend.Entry.Party}\n{spend.Entry.Date:yyyy-MM-dd}\nGBP {spend.Entry.Amount:0.00}\nPaid with: {spend.Card}\n");
 
     // One made-up mailbox for the assistant, with the demo mail in its inbox, sorted into the triage groups.
-    private static void LoadMail(AppServices services, IReadOnlyList<DemoMail> mail)
+    private static void LoadMail(AppServices services, IReadOnlyList<DemoMail> mail, IReadOnlyList<DemoSentMail> sent)
     {
         var store = services.Store;
         var me = new MailPerson("Me", "assistant@mercerstudio.example");
@@ -108,7 +112,7 @@ public static class DemoLoader
             {
                 AccountId = MailAccountId, Path = path, Name = name, Role = role,
                 Unread = role == FolderRole.Inbox ? mail.Count(m => !m.Seen) : 0,
-                Total = role == FolderRole.Inbox ? mail.Count : 0,
+                Total = role == FolderRole.Inbox ? mail.Count : role == FolderRole.Sent ? sent.Count : 0,
             });
         }
         services.Settings.MailCategories = [.. DemoData.MailGroups.Select(g => new MailCategory(g.Keyword, g.Name, g.Colour))];
@@ -123,12 +127,53 @@ public static class DemoLoader
             {
                 AccountId = MailAccountId, Folder = "INBOX", Uid = uid, MessageId = messageId, Date = item.Received,
                 From = from, To = [me], Subject = item.Subject, Preview = Preview(item.Body), Seen = item.Seen,
-                Flagged = item.Flagged, Keywords = [item.Group],
+                Flagged = item.Flagged, Keywords = [item.Group], HasAttachments = item.AttachmentName is not null,
             });
             store.SaveMailBody(MailAccountId, "INBOX", uid, Message(from, me, item, messageId));
             uid++;
         }
+        uint sentUid = 1;
+        foreach (var item in sent.OrderBy(m => m.Sent))
+        {
+            var to = new MailPerson(item.ToName, item.ToAddress);
+            var messageId = item.Id + "@demo.example";
+            summaries.Add(new MailSummary
+            {
+                AccountId = MailAccountId, Folder = "Sent", Uid = sentUid, MessageId = messageId, Date = item.Sent,
+                From = me, To = [to], Subject = item.Subject, Preview = Preview(item.Body), Seen = true,
+            });
+            store.SaveMailBody(MailAccountId, "Sent", sentUid, Message(me, to, new DemoMail(item.Id, me.Name ?? "", me.Address, item.Subject, item.Body, item.Sent, ""), messageId));
+            sentUid++;
+        }
         store.SaveMailSummaries(summaries);
+    }
+
+    // A one-page PDF with a line of words on it, so the demo's receipts open in the PDF viewer.
+    private static byte[] DemoPdf(string words)
+    {
+        var safe = new string([.. words.Where(c => c is >= ' ' and <= '~' && c is not '(' and not ')' and not '\\')]);
+        var content = $"BT /F1 12 Tf 60 760 Td ({safe}) Tj ET";
+        string[] objects =
+        [
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+            $"<< /Length {content.Length} >>\nstream\n{content}\nendstream",
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        ];
+        var pdf = new StringBuilder("%PDF-1.4\n");
+        var offsets = new List<int>();
+        for (var i = 0; i < objects.Length; i++)
+        {
+            offsets.Add(pdf.Length);
+            pdf.Append(CultureInfo.InvariantCulture, $"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+        }
+        var xref = pdf.Length;
+        pdf.Append(CultureInfo.InvariantCulture, $"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        foreach (var offset in offsets)
+            pdf.Append(CultureInfo.InvariantCulture, $"{offset:0000000000} 00000 n \n");
+        pdf.Append(CultureInfo.InvariantCulture, $"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        return Encoding.ASCII.GetBytes(pdf.ToString());
     }
 
     private static string Preview(string body)
@@ -145,7 +190,21 @@ public static class DemoLoader
         message.Subject = item.Subject;
         message.Date = item.Received;
         message.MessageId = messageId;
-        message.Body = new MimeKit.TextPart("plain") { Text = item.Body };
+        var text = new MimeKit.TextPart("plain") { Text = item.Body };
+        if (item.AttachmentName is { } name)
+        {
+            var multipart = new MimeKit.Multipart("mixed") { text };
+            multipart.Add(new MimeKit.MimePart("application", "pdf")
+            {
+                Content = new MimeKit.MimeContent(new MemoryStream(DemoPdf(item.AttachmentText ?? name))),
+                ContentDisposition = new MimeKit.ContentDisposition(MimeKit.ContentDisposition.Attachment),
+                ContentTransferEncoding = MimeKit.ContentEncoding.Base64,
+                FileName = name,
+            });
+            message.Body = multipart;
+        }
+        else
+            message.Body = text;
         using var stream = new MemoryStream();
         message.WriteTo(stream);
         return stream.ToArray();

@@ -312,6 +312,7 @@ public partial class ComposeViewModel : ViewModelBase
                 catch (MailException) { note = (note is null ? "" : note + " ") + $"Sent, but the draft is still in Drafts in {other.Address}."; }
             }
             services.RememberMailed([.. mail.To, .. mail.Cc, .. mail.Bcc]);
+            RememberNudge(message.MessageId);
             if (afterSent is not null)
             {
                 try

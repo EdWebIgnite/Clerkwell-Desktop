@@ -18,7 +18,7 @@ public partial class MailViewModel
             services.Settings.MailCategories = withGroups;
             LoadCategories();
         }
-        var toSort = Triage.ToSort(Summaries.Inbox(services, 300), services.Settings.TriageLearned, MailTriage.FamilyAddresses(services));
+        var toSort = InboxSorting.ToSort(services);
         if (toSort.Count == 0)
         {
             SetStatus("Everything in the inbox is in a group already.", false);
@@ -38,23 +38,12 @@ public partial class MailViewModel
             services.OfferUndo($"Sorted {Count(sorted.Sum(s => s.Mail.Count))} into groups", () => Unsort(sorted).Forget("Taking mail out of the groups", tell: true));
     }
 
-    // Undo for Sort into groups: each mail comes out of the group this run put it in, if it is still in it.
+    // Undo for Sort into groups: each mail comes out of the group this run put it in, if it is still in it
+    // (InboxSorting, shared with the morning sweep's Undo).
     private async Task Unsort(IReadOnlyList<(string Keyword, IReadOnlyList<MailSummary> Mail)> sorted)
     {
-        var mailboxes = services.Store.ListMailAccounts();
-        var updated = new List<MailSummary>();
-        foreach (var (keyword, mail) in sorted)
-            foreach (var group in mail.GroupBy(m => (m.AccountId, m.Folder)))
-            {
-                if (mailboxes.FirstOrDefault(a => a.Id == group.Key.AccountId) is not { } account)
-                    continue;
-                // The mail as it is now: moved or changed since, it is left as it is.
-                var uids = group.Select(m => m.Uid).ToHashSet();
-                var now = services.Store.ListMailSummaries(account.Id, group.Key.Folder)
-                    .Where(m => uids.Contains(m.Uid) && MailCategories.Has(m, keyword)).ToList();
-                if (now.Count > 0)
-                    updated.AddRange(await services.Mail.SetCategoryAsync(account, now, keyword, false));
-            }
+        var updated = await InboxSorting.UnsortAsync(services,
+            [.. sorted.SelectMany(s => s.Mail.Select(m => new Clerkwell.Core.Alerts.SortedMail(m.AccountId, m.Folder, m.Uid, s.Keyword)))]);
         if (!letGo)
             Updated(updated);
     }

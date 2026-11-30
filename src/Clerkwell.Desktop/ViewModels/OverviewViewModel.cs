@@ -22,6 +22,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
         DiaryPart = new OverviewDiaryPart(services, () => { });
         services.RepliesChanged += Refresh;
         services.Sweep.Changed += ShowSweep;
+        services.MorningSweep.Changed += ShowSweep;
         // The person's own widgets are only built when there are some, so a plain Overview starts as light as before.
         if (services.Settings.OverviewBoard is { Widgets.Count: > 0 })
             Board = new MyPagesViewModel(services, home: true);
@@ -32,6 +33,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
     {
         services.RepliesChanged -= Refresh;
         services.Sweep.Changed -= ShowSweep;
+        services.MorningSweep.Changed -= ShowSweep;
         Board?.Keep();
         Board?.Dispose();
     }
@@ -285,8 +287,23 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
     /// <summary>How many of the sweep's finds are listed.</summary>
     public const int SweepShown = 5;
 
+    /// <summary>"Your morning: Sorted 23 mails…", one line from today's morning sweep, opening My day; empty when it hasn't run today.</summary>
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    [CommunityToolkit.Mvvm.ComponentModel.NotifyPropertyChangedFor(nameof(HasMorning))]
+    public partial string MorningLine { get; private set; } = "";
+
+    public bool HasMorning => MorningLine.Length > 0;
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void OpenMorning() => services.Go.MyTasks();
+
     private void ShowSweep()
     {
+        var morning = services.Settings.Morning;
+        var lines = new[] { Clerkwell.Core.Alerts.MorningLines.Sorting(morning), Clerkwell.Core.Alerts.MorningLines.Quiet(morning),
+            Clerkwell.Core.Alerts.MorningLines.Diary(morning), Clerkwell.Core.Alerts.MorningLines.Receipts(morning) }.OfType<string>().ToList();
+        MorningLine = morning.Day == DateOnly.FromDateTime(DateTime.Today) && !morning.Dismissed && lines.Count > 0
+            ? "Your morning: " + string.Join(". ", lines) + "." : "";
         var found = services.Settings.SweepFound;
         SweepRows = [.. found.Alerts.Take(SweepShown)];
         var more = found.Alerts.Count - SweepRows.Count;

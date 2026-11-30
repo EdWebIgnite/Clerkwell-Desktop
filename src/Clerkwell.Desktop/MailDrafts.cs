@@ -17,6 +17,9 @@ public sealed record MailDraft(MailAccount From, string? To, string Subject, str
     /// <summary>Anything else worth saying above the mail.</summary>
     public string? Note { get; init; }
 
+    /// <summary>The Message-ID of the mail this answers or follows up, so it joins that conversation (a chase).</summary>
+    public string? InReplyTo { get; init; }
+
     /// <summary>Runs once the mail has gone, given who it went to, e.g. to tell Xero.</summary>
     public Func<IReadOnlyList<MailPerson>, Task>? AfterSent { get; init; }
 
@@ -80,6 +83,8 @@ public sealed class MailDrafts(AppServices services)
             Subject = draft.Subject,
             Body = draft.Body,
             Attachments = draft.Attachments,
+            InReplyTo = draft.InReplyTo,
+            References = draft.InReplyTo is { Length: > 0 } answered ? [answered] : [],
         };
         var beforeSend = draft.Layout is not { } layout ? draft.BeforeSend : async m =>
         {

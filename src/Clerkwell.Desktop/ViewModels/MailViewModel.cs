@@ -419,7 +419,9 @@ public partial class MailViewModel : ViewModelBase, IHoldsWork, IHasPanes, IDisp
         bins = null;
         IEnumerable<MailSummary> list;
         var ids = accounts.Select(a => a.Id).ToList();
-        if (Search.Trim().Length > 0)
+        if (Filter == MailFilter.Waiting)
+            list = MailWaiting.Find(services, DateTimeOffset.Now).Select(u => u.Mail); // sent mail from every mailbox, whatever folder is open
+        else if (Search.Trim().Length > 0)
             list = searched ?? services.Store.SearchMail(ids, Search.Trim());
         else if (CurrentCategory is { } category)
             list = services.Store.FindMail(ids, s => MailCategories.Has(s, category.Keyword) && !InBin(s), 500);
@@ -436,7 +438,7 @@ public partial class MailViewModel : ViewModelBase, IHoldsWork, IHasPanes, IDisp
         else
             list = [];
 
-        var showMailbox = accounts.Count > 1 && (Search.Trim().Length > 0 || CurrentCategory is not null || CurrentFolder is { Kind: not FolderKind.Folder });
+        var showMailbox = accounts.Count > 1 && (Filter == MailFilter.Waiting || Search.Trim().Length > 0 || CurrentCategory is not null || CurrentFolder is { Kind: not FolderKind.Folder });
         var kept = list.Where(s => MailFilters.Keep(s, Filter));
         if (ClientFilter?.Value is { } onlyClient)
         {

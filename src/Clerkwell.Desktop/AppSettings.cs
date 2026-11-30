@@ -112,6 +112,41 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("sweep-settings", value);
     }
 
+    /// <summary>The morning sweep's time, days and steps (<see cref="Clerkwell.Core.Alerts.MorningSweepSettings"/>). On this PC.</summary>
+    public Clerkwell.Core.Alerts.MorningSweepSettings MorningSweep
+    {
+        get => store.GetSetting<Clerkwell.Core.Alerts.MorningSweepSettings>("morning-sweep-settings") ?? new Clerkwell.Core.Alerts.MorningSweepSettings();
+        set => store.SetSetting("morning-sweep-settings", value);
+    }
+
+    /// <summary>What today's morning sweep did and found (<see cref="MorningSweeper"/>), for My day, Overview and the connector. On this PC.</summary>
+    public Clerkwell.Core.Alerts.MorningResult Morning
+    {
+        get => store.GetSetting<Clerkwell.Core.Alerts.MorningResult>("morning-sweep") ?? new Clerkwell.Core.Alerts.MorningResult();
+        set => store.SetSetting("morning-sweep", value);
+    }
+
+    /// <summary>The day the morning sweep last ran, kept as yyyy-MM-dd so it never runs twice a day. On this PC.</summary>
+    public DateOnly? MorningLastRun
+    {
+        get => Clerkwell.Core.Alerts.MorningSweepSchedule.ReadLast(store.GetSetting<string>("morning-sweep-last"));
+        set => store.SetSetting("morning-sweep-last", value is { } day ? Clerkwell.Core.Alerts.MorningSweepSchedule.ShowLast(day) : "");
+    }
+
+    /// <summary>Sent mail waited on: nudges asked for and mail no longer waited for (<see cref="Clerkwell.Core.Mail.WaitingSettings"/>). On this PC.</summary>
+    public Clerkwell.Core.Mail.WaitingSettings Waiting
+    {
+        get => store.GetSetting<Clerkwell.Core.Mail.WaitingSettings>("reply-waiting") ?? new Clerkwell.Core.Mail.WaitingSettings();
+        set => store.SetSetting("reply-waiting", value);
+    }
+
+    /// <summary>Receipt matches turned down with Not this (<see cref="Clerkwell.Core.Finance.ReceiptMatchSettings"/>). On this PC.</summary>
+    public Clerkwell.Core.Finance.ReceiptMatchSettings ReceiptMatches
+    {
+        get => store.GetSetting<Clerkwell.Core.Finance.ReceiptMatchSettings>("receipt-matches") ?? new Clerkwell.Core.Finance.ReceiptMatchSettings();
+        set => store.SetSetting("receipt-matches", value);
+    }
+
     /// <summary>What the last sweep found and which of it has been told (<see cref="SweepWatch"/>).</summary>
     public Clerkwell.Core.Alerts.SweepResult SweepFound
     {

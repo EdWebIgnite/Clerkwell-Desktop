@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Clerkwell.Desktop.ViewModels"
+             xmlns:c="using:Clerkwell.Desktop.Controls"
+             x:Class="Clerkwell.Desktop.Views.MorningCardView"
+             x:DataType="vm:MorningCardPart">
+  <!-- Your morning: one line per step of today's morning sweep; the lists behind them are made only when opened. -->
+  <Border Classes="card" Padding="16,12">
+    <StackPanel Spacing="6">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Classes="link" Padding="6,2" Command="{Binding DismissCommand}" ToolTip.Tip="Dismiss for today">
+          <c:Icon Data="{StaticResource Icon.Close}" Size="12" />
+        </Button>
+        <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding When}" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBlock Classes="h2" Text="Your morning" />
+      </DockPanel>
+
+      <DockPanel IsVisible="{Binding HasSortLine}">
+        <Button DockPanel.Dock="Right" Classes="link" Content="Undo the sorting" Command="{Binding UndoSortCommand}" IsVisible="{Binding CanUndoSort}"
+                ToolTip.Tip="Takes off only the groups this morning's sort put on" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding SortLine}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      </DockPanel>
+
+      <StackPanel IsVisible="{Binding HasQuietLine}" Spacing="4">
+        <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding ToggleQuietCommand}" ToolTip.Tip="Sent mail that asked something and has had no answer">
+          <TextBlock Text="{Binding QuietLine}" TextWrapping="Wrap" />
+        </Button>
+        <ItemsControl ItemsSource="{Binding QuietRows}" IsVisible="{Binding QuietOpen}" Margin="12,0,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MorningQuietRow">
+              <DockPanel Margin="0,2">
+                <Button DockPanel.Dock="Right" Classes="link" Content="Stop waiting" Command="{Binding StopWaitingCommand}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                <Button DockPanel.Dock="Right" Classes="quiet" Content="Draft a chase" Command="{Binding DraftChaseCommand}" VerticalAlignment="Center"
+                        ToolTip.Tip="A short follow-up, opened in Mail for you to check and send" />
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Subject}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Line}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <StackPanel IsVisible="{Binding HasDiaryLine}" Spacing="4">
+        <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding ToggleDiaryCommand}" ToolTip.Tip="Clashes, calls with no link, nobody invited, no time to travel">
+          <TextBlock Text="{Binding DiaryLine}" TextWrapping="Wrap" />
+        </Button>
+        <ItemsControl ItemsSource="{Binding DiaryRows}" IsVisible="{Binding DiaryOpen}" Margin="12,0,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MorningDiaryRow">
+              <DockPanel Margin="0,2">
+                <Button DockPanel.Dock="Right" Classes="link" Content="Open the diary" Command="{Binding OpenCommand}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                <Button DockPanel.Dock="Right" Classes="quiet" Content="Make this change" Command="{Binding FixCommand}" IsVisible="{Binding CanFix}"
+                        ToolTip.Tip="{Binding FixTip}" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Day}" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <StackPanel IsVisible="{Binding HasReceiptsLine}" Spacing="4">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="link" Content="Undo" Command="{Binding UndoReceiptsCommand}" IsVisible="{Binding CanUndoReceipts}"
+                  ToolTip.Tip="Takes off the receipts this morning kept by itself" VerticalAlignment="Center" />
+          <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding ToggleReceiptsCommand}" IsEnabled="{Binding CanOpenReceipts}"
+                  ToolTip.Tip="Receipts in mail matched to card spends still wanting one">
+            <TextBlock Text="{Binding ReceiptsLine}" TextWrapping="Wrap" />
+          </Button>
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding ReceiptRows}" IsVisible="{Binding ReceiptsOpen}" Margin="12,0,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MorningReceiptRow">
+              <DockPanel Margin="0,2">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" IsVisible="{Binding ToCheck}" VerticalAlignment="Center">
+                  <Button Classes="quiet" Content="Use this" Command="{Binding UseThisCommand}" ToolTip.Tip="Keep the mail's file as this spend's receipt" />
+                  <Button Classes="link" Content="Not this" Command="{Binding NotThisCommand}" />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Text="Kept" IsVisible="{Binding Kept}" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Spend}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding About}" TextWrapping="Wrap" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding OpenSweepCommand}" IsVisible="{Binding HasSweepLine}" ToolTip.Tip="See them all on Overview">
+        <TextBlock Classes="muted" Text="{Binding SweepLine}" TextWrapping="Wrap" />
+      </Button>
+      <TextBlock Classes="problem" FontSize="{DynamicResource Text12}" Text="{Binding ProblemLine}" IsVisible="{Binding HasProblems}" TextWrapping="Wrap" />
+      <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Message}" TextWrapping="Wrap"
+                 IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+  </Border>
+</UserControl>

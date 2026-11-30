@@ -1184,6 +1184,54 @@
       </StackPanel>
     </Border>
 
+    <!-- The morning sweep: once a day it sorts the inboxes, finds mail gone quiet, checks the diaries and matches receipts. -->
+    <Border Classes="card" IsVisible="{Binding ShowReminders}">
+      <StackPanel Spacing="12" DataContext="{Binding MorningSweep}" x:DataType="vm:SettingsMorningSweepViewModel">
+        <TextBlock Classes="h2" Text="Morning sweep" />
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="Once a day Clerkwell does the morning's routine for you and puts what it did at the top of My day, for you to check. If Clerkwell isn't open at the time, it runs when you next open it that day. It never sends anything: a chase only opens in Mail for you to send." />
+        <CheckBox Content="Run the morning sweep" IsChecked="{Binding On}" />
+        <StackPanel Spacing="12" IsEnabled="{Binding On}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="At" VerticalAlignment="Center" />
+            <TextBox Text="{Binding Time}" Width="90" PlaceholderText="08:00" ToolTip.Tip="On this PC's clock" />
+            <TextBlock Classes="muted" Text="{Binding Next}" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Text="On" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ItemsControl ItemsSource="{Binding Days}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="10" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MorningDayChoice">
+                  <CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <TextBlock Classes="label" Text="What it does" />
+          <CheckBox Content="Sort every inbox into groups, as Sort into groups does" IsChecked="{Binding SortInbox}"
+                    ToolTip.Tip="Wants time, Wants money, Needs a decision, Family and FYI. Undo takes off only what it put on." />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <CheckBox Content="List sent mail that asked something and has had no answer for" IsChecked="{Binding GoneQuiet}" />
+            <NumericUpDown Value="{Binding QuietAfterDays}" Minimum="1" Maximum="14" Increment="1" FormatString="0" Width="110" IsEnabled="{Binding GoneQuiet}" />
+            <TextBlock Text="days" VerticalAlignment="Center" />
+          </StackPanel>
+          <CheckBox Content="Check today's and tomorrow's diaries, and the next two weeks for clashes" IsChecked="{Binding DiaryCheck}" />
+          <CheckBox Content="Match receipts in mail to card spends, keeping the sure ones" IsChecked="{Binding Receipts}"
+                    ToolTip.Tip="Sure means the same amount to the penny, within 3 days and from the shop. The rest are listed for you to check." />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Button Classes="quiet" Content="Run the morning sweep now" Command="{Binding RunNowCommand}" IsEnabled="{Binding !Running}" />
+          <Button Classes="link" Content="See it on My day" Command="{Binding OpenMyDayCommand}" />
+          <TextBlock Classes="muted" Text="{Binding Message}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
     <Border Classes="card" IsVisible="{Binding ShowShortcuts}">
       <StackPanel Spacing="12">
         <TextBlock Classes="h2" Text="Keyboard shortcuts" />

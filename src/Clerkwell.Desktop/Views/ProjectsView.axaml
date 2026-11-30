@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
              xmlns:c="using:Clerkwell.Desktop.Controls"
+             xmlns:v="using:Clerkwell.Desktop.Views"
              xmlns:core="using:Clerkwell.Core.Projects"
              x:Class="Clerkwell.Desktop.Views.ProjectsView"
              x:DataType="vm:ProjectsViewModel"
@@ -608,6 +609,8 @@
             <TextBlock Classes="h1" Text="{Binding MyHeading}" />
             <TextBlock Classes="muted" Text="{Binding MySummary}" />
           </StackPanel>
+          <!-- Your morning: what today's morning sweep did, made only when it ran today and has something to say. -->
+          <ContentControl Content="{Binding Morning}" />
           <!-- My day: today's meetings first, as the day is planned around them. -->
           <Border Classes="card" Padding="16,12" IsVisible="{Binding HasTodayMeetings}">
             <StackPanel Spacing="8">
@@ -2219,6 +2222,9 @@
   </c:PanelGrid>
 
   <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:MorningCardPart">
+      <v:MorningCardView />
+    </DataTemplate>
     <!-- My day's one line from the sweep, made only when the sweep found something. -->
     <DataTemplate DataType="vm:SweepLineRow">
       <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding OpenCommand}" ToolTip.Tip="See them all on Overview">

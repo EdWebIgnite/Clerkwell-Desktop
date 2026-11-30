@@ -341,6 +341,10 @@ public sealed class AppServices : IDisposable
     public SweepWatch Sweep => sweep ??= new SweepWatch(this);
     private SweepWatch? sweep;
 
+    /// <summary>The morning sweep: once a day it sorts the inboxes, finds mail gone quiet, checks the diaries and matches receipts (<see cref="MorningSweeper"/>).</summary>
+    public MorningSweeper MorningSweep => morningSweep ??= new MorningSweeper(this);
+    private MorningSweeper? morningSweep;
+
     /// <summary>Set by the main window: shows a note in the corner. The action runs when the note is clicked.</summary>
     public Action<string, string, Action?>? ShowNote { get; set; }
 
