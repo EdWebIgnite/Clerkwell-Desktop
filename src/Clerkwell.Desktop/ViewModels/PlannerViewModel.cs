@@ -160,6 +160,11 @@ public sealed partial class PlannerDayViewModel : ObservableObject
 
     public DateOnly Date { get; }
     public string Name => Date.ToString("ddd d");
+    /// <summary>The weekday over the day's column, in capitals, whole and short.</summary>
+    public string WeekdayFull => CalendarLabels.Weekday(Date, System.Globalization.CultureInfo.CurrentCulture, full: true);
+    public string WeekdayShort => CalendarLabels.Weekday(Date, System.Globalization.CultureInfo.CurrentCulture, full: false);
+    /// <summary>The number at the top right of the day; the 1st names its month too.</summary>
+    public string DayLabel => CalendarLabels.Day(Date, System.Globalization.CultureInfo.CurrentCulture);
     public bool IsToday { get; }
     public IReadOnlyList<AgendaItemViewModel> Items { get; }
     public IReadOnlyList<AgendaItemViewModel> AllDay { get; }

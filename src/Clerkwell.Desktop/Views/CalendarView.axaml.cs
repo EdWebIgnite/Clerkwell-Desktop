@@ -13,12 +13,18 @@ public partial class CalendarView : FullBleedView
     private const double LeastDay = 84;
     private const double DayTop = 35;
     private const double ItemHeight = 19;
+    private const double NarrowDay = 118;
 
     public CalendarView()
     {
         InitializeComponent();
         AgendaChipMenus.Listen(this, () => DataContext is CalendarViewModel calendar ? calendar.Refresh : null);
-        MonthScroller.SizeChanged += (_, _) => Fit();
+        MonthScroller.SizeChanged += (_, _) =>
+        {
+            Fit();
+            // Whole weekday names while a day is wide enough for WEDNESDAY, short ones (WED) when it isn't.
+            WeekdayBand.Classes.Set("narrow", MonthScroller.Bounds.Width / 7 < NarrowDay);
+        };
         Layout.SizeChanged += (_, _) => Narrow();
         // The day's button takes the pointer once pressed, so the drag is started from moves it has handled too.
         DayGrid.AddHandler(PointerMovedEvent, ChipMoved, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
@@ -92,8 +98,16 @@ public partial class CalendarView : FullBleedView
     {
         base.OnDataContextChanged(e);
         Watch(DataContext as CalendarViewModel);
-        if (DataContext is CalendarViewModel calendar)
-            SetMonthHeight(calendar.MonthHeight);
+        Spread();
+    }
+
+    /// <summary>The card beside the day panel for the month; across the whole page for the week, the two weeks and the diary, filling its height.</summary>
+    private void Spread()
+    {
+        if (DataContext is not CalendarViewModel calendar)
+            return;
+        Grid.SetColumnSpan(MonthArea, calendar.IsMonth ? 1 : 3);
+        SetMonthHeight(calendar.IsMonth ? calendar.MonthHeight : null);
     }
 
     /// <summary>The month at a dragged height, or filling the window when there is none.</summary>
@@ -175,6 +189,8 @@ public partial class CalendarView : FullBleedView
     {
         if (e.PropertyName == nameof(CalendarViewModel.MonthTitle))
             Fit();
+        else if (e.PropertyName == nameof(CalendarViewModel.IsMonth))
+            Spread();
     }
 
     /// <summary>Tells the month how many items a day has room for at this size.</summary>
