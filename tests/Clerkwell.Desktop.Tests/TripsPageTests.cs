@@ -7,25 +7,28 @@ namespace Clerkwell.Desktop.Tests;
 public sealed class TripsPageTests
 {
     [Fact]
-    public Task The_demo_trip_flags_the_electric_drive_and_a_charge_fills_it() => Ui.Run(() =>
+    public Task The_family_trip_flags_the_electric_drive_home_and_a_charge_fills_it() => Ui.Run(() =>
     {
         using var app = new TestApp();
         var demo = AppServices.ForDemo(app.Store);
         DemoLoader.LoadIfEmpty(demo, DateOnly.FromDateTime(DateTime.Today));
         var trips = new TripsViewModel(demo);
 
-        Assert.Equal("Sam to York, Hollins Road site visit", trips.Open?.Name);
+        Assert.Equal("Sam to Manchester, quarterly client visits", trips.Open?.Name); // the next trip opens first
+        Assert.DoesNotContain(trips.Gaps, g => g.Contains("Nowhere to stay", StringComparison.Ordinal)); // booked end to end
+        trips.OpenTrip("demo-trip-cornwall");
+        Assert.Equal("Christmas week in Cornwall", trips.Open?.Name);
         Assert.Contains(trips.Gaps, g => g.Contains("no charge planned", StringComparison.Ordinal));
 
         trips.LegKindPicked = TripsViewModel.Kinds.Single(k => k.Value == LegKind.EvCharging);
-        trips.LegTitle = "Gridserve, Wetherby";
+        trips.LegTitle = "Gridserve, Exeter services";
         trips.LegDate = trips.Open!.Ends.ToDateTime(TimeOnly.MinValue);
         trips.LegStarts = "08:00";
         trips.LegEnds = "08:25";
         trips.AddLegCommand.Execute(null);
 
         Assert.DoesNotContain(trips.Gaps, g => g.Contains("charge", StringComparison.Ordinal));
-        Assert.Contains(demo.Settings.Trips.Single().Legs, l => l.Title == "Gridserve, Wetherby");
+        Assert.Contains(demo.Settings.Trips.Single(t => t.Id == "demo-trip-cornwall").Legs, l => l.Title == "Gridserve, Exeter services");
     });
 
     [Fact]
