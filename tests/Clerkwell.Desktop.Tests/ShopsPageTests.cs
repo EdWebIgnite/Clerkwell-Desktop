@@ -18,7 +18,7 @@ public sealed class ShopsPageTests
 
     private static MoneyEntry Spend(string id, string party, string category, int daysAgo) => new()
     {
-        Id = id, Kind = EntryKind.Expense, Date = Today.AddDays(-daysAgo), Amount = 9.99m, Party = party, Category = category, CardId = "studio-cot", CompanyId = DemoData.StudioId,
+        Id = id, Kind = EntryKind.Expense, Date = Today.AddDays(-daysAgo), Amount = 9.99m, Party = party, Category = category, CardId = DemoData.SalesCardId, CompanyId = DemoData.SalesId,
     };
 
     private static MoneyEntry Stored(AppServices demo, string id) => demo.Store.ListEntries(Today.AddDays(-60), Today).Single(e => e.Id == id);
@@ -103,7 +103,7 @@ public sealed class ShopsPageTests
         card.Categories.ToggleCommand.Execute(null);
         var row = card.Categories.Rows.Cast<FridayCategoryRow>().Single(r => r.Spend.StartsWith("Hobbycraft", StringComparison.Ordinal));
         var same = Assert.Single(row.Menu(), l => l.Header == "This is the same shop as…");
-        Assert.Equal(["Pret A Manger", "Travis Perkins", "-", "New shop name…"], same.Items.Select(i => i.Header));
+        Assert.Equal(["Pret A Manger", "Waterstones", "-", "New shop name…"], same.Items.Select(i => i.Header));
 
         same.Items.Single(i => i.Header == "New shop name…").Run!();
         await Ui.Settle();
@@ -154,7 +154,7 @@ public sealed class ShopsPageTests
         money.OpenMonth(Today.AddDays(-DemoData.ReconcileDaysAgo(Today) - 2));
         var row = money.ExpenseRows.Single(r => r.Raw == "PRET*A*MANGER LDN");
         Assert.Equal("Pret A Manger", row.Party);
-        Assert.Contains(money.ExpenseRows, r => r.Party == "Wickes" && r.Raw is null);
+        Assert.Contains(money.ExpenseRows, r => r.Party == "Ryman" && r.Raw is null);
         money.Dispose();
     });
 
@@ -165,8 +165,8 @@ public sealed class ShopsPageTests
         var demo = Demo(app);
         var money = new MoneyViewModel(demo);
         money.OpenMonth(Today.AddDays(-2));
-        var adobe = money.ExpenseRows.Single(r => r.Party == "Adobe");
-        Assert.Equal(DemoData.AdobeText, adobe.Raw);
+        var clickUp = money.ExpenseRows.Single(r => r.Party == "ClickUp");
+        Assert.Equal(DemoData.ClickUpText, clickUp.Raw);
         money.Dispose();
     });
 }

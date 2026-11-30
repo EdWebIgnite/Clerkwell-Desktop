@@ -39,11 +39,11 @@ public sealed class MonthEndPageTests
         Assert.Equal("Mails to 2 accountants are ready to check", card.AccountantLine);
         Assert.Empty(card.Packs.Rows); // the lists are made only when opened
 
-        var studio = result.Packs.Single(p => p.CompanyId == DemoData.StudioId);
-        var spends = MonthSpends(demo, DemoData.StudioId);
+        var studio = result.Packs.Single(p => p.CompanyId == DemoData.SalesId);
+        var spends = MonthSpends(demo, DemoData.SalesId);
         Assert.Equal(spends.Count, studio.Spends);
         Assert.Equal(spends.Count(s => s.Receipt is not null), studio.Receipts);
-        Assert.EndsWith(Path.Combine("Companies", DemoData.Studio, "Month-end", MonthEnd.FolderName(Month)), studio.Folder, StringComparison.Ordinal);
+        Assert.EndsWith(Path.Combine("Companies", DemoData.Sales, "Month-end", MonthEnd.FolderName(Month)), studio.Folder, StringComparison.Ordinal);
         Assert.Equal(studio.Receipts, Directory.GetFiles(Path.Combine(studio.Folder, "Receipts")).Length);
         Assert.Single(Directory.GetFiles(Path.Combine(studio.Folder, "Bills")));
         Assert.Single(Directory.GetFiles(Path.Combine(studio.Folder, "Statements")));
@@ -55,13 +55,13 @@ public sealed class MonthEndPageTests
         var sheet = File.ReadAllText(Path.Combine(studio.Folder, studio.Sheet));
         Assert.StartsWith("Date,Card,Shop,Original text,", sheet, StringComparison.Ordinal);
         // The Shop column is the saved shop's name (PRET*A*MANGER LDN as Pret A Manger), Original text the card's own
-        // words, the ones kept at import for spends a bank rule renamed (Adobe from ADOBE *CREATIVE CLD ...).
+        // words, the ones kept at import for spends a bank rule renamed (ClickUp from CLICKUP* UNLIMITED ...).
         foreach (var spend in spends.Where(s => !(s.Party ?? "").Contains(',', StringComparison.Ordinal)))
             Assert.Contains($",{MonthEnd.ShopOf(spend, demo.Settings.Shops)},{spend.AsOnStatement},", sheet, StringComparison.Ordinal);
         if (spends.Any(s => s.Party == "PRET*A*MANGER LDN"))
             Assert.Contains($",Pret A Manger,PRET*A*MANGER LDN,", sheet, StringComparison.Ordinal);
-        if (spends.Any(s => s.Party == "Adobe"))
-            Assert.Contains($",Adobe,{DemoData.AdobeText},", sheet, StringComparison.Ordinal);
+        if (spends.Any(s => s.Party == "ClickUp"))
+            Assert.Contains($",ClickUp,{DemoData.ClickUpText},", sheet, StringComparison.Ordinal);
 
         // A receipt's original stays where it was: copied, never moved.
         var withReceipt = spends.First(s => s.Receipt is not null);
@@ -85,23 +85,23 @@ public sealed class MonthEndPageTests
         var demo = Demo(app);
         string? opened = null;
         demo.Go.OpenFolderAction = (path, _) => opened = path;
-        var studio = demo.Settings.MonthEndResult.Packs.Single(p => p.CompanyId == DemoData.StudioId);
+        var studio = demo.Settings.MonthEndResult.Packs.Single(p => p.CompanyId == DemoData.SalesId);
         Assert.True(studio.Copied > 0);
 
         var nine = Today.ToDateTime(new TimeOnly(9, 0));
         demo.MonthEnd.SeedDemo(new DateTimeOffset(nine, TimeZoneInfo.Local.GetUtcOffset(nine)), Month);
-        var again = demo.Settings.MonthEndResult.Packs.Single(p => p.CompanyId == DemoData.StudioId);
+        var again = demo.Settings.MonthEndResult.Packs.Single(p => p.CompanyId == DemoData.SalesId);
         Assert.Equal(0, again.Copied);
         Assert.Equal(studio.Copied, again.Skipped);
 
         var myDay = new ProjectsViewModel(demo, myDay: true);
         var card = Card(myDay);
         card.Packs.ToggleCommand.Execute(null);
-        var row = card.Packs.Rows.Cast<MonthPackRow>().Single(r => r.Name == DemoData.Studio);
+        var row = card.Packs.Rows.Cast<MonthPackRow>().Single(r => r.Name == DemoData.Sales);
         await row.OpenFolderCommand.ExecuteAsync(null);
         Assert.Equal(studio.Folder, opened);
         Assert.True(File.Exists(Path.Combine(studio.Folder, studio.Summary)));
-        Assert.False(demo.Settings.MonthEndResult.Packs.Single(p => p.CompanyId == DemoData.StudioId).SummaryToMake);
+        Assert.False(demo.Settings.MonthEndResult.Packs.Single(p => p.CompanyId == DemoData.SalesId).SummaryToMake);
         myDay.Dispose();
     });
 
@@ -123,12 +123,12 @@ public sealed class MonthEndPageTests
         var card = Card(myDay);
 
         card.Accountant.ToggleCommand.Execute(null);
-        var studio = card.Accountant.Rows.Cast<MonthAccountantRow>().Single(r => r.Name == DemoData.Studio);
+        var studio = card.Accountant.Rows.Cast<MonthAccountantRow>().Single(r => r.Name == DemoData.Sales);
         Assert.StartsWith("To Hannah Lowe, hannah@loweandpartners.example.", studio.About, StringComparison.Ordinal);
         await studio.OpenDraftCommand.ExecuteAsync(null);
         var mail = Assert.Single(opened);
         Assert.Equal("hannah@loweandpartners.example", Assert.Single(mail.To).Address);
-        Assert.Equal($"{DemoData.Studio}: receipts and statements for {MonthEnd.MonthName(Month)}", mail.Subject);
+        Assert.Equal($"{DemoData.Sales}: receipts and statements for {MonthEnd.MonthName(Month)}", mail.Subject);
         Assert.StartsWith("Hi Hannah,", mail.Body, StringComparison.Ordinal);
         Assert.Equal([MonthEnd.SummaryName(Month), MonthEnd.SheetName(Month), MonthEnd.ZipName(Month)], mail.Attachments.Select(a => a.FileName));
         Assert.All(mail.Attachments, a => Assert.True(File.Exists(a.FilePath)));
@@ -152,7 +152,7 @@ public sealed class MonthEndPageTests
         using var app = new TestApp();
         var demo = Demo(app);
         // Pret brought in as Other again: its past spends say Office, so a run sets it.
-        var pret = MonthSpends(demo, DemoData.StudioId).Where(s => s.Party == "Pret A Manger").MaxBy(s => s.Date);
+        var pret = MonthSpends(demo, DemoData.SalesId).Where(s => s.Party == "Pret A Manger").MaxBy(s => s.Date);
         if (pret is null)
             return; // early in a month the demo's week falls in the month before
         demo.Store.SaveEntry(pret with { Category = "Other" });
@@ -169,13 +169,13 @@ public sealed class MonthEndPageTests
         Assert.False(card.CanUndoCategories);
 
         card.Companies.ToggleCommand.Execute(null);
-        if (card.Companies.Rows.Cast<MonthCompanyRow>().FirstOrDefault(r => r.Spend.StartsWith("Wickes", StringComparison.Ordinal)) is { } wickes)
+        if (card.Companies.Rows.Cast<MonthCompanyRow>().FirstOrDefault(r => r.Spend.StartsWith("Ryman", StringComparison.Ordinal)) is { } ryman)
         {
-            var entry = MonthSpends(demo, DemoData.StudioId).Single(s => s.Party == "Wickes");
-            wickes.MoveCommand.Execute(null);
-            Assert.Equal(DemoData.HomesId, demo.Store.ListEntries(entry.Date, entry.Date).Single(e => e.Id == entry.Id).CompanyId);
+            var entry = MonthSpends(demo, DemoData.SalesId).Single(s => s.Party == "Ryman");
+            ryman.MoveCommand.Execute(null);
+            Assert.Equal(DemoData.BooksId, demo.Store.ListEntries(entry.Date, entry.Date).Single(e => e.Id == entry.Id).CompanyId);
             Assert.True(demo.UndoLast());
-            Assert.Equal(DemoData.StudioId, demo.Store.ListEntries(entry.Date, entry.Date).Single(e => e.Id == entry.Id).CompanyId);
+            Assert.Equal(DemoData.SalesId, demo.Store.ListEntries(entry.Date, entry.Date).Single(e => e.Id == entry.Id).CompanyId);
         }
 
         card.DismissCommand.Execute(null);
@@ -194,7 +194,7 @@ public sealed class MonthEndPageTests
         Assert.Equal("09:00", monthEnd.Time);
         Assert.Equal(0, monthEnd.RuleIndex);
         Assert.True(monthEnd.Pack && monthEnd.Missing && monthEnd.Tidy && monthEnd.Accountant);
-        Assert.Contains($"{DemoData.Homes}: Ravi Shah, ravi@shahandco.example", monthEnd.Accountants);
+        Assert.Contains($"{DemoData.Books}: Ravi Desai, ravi@desaiandco.example", monthEnd.Accountants);
         monthEnd.RuleIndex = 1;
         monthEnd.Day = "3";
         Assert.Equal(new MonthEndSettings { Rule = MonthEndDay.DayOfMonth, DayOfMonth = 3 }, demo.Settings.MonthEnd);

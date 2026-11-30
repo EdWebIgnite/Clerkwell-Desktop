@@ -22,12 +22,20 @@ public sealed class DemoTests
         var expected = DemoData.Build(Today);
         Assert.Equal(expected.Clients.Count, app.Store.ListClients().Count);
         Assert.Equal(expected.Documents.Count(d => d.Document.Kind == DocumentKind.Invoice), app.Store.List(DocumentKind.Invoice).Count);
-        Assert.Equal(expected.Mail.Count, app.Store.ListMailSummaries(DemoLoader.MailAccountId, "INBOX", 100).Count);
+        foreach (var box in new[] { DemoLoader.MailAccountId, DemoLoader.BooksAccountId })
+        {
+            Assert.Equal(expected.Mail.Count(m => m.Mailbox == box), app.Store.ListMailSummaries(box, "INBOX", 200).Count);
+            Assert.Equal(expected.Sent.Count(m => m.Mailbox == box), app.Store.ListMailSummaries(box, "Sent", 200).Count);
+        }
+        Assert.Equal(2, app.Store.ListMailAccounts().Count);
+        // Board columns, notes, retainers and the client folders came in too.
+        Assert.Equal(expected.Headings.Count, expected.Projects.Sum(p => demo.Projects.Headings(p.Id).Count));
+        Assert.Equal(expected.Retainers.Count, app.Store.ListRetainers().Count);
+        Assert.All(expected.Files, f => Assert.True(File.Exists(Path.Combine(demo.Settings.Files.ClientRoot!, f.Folder, f.Name))));
         Assert.Equal(DemoData.MailGroups.Count, demo.Settings.MailCategories.Count);
         var spends = app.Store.ListEntries(Today.AddDays(-40), Today).Where(e => e.Kind == Core.Finance.EntryKind.Expense).ToList();
         // Plus the receipt the demo's morning sweep kept from mail (The Ivy's).
         Assert.Equal(expected.Spends.Count(s => s.HasReceipt && s.Entry.Date >= Today.AddDays(-40)) + demo.Settings.Morning.Kept.Count, spends.Count(e => e.Receipt is not null));
-        Assert.Equal(expected.Sent.Count, app.Store.ListMailSummaries(DemoLoader.MailAccountId, "Sent", 100).Count);
         Assert.All(spends.Where(e => e.Receipt is not null), e => Assert.True(File.Exists(demo.Receipts.PathOf(e))));
     }
 
