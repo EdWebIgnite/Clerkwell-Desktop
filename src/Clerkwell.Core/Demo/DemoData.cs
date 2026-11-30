@@ -137,6 +137,23 @@ public static class DemoData
     };
 
     /// <summary>
+    /// What the bank statement import learnt before: three statement texts renamed at import, so their spends show
+    /// Adobe, Zoom and Uber with the bank's own text (kept as <see cref="MoneyEntry.Original"/>) beside them.
+    /// </summary>
+    public static BankSettings BankSetup { get; } = new()
+    {
+        Rules =
+        [
+            new(BankMatching.Key(AdobeText), "Software and subscriptions", "Adobe"),
+            new(BankMatching.Key(ZoomText), "Software and subscriptions", "Zoom"),
+            new(BankMatching.Key(UberText), "Travel", "Uber"),
+        ],
+    };
+
+    /// <summary>The card statements' own text for the spends the bank rules rename.</summary>
+    public const string AdobeText = "ADOBE *CREATIVE CLD 0800 028 0472", ZoomText = "ZOOM.US 888-799-9666 SAN JOSE", UberText = "UBER *TRIP HELP.UBER.COM";
+
+    /// <summary>
     /// A trip in three days: Sam by train to York for the site visit, a night in a hotel, dinner, and Alex driving the
     /// electric car up the next morning with no charge planned yet, which the planner flags.
     /// </summary>
@@ -345,7 +362,7 @@ public static class DemoData
     private static List<DemoSpend> Spends(DateOnly today)
     {
         var list = new List<DemoSpend>();
-        void Spend(int daysAgo, decimal amount, string party, string category, string card, bool receipt, string? note = null) =>
+        void Spend(int daysAgo, decimal amount, string party, string category, string card, bool receipt, string? note = null, string? original = null) =>
             list.Add(new DemoSpend(new MoneyEntry
             {
                 Id = $"demo-m-{list.Count + 1:00}",
@@ -353,6 +370,7 @@ public static class DemoData
                 Date = today.AddDays(-daysAgo),
                 Amount = amount,
                 Party = party,
+                Original = MoneyEntry.OriginalFor(original, party),
                 Category = category,
                 Note = note is null ? card : card + ". " + note,
                 CompanyId = card == HomesCard ? HomesId : StudioId,
@@ -361,11 +379,12 @@ public static class DemoData
 
         Spend(1, 42.80m, "LNER", "Travel", StudioCard, false, "Sam's train to York");
         Spend(1, 418.60m, "Travis Perkins", "Equipment", StudioCard, false, "Timber and fixings");
-        Spend(2, 18.99m, "Adobe", "Software and subscriptions", StudioCard, true);
+        // Adobe, Uber and Zoom came in from the card statements and were renamed by bank rules; their bank text is kept.
+        Spend(2, 18.99m, "Adobe", "Software and subscriptions", StudioCard, true, original: AdobeText);
         Spend(3, 64.50m, "The Ivy Leeds", "Marketing", StudioCard, false, "Lunch with Ashby and Cole");
         Spend(4, 129.00m, "Screwfix", "Equipment", HomesCard, true, "Site tools");
-        Spend(5, 23.40m, "Uber", "Travel", HomesCard, true);
-        Spend(6, 11.99m, "Zoom", "Software and subscriptions", StudioCard, true);
+        Spend(5, 23.40m, "Uber", "Travel", HomesCard, true, original: UberText);
+        Spend(6, 11.99m, "Zoom", "Software and subscriptions", StudioCard, true, original: ZoomText);
         Spend(8, 236.00m, "Premier Inn", "Travel", HomesCard, false, "Alex, two nights in London");
         Spend(9, 48.00m, "Instant EV charging", "Travel", HomesCard, true);
         Spend(11, 89.95m, "Fabric House", "Office", StudioCard, true, "Samples");

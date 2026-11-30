@@ -90,7 +90,7 @@ public static class ReceiptFinding
             var (_, mail, index, mime) = candidates.First(c => c.Candidate.Key == match.Mail.Key);
             var found = new ReceiptFound
             {
-                EntryId = match.Spend.Id, EntryDate = match.Spend.Date, Party = match.Spend.Party, Amount = match.Spend.Amount,
+                EntryId = match.Spend.Id, EntryDate = match.Spend.Date, Party = match.Spend.Party, Original = match.Spend.Original, Amount = match.Spend.Amount,
                 AccountId = mail.AccountId, Folder = mail.Folder, Uid = mail.Uid, Attachment = index, FileName = match.Mail.FileName,
                 MailKey = match.Mail.Key, From = mail.From?.Display ?? "", Why = match.Why,
             };

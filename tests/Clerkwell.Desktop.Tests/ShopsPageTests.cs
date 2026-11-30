@@ -157,4 +157,16 @@ public sealed class ShopsPageTests
         Assert.Contains(money.ExpenseRows, r => r.Party == "Wickes" && r.Raw is null);
         money.Dispose();
     });
+
+    [Fact]
+    public Task Money_shows_the_bank_s_own_text_under_a_spend_a_bank_rule_renamed() => Ui.Run(() =>
+    {
+        using var app = new TestApp();
+        var demo = Demo(app);
+        var money = new MoneyViewModel(demo);
+        money.OpenMonth(Today.AddDays(-2));
+        var adobe = money.ExpenseRows.Single(r => r.Party == "Adobe");
+        Assert.Equal(DemoData.AdobeText, adobe.Raw);
+        money.Dispose();
+    });
 }

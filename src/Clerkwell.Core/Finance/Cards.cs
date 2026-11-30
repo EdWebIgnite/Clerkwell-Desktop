@@ -155,8 +155,9 @@ public static class Cards
     /// <summary>
     /// A card statement's spends as money-page expenses on that card: each line of money out not already entered
     /// (the same amount within a few days) and not brought in before. The category and name come from what was
-    /// learned for those words (<see cref="BankMatching"/>), else Other with the statement's words. Repayments and
-    /// refunds (money in) are left out.
+    /// learned for those words (<see cref="BankMatching"/>), else Other with the statement's words. When a rule gives
+    /// the spend another name, the statement's words are kept as <see cref="MoneyEntry.Original"/>, never lost.
+    /// Repayments and refunds (money in) are left out.
     /// </summary>
     public static IReadOnlyList<MoneyEntry> FromStatement(IEnumerable<BankLine> lines, Card card, IReadOnlyList<BankRule> rules,
         IReadOnlyList<MoneyEntry> entered, DateTimeOffset now)
@@ -170,7 +171,7 @@ public static class Cards
             made.Add(OnCard(new MoneyEntry
             {
                 Id = MoneyEntry.NewId(), Kind = EntryKind.Expense, Date = line.Date, Amount = Math.Abs(line.Amount),
-                Party = match.Party ?? line.Description, Category = match.Category ?? "Other", Note = card.Name, Created = now,
+                Party = match.Party ?? line.Description, Original = MoneyEntry.OriginalFor(line.Description, match.Party ?? line.Description), Category = match.Category ?? "Other", Note = card.Name, Created = now,
             }, card));
         }
         return made;
@@ -194,12 +195,13 @@ public static class Cards
 
     /// <summary>One line for a spend in a menu of receipts: "LNER, £42.80, 28 Nov".</summary>
     public static string ReceiptChoice(ReceiptDue due, IFormatProvider culture) =>
-        $"{due.Entry.Party ?? "A spend"}, {Money.Show(due.Entry.Amount)}, {due.Entry.Date.ToString("d MMM", culture)}";
+        $"{due.Entry.Party ?? due.Entry.Original ?? "A spend"}, {Money.Show(due.Entry.Amount)}, {due.Entry.Date.ToString("d MMM", culture)}";
 
     /// <summary>
     /// The personal spending sheet: every spend marked Personal in a month, as CSV for a spreadsheet, with a total to
     /// be paid back. Dates and amounts are written the invariant way so the sheet reads the same anywhere. Where is the
-    /// shop's name (<see cref="Shops.Show"/>) and As on the statement the bank's own text, kept so it can be explained.
+    /// shop's name (<see cref="Shops.Show"/>) and As on the statement the bank's own text (<see cref="MoneyEntry.AsOnStatement"/>,
+    /// the original kept at import when a rule renamed it), kept so it can be explained.
     /// </summary>
     public static string PersonalSheet(CardSettings settings, IEnumerable<MoneyEntry> entries, DateOnly month, ShopSettings? shops = null)
     {
@@ -208,7 +210,7 @@ public static class Cards
             .OrderBy(e => e.Date).ToList();
         var sheet = new StringBuilder("Date,Card,Where,As on the statement,Note,Amount\n");
         foreach (var e in personal)
-            sheet.Append(CultureInfo.InvariantCulture, $"{e.Date:yyyy-MM-dd},{Csv(Of(settings, e.CardId)?.Name)},{Csv(Shops.Show(e.Party, shops))},{Csv(e.Party)},{Csv(e.Note)},{e.Amount.ToString("0.00", CultureInfo.InvariantCulture)}\n");
+            sheet.Append(CultureInfo.InvariantCulture, $"{e.Date:yyyy-MM-dd},{Csv(Of(settings, e.CardId)?.Name)},{Csv(Shops.Show(e.Party, shops))},{Csv(e.AsOnStatement)},{Csv(e.Note)},{e.Amount.ToString("0.00", CultureInfo.InvariantCulture)}\n");
         sheet.Append(CultureInfo.InvariantCulture, $",,,,Total to pay back,{personal.Sum(e => e.Amount).ToString("0.00", CultureInfo.InvariantCulture)}\n");
         return sheet.ToString();
     }

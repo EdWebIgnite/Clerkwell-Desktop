@@ -118,7 +118,7 @@ public sealed class FridayReconciler(AppServices services)
                 .OrderBy(o => o.Company, StringComparer.CurrentCulture).ThenByDescending(o => o.Days)];
             var start = since ?? new DateTimeOffset(from.ToDateTime(TimeOnly.MinValue), now.Offset);
             payments = [.. history.Where(e => e.Kind == EntryKind.Received && ((e.Created > start && e.Created <= now) || (e.Created == default && e.Date >= from)))
-                .OrderBy(e => e.Date).Select(e => new PaymentIn(e.Id, e.Date, e.Party, e.Amount, e.Note, e.CompanyId))];
+                .OrderBy(e => e.Date).Select(e => new PaymentIn(e.Id, e.Date, e.Party, e.Amount, e.Note, e.CompanyId, e.Original))];
         }
         return new Looked(covered, receipts, companies, categories, overdue, payments);
     }
@@ -155,7 +155,7 @@ public sealed class FridayReconciler(AppServices services)
         {
             var fix = new CategoryFix
             {
-                EntryId = spend.Id, Date = spend.Date, Party = spend.Party, Amount = spend.Amount, Before = spend.Category,
+                EntryId = spend.Id, Date = spend.Date, Party = spend.Party, Original = spend.Original, Amount = spend.Amount, Before = spend.Category,
                 Category = suggestion?.Category, Why = suggestion?.Why ?? $"Nothing to go on: {(spend.Party is null ? "this shop" : Shops.Show(spend.Party, shops))} has no earlier spends with a category",
             };
             if (autoSet && suggestion is { Sure: true } && SetCategory(spend.Id, spend.Date, suggestion.Category, onlyIfNeeded: true))
@@ -170,7 +170,7 @@ public sealed class FridayReconciler(AppServices services)
     private List<CompanyFlag> Flags(IEnumerable<WrongCompany> companies, IReadOnlyList<CompanyFlag> before) =>
         [.. companies.Select(w => new CompanyFlag
         {
-            EntryId = w.Entry.Id, Date = w.Entry.Date, Party = w.Entry.Party, Amount = w.Entry.Amount, From = w.Entry.CompanyId, ShouldBe = w.ShouldBe,
+            EntryId = w.Entry.Id, Date = w.Entry.Date, Party = w.Entry.Party, Original = w.Entry.Original, Amount = w.Entry.Amount, From = w.Entry.CompanyId, ShouldBe = w.ShouldBe,
             ShouldBeName = Clerkwell.Core.People.WhoFor.Of(services.Settings.Companies, w.ShouldBe)?.Name ?? w.ShouldBe, Why = w.Why,
         }).Concat(before.Where(f => f.Moved)).DistinctBy(f => f.EntryId)];
 

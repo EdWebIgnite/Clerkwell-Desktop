@@ -148,22 +148,40 @@ public static partial class Shops
     public static string Show(string? party, ShopSettings? shops) =>
         NameFor(party, shops) ?? party?.Trim() ?? "";
 
-    /// <summary>The bank's own text, for a tooltip or second line, when the given name is shown instead; else null.</summary>
-    public static string? Raw(string? party, ShopSettings? shops) =>
-        NameFor(party, shops) is { } name && !string.Equals(name, party?.Trim(), StringComparison.OrdinalIgnoreCase) ? party!.Trim() : null;
+    /// <summary>
+    /// The bank's own text, for a tooltip or second line, when something else is shown: the shop's name, or a name a
+    /// bank rule gave the spend at import (<paramref name="original"/> is the statement's text kept then,
+    /// <see cref="MoneyEntry.Original"/>); else null.
+    /// </summary>
+    public static string? Raw(string? party, ShopSettings? shops, string? original = null)
+    {
+        var bank = MoneyEntry.OriginalOr(original, party)?.Trim();
+        return string.IsNullOrEmpty(bank) || string.Equals(Show(party, shops), bank, StringComparison.OrdinalIgnoreCase) ? null : bank;
+    }
+
+    /// <summary>The bank's own text of a spend (its kept original, else its party), when the shop's name or another name is shown.</summary>
+    public static string? Raw(MoneyEntry entry, ShopSettings? shops) => Raw(entry.Party, shops, entry.Original);
 
     /// <summary>
-    /// One line with both, where there is room for one: "Pret A Manger · PRET A MANGER 123 LONDON" for a named shop,
-    /// else the bank's text as it came; null for no text.
+    /// One line with both, where there is room for one: "Pret A Manger · PRET A MANGER 123 LONDON" for a named shop
+    /// (or a spend renamed at import, with the statement's text kept), else the text as it came; null for no text.
     /// </summary>
-    public static string? Both(string? party, ShopSettings? shops) =>
-        string.IsNullOrWhiteSpace(party) ? null : Raw(party, shops) is { } raw ? Show(party, shops) + " · " + raw : party.Trim();
+    public static string? Both(string? party, ShopSettings? shops, string? original = null)
+    {
+        var shown = Show(party, shops);
+        if (shown.Length == 0)
+            return string.IsNullOrWhiteSpace(original) ? null : original.Trim();
+        return Raw(party, shops, original) is { } raw ? shown + " · " + raw : shown;
+    }
 
-    /// <summary>Whether a search finds the spend: every word typed is in the shop's name or in the bank's own text.</summary>
-    public static bool Finds(string query, string? party, ShopSettings? shops)
+    /// <summary>One line with the spend's shop and its bank text.</summary>
+    public static string? Both(MoneyEntry entry, ShopSettings? shops) => Both(entry.Party, shops, entry.Original);
+
+    /// <summary>Whether a search finds the spend: every word typed is in the shop's name, the stored name or the bank's own text.</summary>
+    public static bool Finds(string query, string? party, ShopSettings? shops, string? original = null)
     {
         var words = Normalise(query).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var text = " " + Normalise(NameFor(party, shops) + " " + party);
+        var text = " " + Normalise(NameFor(party, shops) + " " + party + " " + original);
         return words.Length > 0 && words.All(w => text.Contains(" " + w, StringComparison.Ordinal));
     }
 

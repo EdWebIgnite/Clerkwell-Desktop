@@ -43,6 +43,8 @@ public sealed record ReconcileSpend
     public required string EntryId { get; init; }
     public required DateOnly Date { get; init; }
     public string? Party { get; init; }
+    /// <summary>The bank's own text when the spend was renamed at import (<see cref="MoneyEntry.Original"/>); null when the party is it.</summary>
+    public string? Original { get; init; }
     public decimal Amount { get; init; }
     public string? CardId { get; init; }
     public string? CompanyId { get; init; }
@@ -57,7 +59,7 @@ public sealed record ReconcileSpend
 
     public static ReconcileSpend Of(MoneyEntry e) => new()
     {
-        EntryId = e.Id, Date = e.Date, Party = e.Party, Amount = e.Amount, CardId = e.CardId, CompanyId = e.CompanyId, Category = e.Category,
+        EntryId = e.Id, Date = e.Date, Party = e.Party, Original = e.Original, Amount = e.Amount, CardId = e.CardId, CompanyId = e.CompanyId, Category = e.Category,
         HasReceipt = e.Receipt is not null, NeedsReceipt = e.BillId is null && e.Category != Cards.Personal,
     };
 }
@@ -68,6 +70,8 @@ public sealed record CompanyFlag
     public required string EntryId { get; init; }
     public required DateOnly Date { get; init; }
     public string? Party { get; init; }
+    /// <summary>The bank's own text when the spend was renamed at import (<see cref="MoneyEntry.Original"/>); null when the party is it.</summary>
+    public string? Original { get; init; }
     public decimal Amount { get; init; }
     public string? From { get; init; }
     public required string ShouldBe { get; init; }
@@ -82,6 +86,8 @@ public sealed record CategoryFix
     public required string EntryId { get; init; }
     public required DateOnly Date { get; init; }
     public string? Party { get; init; }
+    /// <summary>The bank's own text when the spend was renamed at import (<see cref="MoneyEntry.Original"/>); null when the party is it.</summary>
+    public string? Original { get; init; }
     public decimal Amount { get; init; }
     public string? Before { get; init; }
     public string? Category { get; init; }
@@ -102,8 +108,8 @@ public sealed record BudgetLine(string? CardId, string Category, string Title, d
 /// <summary>An invoice overdue, for a chase to be drafted.</summary>
 public sealed record OverdueInvoice(string DocumentId, string? CompanyId, string Company, string Customer, string Number, decimal Amount, string? Currency, int Days);
 
-/// <summary>Money in recorded this week, such as a payment matched from a bank statement.</summary>
-public sealed record PaymentIn(string EntryId, DateOnly Date, string? Party, decimal Amount, string? Note, string? CompanyId);
+/// <summary>Money in recorded this week, such as a payment matched from a bank statement; <paramref name="Original"/> is the statement's own text when it was given another name.</summary>
+public sealed record PaymentIn(string EntryId, DateOnly Date, string? Party, decimal Amount, string? Note, string? CompanyId, string? Original = null);
 
 /// <summary>One card holder's spends still without a receipt, for one chase.</summary>
 public sealed record ReceiptChaseGroup(string? Holder, string? Email, IReadOnlyList<ReconcileSpend> Spends);

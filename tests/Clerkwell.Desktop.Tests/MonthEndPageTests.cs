@@ -52,7 +52,16 @@ public sealed class MonthEndPageTests
         Assert.NotNull(studio.Zip);
         Assert.True(studio.SummaryToMake, "the demo's summary is made when first opened");
         // The sheet keeps each spend's own words beside the shop.
-        Assert.StartsWith("Date,Card,Shop,Original text,", File.ReadAllText(Path.Combine(studio.Folder, studio.Sheet)), StringComparison.Ordinal);
+        var sheet = File.ReadAllText(Path.Combine(studio.Folder, studio.Sheet));
+        Assert.StartsWith("Date,Card,Shop,Original text,", sheet, StringComparison.Ordinal);
+        // The Shop column is the saved shop's name (PRET*A*MANGER LDN as Pret A Manger), Original text the card's own
+        // words, the ones kept at import for spends a bank rule renamed (Adobe from ADOBE *CREATIVE CLD ...).
+        foreach (var spend in spends.Where(s => !(s.Party ?? "").Contains(',', StringComparison.Ordinal)))
+            Assert.Contains($",{MonthEnd.ShopOf(spend, demo.Settings.Shops)},{spend.AsOnStatement},", sheet, StringComparison.Ordinal);
+        if (spends.Any(s => s.Party == "PRET*A*MANGER LDN"))
+            Assert.Contains($",Pret A Manger,PRET*A*MANGER LDN,", sheet, StringComparison.Ordinal);
+        if (spends.Any(s => s.Party == "Adobe"))
+            Assert.Contains($",Adobe,{DemoData.AdobeText},", sheet, StringComparison.Ordinal);
 
         // A receipt's original stays where it was: copied, never moved.
         var withReceipt = spends.First(s => s.Receipt is not null);

@@ -53,6 +53,20 @@ public sealed class DemoDataTests
     }
 
     [Fact]
+    public void The_spends_renamed_by_the_demo_s_bank_rules_keep_the_card_s_text()
+    {
+        var renamed = Demo.Spends.Where(s => s.Entry.Original is not null).Select(s => s.Entry).ToList();
+        Assert.Equal(["Adobe", "Uber", "Zoom"], renamed.Select(e => e.Party).Order(StringComparer.Ordinal));
+        // Brought in again from their statements, the demo's rules give the same names and keep the same text.
+        var card = DemoData.CardSetup.Cards[0];
+        foreach (var e in renamed)
+        {
+            var made = Assert.Single(Cards.FromStatement([new BankLine(e.Date, -e.Amount, e.Original!, e.Id)], card, DemoData.BankSetup.Rules, [], DateTimeOffset.Now));
+            Assert.Equal((e.Party, e.Original, e.Category), (made.Party, made.Original, made.Category));
+        }
+    }
+
+    [Fact]
     public void The_diary_has_a_clash_a_call_with_no_link_a_meeting_with_nobody_and_no_time_to_travel()
     {
         var flags = Diaries.Check(Demo.Events, DemoData.DiarySetup, Today, Today.AddDays(14));

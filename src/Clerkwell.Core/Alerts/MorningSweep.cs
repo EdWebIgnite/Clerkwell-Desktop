@@ -50,6 +50,8 @@ public sealed record ReceiptFound
     public required string EntryId { get; init; }
     public required DateOnly EntryDate { get; init; }
     public string? Party { get; init; }
+    /// <summary>The bank's own text when the spend was renamed at import (<see cref="MoneyEntry.Original"/>); null when the party is it.</summary>
+    public string? Original { get; init; }
     public decimal Amount { get; init; }
     public required string AccountId { get; init; }
     public required string Folder { get; init; }

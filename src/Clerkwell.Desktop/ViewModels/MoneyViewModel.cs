@@ -379,8 +379,11 @@ public partial class EntryRowViewModel(MoneyEntry entry, MoneyViewModel owner) :
     public string Date => entry.Date.ToString("d MMM");
     public string Party => entry.Kind == EntryKind.Expense ? Shops.Show(entry.Party, owner.ShopList) : entry.Party ?? "Not said";
 
-    /// <summary>The bank's own text under the shop's name, when the spend is one of the named shops (Settings, Shops).</summary>
-    public string? Raw => entry.Kind == EntryKind.Expense ? Shops.Raw(entry.Party, owner.ShopList) : null;
+    /// <summary>
+    /// The bank's own text under the name, when something else is shown: a spend at one of the named shops (Settings,
+    /// Shops), or any line renamed at import (the statement's text kept as <see cref="MoneyEntry.Original"/>).
+    /// </summary>
+    public string? Raw => entry.Kind == EntryKind.Expense ? Shops.Raw(entry, owner.ShopList) : MoneyEntry.OriginalFor(entry.Original, entry.Party);
     public string Detail => string.Join("  ·  ", new[] { entry.Category, entry.Note, entry.RecurringKey is null ? null : "Monthly" }
         .Where(s => !string.IsNullOrWhiteSpace(s)));
     public bool HasDetail => Detail.Length > 0;

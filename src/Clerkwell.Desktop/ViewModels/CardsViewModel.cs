@@ -176,8 +176,8 @@ public sealed partial class CardsViewModel : ObservableObject
     /// <summary>"Pret A Manger" for a spend at a named shop, else the bank's text.</summary>
     internal string ShopName(string? party) => party is null ? "A spend" : Shops.Show(party, ShopList);
 
-    /// <summary>The bank's own text when the shop's name is shown instead, else null.</summary>
-    internal string? Raw(string? party) => Shops.Raw(party, ShopList);
+    /// <summary>The bank's own text (kept at import when a rule renamed the spend) when the shop's name is shown instead, else null.</summary>
+    internal string? Raw(MoneyEntry entry) => Shops.Raw(entry, ShopList);
 
     /// <summary>Set by the page: asks for a receipt file and gives its path, or null when none was picked.</summary>
     public Func<Task<string?>>? PickReceipt { get; set; }
@@ -268,7 +268,7 @@ public sealed partial class BudgetRow(BudgetState state, CardsViewModel owner, I
         {
             var spends = Clerkwell.Core.Finance.Cards.Spends(state.Budget, entries, DateOnly.FromDateTime(DateTime.Today));
             Spends = spends.Count == 0 ? ["Nothing spent on it this month."]
-                : [.. spends.Take(SpendsShown).Select(e => $"{e.Date:d MMM}  {Shops.Both(e.Party, shops) ?? "A spend"}, {Money.Show(e.Amount)}"),
+                : [.. spends.Take(SpendsShown).Select(e => $"{e.Date:d MMM}  {Shops.Both(e, shops) ?? "A spend"}, {Money.Show(e.Amount)}"),
                     .. spends.Count > SpendsShown ? new[] { $"And {spends.Count - SpendsShown} more under Month." } : []];
         }
         OnPropertyChanged(nameof(SpendsTip));
@@ -296,7 +296,7 @@ public sealed partial class CardRow(Card card, Clerkwell.Core.People.CompanySett
 public sealed partial class ReceiptRow(ReceiptDue due, CardsViewModel owner)
 {
     public string What => $"{owner.ShopName(due.Entry.Party)}, {Money.Show(due.Entry.Amount)}";
-    public string Detail => string.Join(" · ", new[] { owner.Raw(due.Entry.Party), due.Card?.Name, due.Entry.Date.ToString("d MMM") }.OfType<string>());
+    public string Detail => string.Join(" · ", new[] { owner.Raw(due.Entry), due.Card?.Name, due.Entry.Date.ToString("d MMM") }.OfType<string>());
     public string Clock => Clerkwell.Core.Finance.Cards.Clock(due);
     public bool Late => due.Late;
 
@@ -310,7 +310,7 @@ public sealed partial class ReceiptRow(ReceiptDue due, CardsViewModel owner)
 public sealed partial class WrongCompanyRow(WrongCompany wrong, CardsViewModel owner)
 {
     public string What => $"{owner.ShopName(wrong.Entry.Party)}, {Money.Show(wrong.Entry.Amount)} on {wrong.Entry.Date:d MMM}";
-    public string Why => owner.Raw(wrong.Entry.Party) is { } raw ? raw + " · " + wrong.Why : wrong.Why;
+    public string Why => owner.Raw(wrong.Entry) is { } raw ? raw + " · " + wrong.Why : wrong.Why;
 
     [RelayCommand]
     private void Move() => owner.Move(wrong);

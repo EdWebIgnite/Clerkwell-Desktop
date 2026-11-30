@@ -90,8 +90,9 @@ public sealed class MonthEndRunner(AppServices services)
         var end = month.AddMonths(1).AddDays(-1);
         var history = services.Store.ListEntries(month.AddDays(-365), end);
         var spends = MonthSpends(history, month);
-        return new Looked(Cards.WrongCompanies(spends, history, services.Settings.Companies),
-            [.. spends.Where(CategorySuggestions.Needs).Select(s => (s, CategorySuggestions.Suggest(s, history)))]);
+        var shops = services.Settings.Shops;
+        return new Looked(Cards.WrongCompanies(spends, history, services.Settings.Companies, shops),
+            [.. spends.Where(CategorySuggestions.Needs).Select(s => (s, CategorySuggestions.Suggest(s, history, shops)))]);
     }
 
     private static List<MoneyEntry> MonthSpends(IEnumerable<MoneyEntry> entries, DateOnly month) =>
@@ -106,7 +107,7 @@ public sealed class MonthEndRunner(AppServices services)
             {
                 OtherCompany = [.. companies.Select(w => new CompanyFlag
                 {
-                    EntryId = w.Entry.Id, Date = w.Entry.Date, Party = w.Entry.Party, Amount = w.Entry.Amount, From = w.Entry.CompanyId, ShouldBe = w.ShouldBe,
+                    EntryId = w.Entry.Id, Date = w.Entry.Date, Party = w.Entry.Party, Original = w.Entry.Original, Amount = w.Entry.Amount, From = w.Entry.CompanyId, ShouldBe = w.ShouldBe,
                     ShouldBeName = WhoFor.Of(services.Settings.Companies, w.ShouldBe)?.Name ?? w.ShouldBe, Why = w.Why,
                 })],
             };
@@ -114,12 +115,13 @@ public sealed class MonthEndRunner(AppServices services)
         {
             var set = new List<CategoryFix>();
             var choose = new List<CategoryFix>();
+            var shops = services.Settings.Shops;
             foreach (var (spend, suggestion) in categories)
             {
                 var fix = new CategoryFix
                 {
-                    EntryId = spend.Id, Date = spend.Date, Party = spend.Party, Amount = spend.Amount, Before = spend.Category,
-                    Category = suggestion?.Category, Why = suggestion?.Why ?? $"Nothing to go on: {spend.Party ?? "this shop"} has no earlier spends with a category",
+                    EntryId = spend.Id, Date = spend.Date, Party = spend.Party, Original = spend.Original, Amount = spend.Amount, Before = spend.Category,
+                    Category = suggestion?.Category, Why = suggestion?.Why ?? $"Nothing to go on: {(spend.Party is null ? "this shop" : Shops.Show(spend.Party, shops))} has no earlier spends with a category",
                 };
                 if (suggestion is { Sure: true } && SetCategory(spend.Id, spend.Date, suggestion.Category, onlyIfNeeded: true))
                     set.Add(fix);
@@ -188,6 +190,7 @@ public sealed class MonthEndRunner(AppServices services)
         IReadOnlyList<MoneyEntry> entries, IReadOnlyList<SupplierBill> allBills, bool makePdf, List<string> problems)
     {
         var cards = services.Settings.Cards;
+        var shops = services.Settings.Shops;
         var folder = MonthEnd.PackFolder(CompanyFolder(company, name), month);
         var spends = MonthEnd.SpendsFor(entries, id, month);
         var bills = MonthEnd.BillsFor(allBills, id, month);
@@ -204,7 +207,7 @@ public sealed class MonthEndRunner(AppServices services)
                 continue;
             }
             receiptOf.Add((spend.Id, wanted.Count));
-            wanted.Add(new PackItem(MonthEnd.ReceiptsFolder, MonthEnd.ReceiptName(spend, spend.Receipt!.FileName), path));
+            wanted.Add(new PackItem(MonthEnd.ReceiptsFolder, MonthEnd.ReceiptName(spend, spend.Receipt!.FileName, shops), path));
         }
         var billFiles = 0;
         foreach (var bill in bills)
@@ -236,8 +239,8 @@ public sealed class MonthEndRunner(AppServices services)
         }
 
         var receiptNames = receiptOf.ToDictionary(r => r.EntryId, r => items[r.Index].Name, StringComparer.Ordinal);
-        File.WriteAllText(Path.Combine(folder, MonthEnd.SheetName(month)), MonthEnd.SpendsSheet(spends, cards, receiptNames), Encoding.UTF8);
-        File.WriteAllText(Path.Combine(folder, MonthEnd.PersonalSheetName(month)), Cards.PersonalSheet(cards, spends, month), Encoding.UTF8);
+        File.WriteAllText(Path.Combine(folder, MonthEnd.SheetName(month)), MonthEnd.SpendsSheet(spends, cards, receiptNames, shops), Encoding.UTF8);
+        File.WriteAllText(Path.Combine(folder, MonthEnd.PersonalSheetName(month)), Cards.PersonalSheet(cards, spends, month, shops), Encoding.UTF8);
 
         var (cardTotals, categoryTotals) = MonthEnd.Totals(spends, cards);
         var personal = spends.Where(s => s.Category == Cards.Personal).ToList();
@@ -251,7 +254,7 @@ public sealed class MonthEndRunner(AppServices services)
         };
         if (makePdf)
         {
-            var (title, subtitle, sections) = MonthEnd.Summary(pack, month, spends, cards, bills, statementNames, DateOnly.FromDateTime(DateTime.Today));
+            var (title, subtitle, sections) = MonthEnd.Summary(pack, month, spends, cards, bills, statementNames, DateOnly.FromDateTime(DateTime.Today), shops);
             File.WriteAllBytes(Path.Combine(folder, pack.Summary), SummaryPdf(title, subtitle, sections));
         }
         return settings.Accountant ? Zip(pack, month) : pack;
@@ -411,7 +414,7 @@ public sealed class MonthEndRunner(AppServices services)
         var result = services.Settings.MonthEndResult;
         var company = services.CompanyOf(ready.CompanyId);
         var missing = result.Spends.Where(s => s.Missing && s.CompanyId == ready.CompanyId).ToList();
-        var (subject, body) = MonthEnd.AccountantMail(ready, result.Month, missing, company?.AccountantName, services.Me().Name);
+        var (subject, body) = MonthEnd.AccountantMail(ready, result.Month, missing, company?.AccountantName, services.Me().Name, services.Settings.Shops);
         var attachments = new[] { ready.Summary, ready.Sheet, ready.Zip }.OfType<string>()
             .Select(name => Path.Combine(ready.Folder, name)).Where(File.Exists)
             .Select(path => new Clerkwell.Core.Mail.OutgoingAttachment(Path.GetFileName(path), new FileInfo(path).Length, FilePath: path)).ToList();
