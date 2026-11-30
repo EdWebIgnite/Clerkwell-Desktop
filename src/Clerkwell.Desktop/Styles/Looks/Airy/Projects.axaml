@@ -30,6 +30,6 @@
     <Setter Property="CornerRadius" Value="14" />
   </Style>
   <Style Selector="Window.look-airy Border.boardcard">
-    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="CornerRadius" Value="10" />
   </Style>
 </Styles>

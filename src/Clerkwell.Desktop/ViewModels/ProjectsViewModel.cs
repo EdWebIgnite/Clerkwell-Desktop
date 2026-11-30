@@ -1550,6 +1550,21 @@ public sealed partial class TaskRow : ObservableObject
     /// <summary>The foot of a card on the board: a face and a due date on the left, counts on the right.</summary>
     public bool HasCardFoot => HasWho || HasDue || HasSubtasks || HasComments || HasAttachments;
 
+    // The parts of a card on the board that only some tasks have: the task itself when it has them, null when not,
+    // so a card without them builds nothing for them (cards repeat, and each part costs memory).
+
+    /// <summary>A milestone diamond or a waiting mark before the card's title.</summary>
+    public TaskRow? CardFlags => IsMilestone || IsWaiting ? this : null;
+
+    /// <summary>Priority, a repeat, tags, who it's for and its company, under the card's title.</summary>
+    public TaskRow? CardMarks => HasMarks ? this : null;
+
+    /// <summary>Its custom field choices as small coloured pills.</summary>
+    public TaskRow? CardPills => HasPills ? this : null;
+
+    /// <summary>Subtasks done, comments and files attached, as tiny icons with numbers on the card's foot.</summary>
+    public TaskRow? CardCounts => HasSubtasks || HasComments || HasAttachments ? this : null;
+
     /// <summary>Who it's for, as the list shows it: a name you click to change, or "No one".</summary>
     public string WhoText => AssignedTo?.Value is null ? "No one" : AssignedTo.Label;
     public bool HasWho => AssignedTo?.Value is not null;
@@ -1574,6 +1589,7 @@ public sealed partial class TaskRow : ObservableObject
         OnPropertyChanged(nameof(IsLow));
         OnPropertyChanged(nameof(Tags));
         OnPropertyChanged(nameof(HasMarks));
+        OnPropertyChanged(nameof(CardMarks));
         foreach (var name in new[] { nameof(ForName), nameof(ForColour), nameof(HasFor), nameof(CompanyName), nameof(CompanyColour), nameof(HasCompany), nameof(Who) })
             OnPropertyChanged(name);
         OnPropertyChanged(nameof(HasListMarks));
