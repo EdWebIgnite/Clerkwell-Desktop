@@ -1,5 +1,7 @@
 # Three-minute recording: shot list
 
+For the YouTube video use the self-running tour instead: [tour.md](tour.md). This older list is for a spoken recording.
+
 Record with Clerkwell's own Recording tool (Tools, Screen recording) on demo data (Settings, Demo data). Window at 1600 by 900. Speak over it, or add captions after. Times are a guide.
 
 | Time | Show | Say (short) |

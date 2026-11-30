@@ -93,7 +93,7 @@
     <v:ApprovalsView DataContext="{Binding Approvals}" />
 
     <!-- The assistant's headline cards: what needs fixing in the diaries, receipts still to get in, and what waits on a decision. Each opens where it is dealt with. -->
-    <UniformGrid Columns="3" IsVisible="{Binding ShowFigures}">
+    <UniformGrid x:Name="HeadlineCards" Columns="3" IsVisible="{Binding ShowFigures}">
       <Button Classes="figurecard" Margin="0,0,8,0" Command="{Binding OpenCalendarCommand}" ToolTip.Tip="Open the Calendar">
         <StackPanel Spacing="6">
           <DockPanel>

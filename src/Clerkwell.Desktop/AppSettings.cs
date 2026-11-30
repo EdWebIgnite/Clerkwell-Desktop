@@ -567,6 +567,13 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting<bool?>("mail-compose-window", value);
     }
 
+    /// <summary>The showcase tour shows its keys (Space, the arrows, Esc) faintly in a corner; off for a clean recording.</summary>
+    public bool TourShowsKeys
+    {
+        get => store.GetSetting<bool?>("tour-shows-keys") ?? true;
+        set => store.SetSetting<bool?>("tour-shows-keys", value);
+    }
+
     /// <summary>Mail set to send later, waiting as drafts.</summary>
     public SendLaterSettings SendLater
     {
