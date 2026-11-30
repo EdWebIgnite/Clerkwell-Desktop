@@ -43,7 +43,7 @@ A page that belongs with projects and planning is marked `InPlanner = true`: it 
 
 ## A small tool in its own window
 
-Small tools (the calculator, QR codes) aren't pages. Add a value to `ToolKind` (`ViewModels/ToolLink.cs`), a view model of its own for its state and commands (`ViewModels/Tools/ThingToolViewModel.cs`; `IDisposable` if it starts work or holds pictures, so closing frees them), a property and a line in `For` and `Dispose` in the `ToolsViewModel` holder, a view of its own (`ThingView.axaml`, `x:DataType="vm:ThingToolViewModel"`), a case in `ToolWindow` for its view, width and title, and a `new ToolLink(ToolKind.Thing, "Thing", "Icon")` in the `nav` array under Computer or Web tools. The window is built when clicked and let go when closed; Measure checks that it is.
+Small tools (the calculator, QR codes) aren't pages. Add a value to `ToolKind` (`ViewModels/ToolLink.cs`), a view model of its own for its state and commands (`ViewModels/Tools/ThingToolViewModel.cs`; `IDisposable` if it starts work or holds pictures, so closing frees them), a property and a line in `For` and `Dispose` in the `ToolsViewModel` holder, a view of its own (`ThingView.axaml`, `x:DataType="vm:ThingToolViewModel"`), a case in `ToolWindow` for its view, width and title, and a `new ToolLink(ToolKind.Thing, "Thing", "Icon")` in the `nav` array under Computer or Web tools. The window is built when clicked and let go when closed; Measure checks that it is. Esc closes it unless the tool used the key first (mark the key handled, as the calculator does while it has a sum to clear).
 
 A tool that needs a web page drawn (and only such a tool) asks `services.NewBrowser()` for an `IWebEngine` once its view is in its window, shows the engine's `View`, and disposes it when the view leaves the window, as `PageCaptureView` and `PageCaptureToolViewModel` do. Never keep one in a field on `AppServices` or start one before the window is open. `NewBrowser()` gives null where there is no WebView2 to use, and the tool then says so. What it asks of the browser's developer tools goes in `Core/Web` as plain JSON with tests (`PageCapture`), so it can be tried without a browser; add the tool to `ToolWindow.Fills` so its window is big and stands on its own, and give the screenshot tool's `StandInBrowser` the answers it needs.
 
@@ -91,6 +91,10 @@ The largest pages are a main view model that holds parts, each a class of its ow
 ## A view of a project with state of its own
 
 Projects is one page with several views of the open project. Which one shows is one setting, `ProjectsViewModel.Tab` (a `ProjectTab`); every `IsX` flag reads it. A view with lists and commands of its own is a part in `ViewModels/Projects` (`ProjectMessagesPart`, `ProjectFilesPart`, `ProjectGalleryPart`, `ProjectMyTodosPart`, `ProjectOverviewPart`, `ProjectTimelinePart` for the timeline and the calendar, `ProjectFieldsPart` for custom fields): it is given the page, reaches the open project through it (`page.open`, `page.Ours(...)`), and the screen binds to it by name, `{Binding MessagesPart.NewMessageText}`. A new view goes the same way, never as more members on `ProjectsViewModel`.
+
+## A small form on a page
+
+Enter saves and Esc cancels: put `c:FormKeys.Enter="{Binding SaveCommand}"` and `c:FormKeys.Escape="{Binding CancelCommand}"` on the panel that holds the form (`Controls/FormKeys.cs`). Only keys pressed inside it count, so leave a button's `IsDefault` and `IsCancel` to pop-ups and dialogs, where the window is the form. A single box that adds something can take `<TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddCommand}" /></TextBox.KeyBindings>` instead. Boxes with `AcceptsReturn` keep Enter for new lines.
 
 ## Something in a pop-up
 
