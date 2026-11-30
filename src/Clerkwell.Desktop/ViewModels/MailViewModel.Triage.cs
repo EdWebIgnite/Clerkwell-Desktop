@@ -24,10 +24,39 @@ public partial class MailViewModel
             SetStatus("Everything in the inbox is in a group already.", false);
             return;
         }
+        var sorted = new List<(string Keyword, IReadOnlyList<MailSummary> Mail)>();
         foreach (var group in toSort.GroupBy(s => s.Group))
-            await SetCategory(Triage.Keyword(group.Key), true, [.. group.Select(s => s.Mail)], learn: false);
+        {
+            var keyword = Triage.Keyword(group.Key);
+            if (await SetCategory(keyword, true, [.. group.Select(s => s.Mail)], learn: false) is { Count: > 0 } done)
+                sorted.Add((keyword, done));
+        }
         SetStatus($"Sorted {Count(toSort.Count)}: " + string.Join(", ", toSort.GroupBy(s => s.Group).OrderByDescending(g => g.Count())
             .Select(g => $"{g.Count()} {Triage.Name(g.Key)}")) + ". Move any that are wrong and it learns.", false);
+        // Sorting by itself learns nothing, so Undo only has to take off the groups this run put on.
+        if (sorted.Count > 0)
+            services.OfferUndo($"Sorted {Count(sorted.Sum(s => s.Mail.Count))} into groups", () => Unsort(sorted).Forget("Taking mail out of the groups", tell: true));
+    }
+
+    // Undo for Sort into groups: each mail comes out of the group this run put it in, if it is still in it.
+    private async Task Unsort(IReadOnlyList<(string Keyword, IReadOnlyList<MailSummary> Mail)> sorted)
+    {
+        var mailboxes = services.Store.ListMailAccounts();
+        var updated = new List<MailSummary>();
+        foreach (var (keyword, mail) in sorted)
+            foreach (var group in mail.GroupBy(m => (m.AccountId, m.Folder)))
+            {
+                if (mailboxes.FirstOrDefault(a => a.Id == group.Key.AccountId) is not { } account)
+                    continue;
+                // The mail as it is now: moved or changed since, it is left as it is.
+                var uids = group.Select(m => m.Uid).ToHashSet();
+                var now = services.Store.ListMailSummaries(account.Id, group.Key.Folder)
+                    .Where(m => uids.Contains(m.Uid) && MailCategories.Has(m, keyword)).ToList();
+                if (now.Count > 0)
+                    updated.AddRange(await services.Mail.SetCategoryAsync(account, now, keyword, false));
+            }
+        if (!letGo)
+            Updated(updated);
     }
 
     // Putting mail in a group takes it out of the others, and teaches the group for its senders.

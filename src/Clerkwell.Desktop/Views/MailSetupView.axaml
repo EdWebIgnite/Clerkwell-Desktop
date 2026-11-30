@@ -3,10 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
              xmlns:core="using:Clerkwell.Core.Mail"
+             xmlns:c="using:Clerkwell.Desktop.Controls"
              x:Class="Clerkwell.Desktop.Views.MailSetupView"
              x:DataType="vm:MailSetupViewModel">
   <ScrollViewer>
-    <Border Classes="card" Margin="36,30" MaxWidth="720" HorizontalAlignment="Left" VerticalAlignment="Top">
+    <Border Classes="card" Margin="36,30" MaxWidth="720" HorizontalAlignment="Left" VerticalAlignment="Top"
+            c:FormKeys.Enter="{Binding SaveCommand}" c:FormKeys.Escape="{Binding CancelCommand}">
       <StackPanel Spacing="14">
         <StackPanel Spacing="4">
           <TextBlock Classes="h1" Text="{Binding Heading}" />

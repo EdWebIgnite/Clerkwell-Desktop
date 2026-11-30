@@ -544,7 +544,8 @@
               </DockPanel>
             </Border>
             <!-- Snooze until a picked day and hour -->
-            <Border Classes="pending" IsVisible="{Binding SnoozePart.PickingSnooze}" Padding="10">
+            <Border Classes="pending" IsVisible="{Binding SnoozePart.PickingSnooze}" Padding="10"
+                    c:FormKeys.Enter="{Binding SnoozePart.ConfirmSnoozePickCommand}" c:FormKeys.Escape="{Binding SnoozePart.CancelSnoozePickCommand}">
               <StackPanel Spacing="8">
                 <TextBlock FontWeight="SemiBold" Text="Snooze until" />
                 <StackPanel Orientation="Horizontal" Spacing="8">

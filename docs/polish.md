@@ -30,7 +30,7 @@ Things shown on one page that should open where they live.
 - Invoices: Draft a chase when overdue, Mail the client, Record a payment. Approvals: Open, Open the client, Reject.
 - Files: Use as a receipt, Add to a trip leg, Read the text in a picture.
 
-## 3. Undo and keys
+## 3. Undo and keys (done)
 
 - Undo after: Archive, Delete and Move in Mail; Sort into groups; Mark a bill paid; Take a budget off; Got it on a waiting task; Decline a proposal; finishing or adding a task on the client page; Make a task from a mail.
 - Enter saves and Esc cancels in every small form (Overview appointment, Add an event, add a leg, add a family date, payment and credit panes, Money's add boxes, budget and card boxes, contact and client edits, mail setup, templates).

@@ -1,4 +1,5 @@
 using Clerkwell.Core.Projects;
+using Clerkwell.Desktop.ViewModels;
 
 namespace Clerkwell.Desktop.Tests;
 
@@ -48,5 +49,48 @@ public sealed class UndoEverywhereTests
         services.UndoLast();
         Assert.Equal(0, services.Undo.Count);
         Assert.Equal(TaskPriority.Normal, services.Projects.GetTask(task.Id)!.Priority);
+    });
+
+    [Fact]
+    public Task Adding_and_finishing_a_task_on_a_client_page_can_each_be_undone() => Ui.Run(() =>
+    {
+        using var app = new TestApp();
+        var services = app.Services;
+        var notes = new List<string>();
+        services.ShowNote = (title, _, _) => notes.Add(title);
+        var client = services.Clients.Add("Mercer Studio Ltd");
+        var page = new ClientDetailViewModel(client, isNew: false, services, () => { }) { NewTask = "Send the lease" };
+
+        page.AddTaskCommand.Execute(null);
+        Assert.Contains("Added Send the lease", notes);
+        Assert.Single(page.Tasks);
+        Assert.True(services.UndoLast());
+        Assert.Empty(page.Tasks);
+        Assert.DoesNotContain(app.Store.ListTasks(), t => t.Title == "Send the lease");
+
+        page.NewTask = "Send the lease";
+        page.AddTaskCommand.Execute(null);
+        page.Tasks[0].FinishCommand.Execute(null);
+        Assert.Contains("Ticked off Send the lease", notes);
+        Assert.Empty(page.Tasks);
+        Assert.True(services.UndoLast());
+        Assert.Single(page.Tasks);
+        Assert.False(app.Store.ListTasks().Single(t => t.Title == "Send the lease").Done);
+    });
+
+    [Fact]
+    public Task Got_it_on_a_waiting_task_says_so_and_can_be_undone() => Ui.Run(() =>
+    {
+        using var app = new TestApp();
+        var services = app.Services;
+        var notes = new List<string>();
+        services.ShowNote = (title, _, _) => notes.Add(title);
+        var task = NewTask(services, "Signed lease");
+        services.Projects.ChangeTask(task.Id, t => t with { WaitingFor = "Leah", WaitingSince = DateOnly.FromDateTime(DateTime.Today) });
+
+        services.Projects.ChangeTask(task.Id, t => t with { WaitingFor = null, WaitingSince = null });
+        Assert.Contains("Got it: Signed lease isn't waiting any more", notes);
+        Assert.True(services.UndoLast());
+        Assert.Equal("Leah", services.Projects.GetTask(task.Id)!.WaitingFor);
     });
 }

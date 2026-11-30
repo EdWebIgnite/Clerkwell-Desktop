@@ -38,4 +38,22 @@ public sealed class CardsPageTests
         cards.AddBudgetCommand.Execute(null);
         Assert.Contains(cards.Budgets, b => b.Title == "Office" && b.Spent.Contains("left", StringComparison.Ordinal));
     });
+
+    [Fact]
+    public Task Taking_a_budget_off_offers_undo_which_puts_it_back() => Ui.Run(() =>
+    {
+        using var app = new TestApp();
+        var demo = AppServices.ForDemo(app.Store);
+        var notes = new List<string>();
+        demo.ShowNote = (title, _, _) => notes.Add(title);
+        DemoLoader.LoadIfEmpty(demo, DateOnly.FromDateTime(DateTime.Today));
+        var cards = new CardsViewModel(demo) { BudgetCategory = "Office", BudgetAmount = "250" };
+        cards.AddBudgetCommand.Execute(null);
+
+        cards.Budgets.Single(b => b.Title == "Office").RemoveCommand.Execute(null);
+        Assert.DoesNotContain(cards.Budgets, b => b.Title == "Office");
+        Assert.Contains("Took the budget Office off", notes);
+        Assert.True(demo.UndoLast());
+        Assert.Contains(cards.Budgets, b => b.Title == "Office");
+    });
 }

@@ -236,9 +236,12 @@ public partial class MailSetupViewModel(AppServices services, Action<bool> done)
         done(true);
     }
 
+    // With no mailbox yet there is nothing to go back to (the button is hidden), so Esc leaves the form as it is.
     [RelayCommand]
     private void Cancel()
     {
+        if (!CanCancel)
+            return;
         Password = "";
         IsOpen = false;
         done(false);

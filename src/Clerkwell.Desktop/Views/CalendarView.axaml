@@ -160,7 +160,7 @@
           </StackPanel>
         </Border>
 
-        <Border Classes="card">
+        <Border Classes="card" c:FormKeys.Enter="{Binding AddEventCommand}">
           <StackPanel Spacing="8">
             <TextBlock Classes="h2" Text="Add an event" />
             <TextBox Text="{Binding NewTitle}" PlaceholderText="What it is" />
