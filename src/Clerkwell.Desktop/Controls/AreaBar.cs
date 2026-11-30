@@ -243,7 +243,7 @@ public sealed class AreaBar : Control
                 // An area's icon in its own colour from the palette; the words stay in the usual colour.
                 var tint = tab is ViewModels.AreaTab area && this.TryFindResource(area.AreaTint, ActualThemeVariant, out var found) && found is IBrush areaBrush ? areaBrush : brush;
                 using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(place.X + PadX, place.Y + (place.Height - IconSize) / 2)))
-                    context.DrawGeometry(null, new Pen(tint, 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), icon);
+                    context.DrawGeometry(null, new Pen(tint, Icon.Stroke(Icon.DefaultStroke, IconSize), lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), icon);
             }
             var words = Words(tab.Title, brush, bold: !Cards || tab.IsOn);
             context.DrawText(words, new Point(place.X + PadX + IconSize + IconGap, place.Y + (place.Height - words.Height) / 2));
