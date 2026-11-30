@@ -19,7 +19,7 @@ public sealed record SweepSettings
     public bool QuietOutsideHours { get; init; } = true;
 }
 
-public enum AlertKind { Diary, Receipt, Invoice, Task, Waiting, Budget, WrongCompany, Trip, Family }
+public enum AlertKind { Diary, Receipt, Invoice, Task, Waiting, Budget, WrongCompany, Trip, Family, Birthday }
 
 /// <summary>
 /// One thing the sweep found. The key stays the same while it stays a problem, so each is told only once; urgent
@@ -52,6 +52,9 @@ public sealed record SweepFacts
     public People.CompanySettings Companies { get; init; } = new();
     public IReadOnlyList<Travel.Trip> Trips { get; init; } = [];
     public IReadOnlyList<Family.FamilyDate> Family { get; init; } = [];
+
+    /// <summary>People in Contacts, for their birthdays two weeks ahead.</summary>
+    public IReadOnlyList<Clients.Person> People { get; init; } = [];
 }
 
 /// <summary>
@@ -182,6 +185,11 @@ public static class Sweeps
         foreach (var reminder in Family.FamilyDates.Due(facts.Family, today))
             alerts.Add(new($"family:{reminder.Occasion.Key}", AlertKind.Family, reminder.Title, reminder.Text, false));
 
+        // Birthdays of people in Contacts, two weeks ahead like the family's.
+        foreach (var ahead in Clients.PeopleNotes.BirthdaysAhead(facts.People, today))
+            alerts.Add(new($"birthday:{ahead.Person.Id}:{ahead.On:yyyy-MM-dd}", AlertKind.Birthday, Clients.PeopleNotes.BirthdayTitle(ahead, today),
+                ahead.Person.Preferences.Count > 0 ? string.Join(" · ", ahead.Person.Preferences) : "A card or a message?", false));
+
         return [.. alerts.OrderByDescending(a => a.Urgent)];
     }
 
@@ -198,7 +206,7 @@ public static class Sweeps
             AlertKind.Diary => new(alert.Kind, null,
                 DateOnly.TryParseExact(Part(2), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null),
             AlertKind.Task => new(alert.Kind, Part(1)?.Split(',')[0], null),
-            AlertKind.Waiting or AlertKind.Trip or AlertKind.Budget => new(alert.Kind, Part(1), null),
+            AlertKind.Waiting or AlertKind.Trip or AlertKind.Budget or AlertKind.Birthday => new(alert.Kind, Part(1), null),
             _ => new(alert.Kind, null, null),
         };
     }

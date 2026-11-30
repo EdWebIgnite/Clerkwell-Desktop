@@ -30,7 +30,13 @@ public sealed record MorningSweepSettings
 
     /// <summary>Matches receipts in mail to card spends still wanting one.</summary>
     public bool Receipts { get; init; } = true;
+
+    /// <summary>Lists people with a Keep in touch choice who haven't been in touch for that long.</summary>
+    public bool KeepInTouch { get; init; } = true;
 }
+
+/// <summary>Someone due to be in touch with, as the card lists them: who, their address, and when it last was.</summary>
+public sealed record TouchPerson(string PersonId, string Name, string? Email, DateOnly? Last);
 
 /// <summary>How many mails a run put in each group.</summary>
 public sealed record GroupCount(string Keyword, int Count);
@@ -95,6 +101,11 @@ public sealed record MorningResult
 
     /// <summary>Less sure matches, to check with Use this or Not this.</summary>
     public IReadOnlyList<ReceiptFound> ToCheck { get; init; } = [];
+
+    public bool TouchChecked { get; init; }
+
+    /// <summary>People with a Keep in touch choice not in touch for that long.</summary>
+    public IReadOnlyList<TouchPerson> Touch { get; init; } = [];
 
     public int SortedCount => Groups.Sum(g => g.Count);
 }
@@ -230,14 +241,23 @@ public static class MorningLines
         return kept > 0 && check > 0 ? $"{line}, {check} to check" : kept == 0 ? line + " to check" : line;
     }
 
+    /// <summary>"2 people to keep in touch with", or null when the step was off or found nobody.</summary>
+    public static string? Touch(MorningResult result) => !result.TouchChecked || result.Touch.Count == 0 ? null
+        : result.Touch.Count == 1 ? $"Keep in touch with {result.Touch[0].Name}" : $"{result.Touch.Count} people to keep in touch with";
+
     /// <summary>Whether the card has anything to say.</summary>
     public static bool HasAnything(MorningResult result) =>
-        Sorting(result) is not null || Quiet(result) is not null || Diary(result) is not null || Receipts(result) is not null || result.Problems.Count > 0;
+        Sorting(result) is not null || Quiet(result) is not null || Diary(result) is not null || Receipts(result) is not null
+        || Touch(result) is not null || result.Problems.Count > 0;
+
+    /// <summary>Every line the card has, in order, for Overview's one line and the note.</summary>
+    public static IReadOnlyList<string> All(MorningResult result) =>
+        [.. new[] { Sorting(result), Quiet(result), Diary(result), Receipts(result), Touch(result) }.OfType<string>()];
 
     /// <summary>The note when it ran in the background: the lines, short.</summary>
     public static string Note(MorningResult result)
     {
-        var lines = new[] { Sorting(result), Quiet(result), Diary(result), Receipts(result) }.OfType<string>().ToList();
+        var lines = All(result).ToList();
         return lines.Count == 0 ? "Nothing needs you from it. Click to see My day." : string.Join(". ", lines.Take(3)) + ". Click to see it on My day.";
     }
 }
