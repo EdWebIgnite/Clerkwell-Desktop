@@ -53,7 +53,6 @@
     <StyleInclude Source="/Styles/Controls.axaml" />
     <StyleInclude Source="/Styles/Flyouts.axaml" />
     <StyleInclude Source="/Styles/Tabs.axaml" />
-    <StyleInclude Source="/Styles/Tables.axaml" />
     <StyleInclude Source="/Styles/Motion.axaml" />
     <StyleInclude Source="/Views/AgendaChips.axaml" />
   </Application.Styles>

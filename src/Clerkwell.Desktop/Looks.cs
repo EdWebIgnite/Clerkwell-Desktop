@@ -66,8 +66,6 @@ public static class Looks
         Style = settings.Style;
         if (Style != LookStyle.Classic && !Has(app.Styles, "Controls"))
             app.Styles.Add(Include("Controls"));
-        if (Style != LookStyle.Classic && !Has(app.Styles, "Tables"))
-            app.Styles.Add(Include("Tables"));
         pages.RemoveAll(p => !p.View.TryGetTarget(out _));
         foreach (var (view, page) in pages)
             if (view.TryGetTarget(out var target))
@@ -88,6 +86,19 @@ public static class Looks
         const string file = "/Styles/DockPop.axaml";
         if (!content.Styles.OfType<StyleInclude>().Any(s => s.Source?.OriginalString.EndsWith(file, StringComparison.Ordinal) == true))
             content.Styles.Add(new StyleInclude((Uri?)null) { Source = new Uri("avares://Clerkwell" + file) });
+    }
+
+    /// <summary>
+    /// Gives a table (Controls/Table.cs) the table look (Styles/Tables.axaml), and the style in use's part of it.
+    /// Kept on the table rather than the app: there, every row and heading class was tried on each Button and Border
+    /// in the app, tables or not, and each carried a record of every one of them.
+    /// </summary>
+    public static void Table(StyledElement table)
+    {
+        const string file = "/Styles/Tables.axaml";
+        if (!table.Styles.OfType<StyleInclude>().Any(s => s.Source?.OriginalString.EndsWith(file, StringComparison.Ordinal) == true))
+            table.Styles.Insert(0, new StyleInclude((Uri?)null) { Source = new Uri("avares://Clerkwell" + file) });
+        Attach(table, "Tables");
     }
 
     /// <summary>A page asks for its part of the style in use, and of any picked while it is open.</summary>

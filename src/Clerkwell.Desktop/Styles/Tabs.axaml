@@ -1,8 +1,8 @@
 <!--
   Tabs inside a page, in two designs (shape from Semi.Avalonia's TabStrip; the colours are the palette's).
-  Each is a Border holding the tabs (or an AreaBar, which draws them), each tab a Button with the class "tab" and "on" while it is the one showing:
+  Each is a c:TabRow (a Border) holding the tabs (or an AreaBar, which draws them), each tab a Button with the class "tab" and "on" while it is the one showing:
 
-    <Border Classes="tabs-card">
+    <c:TabRow Classes="tabs-card">
       <StackPanel Orientation="Horizontal">
         <Button Classes="tab" Classes.on="{Binding IsMonth}" Content="Month" Command="..." />
         ...
@@ -21,13 +21,13 @@
         xmlns:c="using:Clerkwell.Desktop.Controls">
 
   <!-- Both: the hairline the tabs stand on, across the whole row. -->
-  <Style Selector="Border.tabs-card, Border.tabs-line">
+  <Style Selector="c|TabRow.tabs-card, c|TabRow.tabs-line">
     <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
   </Style>
 
   <!-- Card: each tab a box with a top and sides, only the one showing has them drawn. -->
-  <Style Selector="Border.tabs-card Button.tab">
+  <Style Selector="c|TabRow.tabs-card Button.tab">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="BorderThickness" Value="1,1,1,0" />
@@ -55,24 +55,24 @@
       </ControlTemplate>
     </Setter>
   </Style>
-  <Style Selector="Border.tabs-card Button.tab:pointerover">
+  <Style Selector="c|TabRow.tabs-card Button.tab:pointerover">
     <Setter Property="Foreground" Value="{DynamicResource Text}" />
   </Style>
-  <Style Selector="Border.tabs-card Button.tab.on">
+  <Style Selector="c|TabRow.tabs-card Button.tab.on">
     <Setter Property="Background" Value="{DynamicResource Canvas}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
     <Setter Property="Foreground" Value="{DynamicResource Text}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
-  <Style Selector="Border.tabs-card.on-surface Button.tab.on">
+  <Style Selector="c|TabRow.tabs-card.on-surface Button.tab.on">
     <Setter Property="Background" Value="{DynamicResource Surface}" />
   </Style>
-  <Style Selector="Border.tabs-card Button.tab:disabled">
+  <Style Selector="c|TabRow.tabs-card Button.tab:disabled">
     <Setter Property="Foreground" Value="{DynamicResource Line2}" />
   </Style>
 
   <!-- A row of tabs drawn as one part (Billing's Clients, Quotes, Invoices): the same cards, drawn by the bar itself. -->
-  <Style Selector="Border.tabs-card c|AreaBar">
+  <Style Selector="c|TabRow.tabs-card c|AreaBar">
     <Setter Property="Cards" Value="True" />
     <Setter Property="Foreground" Value="{DynamicResource Muted}" />
     <Setter Property="OnForeground" Value="{DynamicResource Text}" />
@@ -81,7 +81,7 @@
   </Style>
 
   <!-- Line: words, and under the one showing a short rounded line sitting on the hairline. -->
-  <Style Selector="Border.tabs-line Button.tab">
+  <Style Selector="c|TabRow.tabs-line Button.tab">
     <Setter Property="Background" Value="Transparent" />
     <!-- The colour of the line under the words. -->
     <Setter Property="BorderBrush" Value="Transparent" />
@@ -106,15 +106,15 @@
       </ControlTemplate>
     </Setter>
   </Style>
-  <Style Selector="Border.tabs-line Button.tab:pointerover">
+  <Style Selector="c|TabRow.tabs-line Button.tab:pointerover">
     <Setter Property="Foreground" Value="{DynamicResource Text}" />
   </Style>
-  <Style Selector="Border.tabs-line Button.tab.on">
+  <Style Selector="c|TabRow.tabs-line Button.tab.on">
     <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
     <Setter Property="Foreground" Value="{DynamicResource Text}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
-  <Style Selector="Border.tabs-line Button.tab:disabled">
+  <Style Selector="c|TabRow.tabs-line Button.tab:disabled">
     <Setter Property="Foreground" Value="{DynamicResource Line2}" />
   </Style>
 </Styles>

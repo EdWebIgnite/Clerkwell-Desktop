@@ -35,7 +35,12 @@ public static class Table
     static Table()
     {
         ColumnsProperty.Changed.AddClassHandler<Control>((control, e) =>
-            control.SetValue(StateProperty, e.NewValue is string spec && spec.Length > 0 ? new TableState(spec, GetKey(control)) : null));
+        {
+            var table = e.NewValue is string spec && spec.Length > 0;
+            control.SetValue(StateProperty, table ? new TableState((string)e.NewValue!, GetKey(control)) : null);
+            if (table)
+                Looks.Table(control);
+        });
         KeyProperty.Changed.AddClassHandler<Control>((control, e) =>
         {
             if (GetColumns(control) is { Length: > 0 } spec)

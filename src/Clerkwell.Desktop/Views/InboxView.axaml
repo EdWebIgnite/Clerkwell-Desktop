@@ -22,12 +22,12 @@
         <TextBlock Classes="muted" Text="{Binding Summary}" />
       </StackPanel>
     </DockPanel>
-    <Border Classes="tabs-card">
+    <c:TabRow Classes="tabs-card">
       <StackPanel Orientation="Horizontal">
         <Button Classes="tab" Classes.on="{Binding ShowsActivity}" Content="Activity" Command="{Binding ShowActivityCommand}" />
         <Button Classes="tab" Classes.on="{Binding ShowsArchive}" Content="Archive" Command="{Binding ShowArchiveCommand}" />
       </StackPanel>
-    </Border>
+    </c:TabRow>
 
     <c:EmptyState IsVisible="{Binding IsEmpty}" Icon="{StaticResource Icon.Inbox}" Title="Nothing here"
                   Text="When someone you share projects with gives you a task, mentions you, or changes a task you follow, it shows here. While nothing is shared, this stays empty; My day has what is yours." />

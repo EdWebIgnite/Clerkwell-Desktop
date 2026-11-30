@@ -183,9 +183,9 @@
           </Border>
           <!-- Billing is several pages in one: its tabs (Quotes, Invoices, Money, Recurring) sit above whichever is on
                screen, lined up with the page's own left edge, as card tabs (Styles/Tabs.axaml). -->
-          <Border DockPanel.Dock="Top" Classes="tabs-card" Margin="36,16,36,0" IsVisible="{Binding ShowBillingStrip}">
+          <c:TabRow DockPanel.Dock="Top" Classes="tabs-card" Margin="36,16,36,0" IsVisible="{Binding ShowBillingStrip}">
             <c:AreaBar Tabs="{Binding BillingTabs}" HorizontalAlignment="Left" />
-          </Border>
+          </c:TabRow>
           <Panel>
             <ScrollViewer IsVisible="{Binding Current.Scrolls}" HorizontalScrollBarVisibility="Auto">
               <c:FitWidth MinWidth="672">

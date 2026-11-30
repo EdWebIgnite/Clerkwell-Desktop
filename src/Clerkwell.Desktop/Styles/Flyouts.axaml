@@ -210,17 +210,18 @@
     <Setter Property="BoxShadow" Value="{DynamicResource ToolTipShadow}" />
   </Style>
 
-  <!-- A yes-or-no question in a flyout on the button that asked it (Controls/ConfirmFlyout.cs). -->
-  <Style Selector="StackPanel.confirm">
+  <!-- A yes-or-no question in a flyout on the button that asked it (Controls/ConfirmFlyout.cs). Written for a
+       flyout, so a StackPanel or TextBlock on a page doesn't carry these. -->
+  <Style Selector="FlyoutPresenter StackPanel.confirm">
     <Setter Property="Spacing" Value="12" />
     <Setter Property="MaxWidth" Value="300" />
   </Style>
-  <Style Selector="StackPanel.confirm > TextBlock.question">
+  <Style Selector="FlyoutPresenter StackPanel.confirm > TextBlock.question">
     <Setter Property="TextWrapping" Value="Wrap" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Ink}" />
   </Style>
-  <Style Selector="StackPanel.confirm > TextBlock.detail">
+  <Style Selector="FlyoutPresenter StackPanel.confirm > TextBlock.detail">
     <Setter Property="TextWrapping" Value="Wrap" />
     <Setter Property="Foreground" Value="{DynamicResource Muted}" />
     <Setter Property="FontSize" Value="{DynamicResource Text12}" />

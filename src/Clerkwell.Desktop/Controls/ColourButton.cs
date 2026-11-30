@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Layout;
+using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Clerkwell.Core.Layout;
 using Clerkwell.Core.Tools;
@@ -35,6 +36,9 @@ public sealed class ColourButton : Button
     public ColourButton()
     {
         Classes.Add("colourbutton");
+        // Its look is its own (Styles/ColourButton.axaml) rather than the app's, so no other button carries it.
+        Styles.Add(new StyleInclude((Uri?)null) { Source = new Uri("avares://Clerkwell/Styles/ColourButton.axaml") });
+        Looks.Attach(this, "ColourButton");
         var chevron = new Icon { Size = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
         chevron.Bind(Icon.DataProperty, chevron.GetResourceObservable("Icon.ChevronDown"));
         chevron.Bind(Icon.ForegroundProperty, chevron.GetResourceObservable("Primary"));
@@ -46,7 +50,7 @@ public sealed class ColourButton : Button
         Show();
     }
 
-    // Styled as the app's own colour button (Styles/Controls.axaml).
+    // Styled as a button, with its own look laid over (Styles/ColourButton.axaml).
     protected override Type StyleKeyOverride => typeof(Button);
 
     public Color Colour { get => GetValue(ColourProperty); set => SetValue(ColourProperty, value); }
