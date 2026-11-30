@@ -199,7 +199,7 @@ public partial class MailViewModel
         var important = mail.All(m => m.Flagged);
         items.Add(new(important ? "Not important" : "Mark important", () => Mark(MailMark.Important, !important)) { Icon = "Flag", Gesture = "I" });
         items.Add(new("Categories") { Icon = "Tag", Items = CategoryMenu() });
-        items.Add(new("Projects") { Icon = "Projects", Items = ProjectMenu() });
+        items.Add(new("File under a project") { Icon = "Projects", Items = ProjectMenu() });
         items.Add(new("Move to") { Icon = "FolderMove", Items = MoveMenu() });
         items.Add(new("Snooze") { Icon = "Snooze", Items = SnoozePart.SnoozeMenu() });
         items.Add(new("Archive", () => Do(ArchiveCommand)) { Icon = "Archive", Gesture = "E" });

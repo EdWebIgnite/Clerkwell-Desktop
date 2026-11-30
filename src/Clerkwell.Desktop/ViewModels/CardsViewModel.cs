@@ -159,6 +159,27 @@ public sealed partial class CardsViewModel : ObservableObject
         Message = opened ? "The chase is open in Mail. Nothing goes until you press Send." : MailDrafts.AnotherOpen;
     }
 
+    /// <summary>Set by the page: asks for a receipt file and gives its path, or null when none was picked.</summary>
+    public Func<Task<string?>>? PickReceipt { get; set; }
+
+    /// <summary>A spend waiting for its receipt: attach it, find it in Mail, move it to the other company, chase it.</summary>
+    public IReadOnlyList<MenuLine> ReceiptMenu(ReceiptDue due)
+    {
+        var lines = new List<MenuLine> { new("Attach a receipt…", () => AttachReceipt(due.Entry).Forget("Attaching a receipt", tell: true)) };
+        if (MoneyMenus.FindMail(services, due.Entry.Party) is { } mail)
+            lines.Add(mail);
+        lines.AddRange(MoneyMenus.MoveLines(services, due.Entry, Refresh));
+        lines.Add(MenuLine.Separator);
+        lines.Add(new("Draft a chase", () => Chase(due)) { Tip = "A short mail to the card holder asking for it, opened in Mail for you to send" });
+        return lines;
+    }
+
+    private async Task AttachReceipt(MoneyEntry entry)
+    {
+        if (PickReceipt is not null && await PickReceipt() is { } path)
+            ReceiptKeeping.Attach(services, entry, path, Refresh);
+    }
+
     internal void Move(WrongCompany wrong)
     {
         var before = wrong.Entry;
@@ -248,6 +269,9 @@ public sealed partial class ReceiptRow(ReceiptDue due, CardsViewModel owner)
     public string Detail => (due.Card?.Name is { } card ? card + " · " : "") + due.Entry.Date.ToString("d MMM");
     public string Clock => Clerkwell.Core.Finance.Cards.Clock(due);
     public bool Late => due.Late;
+
+    /// <summary>Its right-click menu, made when asked for.</summary>
+    public IReadOnlyList<MenuLine> Menu() => owner.ReceiptMenu(due);
 
     [RelayCommand]
     private void Chase() => owner.Chase(due);

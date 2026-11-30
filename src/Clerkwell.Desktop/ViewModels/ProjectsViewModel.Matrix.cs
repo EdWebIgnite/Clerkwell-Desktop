@@ -102,19 +102,8 @@ public partial class ProjectsViewModel
     [RelayCommand]
     private void OpenSweep() => services.Go.To(Page.Overview);
 
-    /// <summary>Opens a short chase to the person waited on, by name from Contacts when there; nothing is sent until Send.</summary>
-    internal void Chase(ProjectTask task)
-    {
-        var (subject, body) = Waiting.Chase(task, services.Me().Name, DateOnly.FromDateTime(DateTime.Today), System.Globalization.CultureInfo.CurrentCulture);
-        if (services.Drafts.EverydayMailbox is not { } from)
-        {
-            services.ShowNote?.Invoke("No mailbox yet", MailDrafts.NoMailbox, null);
-            return;
-        }
-        var who = task.WaitingFor!.Trim();
-        var to = services.Contacts.List().FirstOrDefault(p => string.Equals(p.Name, who, StringComparison.OrdinalIgnoreCase))?.Emails.FirstOrDefault()?.Value;
-        services.Drafts.Open(new MailDraft(from, to, subject, body));
-    }
+    /// <summary>Opens a short chase to the person waited on (<see cref="TaskMenus.Chase"/>); nothing is sent until Send.</summary>
+    internal void Chase(ProjectTask task) => TaskMenus.Chase(services, task);
 
     /// <summary>What was waited for came: the task stops waiting (Undo puts it back).</summary>
     internal void Received(ProjectTask task)

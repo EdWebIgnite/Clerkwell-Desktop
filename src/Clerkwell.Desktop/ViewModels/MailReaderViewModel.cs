@@ -367,6 +367,34 @@ public partial class AttachmentViewModel(MailAttachment attachment, MailReaderVi
             reader.Services.Go.Pdf(Name, buffer.ToArray());
     }
 
+    private (string Name, byte[] Data)? Bytes()
+    {
+        using var buffer = new MemoryStream();
+        return reader.Copy(attachment, buffer) ? (Name, buffer.ToArray()) : null;
+    }
+
+    /// <summary>
+    /// The attachment's right-click menu, made when asked for: show or open it, save it, and keep it as the receipt
+    /// for a card spend from around the mail's day (<see cref="ReceiptKeeping"/>).
+    /// </summary>
+    public IReadOnlyList<MenuLine> Menu()
+    {
+        var lines = new List<MenuLine>();
+        if (CanPreview)
+            lines.Add(new("Show it here", () => PreviewCommand.Execute(null)));
+        lines.Add(new("Open in its program", Open));
+        if (IsPdf)
+            lines.Add(new("Open in the PDF tools", OpenInPdfTools));
+        lines.Add(MenuLine.Separator);
+        lines.Add(new("Save to Downloads", Save));
+        lines.Add(new("Save as…", () => SaveAsCommand.Execute(null)));
+        if (CanSaveToClient)
+            lines.Add(new("Save in the client's folder", SaveToClient));
+        lines.Add(MenuLine.Separator);
+        lines.Add(ReceiptKeeping.Menu(reader.Services, DateOnly.FromDateTime(reader.Summary.Date.LocalDateTime), Bytes));
+        return lines;
+    }
+
     /// <summary>PDFs and pictures open inside the app; everything else in another program.</summary>
     public PreviewKind PreviewKind => AttachmentPreview.Kind(attachment.FileName, attachment.ContentType, attachment.Size);
     public bool CanPreview => PreviewKind != PreviewKind.None;

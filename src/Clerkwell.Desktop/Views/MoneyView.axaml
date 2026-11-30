@@ -191,7 +191,7 @@
         <ItemsControl ItemsSource="{Binding OwnBillRows}" IsVisible="{Binding OwnBills}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:OwnBillRowViewModel">
-              <Border Classes="taskrow">
+              <Border Classes="taskrow" ContextRequested="RowMenu">
                 <DockPanel>
                   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                     <Button Classes="link" Padding="4,0" Command="{Binding OpenCommand}" IsVisible="{Binding HasFile}" ToolTip.Tip="Open the bill">
@@ -218,7 +218,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:BillRowViewModel">
               <Button Classes="cell" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Command="{Binding OpenCommand}"
-                      ToolTip.Tip="Open the bill in Xero">
+                      ToolTip.Tip="Open the bill in Xero" ContextRequested="RowMenu">
                 <DockPanel>
                   <TextBlock DockPanel.Dock="Right" Classes="amount" Text="{Binding Amount}" VerticalAlignment="Center"
                              Classes.problem="{Binding IsOverdue}" />
@@ -255,7 +255,7 @@
           <ItemsControl ItemsSource="{Binding ReceivedRows}" Margin="0,0,0,8">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:EntryRowViewModel">
-                <Border Classes="taskrow" Classes.leaving="{Binding IsLeaving}">
+                <Border Classes="taskrow" Classes.leaving="{Binding IsLeaving}" ContextRequested="RowMenu">
                   <Grid ColumnDefinitions="56,*,Auto,32">
                     <TextBlock Grid.Column="0" Classes="muted" Text="{Binding Date}" VerticalAlignment="Center" />
                     <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
@@ -308,7 +308,7 @@
           <ItemsControl ItemsSource="{Binding ExpenseRows}" Margin="0,0,0,8">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:EntryRowViewModel">
-                <Border Classes="taskrow" Classes.leaving="{Binding IsLeaving}">
+                <Border Classes="taskrow" Classes.leaving="{Binding IsLeaving}" ContextRequested="RowMenu">
                   <Grid ColumnDefinitions="56,*,Auto,32">
                     <TextBlock Grid.Column="0" Classes="muted" Text="{Binding Date}" VerticalAlignment="Center" />
                     <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">

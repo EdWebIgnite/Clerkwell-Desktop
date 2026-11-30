@@ -132,8 +132,12 @@
                       <MenuItem Header="Make an invoice from it" Command="{Binding #Root.((vm:DocumentsViewModel)DataContext).MakeInvoiceFromCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsQuote}" />
                       <MenuItem Header="Email it" Command="{Binding #Root.((vm:DocumentsViewModel)DataContext).EmailFromCommand}" CommandParameter="{Binding}" IsVisible="{Binding InXero}" />
                       <MenuItem Header="Open in Xero" Command="{Binding #Root.((vm:DocumentsViewModel)DataContext).OpenInXeroForCommand}" CommandParameter="{Binding}" IsVisible="{Binding InXero}" />
+                      <MenuItem Header="Draft a chase" Command="{Binding #Root.((vm:DocumentsViewModel)DataContext).ChaseForCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanChase}"
+                                ToolTip.Tip="A reminder about the overdue invoice, drafted in Mail with the PDF. Nothing goes until you press Send." />
+                      <MenuItem Header="Record a payment" Command="{Binding #Root.((vm:DocumentsViewModel)DataContext).RecordPaymentForCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanRecordPayment}" />
                       <Separator />
-                      <MenuItem Header="Open the client" Command="{Binding #Root.((vm:DocumentsViewModel)DataContext).OpenClientOfCommand}" CommandParameter="{Binding}" />
+                      <MenuItem Header="Open the client" Command="{Binding #Root.((vm:DocumentsViewModel)DataContext).OpenClientOfCommand}" CommandParameter="{Binding}" IsVisible="{Binding HasClient}" />
+                      <MenuItem Header="Write a mail to the client" Command="{Binding #Root.((vm:DocumentsViewModel)DataContext).WriteToClientCommand}" CommandParameter="{Binding}" IsVisible="{Binding HasClient}" />
                       <MenuItem Header="Copy the number" Command="{Binding #Root.((vm:DocumentsViewModel)DataContext).CopyNumberCommand}" CommandParameter="{Binding}" IsVisible="{Binding HasNumber}" />
                       <Separator IsVisible="{Binding CanDelete}" />
                       <MenuItem Header="Delete" Command="{Binding #Root.((vm:DocumentsViewModel)DataContext).DeleteRowCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanDelete}"

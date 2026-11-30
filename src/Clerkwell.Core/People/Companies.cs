@@ -88,5 +88,12 @@ public static class WhoFor
 
     public static Principal? Person(TeamSettings team, string? id) => id is null ? null : team.People.FirstOrDefault(p => p.Id == id);
 
+    /// <summary>
+    /// The companies something on <paramref name="current"/> could be moved to: every other one, once there are two or
+    /// more; none while there is only one company or none.
+    /// </summary>
+    public static IReadOnlyList<Company> MoveTargets(CompanySettings companies, string? current) =>
+        companies.Companies.Count < 2 ? [] : [.. companies.Companies.Where(c => c.Id != current)];
+
     public static Company? Of(CompanySettings companies, string? id) => id is null ? null : companies.Companies.FirstOrDefault(c => c.Id == id);
 }

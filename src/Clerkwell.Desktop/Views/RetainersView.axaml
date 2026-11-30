@@ -72,6 +72,7 @@
                 <Border.ContextMenu>
                   <ContextMenu>
                     <MenuItem Header="Change" Command="{Binding EditCommand}" />
+                    <MenuItem Header="Open the client" Command="{Binding OpenClientCommand}" IsVisible="{Binding HasClient}" />
                     <MenuItem Header="{Binding PauseLabel}" Command="{Binding TogglePauseCommand}" />
                     <Separator />
                     <MenuItem Header="Stop" Command="{Binding StopCommand}" />

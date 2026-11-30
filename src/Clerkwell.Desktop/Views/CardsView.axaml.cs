@@ -8,7 +8,22 @@ namespace Clerkwell.Desktop.Views;
 /// <summary>Money's Cards tab: cards, budgets, receipts due and spends on the wrong company.</summary>
 public partial class CardsView : UserControl
 {
-    public CardsView() => InitializeComponent();
+    public CardsView()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, _) =>
+        {
+            if (DataContext is CardsViewModel cards)
+                cards.PickReceipt = async () => (await Picker.Files(this, "Pick the receipt", Clerkwell.Core.Finance.Receipts.Patterns, kindName: "Receipts")).FirstOrDefault();
+        };
+    }
+
+    // A spend waiting for its receipt: attach, find in Mail, move, chase.
+    private void ReceiptMenu(object? sender, Avalonia.Input.ContextRequestedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is ReceiptRow row)
+            e.Handled = Menus.Show(sender as Control, row.Menu());
+    }
 
     private void PickStatement(object? sender, RoutedEventArgs e)
     {

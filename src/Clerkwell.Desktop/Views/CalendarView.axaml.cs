@@ -17,6 +17,7 @@ public partial class CalendarView : FullBleedView
     public CalendarView()
     {
         InitializeComponent();
+        AgendaChipMenus.Listen(this, () => DataContext is CalendarViewModel calendar ? calendar.Refresh : null);
         MonthScroller.SizeChanged += (_, _) => Fit();
         Layout.SizeChanged += (_, _) => Narrow();
         // The day's button takes the pointer once pressed, so the drag is started from moves it has handled too.

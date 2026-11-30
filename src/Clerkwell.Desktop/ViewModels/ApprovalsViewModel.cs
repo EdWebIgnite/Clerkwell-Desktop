@@ -43,6 +43,20 @@ public partial class ApprovalsViewModel(AppServices services) : ViewModelBase, I
             services.Go.Document(latest);
     }
 
+    /// <summary>A row's right-click menu: open it, open the client, and Reject one that never reached Xero (with Undo).</summary>
+    public IReadOnlyList<MenuLine> RowMenu(ApprovalRowViewModel row)
+    {
+        var lines = new List<MenuLine> { new("Open", () => Open(row)) };
+        if (services.Clients.Find(row.Item.Stored.Document.Customer.Name) is { } client)
+            lines.Add(new($"Open {client.Name}", () => services.Go.Client(client)));
+        if (row.CanReject)
+        {
+            lines.Add(MenuLine.Separator);
+            lines.Add(new("Reject", () => Reject(row)) { Tip = "Throws it away. A note lets you put it back." });
+        }
+        return lines;
+    }
+
     internal void Remove(ApprovalRowViewModel row)
     {
         if (services.Documents.TakeOffApprovals(row.Item, DateTimeOffset.UtcNow) is not { } off)
