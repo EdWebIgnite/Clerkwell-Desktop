@@ -216,6 +216,7 @@ One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a c
 
 - **Overview**: the start page, with what needs you today.
 - **Headline cards**: Diary problems over the next 14 days, Receipts to get in (card spends with no receipt, and those past 24 hours), and Needs a decision (unanswered mail in the decisions category). Each opens where it is dealt with.
+- **Summary and agenda**: Draft today's summary on Overview writes a mail of what was done today, tomorrow's diary and what is due, what needs a decision and anything worth knowing from the sweep. Draft the weekly agenda writes Monday's call: last week, the week ahead with what to sort, decisions, money (owed, overdue, quotes out, budgets over, receipts to get in) and who you are waiting on. Both open in Mail, to the people you work for, to read and send.
 - **Changes that would fix them**: on Overview's Diaries card, a clash gets a proposal to move the later meeting to the first free time that day, and a visit with no time to travel one to start it after the travel time. Make this change moves it (in Google too, which tells the guests), with Undo.
 - **Diaries card**: the week ahead across every diary, each appointment in its diary's colour, its time in the diaries' zone and yours, and what is wrong with it. Add, change or remove appointments there, with Undo.
 - **To approve**: a card at the top while anything waits for you, such as quotes and invoices Claude or ChatGPT prepared or changed.
@@ -333,7 +334,6 @@ The shortcuts that work from any program can be changed in Settings.
 
 The steps in the plan not yet done, one pull request each:
 
-- **Step 14**: daily summary and weekly agenda.
 - **Step 15**: travel planner.
 - **Step 16**: family.
 - **Step 17**: connector tools and routines for anything not yet covered.

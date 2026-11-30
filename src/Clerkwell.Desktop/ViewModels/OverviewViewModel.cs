@@ -222,6 +222,24 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
     internal void Draft(Clerkwell.Core.Mail.MeetingAsk ask, Clerkwell.Core.Mail.MeetingAnswer answer) =>
         RequestsMessage = MailTriage.DraftReply(services, ask, answer) ?? "The reply is open in Mail. Nothing goes until you press Send.";
 
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    public partial string BriefMessage { get; private set; } = "";
+
+    /// <summary>Today's summary, drafted in Mail from what is in the app: done today, tomorrow, decisions.</summary>
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void DraftSummary() =>
+        BriefMessage = BriefDrafts.Open(services, Clerkwell.Core.Overview.Briefs.Daily(BriefDrafts.Facts(services), services.Me().Name),
+            "Today's summary, written from what is in Clerkwell. Read it through and add anything it can't know.") ?? "Today's summary is open in Mail.";
+
+    /// <summary>The agenda for the next weekly call (Monday), drafted in Mail.</summary>
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void DraftAgenda()
+    {
+        var facts = BriefDrafts.Facts(services);
+        BriefMessage = BriefDrafts.Open(services, Clerkwell.Core.Overview.Briefs.Weekly(facts, services.Me().Name, BriefDrafts.NextCall(facts.Today)),
+            "The agenda for the weekly call, written from what is in Clerkwell. Add anything else to talk about.") ?? "The weekly agenda is open in Mail.";
+    }
+
     /// <summary>What the sweep found, the first few (urgent first); empty when nothing needs doing.</summary>
     [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
     [CommunityToolkit.Mvvm.ComponentModel.NotifyPropertyChangedFor(nameof(HasSweep))]

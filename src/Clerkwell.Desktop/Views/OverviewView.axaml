@@ -122,6 +122,15 @@
       </Button>
     </UniformGrid>
 
+    <!-- The daily summary and the weekly agenda, drafted in Mail from what is in the app. -->
+    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowFigures}">
+      <Button Classes="quiet" Content="Draft today's summary" Command="{Binding DraftSummaryCommand}"
+              ToolTip.Tip="Done today, tomorrow's diary and what is due, and what needs a decision, as a mail to read and send" />
+      <Button Classes="quiet" Content="Draft the weekly agenda" Command="{Binding DraftAgendaCommand}"
+              ToolTip.Tip="For Monday's call: last week, the week ahead, decisions, money and who you're waiting on" />
+      <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding BriefMessage}" VerticalAlignment="Center" />
+    </StackPanel>
+
     <!-- What the sweep found: told in a note when found, kept here until it is dealt with. -->
     <Border Classes="card" IsVisible="{Binding HasSweep}">
       <StackPanel Spacing="8">
