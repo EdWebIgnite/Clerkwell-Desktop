@@ -1143,8 +1143,10 @@
   <Style Selector="Panel.cut">
     <Setter Property="Opacity" Value="0.5" />
   </Style>
+  <!-- A folder in Files: filled yellow, as Windows draws folders. -->
   <Style Selector="c|Icon.folder">
-    <Setter Property="Foreground" Value="{DynamicResource CategoryYellow}" />
+    <Setter Property="Foreground" Value="{DynamicResource FolderIconLine}" />
+    <Setter Property="Fill" Value="{DynamicResource FolderIcon}" />
   </Style>
   <!-- A colour to pick, e.g. a tag's in Settings: ringed when it is the one in use. -->
   <Style Selector="Border.swatch">
