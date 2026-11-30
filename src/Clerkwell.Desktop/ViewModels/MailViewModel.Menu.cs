@@ -1,6 +1,5 @@
 using Clerkwell.Core.Clients;
 using Clerkwell.Core.Mail;
-using Clerkwell.Core.Tasks;
 using Clerkwell.Mail;
 
 namespace Clerkwell.Desktop.ViewModels;
@@ -101,6 +100,8 @@ public partial class MailViewModel
         yield return new("Save as a file…", () => SaveAsFile(mail)) { Icon = "Download" };
     }
 
+    internal MailReaderViewModel? OpenReaderOf(MailSummary mail) => OpenReader(mail);
+
     /// <summary>The reader, when it has this mail open.</summary>
     private MailReaderViewModel? OpenReader(MailSummary mail) =>
         Reader is { } reader && reader.Summary.AccountId == mail.AccountId && reader.Summary.Folder == mail.Folder && reader.Summary.Uid == mail.Uid ? reader : null;
@@ -148,39 +149,10 @@ public partial class MailViewModel
             services.Go.Client(saved);
     }
 
-    // A task in a project, named after the mail and linked to it, given to me; the note offers Undo.
-    private void AddToProject(MailSummary mail, Clerkwell.Core.Projects.Project project)
-    {
-        var client = ClientMail.For(services.Clients.List(), mail.From?.Address);
-        var (saved, problems) = services.Projects.AddTask(Clerkwell.Core.Projects.ProjectRules.FromMail(mail, project.Id, services.Me().Id, client?.Id));
-        if (saved is null)
-        {
-            services.ShowNote?.Invoke("Couldn't add it", string.Join(" ", problems), null);
-            return;
-        }
-        services.OfferUndo($"Added {saved.Title} to {project.Name}", () => services.Projects.DeleteTask(saved.Id));
-    }
+    // A task in a project, or a to-do in My tasks, due when the mail asks (MailTaskPart); the note offers Undo.
+    private void AddToProject(MailSummary mail, Clerkwell.Core.Projects.Project project) => TaskPart.AddToProject(mail, project);
 
-    // A to-do to deal with the mail, naming who it's from and their client when known; the note offers Undo.
-    internal void MakeTodo(MailSummary mail)
-    {
-        var client = ClientMail.For(services.Clients.List(), mail.From?.Address);
-        var subject = string.IsNullOrWhiteSpace(mail.Subject) ? "(no subject)" : mail.Subject;
-        var made = services.Store.SaveTask(new TaskItem
-        {
-            Id = TaskItem.NewId(),
-            Title = subject,
-            Notes = $"Mail from {mail.From?.Display ?? "someone"}, {mail.Date.ToLocalTime():d MMM yyyy HH:mm}: \"{subject}\".",
-            Customer = client?.Name,
-            Created = DateTimeOffset.UtcNow,
-        });
-        services.AreasChanged?.Invoke(["todos"]);
-        services.OfferUndo($"Added {subject} to My tasks", () =>
-        {
-            services.Store.DeleteTask(made.Id);
-            services.AreasChanged?.Invoke(["todos"]);
-        });
-    }
+    internal void MakeTodo(MailSummary mail) => TaskPart.MakeTodo(mail);
 
     // The whole mail as an .eml file, which Outlook and other mail programs open.
     private async Task SaveAsFile(MailSummary mail)

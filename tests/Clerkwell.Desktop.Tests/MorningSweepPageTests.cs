@@ -24,7 +24,7 @@ public sealed class MorningSweepPageTests
         var myDay = new ProjectsViewModel(demo, myDay: true);
         var card = Card(myDay);
 
-        Assert.StartsWith("Sorted 14 mails: 3 want time, 2 want money, 2 need a decision", card.SortLine, StringComparison.Ordinal);
+        Assert.StartsWith("Sorted 18 mails: 7 want time, 2 want money, 2 need a decision", card.SortLine, StringComparison.Ordinal);
         Assert.Equal("2 mails have gone quiet", card.QuietLine);
         Assert.Contains("diary problem", card.DiaryLine, StringComparison.Ordinal);
         Assert.Equal("Matched 1 receipt to card spends, 1 to check", card.ReceiptsLine);
@@ -149,7 +149,7 @@ public sealed class MorningSweepPageTests
         using var app = new TestApp();
         var demo = Demo(app);
         var overview = new OverviewViewModel(demo);
-        Assert.StartsWith("Your morning: Sorted 14 mails", overview.MorningLine, StringComparison.Ordinal);
+        Assert.StartsWith("Your morning: Sorted 18 mails", overview.MorningLine, StringComparison.Ordinal);
         var myDay = new ProjectsViewModel(demo, myDay: true);
 
         Card(myDay).DismissCommand.Execute(null);

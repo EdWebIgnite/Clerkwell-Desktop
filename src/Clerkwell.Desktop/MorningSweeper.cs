@@ -94,7 +94,7 @@ public sealed class MorningSweeper(AppServices services)
 
     /// <summary>What the read-only steps found: mail gone quiet, diary problems, receipt matches with the sure ones' files.</summary>
     private sealed record Looked(IReadOnlyList<UnansweredMail>? Quiet, IReadOnlyList<DiaryFlag>? Diary,
-        IReadOnlyList<(ReceiptMatch Match, ReceiptFound Found, byte[]? File)>? Receipts);
+        IReadOnlyList<(ReceiptMatch Match, ReceiptFound Found, byte[]? File)>? Receipts, IReadOnlyList<Clerkwell.Core.Clients.TouchDue>? Touch);
 
     // Reads the store only (and PDFs' words), so it runs off the screen's thread.
     private Looked Look(MorningSweepSettings settings, DateTimeOffset now, bool readPdf)
@@ -108,7 +108,8 @@ public sealed class MorningSweeper(AppServices services)
             diary = Problems(events, services.Settings.Diaries, today);
         }
         var receipts = settings.Receipts ? Receipts(now, readPdf) : null;
-        return new Looked(quiet, diary, receipts);
+        var touch = settings.KeepInTouch ? KeepInTouch.Find(services, today) : null;
+        return new Looked(quiet, diary, receipts, touch);
     }
 
     /// <summary>The diary problems the morning cares about: serious ones today and tomorrow, and clashes in the two weeks ahead.</summary>
@@ -128,6 +129,12 @@ public sealed class MorningSweeper(AppServices services)
             };
         if (looked.Diary is { } diary)
             result = result with { DiaryChecked = true, Diary = [.. diary.Select(f => new DiaryProblem(f.Kind, f.Date, f.Text, [.. f.Events.Select(e => e.Id)]))] };
+        if (looked.Touch is { } touch)
+            result = result with
+            {
+                TouchChecked = true,
+                Touch = [.. touch.Take(10).Select(t => new TouchPerson(t.Person.Id, t.Person.Name, t.Person.Email, t.Last))],
+            };
         if (looked.Receipts is { } receipts)
         {
             var (kept, check) = ReceiptFinding.Keep(services, receipts);
@@ -222,6 +229,17 @@ public sealed class MorningSweeper(AppServices services)
         MailWaiting.StopWaiting(services, Summary(quiet), () => Change(r => services.Settings.Waiting.Stopped.Contains(id.Trim())
             ? r with { Quiet = [.. r.Quiet.Where(q => q != quiet)] }
             : r.Quiet.Contains(quiet) ? r : r with { Quiet = [.. r.Quiet, quiet] }));
+    }
+
+    /// <summary>Write a mail to someone due to be in touch with: a short note opened in Mail. Returns a problem to show, or null.</summary>
+    public string? WriteTo(TouchPerson touch) =>
+        services.Contacts.Get(touch.PersonId) is { } person ? KeepInTouch.WriteTo(services, person) : "They are no longer in Contacts.";
+
+    /// <summary>Snooze 2 weeks: they leave the list (Undo brings them back).</summary>
+    public void SnoozeTouch(TouchPerson touch)
+    {
+        KeepInTouch.Snooze(services, touch.PersonId, DateOnly.FromDateTime(DateTime.Today));
+        Change(r => r with { Touch = [.. r.Touch.Where(t => t.PersonId != touch.PersonId)] });
     }
 
     private MailSummary Summary(QuietMail quiet) =>

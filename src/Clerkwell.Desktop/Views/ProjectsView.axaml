@@ -708,6 +708,14 @@
                         <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Where}" IsVisible="{Binding HasWhere}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="problem" FontSize="{DynamicResource Text12}" Text="{Binding Problems}" IsVisible="{Binding HasProblems}" TextWrapping="Wrap" />
+                        <!-- Notes on someone at the meeting, built only when there are some. -->
+                        <ContentControl Content="{Binding Hint}">
+                          <ContentControl.ContentTemplate>
+                            <DataTemplate x:DataType="x:String">
+                              <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                          </ContentControl.ContentTemplate>
+                        </ContentControl>
                       </StackPanel>
                       <Button Grid.Column="2" Classes="link" Content="Join" Command="{Binding JoinCommand}" IsVisible="{Binding CanJoin}" VerticalAlignment="Center" />
                     </Grid>
