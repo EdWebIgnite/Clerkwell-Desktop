@@ -57,7 +57,7 @@ The tests check every shortcut has a row with its own number and keys.
 
 ## Panes the person can drag, move and hide
 
-With `Panels` bound, each divider has a small minimise handle for the pane to its left, a minimised pane leaves a slim strip with its name where it was (a click brings it back). The divider's right-click menu hides either pane or puts them back. A pane's own minimise button binds to `Panels[key].MinimiseCommand`; a menu tick binds `IsShown` with `Mode=TwoWay` (a menu item's tick is one-way otherwise, so nothing would happen). Make the page's view model `IHasPanes` so Ctrl+Shift+1 to 4 show and hide its panes. Mail, Clients, Notes and Files are built this way.
+With `Panels` bound, each divider has a small minimise handle for the side pane beside it (the one on its left, unless that is the page's main pane: pass `main:` to `PanelsViewModel`, as Projects does with `"project"`, so the task pane folds back to the right), a minimised pane leaves a slim strip with its name where it was (a click brings it back). The divider's right-click menu hides either pane or puts them back. A pane's own minimise button binds to `Panels[key].MinimiseCommand`; a menu tick binds `IsShown` with `Mode=TwoWay` (a menu item's tick is one-way otherwise, so nothing would happen). Make the page's view model `IHasPanes` so Ctrl+Shift+1 to 4 show and hide its panes. Mail, Clients, Notes and Files are built this way.
 
 Mail is the example. The rules (show, hide but never the last one, move, resize, match a saved layout to the panes the page has now) are in `Core.Layout.Panels`, with tests in `PanelsTests.cs`.
 
