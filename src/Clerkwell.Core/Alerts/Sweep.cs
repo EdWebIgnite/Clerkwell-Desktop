@@ -27,6 +27,9 @@ public enum AlertKind { Diary, Receipt, Invoice, Task, Waiting, Budget, WrongCom
 /// </summary>
 public sealed record SweepAlert(string Key, AlertKind Kind, string Title, string Text, bool Urgent);
 
+/// <summary>Where an alert's row opens: the thing it is about (a trip, a task, a card) by id, or the day in the diary.</summary>
+public sealed record AlertLink(AlertKind Kind, string? Id, DateOnly? Day);
+
 /// <summary>What a sweep found, and when.</summary>
 public sealed record SweepResult
 {
@@ -177,6 +180,24 @@ public static class Sweeps
             alerts.Add(new($"family:{reminder.Occasion.Key}", AlertKind.Family, reminder.Title, reminder.Text, false));
 
         return [.. alerts.OrderByDescending(a => a.Urgent)];
+    }
+
+    /// <summary>
+    /// Where an alert opens, read back from its key: the trip, the first task (or the one waited on), the card of a
+    /// budget, or the day of a diary problem. Nothing for the rest, which open their page.
+    /// </summary>
+    public static AlertLink Link(SweepAlert alert)
+    {
+        var parts = alert.Key.Split(':');
+        string? Part(int i) => parts.Length > i && parts[i].Length > 0 ? parts[i] : null;
+        return alert.Kind switch
+        {
+            AlertKind.Diary => new(alert.Kind, null,
+                DateOnly.TryParseExact(Part(2), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null),
+            AlertKind.Task => new(alert.Kind, Part(1)?.Split(',')[0], null),
+            AlertKind.Waiting or AlertKind.Trip or AlertKind.Budget => new(alert.Kind, Part(1), null),
+            _ => new(alert.Kind, null, null),
+        };
     }
 
     /// <summary>What to tell now: urgent ones not yet told at any time; at a sweep, everything not yet told. Nothing while quiet.</summary>

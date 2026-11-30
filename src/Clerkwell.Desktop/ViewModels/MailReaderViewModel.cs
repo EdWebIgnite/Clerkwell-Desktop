@@ -84,6 +84,27 @@ public partial class MailReaderViewModel(MailSummary summary, MailAccount accoun
     public string FromName => Summary.From is { } f && !string.IsNullOrWhiteSpace(f.Name) ? f.Name! : Summary.From?.Address ?? "";
     public string FromAddress => Summary.From is { Name.Length: > 0, Address: var a } ? a : "";
 
+    private (SenderChip? Client, SenderChip? Person)? chips;
+
+    private (SenderChip? Client, SenderChip? Person) Chips => chips ??= MakeChips();
+
+    private (SenderChip?, SenderChip?) MakeChips()
+    {
+        var address = Summary.From?.Address;
+        if (string.IsNullOrWhiteSpace(address))
+            return (null, null);
+        var client = Clerkwell.Core.Mail.ClientMail.For(services.Clients.List(), address);
+        var person = Clerkwell.Core.Clients.ContactRules.WithEmail(services.Contacts.List(), address);
+        return (client is null ? null : new SenderChip(client.Name, $"Open {client.Name}", () => services.Go.Client(client)),
+            person is null ? null : new SenderChip(person.Name, $"Open {person.Name} in Contacts", () => services.Go.Person(person.Id)));
+    }
+
+    /// <summary>The sender's client, as a small chip beside their name that opens the client; null when they aren't one.</summary>
+    public SenderChip? ClientChip => Chips.Client;
+
+    /// <summary>The sender in Contacts, as a small chip that opens them; null when they aren't in Contacts.</summary>
+    public SenderChip? PersonChip => Chips.Person;
+
     /// <summary>The client the sender belongs to, whose folder an attachment can be saved in.</summary>
     internal string? ClientFolder()
     {
@@ -427,4 +448,14 @@ public sealed partial class ThreadLineViewModel(MailSummary mail, bool isOpen, F
 
     [RelayCommand]
     private Task Open() => isOpen ? Task.CompletedTask : open();
+}
+
+/// <summary>A small chip beside the sender in the reader: their client, or them in Contacts. Click to open it.</summary>
+public sealed partial class SenderChip(string label, string tip, Action open)
+{
+    public string Label => label;
+    public string Tip => tip;
+
+    [RelayCommand]
+    private void Open() => open();
 }

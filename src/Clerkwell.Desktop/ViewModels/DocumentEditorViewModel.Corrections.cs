@@ -38,6 +38,24 @@ public partial class DocumentEditorViewModel
         : InvoiceCorrections.Describe(stored, TimeZoneInfo.Local);
     public bool HasCreditNotes => CreditNotesText.Count > 0;
 
+    /// <summary>The credit notes as lines; one drafted in Xero is a link that opens it there.</summary>
+    public IReadOnlyList<CreditNoteRow> CreditNoteRows => stored is null || IsIssued
+        ? [.. CreditNotesText.Select(t => new CreditNoteRow(t, null))]
+        : [.. stored.CreditNotes.Zip(CreditNotesText, (c, t) => new CreditNoteRow(t, c.Id))];
+
+    /// <summary>A credit note under the invoice: what it says, and its id in Xero when it was drafted there.</summary>
+    public sealed partial class CreditNoteRow(string text, string? xeroId)
+    {
+        public string Text => text;
+        public bool InXero => xeroId is not null;
+        public bool NotInXero => xeroId is null;
+
+        [RelayCommand]
+        private Task Open() => xeroId is { } id
+            ? AppServices.OpenInBrowser(new Uri("https://go.xero.com/AccountsReceivable/ViewCreditNote.aspx?creditNoteID=" + Uri.EscapeDataString(id)))
+            : Task.CompletedTask;
+    }
+
     partial void OnConfirmingVoidChanged(bool value) => OnPropertyChanged(nameof(CanVoid));
 
     partial void OnCreditingChanged(bool value) => OnPropertyChanged(nameof(CanCredit));

@@ -1183,4 +1183,24 @@ public partial class ProjectsView : FullBleedView
         if (DataContext is ProjectsViewModel page)
             page.OpenVoiceNoteCommand.Execute(null);
     }
+
+    // One of today's meetings on My day: opens the diary at its day.
+    private void MeetingPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is MyDayMeeting meeting && DataContext is ProjectsViewModel page && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            e.Handled = true;
+            page.OpenMeeting(meeting);
+        }
+    }
+
+    // A task waited on, on My day: its title opens the task.
+    private void WaitingPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is WaitingRow row && DataContext is ProjectsViewModel page && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            e.Handled = true;
+            page.OpenTaskById(row.Task.Id);
+        }
+    }
 }

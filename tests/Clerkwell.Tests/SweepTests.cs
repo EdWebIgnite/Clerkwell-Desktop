@@ -128,6 +128,29 @@ public sealed class SweepTests
     }
 
     [Fact]
+    public void Each_find_knows_where_it_opens()
+    {
+        Assert.Equal(new AlertLink(AlertKind.Trip, "trip-1", null), Sweeps.Link(new("trip:trip-1:No hotel|No train", AlertKind.Trip, "", "", false)));
+        Assert.Equal(new AlertLink(AlertKind.Task, "t1", null), Sweeps.Link(new("tasks:t1,t2", AlertKind.Task, "", "", false)));
+        Assert.Equal(new AlertLink(AlertKind.Waiting, "t3", null), Sweeps.Link(new("waiting:t3:1", AlertKind.Waiting, "", "", false)));
+        Assert.Equal(new AlertLink(AlertKind.Diary, null, new DateOnly(2026, 12, 1)), Sweeps.Link(new("diary:Clash:2026-12-01:e1,e2", AlertKind.Diary, "", "", false)));
+        Assert.Equal(new AlertLink(AlertKind.Budget, null, null), Sweeps.Link(new("budget::Travel:2026-11", AlertKind.Budget, "", "", false)));
+        Assert.Equal(new AlertLink(AlertKind.Receipt, null, null), Sweeps.Link(new("receipts:2:2026-11-29", AlertKind.Receipt, "", "", false)));
+    }
+
+    [Fact]
+    public void The_keys_the_sweep_makes_read_back_to_the_trip_and_the_task()
+    {
+        var now = DateTimeOffset.Now;
+        var today = DateOnly.FromDateTime(now.LocalDateTime);
+        var found = Sweeps.Check(new SweepFacts
+        {
+            Tasks = [new ProjectTask { Id = "late", ProjectId = "p", Title = "Book the venue", Due = today.AddDays(-2) }],
+        }, now);
+        Assert.Equal("late", Sweeps.Link(found.Single(a => a.Kind == AlertKind.Task)).Id);
+    }
+
+    [Fact]
     public void A_budget_run_over_this_month_is_found()
     {
         var now = DateTimeOffset.Now;

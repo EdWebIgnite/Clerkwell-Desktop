@@ -59,7 +59,7 @@
           <ItemsControl ItemsSource="{Binding Months}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:MonthRowViewModel">
-                <Border Classes="taskrow" Padding="20,6">
+                <Border Classes="taskrow" Padding="20,6" Cursor="Hand" PointerPressed="MonthPressed" ToolTip.Tip="Open this month">
                   <Grid ColumnDefinitions="80,240,*,*,*">
                     <TextBlock Grid.Column="0" Text="{Binding Month}" VerticalAlignment="Center" />
                     <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">

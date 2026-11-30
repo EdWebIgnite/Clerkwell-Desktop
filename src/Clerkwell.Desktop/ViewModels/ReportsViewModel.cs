@@ -13,12 +13,18 @@ public partial class ReportsViewModel : ViewModelBase, IRefreshable
 {
     private const double BarWidth = 220;
     private readonly AppServices services;
+    private readonly Action<DateOnly>? openMonth;
 
-    public ReportsViewModel(AppServices services)
+    /// <param name="openMonth">Opens a month under Money's Month tab, when a row is clicked.</param>
+    public ReportsViewModel(AppServices services, Action<DateOnly>? openMonth = null)
     {
         this.services = services;
+        this.openMonth = openMonth;
         Refresh();
     }
+
+    /// <summary>A month's row clicked: that month under Month, to see what went in and out.</summary>
+    public void OpenMonth(MonthRowViewModel row) => openMonth?.Invoke(row.First);
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
@@ -101,6 +107,7 @@ public partial class ReportsViewModel : ViewModelBase, IRefreshable
 
 public sealed class MonthRowViewModel(MonthTotals totals, double receivedBar, double expensesBar)
 {
+    public DateOnly First => totals.First;
     public string Month => totals.First.ToString("MMM yyyy");
     public string Received => Money.Show(totals.Received);
     public string Expenses => Money.Show(totals.Expenses);

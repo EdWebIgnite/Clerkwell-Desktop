@@ -112,8 +112,9 @@
           </Canvas>
           <StackPanel IsVisible="{Binding !HasImage}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6" MaxWidth="420">
             <TextBlock Classes="h2" Text="No screenshot yet" HorizontalAlignment="Center" />
-            <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center"
-                       Text="Click Take a screenshot, or press your shortcut (Ctrl+Alt+S unless you changed it in Settings) from any program. You can also paste a picture or drop an image file on this box." />
+            <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Text="{Binding EmptyHint}" />
+            <Button Classes="link" Content="Set up in Settings" Command="{Binding OpenShortcutSettingsCommand}" HorizontalAlignment="Center"
+                    ToolTip.Tip="Choose the screenshot shortcut in Settings, Screenshots" />
           </StackPanel>
         </Panel>
       </Border>

@@ -141,6 +141,14 @@ public sealed partial class MarkupViewModel : ViewModelBase, IHoldsWork, IDispos
 
     public MarkKind Tool => ChosenTool?.Kind ?? MarkKind.Pin;
     public bool HasImage => Image is not null;
+
+    /// <summary>What to do while there is no picture, naming the screenshot shortcut chosen in Settings, if any.</summary>
+    public string EmptyHint => "Click Take a screenshot" + (services.Settings.Screenshots.Shortcut is { Length: > 0 } keys ? $", or press {keys} from any program" : "")
+        + ". You can also paste a picture or drop an image file on this box.";
+
+    /// <summary>Set up in Settings: the Screenshots section, where the shortcut is chosen.</summary>
+    [RelayCommand]
+    private void OpenShortcutSettings() => services.Go.Settings("screenshots");
     public string ImageSize => Image is { } i ? $"{i.PixelSize.Width} × {i.PixelSize.Height}" : "";
     public bool HasPins => Pins.Count > 0;
 

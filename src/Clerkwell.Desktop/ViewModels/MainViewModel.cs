@@ -490,6 +490,21 @@ public partial class MainViewModel : ViewModelBase
             Selected = this[Page.Calendar];
             PageOf<CalendarViewModel>(Page.Calendar).ShowDiary(day);
         };
+        go.OpenTripAction = id =>
+        {
+            Selected = this[Page.Trips];
+            PageOf<TripsViewModel>(Page.Trips).OpenTrip(id);
+        };
+        go.OpenCardsAction = () =>
+        {
+            Selected = this[Page.Money];
+            PageOf<MoneyViewModel>(Page.Money).IsCards = true;
+        };
+        go.OpenMoneyMonthAction = month =>
+        {
+            Selected = this[Page.Money];
+            PageOf<MoneyViewModel>(Page.Money).OpenMonth(month);
+        };
         go.OpenProjectAction = id =>
         {
             Selected = this[Page.Projects];
@@ -717,6 +732,20 @@ public partial class MainViewModel : ViewModelBase
                 break;
             case Clerkwell.Core.Search.HitKind.File:
                 services.Go.ShowFile(hit.FilePath!);
+                break;
+            case Clerkwell.Core.Search.HitKind.Page or Clerkwell.Core.Search.HitKind.Setting when hit.Place is { } place:
+                switch (QuickSearchViewModel.PlaceOpens(place))
+                {
+                    case ({ } page, _, _):
+                        services.Go.To(page);
+                        break;
+                    case (_, { } tool, _):
+                        services.Go.Tool(tool);
+                        break;
+                    case (_, _, { } section):
+                        services.Go.Settings(section);
+                        break;
+                }
                 break;
             default:
                 break;

@@ -57,6 +57,8 @@
             <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding CustomerHint}" VerticalAlignment="Center" />
             <Button Classes="link" Padding="0" FontSize="{DynamicResource Text12}" Content="Save as a client" Command="{Binding SaveAsClientCommand}"
                     IsVisible="{Binding CanSaveAsClient}" />
+            <Button Classes="link" Padding="0" FontSize="{DynamicResource Text12}" Content="Open the client" Command="{Binding OpenClientCommand}"
+                    IsVisible="{Binding IsKnownClient}" />
           </StackPanel>
         </StackPanel>
         <StackPanel Grid.Column="2">
@@ -232,10 +234,15 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <ItemsControl ItemsSource="{Binding CreditNotesText}" IsVisible="{Binding HasCreditNotes}">
+        <ItemsControl ItemsSource="{Binding CreditNoteRows}" IsVisible="{Binding HasCreditNotes}">
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="x:String">
-              <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" Text="{Binding}" Margin="0,2" />
+            <DataTemplate x:DataType="vm:DocumentEditorViewModel+CreditNoteRow">
+              <Panel Margin="0,2">
+                <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding OpenCommand}" IsVisible="{Binding InXero}" ToolTip.Tip="Open the credit note in Xero">
+                  <TextBlock FontSize="{DynamicResource Text12}" TextWrapping="Wrap" Text="{Binding Text}" />
+                </Button>
+                <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" Text="{Binding Text}" IsVisible="{Binding NotInXero}" />
+              </Panel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>

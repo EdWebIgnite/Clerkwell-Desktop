@@ -163,6 +163,22 @@ public static class ContactRules
             : people.FirstOrDefault(p => p.Emails.Any(e => string.Equals(e.Value, address.Trim(), StringComparison.OrdinalIgnoreCase)));
 
     /// <summary>
+    /// The person in Contacts a name or address typed somewhere else means (who a task is for, who it waits on):
+    /// by address when it has an @, otherwise by the whole name, case ignored. Null when nobody, or more than one
+    /// person, has that name.
+    /// </summary>
+    public static Person? Named(IEnumerable<Person> people, string? nameOrAddress)
+    {
+        var typed = nameOrAddress?.Trim();
+        if (string.IsNullOrEmpty(typed))
+            return null;
+        if (typed.Contains('@', StringComparison.Ordinal))
+            return WithEmail(people, typed);
+        var named = people.Where(p => string.Equals(p.Name.Trim(), typed, StringComparison.OrdinalIgnoreCase)).Take(2).ToList();
+        return named.Count == 1 ? named[0] : null;
+    }
+
+    /// <summary>
     /// A new person from a mail's sender: their name as the mail gives it (or the start of the address), the
     /// address, and the client whose address or website it is.
     /// </summary>
