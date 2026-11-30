@@ -132,4 +132,13 @@
   <SolidColorBrush x:Key="AreaAccounts" Color="#B07F25" />
   <SolidColorBrush x:Key="AreaComputer" Color="#8B6A87" />
   <SolidColorBrush x:Key="AreaTools" Color="#4C566A" />
+
+  <!-- Board: the Projects board. Each column a card on the page, a step lighter in the dark looks; the task cards
+       in it with a hairline and a very soft shadow, a little stronger under the pointer. -->
+  <SolidColorBrush x:Key="BoardColumn" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="BoardColumnLine" Color="#DCE1EA" />
+  <SolidColorBrush x:Key="BoardCard" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="BoardCardLine" Color="#DCE1EA" />
+  <BoxShadows x:Key="BoardCardShadow">0 1 2 0 #0F2E3440</BoxShadows>
+  <BoxShadows x:Key="BoardCardShadowHover">0 1 2 0 #0F2E3440, 0 3 8 0 #1A2E3440</BoxShadows>
 </ResourceDictionary>
