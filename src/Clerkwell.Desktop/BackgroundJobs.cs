@@ -135,6 +135,8 @@ public sealed class BackgroundJobs(AppServices services) : IDisposable
         // A sweep that fails is logged and tried again next minute.
         // The diaries given a Google calendar are read every 15 minutes.
         services.GoogleDiaries.Tick(now);
+        // Contacts are kept in step with Google Contacts every 15 minutes, once switched on in Settings, Google.
+        services.GoogleContactsJob.Tick(now);
         // Tasks assigned in ClickUp come into the Planner every 15 minutes.
         services.ClickUp.Tick(now);
         try

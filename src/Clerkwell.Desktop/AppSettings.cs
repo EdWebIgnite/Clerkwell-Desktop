@@ -82,6 +82,13 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("google", value);
     }
 
+    /// <summary>Where the sync with Google Contacts stands on this PC: Google's sync token and each link (no tokens of the sign-in).</summary>
+    public Clerkwell.Core.Clients.GoogleContactSyncState GoogleContactsSync
+    {
+        get => store.GetSetting<Clerkwell.Core.Clients.GoogleContactSyncState>("google-contacts-sync") ?? new Clerkwell.Core.Clients.GoogleContactSyncState();
+        set => store.SetSetting("google-contacts-sync", value);
+    }
+
     /// <summary>Where ClickUp tasks go both ways (<see cref="Clerkwell.Core.Projects.ClickUpSettings"/>). The token is in Credential Manager.</summary>
     public Clerkwell.Core.Projects.ClickUpSettings ClickUp
     {

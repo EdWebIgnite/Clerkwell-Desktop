@@ -660,6 +660,7 @@ public sealed class AppServices : IDisposable
 
     /// <summary>Gmail's settings (send-as addresses), Google Contacts and Drive over the shared sign-in; null in the demo or before.</summary>
     public GmailSettingsApi? GmailSettings => GoogleAccount is { } account ? new GmailSettingsApi(account) : null;
+    public GoogleContactsApi? GoogleContacts => GoogleAccount is { } account ? new GoogleContactsApi(account) : null;
 
     /// <summary>Whether a Google part is switched on in Settings and granted by Google (always false in the demo).</summary>
     public bool GoogleHas(Clerkwell.Core.Google.GooglePart part) =>
@@ -686,6 +687,10 @@ public sealed class AppServices : IDisposable
     /// <summary>The diaries read from Google, and changes clicked written back (<see cref="GoogleDiaries"/>).</summary>
     public GoogleDiaries GoogleDiaries => googleDiaries ??= new GoogleDiaries(this);
     private GoogleDiaries? googleDiaries;
+
+    /// <summary>Contacts kept in step with Google Contacts (<see cref="GoogleContactsJob"/>).</summary>
+    public GoogleContactsJob GoogleContactsJob => googleContactsJob ??= new GoogleContactsJob(this);
+    private GoogleContactsJob? googleContactsJob;
 
     /// <summary>Xero's accounting API for the connected organisation, or null when Xero isn't connected.</summary>
     public Clerkwell.Xero.XeroApi? XeroApi => XeroApiFor(null);
