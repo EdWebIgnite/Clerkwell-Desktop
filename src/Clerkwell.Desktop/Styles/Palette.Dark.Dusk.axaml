@@ -129,4 +129,27 @@
   <SolidColorBrush x:Key="AreaAccounts" Color="#EBCB8B" />
   <SolidColorBrush x:Key="AreaComputer" Color="#B48EAD" />
   <SolidColorBrush x:Key="AreaTools" Color="#AEB7C6" />
+
+  <!-- Files, in the look of the Files app: the band its tabs sit on, the tint the side list and the status line sit
+       on, the cards the toolbar and the list sit on (a step lighter than the tint in the dark looks), their hairline,
+       the soft fills under the mouse and on what is picked, the accent bar and outline, and the colours of the icons
+       by kind of file (never red or green, which mean problem and done). -->
+  <SolidColorBrush x:Key="FilesBand" Color="#1B1C2F" />
+  <SolidColorBrush x:Key="FilesTint" Color="#22233A" />
+  <SolidColorBrush x:Key="FilesCard" Color="#2E3049" />
+  <SolidColorBrush x:Key="FilesCardLine" Color="#3E415E" />
+  <SolidColorBrush x:Key="FilesHover" Color="#383B58" />
+  <SolidColorBrush x:Key="FilesSideHover" Color="#2E3050" />
+  <SolidColorBrush x:Key="FilesSelected" Color="#4A4472" />
+  <SolidColorBrush x:Key="FilesAccent" Color="#BBAEEA" />
+  <SolidColorBrush x:Key="FolderIcon" Color="#E9B949" />
+  <SolidColorBrush x:Key="FolderIconLine" Color="#C08F2C" />
+  <SolidColorBrush x:Key="FileIconPicture" Color="#D3B4EE" />
+  <SolidColorBrush x:Key="FileIconDoc" Color="#AFC3F2" />
+  <SolidColorBrush x:Key="FileIconPdf" Color="#F2AE8A" />
+  <SolidColorBrush x:Key="FileIconSheet" Color="#86D0CB" />
+  <SolidColorBrush x:Key="FileIconSlides" Color="#EAC98A" />
+  <SolidColorBrush x:Key="FileIconMedia" Color="#E8A9D6" />
+  <SolidColorBrush x:Key="FileIconArchive" Color="#BFA98A" />
+  <SolidColorBrush x:Key="FileIconCode" Color="#A6A1BC" />
 </ResourceDictionary>
