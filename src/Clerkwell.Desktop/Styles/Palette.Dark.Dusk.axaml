@@ -176,4 +176,17 @@
   <SolidColorBrush x:Key="FileIconMedia" Color="#E8A9D6" />
   <SolidColorBrush x:Key="FileIconArchive" Color="#BFA98A" />
   <SolidColorBrush x:Key="FileIconCode" Color="#A6A1BC" />
+  <!-- Flyouts: the surface of menus, flyouts and tooltips (Styles/Flyouts.axaml), raised a step above the cards as
+       WinUI 3's are; the see-through tint laid over Windows 11's frosted glass when it is granted; the hairline round
+       them; a menu line under the mouse and pressed; and their deep, soft shadow. -->
+  <SolidColorBrush x:Key="FlyoutSurface" Color="#35374F" />
+  <SolidColorBrush x:Key="FlyoutAcrylicTint" Color="#D935374F" />
+  <SolidColorBrush x:Key="FlyoutLine" Color="#26E6E2F0" />
+  <SolidColorBrush x:Key="FlyoutItemHover" Color="#17E6E2F0" />
+  <SolidColorBrush x:Key="FlyoutItemPressed" Color="#20E6E2F0" />
+  <BoxShadows x:Key="FlyoutShadow">0 8 16 0 #66000000, 0 0 2 0 #40000000</BoxShadows>
+  <BoxShadows x:Key="ToolTipShadow">0 2 6 0 #59000000</BoxShadows>
+  <!-- The same two for the submenus Fluent draws itself. -->
+  <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#35374F" />
+  <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#26E6E2F0" />
 </ResourceDictionary>

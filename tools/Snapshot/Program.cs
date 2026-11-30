@@ -540,10 +540,15 @@ vm.Invoices.Editor = null;
     fixer.CreditReason = "Two hours not used in November";
     Save("invoice-credit-note");
     fixer.CancelCreditCommand.Execute(null);
-    fixer.StartVoidCommand.Execute(null);
-    Check("Voiding asks first", fixer.ConfirmingVoid);
+    Dispatcher.UIThread.RunJobs();
+    var voidButton = window.GetVisualDescendants().OfType<Avalonia.Controls.Button>().FirstOrDefault(b => b.Name == "VoidButton");
+    voidButton?.Flyout?.ShowAt(voidButton);
+    Dispatcher.UIThread.RunJobs();
+    Check("Voiding asks first, in a flyout on the button, with an explicit yes", voidButton?.Flyout is ConfirmFlyout { YesButton.Content: "Yes, void it in Xero" });
     Save("invoice-void-confirm");
-    fixer.CancelVoidCommand.Execute(null);
+    voidButton?.Flyout?.Hide();
+    Dispatcher.UIThread.RunJobs();
+    Check("Closing the question without the yes voids nothing", store.Get(approved.Id)!.Settled is null);
     Check("An approved invoice with money owed offers Record a payment", fixer.CanRecordPayment);
     Wait(fixer.StartPaymentCommand.ExecuteAsync(null), "Opening Record a payment");
     fixer.BankAccounts.Add(new Clerkwell.Core.Xero.XeroBankAccount("b1", "FNB Business Cheque"));
@@ -2396,9 +2401,13 @@ Save("to-approve");
 {
     var inXero = vm.Approvals.Rows.First(r => r.CanRemove);
     var countBefore = vm.Approvals.Rows.Count;
-    inXero.AskRemoveCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
+    var takeOff = window.GetVisualDescendants().OfType<Avalonia.Controls.Button>().FirstOrDefault(b => ConfirmFlyout.GetCommand(b) == inXero.RemoveCommand);
+    takeOff?.Flyout?.ShowAt(takeOff);
+    Dispatcher.UIThread.RunJobs();
+    Check("Remove on To approve asks first, in a flyout on the button", takeOff?.Flyout is ConfirmFlyout { YesButton: not null });
     Save("to-approve-remove");
+    takeOff?.Flyout?.Hide();
     inXero.RemoveCommand.Execute(null);
     Check("Take it off takes it off To approve, and leaves it in its list", vm.Approvals.Rows.Count == countBefore - 1
         && store.Get(inXero.Item.Stored.Id) is { OffApprovals: not null });
@@ -6242,6 +6251,110 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     SaveDemo(Page.Settings, "demo-settings");
     demoWindow.Close();
     Environment.SetEnvironmentVariable(Clerkwell.Data.DataPaths.EnvironmentVariable, wasDataDir);
+}
+
+// Flyouts and menus as WinUI 3 has them: a flyout, a menu with an icon, a shortcut, a greyed line, a separator, a
+// submenu and a tick, a right-click menu and a yes-or-no question on its button, in light and dark and in Airy.
+{
+    var wasLook = services.Settings.Appearance;
+    foreach (var (look, name) in new[]
+    {
+        (wasLook with { Theme = Theme.Light, LightPalette = LightPalette.Clerkwell, Style = LookStyle.Classic }, "light"),
+        (wasLook with { Theme = Theme.Dark, DarkPalette = DarkPalette.Graphite, Style = LookStyle.Classic }, "dark"),
+        (wasLook with { Theme = Theme.Light, LightPalette = LightPalette.Asana, Style = LookStyle.Classic }, "asana-light"),
+        (wasLook with { Theme = Theme.Dark, DarkPalette = DarkPalette.Midnight, Style = LookStyle.Classic }, "midnight"),
+        (wasLook with { Theme = Theme.Dark, DarkPalette = DarkPalette.Dusk, Style = LookStyle.Classic }, "dusk"),
+        (wasLook with { Theme = Theme.Light, LightPalette = LightPalette.Clerkwell, Style = LookStyle.Airy }, "airy"),
+    })
+    {
+        services.Settings.Appearance = look;
+        Dispatcher.UIThread.RunJobs();
+        var cart = new Avalonia.Controls.Button { Content = "Empty cart", Classes = { "quiet" } };
+        cart.Flyout = new Avalonia.Controls.Flyout
+        {
+            Content = new Avalonia.Controls.StackPanel { Spacing = 12, Children =
+            {
+                new Avalonia.Controls.TextBlock { Text = "All items will be removed. Do you want to continue?", FontWeight = Avalonia.Media.FontWeight.SemiBold },
+                new Avalonia.Controls.Button { Content = "Yes, empty my cart", Classes = { "primary" } },
+            } },
+        };
+        var more = new Avalonia.Controls.Button { Content = "More", Classes = { "quiet" } };
+        more.Flyout = new Avalonia.Controls.MenuFlyout
+        {
+            Placement = Avalonia.Controls.PlacementMode.BottomEdgeAlignedLeft,
+            Items =
+            {
+                new Avalonia.Controls.MenuItem { Header = "Select all", InputGesture = Avalonia.Input.KeyGesture.Parse("Ctrl+A") },
+                new Avalonia.Controls.MenuItem { Header = "Delete", InputGesture = Avalonia.Input.KeyGesture.Parse("Delete"), IsEnabled = false },
+                new Avalonia.Controls.Separator(),
+                new Avalonia.Controls.MenuItem { Header = "Move to", Items = { new Avalonia.Controls.MenuItem { Header = "Clients" }, new Avalonia.Controls.MenuItem { Header = "Receipts" } } },
+                new Avalonia.Controls.MenuItem { Header = "Insert a picture", Icon = new Icon { Data = (Avalonia.Media.Geometry)Avalonia.Controls.ResourceNodeExtensions.FindResource(Application.Current!, "Icon.Picture")!, Size = 14 } },
+                new Avalonia.Controls.MenuItem { Header = "Group into conversations", ToggleType = Avalonia.Controls.MenuItemToggleType.CheckBox, IsChecked = true },
+            },
+        };
+        var voidIt = new Avalonia.Controls.Button { Content = "Void in Xero", Classes = { "quiet" } };
+        ConfirmFlyout.SetQuestion(voidIt, "Void INV-0107 in Xero? It stays in Xero marked void, no longer owed, and can't be undone.");
+        ConfirmFlyout.SetYes(voidIt, "Yes, void it in Xero");
+        var voided = 0;
+        ConfirmFlyout.SetCommand(voidIt, new CommunityToolkit.Mvvm.Input.RelayCommand(() => voided++));
+        var row = new Avalonia.Controls.Border { Classes = { "card" }, Width = 320, Padding = new Thickness(16), Child = new Avalonia.Controls.TextBlock { Text = "Mercer Studio Ltd: right-click for its menu" } };
+        var gallery = new Avalonia.Controls.Window
+        {
+            Width = 960, Height = 440,
+            Content = new Avalonia.Controls.Grid
+            {
+                Background = (Avalonia.Media.IBrush)Avalonia.Controls.ResourceNodeExtensions.FindResource(Application.Current!, "Canvas")!,
+                Children =
+                {
+                    new Avalonia.Controls.StackPanel { Margin = new Thickness(24), Spacing = 16, Children =
+                    {
+                        new Avalonia.Controls.StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 220, Children = { cart, more, voidIt } },
+                        row,
+                        new Avalonia.Controls.Border { Classes = { "card" }, Height = 220, Padding = new Thickness(16), Child = new Avalonia.Controls.TextBlock { Text = "A card under the pop-ups, so their edge and shadow can be seen." } },
+                    } },
+                },
+            },
+        };
+        gallery.Show();
+        Dispatcher.UIThread.RunJobs();
+        void Shot(string what)
+        {
+            Dispatcher.UIThread.RunJobs();
+            using var frame = gallery.CaptureRenderedFrame();
+            using var file = File.Create(Path.Combine(output, $"{what}-{name}.png"));
+            frame?.Save(file, new PngBitmapEncoderOptions());
+            Console.WriteLine($"Saved {what}-{name}");
+        }
+        cart.Flyout.ShowAt(cart);
+        Shot("flyout");
+        Check($"A flyout has WinUI's corners and edge ({name})", gallery.GetVisualDescendants().OfType<Avalonia.Controls.FlyoutPresenter>().SingleOrDefault() is { CornerRadius.TopLeft: 8, BorderThickness.Top: 1 });
+        cart.Flyout.Hide();
+        more.Flyout.ShowAt(more);
+        Dispatcher.UIThread.RunJobs();
+        var moveTo = gallery.GetVisualDescendants().OfType<Avalonia.Controls.MenuItem>().First(m => (string?)m.Header == "Move to");
+        moveTo.Open();
+        Shot("menu");
+        var lines = gallery.GetVisualDescendants().OfType<Avalonia.Controls.MenuItem>().Where(m => m.IsEffectivelyVisible).ToList();
+        Check($"Menu lines are 36 high and their words line up, with an icon, a tick or neither ({name})", lines.All(m => m.Bounds.Height >= 36)
+            && lines.Select(m => m.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First(p => p.Name == "PART_HeaderPresenter").TranslatePoint(new Point(), m)?.X).Distinct().Count() == 1);
+        more.Flyout.Hide();
+        // As Menus.Show makes it, placed under the row rather than at a pointer this script hasn't got.
+        var rowMenu = new Avalonia.Controls.ContextMenu
+        {
+            Placement = Avalonia.Controls.PlacementMode.BottomEdgeAlignedLeft,
+            ItemsSource = Menus.Build([new MenuLine("Open", () => { }) { Shortcut = "Enter" }, new MenuLine("Write a mail", () => { }), new MenuLine("Copy email address", () => { }), MenuLine.Separator, new MenuLine("Remove", () => { })]),
+        };
+        rowMenu.Open(row);
+        Shot("context");
+        rowMenu.Close();
+        voidIt.Flyout!.ShowAt(voidIt);
+        Shot("confirm");
+        Check($"A yes-or-no question opens on its button and nothing happens without the yes ({name})", voidIt.Flyout is ConfirmFlyout { YesButton: not null } && voided == 0);
+        voidIt.Flyout.Hide();
+        gallery.Close();
+    }
+    services.Settings.Appearance = wasLook;
+    Dispatcher.UIThread.RunJobs();
 }
 
 Check("The new-mail check finished", mailCheck.IsCompletedSuccessfully);

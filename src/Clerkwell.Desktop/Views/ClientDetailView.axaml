@@ -200,12 +200,9 @@
 
             <DockPanel>
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsSaved}">
-                <Button Classes="link" Content="Remove client" Command="{Binding AskDeleteCommand}" IsVisible="{Binding !ConfirmingDelete}" />
-                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ConfirmingDelete}">
-                  <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="Quotes and invoices stay." VerticalAlignment="Center" />
-                  <Button Classes="quiet" Content="Remove" Command="{Binding DeleteCommand}" />
-                  <Button Classes="link" Content="Keep" Command="{Binding CancelDeleteCommand}" />
-                </StackPanel>
+                <Button Classes="link" Content="Remove client"
+                        c:ConfirmFlyout.Question="Remove this client?" c:ConfirmFlyout.Detail="Quotes and invoices stay, and Undo brings the client back."
+                        c:ConfirmFlyout.Yes="Yes, remove the client" c:ConfirmFlyout.Command="{Binding DeleteCommand}" />
               </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="12">
                 <Button Classes="quiet" Content="Save" Command="{Binding SaveCommand}" />

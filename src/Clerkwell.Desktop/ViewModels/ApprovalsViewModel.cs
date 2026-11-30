@@ -96,36 +96,15 @@ public partial class ApprovalRowViewModel(WaitingItem item, ApprovalsViewModel o
     public bool IsProblem => item.Kind == WaitingKind.XeroProblem;
     public bool CanReject => Approvals.CanReject(item);
     public bool CanRemove => Approvals.CanRemove(item);
-    public bool ShowsButtons => !ConfirmingReject && !ConfirmingRemove;
     public string Lines => string.Join(", ", item.Stored.Document.Lines.Take(3).Select(l => l.Description))
         + (item.Stored.Document.Lines.Count > 3 ? $" and {item.Stored.Document.Lines.Count - 3} more" : "");
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsButtons))]
-    public partial bool ConfirmingReject { get; set; }
-
-    /// <summary>Asking whether to take it off the list.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsButtons))]
-    public partial bool ConfirmingRemove { get; set; }
-
-    [RelayCommand]
-    private void AskRemove() => ConfirmingRemove = true;
-
-    [RelayCommand]
-    private void KeepOn() => ConfirmingRemove = false;
-
+    // Remove and Reject each ask first, in a flyout on their button (Controls/ConfirmFlyout); only its yes runs them.
     [RelayCommand]
     private void Remove() => owner.Remove(this);
 
     [RelayCommand]
     private void Open() => owner.Open(this);
-
-    [RelayCommand]
-    private void AskReject() => ConfirmingReject = true;
-
-    [RelayCommand]
-    private void KeepIt() => ConfirmingReject = false;
 
     [RelayCommand]
     private void Reject() => owner.Reject(this);
