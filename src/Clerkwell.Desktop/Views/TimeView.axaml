@@ -122,34 +122,34 @@
     </Border>
 
     <!-- Entries by day -->
-    <ItemsControl ItemsSource="{Binding Days}">
+    <ItemsControl ItemsSource="{Binding Days}" c:Table.Columns="*>200,100>70,=44">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:TimeDayGroup">
           <StackPanel Spacing="6" Margin="0,0,0,18">
             <DockPanel>
-              <TextBlock DockPanel.Dock="Right" Classes="section" Text="{Binding Total}" Margin="0,0,16,0" />
+              <TextBlock DockPanel.Dock="Right" Classes="section" Text="{Binding Total}" Margin="0,0,56,0" />
               <TextBlock Classes="section" Text="{Binding Title}" />
             </DockPanel>
             <Border Classes="card" Padding="0">
               <ItemsControl ItemsSource="{Binding Entries}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:TimeEntryRow">
-                    <Border Classes="taskrow" Classes.leaving="{Binding IsLeaving}">
+                    <Border Classes="trow" Classes.leaving="{Binding IsLeaving}">
                       <Border.ContextMenu>
                         <ContextMenu>
                           <MenuItem Header="Remove" Command="{Binding DeleteCommand}" />
                         </ContextMenu>
                       </Border.ContextMenu>
-                      <DockPanel>
-                        <Button DockPanel.Dock="Right" Classes="link" ToolTip.Tip="Remove" Command="{Binding DeleteCommand}">
-                          <c:Icon Data="{StaticResource Icon.Close}" Size="12" />
-                        </Button>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding Time}" VerticalAlignment="Center" Margin="12,0" FontFeatures="+tnum" />
-                        <StackPanel VerticalAlignment="Center" Spacing="1">
+                      <c:TableRow>
+                        <StackPanel Grid.Column="0" Spacing="1">
                           <TextBlock Text="{Binding Who}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                           <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                      </DockPanel>
+                        <TextBlock Grid.Column="1" Classes="amount" Text="{Binding Time}" />
+                        <Button Grid.Column="2" Classes="link" ToolTip.Tip="Remove" Command="{Binding DeleteCommand}" HorizontalAlignment="Right">
+                          <c:Icon Data="{StaticResource Icon.Close}" Size="12" />
+                        </Button>
+                      </c:TableRow>
                     </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>

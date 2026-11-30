@@ -104,7 +104,6 @@ public partial class ClientDetailViewModel : ViewModelBase
 
     public bool HasOwed => Owed.Length > 0;
     public bool HasProblems => Problems.Count > 0;
-    [ObservableProperty] public partial bool ConfirmingDelete { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddTaskCommand))]
@@ -246,15 +245,9 @@ public partial class ClientDetailViewModel : ViewModelBase
     internal string ClientId => client.Id;
 
     [RelayCommand]
-    private void AskDelete() => ConfirmingDelete = true;
-
-    [RelayCommand]
-    private void CancelDelete() => ConfirmingDelete = false;
-
-    [RelayCommand]
     private void Delete()
     {
-        // Only the client page goes. Quotes, invoices and to-dos stay as they are. It asked first (AskDelete),
+        // Only the client page goes. Quotes, invoices and to-dos stay as they are. It asked first, in a flyout on the button,
         // and Undo still brings it back.
         var gone = client;
         var logins = services.Clients.Delete(gone.Id);

@@ -21,6 +21,9 @@ public static class InvoiceCorrections
 
     public static string VoidLabel(StoredDocument s) => IsXeroDraft(s) ? "Delete the draft in Xero" : "Void in Xero";
 
+    /// <summary>The button in the question that does it: the explicit yes voiding needs (or deleting a draft).</summary>
+    public static string VoidYes(StoredDocument s) => IsXeroDraft(s) ? "Yes, delete it in Xero" : "Yes, void it in Xero";
+
     public static string VoidQuestion(StoredDocument s) => IsXeroDraft(s)
         ? $"Delete draft {s.Xero.Number} in Xero? It goes from Xero and can't be brought back."
         : $"Void {s.Xero.Number} in Xero? It stays in Xero marked void, no longer owed, and can't be undone. The customer isn't told; let them know yourself if they had it.";

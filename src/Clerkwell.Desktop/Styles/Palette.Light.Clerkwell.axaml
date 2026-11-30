@@ -179,4 +179,24 @@
   <SolidColorBrush x:Key="FileIconMedia" Color="#9A5F9E" />
   <SolidColorBrush x:Key="FileIconArchive" Color="#7E6B52" />
   <SolidColorBrush x:Key="FileIconCode" Color="#5C677D" />
+  <!-- Flyouts: the surface of menus, flyouts and tooltips (Styles/Flyouts.axaml), raised a step above the cards as
+       WinUI 3's are; the see-through tint laid over Windows 11's frosted glass when it is granted; the hairline round
+       them; a menu line under the mouse and pressed; and their deep, soft shadow. -->
+  <SolidColorBrush x:Key="FlyoutSurface" Color="#FBFCFE" />
+  <SolidColorBrush x:Key="FlyoutAcrylicTint" Color="#D9FBFCFE" />
+  <SolidColorBrush x:Key="FlyoutLine" Color="#262E3440" />
+  <SolidColorBrush x:Key="FlyoutItemHover" Color="#122E3440" />
+  <SolidColorBrush x:Key="FlyoutItemPressed" Color="#1B2E3440" />
+  <BoxShadows x:Key="FlyoutShadow">0 8 16 0 #332E3440, 0 0 2 0 #1A2E3440</BoxShadows>
+  <BoxShadows x:Key="ToolTipShadow">0 2 6 0 #1F2E3440</BoxShadows>
+  <!-- The same two for the submenus Fluent draws itself. -->
+  <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FBFCFE" />
+  <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#262E3440" />
+  <!-- Colour picker: the thumbs' white ring, a faint edge round it and its soft shadow, and the checks seen
+       through a see-through colour (Controls/ColourPickerParts.cs). -->
+  <SolidColorBrush x:Key="PickerThumb" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="PickerThumbEdge" Color="#2E000000" />
+  <SolidColorBrush x:Key="PickerCheckerLight" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="PickerCheckerDark" Color="#DCE0E3" />
+  <BoxShadows x:Key="PickerShadow">0 1 4 0 #47000000</BoxShadows>
 </ResourceDictionary>

@@ -540,10 +540,15 @@ vm.Invoices.Editor = null;
     fixer.CreditReason = "Two hours not used in November";
     Save("invoice-credit-note");
     fixer.CancelCreditCommand.Execute(null);
-    fixer.StartVoidCommand.Execute(null);
-    Check("Voiding asks first", fixer.ConfirmingVoid);
+    Dispatcher.UIThread.RunJobs();
+    var voidButton = window.GetVisualDescendants().OfType<Avalonia.Controls.Button>().FirstOrDefault(b => b.Name == "VoidButton");
+    voidButton?.Flyout?.ShowAt(voidButton);
+    Dispatcher.UIThread.RunJobs();
+    Check("Voiding asks first, in a flyout on the button, with an explicit yes", voidButton?.Flyout is ConfirmFlyout { YesButton.Content: "Yes, void it in Xero" });
     Save("invoice-void-confirm");
-    fixer.CancelVoidCommand.Execute(null);
+    voidButton?.Flyout?.Hide();
+    Dispatcher.UIThread.RunJobs();
+    Check("Closing the question without the yes voids nothing", store.Get(approved.Id)!.Settled is null);
     Check("An approved invoice with money owed offers Record a payment", fixer.CanRecordPayment);
     Wait(fixer.StartPaymentCommand.ExecuteAsync(null), "Opening Record a payment");
     fixer.BankAccounts.Add(new Clerkwell.Core.Xero.XeroBankAccount("b1", "FNB Business Cheque"));
@@ -1203,6 +1208,10 @@ Open(Page.Money);
 (window.GetVisualDescendants().OfType<MoneyView>().FirstOrDefault()?.DataContext as MoneyViewModel)?.Refresh();
 Dispatcher.UIThread.RunJobs();
 Save("money");
+// The whole month at once: the bills, money received, expenses, monthly expenses and how the months compare.
+window.Height = 2300;
+Save("money-tall");
+window.Height = 860;
 Check("Money shows the bills to pay from Xero", window.GetVisualDescendants().OfType<MoneyView>().FirstOrDefault()?.DataContext is MoneyViewModel billsPage && billsPage.BillRows.Count == 3 && billsPage.BillRows[0].IsOverdue);
 {
     // A supplier's PDF read into the bill boxes, to check before it goes to Xero as a draft.
@@ -1592,6 +1601,9 @@ Save("mail-filter-unread");
 vm.Mail.Filter = Clerkwell.Core.Mail.MailFilter.All;
 vm.Mail.EditorsPart.StartNewCategory([]);
 vm.Mail.EditorsPart.CategoryEditor!.Name = "Later";
+vm.Mail.EditorsPart.CategoryEditor.PickOwnCommand.Execute("#7048E8");
+Check("A category can have a colour of its own from the colour picker, and then none of the offered ones is ringed",
+    vm.Mail.EditorsPart.CategoryEditor.Colour == "#7048E8" && !vm.Mail.EditorsPart.CategoryEditor.Colours.Any(c => c.IsChosen));
 Save("mail-new-category");
 vm.Mail.Mailboxes[1].NewFolderCommand.Execute(null);
 vm.Mail.EditorsPart.FolderEditor!.Name = "Banking";
@@ -1929,7 +1941,21 @@ Save("client-mail");
     tagSettings.FileTags.AddFileTagCommand.Execute(null);
     Check("A tag can be added and recoloured in Settings", services.FileTags.Tags.Any(t => t.Name == "Logo files")
         && services.FileTags.Tags.First(t => t.Id == "needs-ok").Colour == "pink");
+    tagSettings.FileTags.FileTagRows.First(r => r.Tag.Name == "Logo files").PickOwnColourCommand.Execute("#2A9D8F");
+    Check("A tag can have a colour of its own from the colour picker", services.FileTags.Tags.First(t => t.Name == "Logo files").Colour == "#2A9D8F");
     Save("settings-file-tags");
+    {
+        var tagButtons = window.GetVisualDescendants().OfType<ColourButton>().Where(b => b.IsEffectivelyVisible).ToList();
+        Check("Each tag in Settings has a colour button beside its colours, ringed only on the tag with a colour of its own",
+            tagButtons.Count == tagSettings.FileTags.FileTagRows.Count && tagButtons.Count(b => b.Classes.Contains("chosen")) == 1 && !tagButtons.Any(b => b.ShowAlpha));
+        var own = tagButtons.Single(b => b.Classes.Contains("chosen"));
+        // The tags are low on the page: scrolled to, so they and the picker show.
+        Avalonia.Controls.ControlExtensions.BringIntoView(own.FindAncestorOfType<Avalonia.Controls.ItemsControl>()!);
+        Dispatcher.UIThread.RunJobs();
+        Save("settings-file-tags-colour-button");
+        Check("A tag's colour button starts from its colour", own.Colour == Avalonia.Media.Color.FromRgb(0x2A, 0x9D, 0x8F));
+        SaveBeside(own, own.Picture(), "settings-file-tags-colour-picker");
+    }
     Open(Page.Files);
     Check("Files shows a tag's new colour straight away", Row("Quote QU-0042.pdf").Tags.Any(t => t.Colour == "pink"));
     tagSettings.FileTags.FileTagRows.First(r => r.Tag.Id == "invoice-sent").RemoveCommand.Execute(null);
@@ -2396,9 +2422,13 @@ Save("to-approve");
 {
     var inXero = vm.Approvals.Rows.First(r => r.CanRemove);
     var countBefore = vm.Approvals.Rows.Count;
-    inXero.AskRemoveCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
+    var takeOff = window.GetVisualDescendants().OfType<Avalonia.Controls.Button>().FirstOrDefault(b => ConfirmFlyout.GetCommand(b) == inXero.RemoveCommand);
+    takeOff?.Flyout?.ShowAt(takeOff);
+    Dispatcher.UIThread.RunJobs();
+    Check("Remove on To approve asks first, in a flyout on the button", takeOff?.Flyout is ConfirmFlyout { YesButton: not null });
     Save("to-approve-remove");
+    takeOff?.Flyout?.Hide();
     inXero.RemoveCommand.Execute(null);
     Check("Take it off takes it off To approve, and leaves it in its list", vm.Approvals.Rows.Count == countBefore - 1
         && store.Get(inXero.Item.Stored.Id) is { OffApprovals: not null });
@@ -2456,6 +2486,44 @@ SaveLooks("overview");
 }
 
 // Tools: each opens in a small window of its own from the ribbon or the menu. The calculator, then its answer on an invoice.
+// A pop-up drawn beside what opens it, over a picture of the main window: these pictures can't draw pop-ups. It goes
+// under the part that opens it, or to its left where there isn't room underneath.
+void SaveBeside(Avalonia.Controls.Control anchor, Avalonia.Controls.Control popUp, string name)
+{
+    Dispatcher.UIThread.RunJobs();
+    using var under = window.CaptureRenderedFrame();
+    var card = new Avalonia.Controls.Border
+    {
+        Classes = { "card" }, Padding = new Thickness(12), Child = popUp,
+        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+    };
+    var beside = new Avalonia.Controls.Window
+    {
+        Width = window.Width, Height = window.Height,
+        Content = new Avalonia.Controls.Grid
+        {
+            Children =
+            {
+                new Avalonia.Controls.Image { Source = under, Stretch = Avalonia.Media.Stretch.None, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top },
+                card,
+            },
+        },
+    };
+    beside.Show();
+    Dispatcher.UIThread.RunJobs();
+    // Placed once it has been laid out, when its size is known.
+    var at = anchor.TranslatePoint(default, window)!.Value;
+    var size = card.DesiredSize;
+    var below = at.Y + anchor.Bounds.Height + 4;
+    card.Margin = below + size.Height <= window.Height
+        ? new Thickness(Math.Max(0, Math.Min(at.X, window.Width - size.Width - 8)), below, 0, 0)
+        : new Thickness(Math.Max(0, at.X - size.Width - 8), Math.Max(0, Math.Min(at.Y - 120, window.Height - size.Height - 8)), 0, 0);
+    SaveWindow(beside, name);
+    card.Child = null;
+    beside.Content = null;
+    beside.Close();
+}
+
 void SaveWindow(Avalonia.Controls.Window shown, string name)
 {
     for (var i = 0; i < 5; i++)
@@ -3446,21 +3514,81 @@ Save("invoice-sum");
         Check("Mark-up starts with the three pens as recent colours", vm.Markup.Recent.Count == 3 && vm.Markup.Recent[0].IsOn);
         var teal = new Clerkwell.Core.Tools.Rgb(0x2A, 0x9D, 0x8F);
         vm.Markup.UsePen(teal);
-        Check("A colour from the wheel goes first among the recent ones and is the pen", vm.Markup.Pen == teal && vm.Markup.Recent[0].Colour == teal && vm.Markup.Recent[0].IsOn);
+        Check("A colour from the picker goes first among the recent ones and is the pen", vm.Markup.Pen == teal && vm.Markup.Recent[0].Colour == teal && vm.Markup.Recent[0].IsOn);
         Check("A hex code works too", vm.Markup.UseHex("#7048E8") && vm.Markup.Pen.Hex == "#7048E8" && !vm.Markup.UseHex("not a colour"));
-        var wheelButton = markupView.GetVisualDescendants().OfType<Avalonia.Controls.Button>().First(b => b.Name == "WheelButton");
-        wheelButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
-        Dispatcher.UIThread.RunJobs();
-        Save("markup-colour-wheel");
-        vm.Markup.Pastel = true;
-        markupView.CloseWheel();
-        Dispatcher.UIThread.RunJobs();
-        wheelButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
-        Dispatcher.UIThread.RunJobs();
-        Save("markup-colour-wheel-pastel");
+        var pickerButton = markupView.GetVisualDescendants().OfType<Avalonia.Controls.Button>().First(b => b.Name == "PickerButton");
+        Check("Mark-up's button for any colour is a tiny colour wheel drawn with gradients", pickerButton.Content is ColourSwatch { Rainbow: true });
+        // The pen's picker beside Mark-up, as it opens from that button (pop-ups aren't drawn in these pictures).
+        void ShootPenPicker(string name) => SaveBeside(pickerButton, MarkupView.PenPicker(vm.Markup), name);
+        ShootPenPicker("markup-colour-picker");
+        {
+            var penPicker = MarkupView.PenPicker(vm.Markup);
+            var host = new Avalonia.Controls.Window { Width = 320, Height = 480, Content = penPicker };
+            host.Show();
+            Dispatcher.UIThread.RunJobs();
+            penPicker.CodeBox.Text = "1C7ED6";
+            penPicker.TakeCode();
+            Check("A code typed in the pen's picker is the pen, and joins the recent colours", vm.Markup.Pen.Hex == "#1C7ED6" && vm.Markup.Recent[0].Colour.Hex == "#1C7ED6");
+            Check("The pen's picker has no transparency, as a pen is solid, and offers Pastel and the recent colours",
+                !penPicker.AlphaBar.IsVisible && !penPicker.OpacityBox.IsVisible && penPicker.ShowPastel && penPicker.Recent is { Count: > 0 });
+            penPicker.Pastel = true;
+            Check("Pastel is kept for next time, and softens the pen", services.Settings.MarkupPastel
+                && Clerkwell.Core.Tools.ColourCodes.ToHsv(Clerkwell.Core.Tools.Rgba.From(vm.Markup.Pen)).S <= Clerkwell.Core.Tools.ColourCodes.PastelMostStrength + 0.01);
+            host.Content = null;
+            host.Close();
+        }
+        ShootPenPicker("markup-colour-picker-pastel");
         services.Settings.MarkupPastel = false;
         services.Settings.MarkupColours = [.. Clerkwell.Core.Tools.MarkColour.Starting];
-        markupView.CloseWheel();
+        vm.Markup.UsePen(Clerkwell.Core.Tools.MarkColour.Red);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    // The colour picker on its own, after Semi.Avalonia's SimpleColorPicker, with the pill that opens it in a form,
+    // in the light look and each dark one, and in Airy.
+    {
+        void ShootPicker(string name)
+        {
+            var teal = Avalonia.Media.Color.FromRgb(0x39, 0xC4, 0xBB);
+            var shown = new SimpleColourPicker { Colour = teal };
+            var pill = new ColourButton { Colour = teal };
+            var small = new ColourButton { Colour = teal, ShowText = false };
+            var solid = new SimpleColourPicker { Colour = Avalonia.Media.Color.FromRgb(0xE8, 0x59, 0x0C), ShowAlpha = false, ShowPastel = true, Format = Clerkwell.Core.Tools.ColourFormat.Rgb,
+                Recent = [Avalonia.Media.Color.FromRgb(0xE0, 0x31, 0x31), Avalonia.Media.Color.FromRgb(0xFC, 0xC4, 0x19), Avalonia.Media.Color.FromRgb(0x19, 0x71, 0xC2), Avalonia.Media.Color.FromRgb(0xE8, 0x59, 0x0C)] };
+            var shot = new Avalonia.Controls.Window
+            {
+                Width = 640, SizeToContent = Avalonia.Controls.SizeToContent.Height,
+                Content = new Avalonia.Controls.Border
+                {
+                    Padding = new Thickness(20),
+                    Child = new Avalonia.Controls.StackPanel
+                    {
+                        Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 40,
+                        Children =
+                        {
+                            new Avalonia.Controls.StackPanel { Spacing = 14, Children = { shown, new Avalonia.Controls.StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 12, Children = { small, pill } } } },
+                            solid,
+                        },
+                    },
+                },
+            };
+            shot.Show();
+            SaveWindow(shot, name);
+            shot.Content = null;
+            shot.Close();
+        }
+        var was = services.Settings.Appearance;
+        ShootPicker("colour-picker-light");
+        foreach (var look in new[] { DarkPalette.Graphite, DarkPalette.Midnight, DarkPalette.Dusk })
+        {
+            services.Settings.Appearance = was with { Theme = Theme.Dark, DarkPalette = look };
+            Dispatcher.UIThread.RunJobs();
+            ShootPicker($"colour-picker-dark-{look.ToString().ToLowerInvariant()}");
+        }
+        services.Settings.Appearance = was with { Style = LookStyle.Airy };
+        Dispatcher.UIThread.RunJobs();
+        ShootPicker("look-airy-colour-picker");
+        services.Settings.Appearance = was;
         Dispatcher.UIThread.RunJobs();
     }
     File.WriteAllBytes(Path.Combine(output, "markup-export.png"), vm.Markup.Png()!);
@@ -5290,7 +5418,7 @@ SaveLooks("planner-home");
     {
         Open(page);
         Dispatcher.UIThread.RunJobs();
-        return window.GetVisualDescendants().OfType<T>().Where(c => c.Classes.Contains("row") || c.Classes.Contains("taskrow"))
+        return window.GetVisualDescendants().OfType<T>().Where(c => c.Classes.Contains("row") || c.Classes.Contains("trow") || c.Classes.Contains("taskrow"))
             .Select(c => c.ContextMenu?.Items.Count ?? 0).DefaultIfEmpty(0).Max();
     }
     Check("Clients have a right-click menu", MenuSize<Avalonia.Controls.Button>(Page.Clients) >= 8);
@@ -6017,6 +6145,9 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     demoVm.DrawerPart.ToggleRibbonCommand.Execute(null);
     Dispatcher.UIThread.RunJobs();
     Check("Ctrl+F1 folds the ribbon away", !demoVm.DrawerPart.ShowsRibbon && demoServices.Settings.Appearance.RibbonFolded);
+    // With the ribbon folded, Accounts' pages show as card tabs above the page (Styles/Tabs.axaml).
+    Check("With the ribbon folded, Quotes shows Accounts' pages as tabs above it", demoVm.ShowBillingStrip);
+    SaveDemo(Page.Quotes, "billing-tabs-folded");
     demoVm.DrawerPart.ToggleRibbonCommand.Execute(null);
     {
         // The first-run card, as a new person sees it on real data.
@@ -6242,6 +6373,110 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     SaveDemo(Page.Settings, "demo-settings");
     demoWindow.Close();
     Environment.SetEnvironmentVariable(Clerkwell.Data.DataPaths.EnvironmentVariable, wasDataDir);
+}
+
+// Flyouts and menus as WinUI 3 has them: a flyout, a menu with an icon, a shortcut, a greyed line, a separator, a
+// submenu and a tick, a right-click menu and a yes-or-no question on its button, in light and dark and in Airy.
+{
+    var wasLook = services.Settings.Appearance;
+    foreach (var (look, name) in new[]
+    {
+        (wasLook with { Theme = Theme.Light, LightPalette = LightPalette.Clerkwell, Style = LookStyle.Classic }, "light"),
+        (wasLook with { Theme = Theme.Dark, DarkPalette = DarkPalette.Graphite, Style = LookStyle.Classic }, "dark"),
+        (wasLook with { Theme = Theme.Light, LightPalette = LightPalette.Asana, Style = LookStyle.Classic }, "asana-light"),
+        (wasLook with { Theme = Theme.Dark, DarkPalette = DarkPalette.Midnight, Style = LookStyle.Classic }, "midnight"),
+        (wasLook with { Theme = Theme.Dark, DarkPalette = DarkPalette.Dusk, Style = LookStyle.Classic }, "dusk"),
+        (wasLook with { Theme = Theme.Light, LightPalette = LightPalette.Clerkwell, Style = LookStyle.Airy }, "airy"),
+    })
+    {
+        services.Settings.Appearance = look;
+        Dispatcher.UIThread.RunJobs();
+        var cart = new Avalonia.Controls.Button { Content = "Empty cart", Classes = { "quiet" } };
+        cart.Flyout = new Avalonia.Controls.Flyout
+        {
+            Content = new Avalonia.Controls.StackPanel { Spacing = 12, Children =
+            {
+                new Avalonia.Controls.TextBlock { Text = "All items will be removed. Do you want to continue?", FontWeight = Avalonia.Media.FontWeight.SemiBold },
+                new Avalonia.Controls.Button { Content = "Yes, empty my cart", Classes = { "primary" } },
+            } },
+        };
+        var more = new Avalonia.Controls.Button { Content = "More", Classes = { "quiet" } };
+        more.Flyout = new Avalonia.Controls.MenuFlyout
+        {
+            Placement = Avalonia.Controls.PlacementMode.BottomEdgeAlignedLeft,
+            Items =
+            {
+                new Avalonia.Controls.MenuItem { Header = "Select all", InputGesture = Avalonia.Input.KeyGesture.Parse("Ctrl+A") },
+                new Avalonia.Controls.MenuItem { Header = "Delete", InputGesture = Avalonia.Input.KeyGesture.Parse("Delete"), IsEnabled = false },
+                new Avalonia.Controls.Separator(),
+                new Avalonia.Controls.MenuItem { Header = "Move to", Items = { new Avalonia.Controls.MenuItem { Header = "Clients" }, new Avalonia.Controls.MenuItem { Header = "Receipts" } } },
+                new Avalonia.Controls.MenuItem { Header = "Insert a picture", Icon = new Icon { Data = (Avalonia.Media.Geometry)Avalonia.Controls.ResourceNodeExtensions.FindResource(Application.Current!, "Icon.Picture")!, Size = 14 } },
+                new Avalonia.Controls.MenuItem { Header = "Group into conversations", ToggleType = Avalonia.Controls.MenuItemToggleType.CheckBox, IsChecked = true },
+            },
+        };
+        var voidIt = new Avalonia.Controls.Button { Content = "Void in Xero", Classes = { "quiet" } };
+        ConfirmFlyout.SetQuestion(voidIt, "Void INV-0107 in Xero? It stays in Xero marked void, no longer owed, and can't be undone.");
+        ConfirmFlyout.SetYes(voidIt, "Yes, void it in Xero");
+        var voided = 0;
+        ConfirmFlyout.SetCommand(voidIt, new CommunityToolkit.Mvvm.Input.RelayCommand(() => voided++));
+        var row = new Avalonia.Controls.Border { Classes = { "card" }, Width = 320, Padding = new Thickness(16), Child = new Avalonia.Controls.TextBlock { Text = "Mercer Studio Ltd: right-click for its menu" } };
+        var gallery = new Avalonia.Controls.Window
+        {
+            Width = 960, Height = 440,
+            Content = new Avalonia.Controls.Grid
+            {
+                Background = (Avalonia.Media.IBrush)Avalonia.Controls.ResourceNodeExtensions.FindResource(Application.Current!, "Canvas")!,
+                Children =
+                {
+                    new Avalonia.Controls.StackPanel { Margin = new Thickness(24), Spacing = 16, Children =
+                    {
+                        new Avalonia.Controls.StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 220, Children = { cart, more, voidIt } },
+                        row,
+                        new Avalonia.Controls.Border { Classes = { "card" }, Height = 220, Padding = new Thickness(16), Child = new Avalonia.Controls.TextBlock { Text = "A card under the pop-ups, so their edge and shadow can be seen." } },
+                    } },
+                },
+            },
+        };
+        gallery.Show();
+        Dispatcher.UIThread.RunJobs();
+        void Shot(string what)
+        {
+            Dispatcher.UIThread.RunJobs();
+            using var frame = gallery.CaptureRenderedFrame();
+            using var file = File.Create(Path.Combine(output, $"{what}-{name}.png"));
+            frame?.Save(file, new PngBitmapEncoderOptions());
+            Console.WriteLine($"Saved {what}-{name}");
+        }
+        cart.Flyout.ShowAt(cart);
+        Shot("flyout");
+        Check($"A flyout has WinUI's corners and edge ({name})", gallery.GetVisualDescendants().OfType<Avalonia.Controls.FlyoutPresenter>().SingleOrDefault() is { CornerRadius.TopLeft: 8, BorderThickness.Top: 1 });
+        cart.Flyout.Hide();
+        more.Flyout.ShowAt(more);
+        Dispatcher.UIThread.RunJobs();
+        var moveTo = gallery.GetVisualDescendants().OfType<Avalonia.Controls.MenuItem>().First(m => (string?)m.Header == "Move to");
+        moveTo.Open();
+        Shot("menu");
+        var lines = gallery.GetVisualDescendants().OfType<Avalonia.Controls.MenuItem>().Where(m => m.IsEffectivelyVisible).ToList();
+        Check($"Menu lines are 36 high and their words line up, with an icon, a tick or neither ({name})", lines.All(m => m.Bounds.Height >= 36)
+            && lines.Select(m => m.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First(p => p.Name == "PART_HeaderPresenter").TranslatePoint(new Point(), m)?.X).Distinct().Count() == 1);
+        more.Flyout.Hide();
+        // As Menus.Show makes it, placed under the row rather than at a pointer this script hasn't got.
+        var rowMenu = new Avalonia.Controls.ContextMenu
+        {
+            Placement = Avalonia.Controls.PlacementMode.BottomEdgeAlignedLeft,
+            ItemsSource = Menus.Build([new MenuLine("Open", () => { }) { Shortcut = "Enter" }, new MenuLine("Write a mail", () => { }), new MenuLine("Copy email address", () => { }), MenuLine.Separator, new MenuLine("Remove", () => { })]),
+        };
+        rowMenu.Open(row);
+        Shot("context");
+        rowMenu.Close();
+        voidIt.Flyout!.ShowAt(voidIt);
+        Shot("confirm");
+        Check($"A yes-or-no question opens on its button and nothing happens without the yes ({name})", voidIt.Flyout is ConfirmFlyout { YesButton: not null } && voided == 0);
+        voidIt.Flyout.Hide();
+        gallery.Close();
+    }
+    services.Settings.Appearance = wasLook;
+    Dispatcher.UIThread.RunJobs();
 }
 
 Check("The new-mail check finished", mailCheck.IsCompletedSuccessfully);

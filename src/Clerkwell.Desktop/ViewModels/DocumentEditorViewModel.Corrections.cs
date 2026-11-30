@@ -9,9 +9,6 @@ namespace Clerkwell.Desktop.ViewModels;
 public partial class DocumentEditorViewModel
 {
     [ObservableProperty]
-    public partial bool ConfirmingVoid { get; set; }
-
-    [ObservableProperty]
     public partial bool Crediting { get; set; }
 
     [ObservableProperty]
@@ -20,8 +17,9 @@ public partial class DocumentEditorViewModel
     [ObservableProperty]
     public partial string CreditReason { get; set; } = "";
 
-    public bool CanVoid => stored is not null && (InvoiceCorrections.CanVoid(stored) || OwnInvoicing.CanVoid(stored)) && !XeroBusy && !ConfirmingVoid;
+    public bool CanVoid => stored is not null && (InvoiceCorrections.CanVoid(stored) || OwnInvoicing.CanVoid(stored)) && !XeroBusy;
     public string VoidLabel => stored is null ? "" : IsIssued ? "Void" : InvoiceCorrections.VoidLabel(stored);
+    public string VoidYes => stored is null ? "" : IsIssued ? OwnInvoicing.VoidYes : InvoiceCorrections.VoidYes(stored);
     public string VoidQuestion => stored is null ? "" : IsIssued ? OwnInvoicing.VoidQuestion(stored) : InvoiceCorrections.VoidQuestion(stored);
     public bool CanCredit => stored is not null && (InvoiceCorrections.CanCredit(stored) || OwnInvoicing.CanCredit(stored)) && !XeroBusy && !Crediting;
 
@@ -56,20 +54,15 @@ public partial class DocumentEditorViewModel
             : Task.CompletedTask;
     }
 
-    partial void OnConfirmingVoidChanged(bool value) => OnPropertyChanged(nameof(CanVoid));
-
     partial void OnCreditingChanged(bool value) => OnPropertyChanged(nameof(CanCredit));
 
-    [RelayCommand]
-    private void StartVoid() => ConfirmingVoid = true;
-
-    [RelayCommand]
-    private void CancelVoid() => ConfirmingVoid = false;
-
+    /// <summary>
+    /// The yes to voiding. The Void button asks first in a flyout on it (Controls/ConfirmFlyout), and only its
+    /// "Yes, void it" button runs this: nothing else voids an invoice.
+    /// </summary>
     [RelayCommand]
     private Task ConfirmVoid()
     {
-        ConfirmingVoid = false;
         if (IsIssued)
         {
             OwnChange(s => OwnInvoicing.Void(s, DateTimeOffset.Now), s => $"{s.Own!.Number} is void and no longer owed.");

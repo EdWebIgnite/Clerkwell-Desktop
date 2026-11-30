@@ -308,19 +308,15 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <!-- Any other colour, from the colour picker; ringed when the category has a colour of its own. -->
+                <c:ColourButton Code="{Binding Colour}" ShowAlpha="False" MarkOwn="True" PickCommand="{Binding PickOwnCommand}" HorizontalAlignment="Left" />
                 <TextBlock Classes="problem" FontSize="{DynamicResource Text12}" Text="{Binding Problem}" TextWrapping="Wrap" IsVisible="{Binding HasProblem}" />
-                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !ConfirmingRemove}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
                   <Button Classes="primary" Content="Save" Command="{Binding SaveCommand}" IsDefault="True" />
                   <Button Classes="link" Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
-                  <Button Classes="link" Content="Remove" Command="{Binding AskRemoveCommand}" IsVisible="{Binding IsEditing}" />
-                </StackPanel>
-                <StackPanel Spacing="6" IsVisible="{Binding ConfirmingRemove}">
-                  <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap"
-                             Text="The category goes from this list. Mail keeps it on the server, so making it again brings the mail back." />
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Button Classes="quiet" Content="Remove it" Command="{Binding RemoveCommand}" />
-                    <Button Classes="link" Content="Keep" Command="{Binding KeepItCommand}" />
-                  </StackPanel>
+                  <Button Classes="link" Content="Remove" IsVisible="{Binding IsEditing}"
+                          c:ConfirmFlyout.Question="Remove this category?" c:ConfirmFlyout.Detail="The category goes from this list. Mail keeps it on the server, so making it again brings the mail back."
+                          c:ConfirmFlyout.Yes="Yes, remove it" c:ConfirmFlyout.Command="{Binding RemoveCommand}" />
                 </StackPanel>
               </StackPanel>
             </Border>

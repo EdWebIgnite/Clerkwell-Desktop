@@ -240,7 +240,7 @@
     <Setter Property="OnShadow" Value="{DynamicResource ShadowLow}" />
     <Setter Property="HoverShadow" Value="{DynamicResource ShadowFaint}" />
   </Style>
-  <!-- A view tab under a page's heading (a project's List and Board), as Asana's: words, the open one underlined -->
+  <!-- Calendar's Month, Week and Diary: words, the open one underlined. Other tabs in a page use Styles/Tabs.axaml. -->
   <Style Selector="Button.viewtab">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0,0,0,2" />
@@ -274,23 +274,6 @@
   </Style>
   <Style Selector="c|Icon.starred">
     <Setter Property="Foreground" Value="{DynamicResource CategoryYellow}" />
-  </Style>
-  <!-- Small tabs as Asana's (Comments / All activity, Activity / Archive): the one showing is filled in. -->
-  <Style Selector="Button.feedtab">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="6" />
-    <Setter Property="Padding" Value="10,5" />
-    <Setter Property="Foreground" Value="{DynamicResource Muted}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-  </Style>
-  <Style Selector="Button.feedtab.on">
-    <Setter Property="Background" Value="{DynamicResource Picked}" />
-    <Setter Property="Foreground" Value="{DynamicResource OnPicked}" />
-  </Style>
-  <Style Selector="Button.feedtab.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Picked}" />
-    <Setter Property="Foreground" Value="{DynamicResource OnPicked}" />
   </Style>
   <!-- A like I gave, as Asana's: the thumbs-up in the primary colour. -->
   <Style Selector="c|Icon.liked">
@@ -525,6 +508,42 @@
   <Style Selector="Button.datebox:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Surface}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+  </Style>
+  <!-- The colour picker (Controls/SimpleColourPicker.cs): its code, opacity and format boxes are the usual ones,
+       a little shorter, as in the row under Semi's SimpleColorPicker. -->
+  <Style Selector="c|SimpleColourPicker TextBox, c|SimpleColourPicker ComboBox">
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="FontSize" Value="{DynamicResource Text13}" />
+  </Style>
+  <Style Selector="c|SimpleColourPicker TextBox">
+    <Setter Property="Padding" Value="4,4,6,4" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+  </Style>
+  <Style Selector="c|SimpleColourPicker ComboBox">
+    <Setter Property="Padding" Value="10,4,0,4" />
+  </Style>
+  <Style Selector="c|SimpleColourPicker CheckBox">
+    <Setter Property="FontSize" Value="{DynamicResource Text13}" />
+  </Style>
+  <!-- A recent colour under the picker: a round dot, ringed when it is the colour now. -->
+  <Style Selector="c|SimpleColourPicker Button.pickerdot">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="Padding" Value="2" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+  <Style Selector="c|SimpleColourPicker Button.pickerdot:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2}" />
+  </Style>
+  <Style Selector="c|SimpleColourPicker Button.pickerdot.on">
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink}" />
+  </Style>
+  <Style Selector="c|SimpleColourPicker Button.pickerdot.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource Ink}" />
   </Style>
   <!-- A day in the date box's month: a round button; today has a ring, the day picked is filled. -->
   <Style Selector="Button.calday">
@@ -951,7 +970,7 @@
   </Style>
 
   <!-- A row on its way out can't be clicked again. -->
-  <Style Selector="Border.taskrow.leaving">
+  <Style Selector="Border.taskrow.leaving, Border.trow.leaving">
     <Setter Property="IsHitTestVisible" Value="False" />
   </Style>
 
@@ -1130,11 +1149,6 @@
     <Setter Property="Foreground" Value="{DynamicResource Text}" />
     <Setter Property="Padding" Value="6,3" />
     <Setter Property="Cursor" Value="Hand" />
-  </Style>
-  <Style Selector="Button.sorthead">
-    <Setter Property="Padding" Value="0,8" />
-    <Setter Property="FontSize" Value="{DynamicResource Text12}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="ListBox.files ListBoxItem">
     <Setter Property="Padding" Value="8,0" />

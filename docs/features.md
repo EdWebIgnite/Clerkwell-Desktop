@@ -41,7 +41,7 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 - **Reader**: a short top (subject, sender, date, Reply), the mail given the room, then attachments and the earlier conversation, both of which fold away. Pictures from the web are only shown when you ask.
 - **Attachments**: click to show, right-click to open, save as, save to Downloads, save in the client's folder, open in the PDF tools, or save it as the receipt for a card spend from around the mail's day. Pictures open in the picture viewer.
 - **Right-click on a mail**: open it in a new tab or window, write to the sender, copy their address, open or add their client, start a new quote for that client, add them to Contacts, make a task of it (named after the subject), make a task in a project, file it under a project, make a trip leg from a booking (into a trip coming up, or a new one), add it to the diary, or save it as an .eml file.
-- **Categories**: your own coloured categories, in any colour, to sort mail into groups.
+- **Categories**: your own coloured categories to sort mail into groups: one of sixteen colours, or any colour of your own from the colour picker.
 - **Projects in Mail**: file a mail under a client's project without moving it. A project's list shows every mail filed under it, from every mailbox.
 - **Rules**: rules for mail that arrives, by sender, sender's domain, subject or recipient, to move it to a folder, give it a category, or mark it important or read.
 - **Snooze**: hide a mail until a day and time, when it comes back to the inbox.
@@ -167,7 +167,7 @@ One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a c
 - **Files**: an explorer for the whole PC, with the client folders first in its side list. New folder, rename, copy, cut and paste (to and from Explorer too) and the Recycle Bin, each undone with Ctrl+Z.
 - **The look of the Files app**: the look of the open-source Files app for Windows, in light and dark. The tabs sit on a band, and under them the toolbar and the files each sit on a rounded card over a soft tint. The toolbar has New, Cut, Copy, Paste, Rename, Mail it, Delete, Properties and Undo, then Tags, Show, Sort, Group and Layout as small menus, Space and the details pane. What needs something picked is greyed until it is. The address bar has a house at its start and the search inside its end. The side list sits on the tint with headings that fold (kept for next time), the folder you're in as a pill with an accent bar, and Settings at its foot. On Windows each file shows Windows' own icon, and in the thumbnails view a PDF or video shows Windows' thumbnail of it. Elsewhere, or until Windows answers, the line icons are coloured by kind, with folders filled yellow. Details is the view to start with.
 - **Tabs**: tabs along the top as in File Explorer, each with its own Back and Forward. Duplicate, close other tabs and close tabs to the right on right-click.
-- **Tags**: named, coloured tags on files and folders, kept when a file is renamed or moved. A tag in the side list shows its files from every folder.
+- **Tags**: named, coloured tags on files and folders, kept when a file is renamed or moved. A tag in the side list shows its files from every folder. In Settings each tag takes one of sixteen colours or any colour of your own from the colour picker beside them.
 - **Search**: as you type, through a folder and everything below it, and by the words inside PDFs, Word and text files if asked.
 - **Quick Look**: Space shows a big preview of a picture, PDF or text file; the arrows go through the folder.
 - **Details pane**: a preview of what is picked beside the list.
@@ -207,7 +207,7 @@ One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a c
 - **Password generator**: word or random passwords, made on this PC and never saved.
 - **Text snippets**: bits of text you type often, each with a name and a short code, filling in the date, time or clipboard. Ctrl+Alt+T from any program pastes one where you were typing.
 - **Text from the screen**: Ctrl+Alt+X, pick an area and Windows reads the words in it, which are copied. Nothing leaves the PC.
-- **Mark-up**: draw and write on a screenshot with notes, arrows, boxes, highlight, pen, text and blur, in any colour. Copy it, save it in the client's folder, add it to tasks or mail it.
+- **Mark-up**: draw and write on a screenshot with notes, arrows, boxes, highlight, pen, text and blur, in any colour: the recent ones as dots, or the colour picker (a square, a hue bar and a code box in hex, RGB or HSL) with a Pastel switch for soft colours. Copy it, save it in the client's folder, add it to tasks or mail it.
 - **Screenshots (Ctrl+Alt+S)**: from any program, drag an area, click a window or press Enter for the whole screen. It opens in Mark-up.
 - **Screen recording (Ctrl+Alt+R)**: record an area of the screen with the microphone to MP4, then trim it and save it or attach it to a mail.
 

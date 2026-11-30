@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 
 namespace Clerkwell.Desktop;
 
@@ -11,6 +12,12 @@ public sealed record MenuLine(string Header, Action? Run = null)
 {
     public IReadOnlyList<MenuLine> Items { get; init; } = [];
     public string? Tip { get; init; }
+
+    /// <summary>
+    /// The key that does the same where the menu was opened, shown in grey on the right ("Enter", "Ctrl+C"). Only give
+    /// one that really works there: it is shown, not listened for.
+    /// </summary>
+    public string? Shortcut { get; init; }
     public bool IsSeparator { get; init; }
 
     public static MenuLine Separator { get; } = new("-") { IsSeparator = true };
@@ -51,6 +58,8 @@ public static class Menus
             var item = new MenuItem { Header = line.Header, IsEnabled = line.Run is not null || line.Items.Count > 0 };
             if (line.Tip is { } tip)
                 ToolTip.SetTip(item, tip);
+            if (line.Shortcut is { } keys)
+                item.InputGesture = KeyGesture.Parse(keys);
             if (line.Run is { } run)
                 item.Click += (_, _) => run();
             if (line.Items.Count > 0)
