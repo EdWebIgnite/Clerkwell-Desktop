@@ -315,7 +315,7 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
     public IReadOnlyList<MenuLine> RowMenu(ContactRow row)
     {
         var person = row.Person;
-        var lines = new List<MenuLine> { new("Open", () => Open(row)) };
+        var lines = new List<MenuLine> { new("Open", () => Open(row)) { Shortcut = "Enter" } };
         if (person.Email is { } email)
             lines.Add(new("Write a mail", () => services.Go.WriteMail([new MailPerson(person.Name, email)])));
         if (row.Client is { } client)

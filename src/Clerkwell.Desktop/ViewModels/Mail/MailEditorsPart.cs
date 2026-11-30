@@ -196,7 +196,6 @@ public partial class CategoryEditorViewModel : ViewModelBase
 
     [ObservableProperty] public partial string Name { get; set; }
     [ObservableProperty] public partial string Colour { get; set; } = "";
-    [ObservableProperty] public partial bool ConfirmingRemove { get; set; }
 
     public bool HasProblem => Problem.Length > 0;
 
@@ -214,12 +213,7 @@ public partial class CategoryEditorViewModel : ViewModelBase
     [RelayCommand]
     private void Cancel() => owner.EditorsPart.CloseEditors();
 
-    [RelayCommand]
-    private void AskRemove() => ConfirmingRemove = true;
-
-    [RelayCommand]
-    private void KeepIt() => ConfirmingRemove = false;
-
+    /// <summary>The yes to removing the category, from the flyout on Remove (Controls/ConfirmFlyout).</summary>
     [RelayCommand]
     private void Remove() => owner.EditorsPart.RemoveCategory(this);
 }

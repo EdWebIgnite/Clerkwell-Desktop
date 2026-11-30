@@ -91,14 +91,9 @@
 
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsEditing}">
-            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !ConfirmingRemove}">
-              <Button Classes="link" Content="Remove this mailbox" Command="{Binding AskRemoveCommand}" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ConfirmingRemove}">
-              <TextBlock Classes="muted" VerticalAlignment="Center" Text="Removes it from this PC only. Mail on the server stays." />
-              <Button Classes="quiet" Content="Remove it" Command="{Binding RemoveCommand}" />
-              <Button Classes="link" Content="Keep" Command="{Binding KeepItCommand}" />
-            </StackPanel>
+            <Button Classes="link" Content="Remove this mailbox"
+                    c:ConfirmFlyout.Question="Remove this mailbox?" c:ConfirmFlyout.Detail="Removes it from this PC only. Mail on the server stays."
+                    c:ConfirmFlyout.Yes="Yes, remove it" c:ConfirmFlyout.Command="{Binding RemoveCommand}" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Classes="primary" Content="Save" Command="{Binding SaveCommand}" IsEnabled="{Binding !IsChecking}" />

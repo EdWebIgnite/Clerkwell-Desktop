@@ -149,6 +149,9 @@ public static partial class OwnInvoicing
     public static bool CanVoid(StoredDocument s) =>
         s.Status == DocumentStatus.Issued && s.Document.Kind == DocumentKind.Invoice && s.Settled is null && Paid(s) == 0 && Credited(s) == 0;
 
+    /// <summary>The button in the question that voids it: nothing is voided without this yes.</summary>
+    public const string VoidYes = "Yes, void it";
+
     public static string VoidQuestion(StoredDocument s) =>
         $"Void {NumberOf(s)}? It stays in the list marked void, is no longer owed, and can't be undone. The client isn't told; let them know yourself if they had it.";
 

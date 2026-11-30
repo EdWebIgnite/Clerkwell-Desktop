@@ -28,10 +28,12 @@ public sealed class XeroCorrectionsTests
         var approved = Approved();
         Assert.True(InvoiceCorrections.CanVoid(approved));
         Assert.Equal("Void in Xero", InvoiceCorrections.VoidLabel(approved));
+        Assert.Equal("Yes, void it in Xero", InvoiceCorrections.VoidYes(approved));
         Assert.True(InvoiceCorrections.CanCredit(approved));
 
         var draft = approved with { Xero = approved.Xero with { Status = "DRAFT" }, Delivery = new() };
         Assert.Equal("Delete the draft in Xero", InvoiceCorrections.VoidLabel(draft));
+        Assert.Equal("Yes, delete it in Xero", InvoiceCorrections.VoidYes(draft));
         Assert.False(InvoiceCorrections.CanCredit(draft));
 
         var partPaid = approved with { Xero = approved.Xero with { AmountPaid = 100m } };
