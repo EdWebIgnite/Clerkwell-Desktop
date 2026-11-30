@@ -96,6 +96,10 @@ public sealed partial class MonthEndCardPart : ObservableObject
     internal void DraftReceiptChase(ReceiptChaseGroup group) =>
         Message = services.MonthEnd.DraftReceiptChase(group) ?? "The chase is open in Mail. Nothing goes until you click Send.";
 
+    /// <summary>"Pret A Manger · PRET*A*MANGER LDN, £12.60, 26 Nov": the shop's name and the bank's own text when it is a named shop.</summary>
+    internal string Line(string? party, decimal amount, DateOnly date) =>
+        $"{Clerkwell.Core.Finance.Shops.Both(party, services.Settings.Shops) ?? "A spend"}, {Money.Show(amount)}, {date.ToString("d MMM", CultureInfo.CurrentCulture)}";
+
     internal void Move(CompanyFlag flag) => services.MonthEnd.Move(flag);
     internal void UseCategory(CategoryFix fix) => services.MonthEnd.UseCategory(fix);
     internal void OpenInMoney(DateOnly date) => services.Go.MoneyMonth(date);
@@ -117,7 +121,7 @@ public sealed partial class MonthPackRow(MonthPack pack, MonthEndCardPart card)
 public sealed partial class MonthChaseRow(ReceiptChaseGroup group, MonthEndCardPart card)
 {
     public string Who => group.Holder ?? "Spends on a card with no holder";
-    public string About => string.Join("; ", group.Spends.Select(s => FridayCardPart.Line(s.Party, s.Amount, s.Date)));
+    public string About => string.Join("; ", group.Spends.Select(s => card.Line(s.Party, s.Amount, s.Date)));
 
     [RelayCommand]
     private void DraftChase() => card.DraftReceiptChase(group);
@@ -126,7 +130,7 @@ public sealed partial class MonthChaseRow(ReceiptChaseGroup group, MonthEndCardP
 /// <summary>A spend that looks like the other company's, with Move (Undo puts it back).</summary>
 public sealed partial class MonthCompanyRow(CompanyFlag flag, MonthEndCardPart card)
 {
-    public string Spend => FridayCardPart.Line(flag.Party, flag.Amount, flag.Date);
+    public string Spend => card.Line(flag.Party, flag.Amount, flag.Date);
     public string About => flag.Why;
     public string MoveText => "Move to " + flag.ShouldBeName;
 
@@ -137,7 +141,7 @@ public sealed partial class MonthCompanyRow(CompanyFlag flag, MonthEndCardPart c
 /// <summary>A category set (undone with the line's Undo), or to choose: Use this when there is a suggestion, Open in Money always.</summary>
 public sealed partial class MonthCategoryRow(CategoryFix fix, bool set, MonthEndCardPart card)
 {
-    public string Spend => FridayCardPart.Line(fix.Party, fix.Amount, fix.Date);
+    public string Spend => card.Line(fix.Party, fix.Amount, fix.Date);
     public string About => set ? $"Set to {fix.Category}. {fix.Why}." : fix.Category is { } c ? $"Suggested: {c}. {fix.Why}." : fix.Why + ".";
     public bool CanUse => !set && fix.Category is not null;
     public string UseText => "Use " + fix.Category;

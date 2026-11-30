@@ -124,6 +124,19 @@ public static class DemoData
     };
 
     /// <summary>
+    /// Two shops named with the spellings their card statements use, so this week's PRET*A*MANGER LDN takes Pret's
+    /// usual category and the Travis Perkins spends written TRAVISPERKINS.CO.UK count as Travis Perkins.
+    /// </summary>
+    public static ShopSettings ShopSetup { get; } = new()
+    {
+        Shops =
+        [
+            new("Pret A Manger") { Spellings = ["PRET A MANGER", "PRET*A*MANGER"] },
+            new("Travis Perkins") { Spellings = ["TRAVIS PERKINS", "TRAVISPERKINS", "travisperkins.co.uk"] },
+        ],
+    };
+
+    /// <summary>
     /// A trip in three days: Sam by train to York for the site visit, a night in a hotel, dinner, and Alex driving the
     /// electric car up the next morning with no charge planned yet, which the planner flags.
     /// </summary>
@@ -365,20 +378,20 @@ public static class DemoData
         Spend(27, 32.50m, "Google Workspace", "Software and subscriptions", HomesCard, true);
         // Earlier building materials for Northfield, which is why the timber on the studio's card looks wrong.
         Spend(33, 265.10m, "Travis Perkins", "Equipment", HomesCard, true, "Joists");
-        Spend(41, 184.75m, "Travis Perkins", "Equipment", HomesCard, true, "Sand and cement");
+        Spend(41, 184.75m, "TRAVISPERKINS.CO.UK", "Equipment", HomesCard, true, "Sand and cement");
 
         // The week the demo's Friday reconcile covers (to the last Friday, or today on a Friday): receipts missing,
         // Wickes on the studio's card though it is usually Northfield's, Pret brought in as Other (its past spends say
-        // Office, so the reconcile sets it), Hobbycraft with nothing to go on, and Northfield's office budget nearly used.
+        // Office, so the reconcile sets it, its bank text matched by one of Pret's spellings), Hobbycraft with nothing to go on, and Northfield's office budget nearly used.
         var friday = today.AddDays(-ReconcileDaysAgo(today));
         int Before(int days) => today.DayNumber - friday.AddDays(-days).DayNumber;
         Spend(Before(0), 92.40m, "Viking", "Office", HomesCard, false, "Printer paper and toner");
         Spend(Before(1), 38.75m, "Wickes", "Equipment", StudioCard, true, "Sealant");
-        Spend(Before(2), 12.60m, "Pret A Manger", "Other", StudioCard, true);
+        Spend(Before(2), 12.60m, "PRET*A*MANGER LDN", "Other", StudioCard, true);
         Spend(Before(3), 27.30m, "Hobbycraft", "Other", StudioCard, false, "Mood board card");
         Spend(Before(3), 64.20m, "Trainline", "Travel", StudioCard, false, "Sam to Manchester");
         Spend(Before(9), 8.45m, "Pret A Manger", "Office", StudioCard, true);
-        Spend(Before(16), 9.10m, "Pret A Manger", "Office", StudioCard, true);
+        Spend(Before(16), 9.10m, "PRET A MANGER 0231 LEEDS", "Office", StudioCard, true);
         Spend(Before(35), 46.00m, "Wickes", "Equipment", HomesCard, true, "Paint");
         Spend(Before(38), 71.25m, "Wickes", "Equipment", HomesCard, true, "Fence panels");
         return list;

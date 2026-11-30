@@ -313,6 +313,8 @@
                     <TextBlock Grid.Column="0" Classes="muted" Text="{Binding Date}" VerticalAlignment="Center" />
                     <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
                       <TextBlock Text="{Binding Party}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Raw}" IsVisible="{Binding Raw, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                 TextTrimming="CharacterEllipsis" ToolTip.Tip="As the bank wrote it" />
                       <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" TextTrimming="CharacterEllipsis" />
                       <ContentControl Content="{Binding Badge}" />
                     </StackPanel>

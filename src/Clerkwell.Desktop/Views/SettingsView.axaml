@@ -1451,6 +1451,11 @@
       </StackPanel>
     </Border>
 
+    <!-- Shops: one name for the several ways a bank or receipt spells a shop. -->
+    <Border Classes="card" IsVisible="{Binding ShowShops}">
+      <v:ShopsSettingsView DataContext="{Binding Shops}" />
+    </Border>
+
     <Border Classes="card" IsVisible="{Binding ShowDiaries}">
       <StackPanel Spacing="12">
         <TextBlock Classes="h2" Text="Diaries and hours" />

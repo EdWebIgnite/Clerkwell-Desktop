@@ -95,15 +95,16 @@ public sealed class FridayReconciler(AppServices services)
         var today = DateOnly.FromDateTime(now.LocalDateTime);
         var history = services.Store.ListEntries(today.AddDays(-365), today);
         var covered = FridayReconcile.Covered(history, from, since, now);
+        var shops = services.Settings.Shops;
         IReadOnlyList<(ReceiptMatch, ReceiptFound, byte[]?)>? receipts = null;
         if (settings.Receipts)
         {
             var waiting = Cards.ReceiptsDue(services.Settings.Cards, covered, now).Select(d => d.Entry).ToList();
             receipts = ReceiptFinding.Find(services, waiting, new DateTimeOffset(from.AddDays(-Cards.ReceiptDaysNear).ToDateTime(TimeOnly.MinValue), now.Offset), readPdf);
         }
-        var companies = settings.Companies ? Cards.WrongCompanies(covered, history, services.Settings.Companies) : null;
+        var companies = settings.Companies ? Cards.WrongCompanies(covered, history, services.Settings.Companies, shops) : null;
         var categories = settings.Categories
-            ? covered.Where(CategorySuggestions.Needs).Select(s => (s, CategorySuggestions.Suggest(s, history))).ToList()
+            ? covered.Where(CategorySuggestions.Needs).Select(s => (s, CategorySuggestions.Suggest(s, history, shops))).ToList()
             : null;
         IReadOnlyList<OverdueInvoice>? overdue = null;
         IReadOnlyList<PaymentIn>? payments = null;
@@ -132,37 +133,98 @@ public sealed class FridayReconciler(AppServices services)
             result = result with { ReceiptsChecked = true, Kept = kept, ToCheck = check };
         }
         if (looked.Companies is { } companies)
-            result = result with
-            {
-                CompaniesChecked = true,
-                OtherCompany = [.. companies.Select(w => new CompanyFlag
-                {
-                    EntryId = w.Entry.Id, Date = w.Entry.Date, Party = w.Entry.Party, Amount = w.Entry.Amount, From = w.Entry.CompanyId, ShouldBe = w.ShouldBe,
-                    ShouldBeName = Clerkwell.Core.People.WhoFor.Of(services.Settings.Companies, w.ShouldBe)?.Name ?? w.ShouldBe, Why = w.Why,
-                })],
-            };
+            result = result with { CompaniesChecked = true, OtherCompany = Flags(companies, []) };
         if (looked.Categories is { } categories)
         {
-            var set = new List<CategoryFix>();
-            var choose = new List<CategoryFix>();
-            foreach (var (spend, suggestion) in categories)
-            {
-                var fix = new CategoryFix
-                {
-                    EntryId = spend.Id, Date = spend.Date, Party = spend.Party, Amount = spend.Amount, Before = spend.Category,
-                    Category = suggestion?.Category, Why = suggestion?.Why ?? $"Nothing to go on: {spend.Party ?? "this shop"} has no earlier spends with a category",
-                };
-                if (suggestion is { Sure: true } && SetCategory(spend.Id, spend.Date, suggestion.Category, onlyIfNeeded: true))
-                    set.Add(fix);
-                else
-                    choose.Add(fix);
-            }
+            var (set, choose) = Categorise(categories, autoSet: true);
             result = result with { CategoriesChecked = true, CategoriesSet = set, CategoriesToChoose = choose };
         }
         if (looked.Overdue is { } overdue)
             result = result with { MoneyChecked = true, Overdue = overdue, Payments = looked.Payments ?? [] };
         result = result with { ChaseReady = settings.Chase, SummaryReady = settings.Summary, BudgetsChecked = settings.Budgets };
         return Refreshed(result);
+    }
+
+    // The category fixes for spends wanting one: the sure ones set now when autoSet (on the screen's thread), the rest to choose.
+    private (List<CategoryFix> Set, List<CategoryFix> Choose) Categorise(IEnumerable<(MoneyEntry Spend, CategorySuggestion? Suggestion)> categories, bool autoSet)
+    {
+        var set = new List<CategoryFix>();
+        var choose = new List<CategoryFix>();
+        var shops = services.Settings.Shops;
+        foreach (var (spend, suggestion) in categories)
+        {
+            var fix = new CategoryFix
+            {
+                EntryId = spend.Id, Date = spend.Date, Party = spend.Party, Amount = spend.Amount, Before = spend.Category,
+                Category = suggestion?.Category, Why = suggestion?.Why ?? $"Nothing to go on: {(spend.Party is null ? "this shop" : Shops.Show(spend.Party, shops))} has no earlier spends with a category",
+            };
+            if (autoSet && suggestion is { Sure: true } && SetCategory(spend.Id, spend.Date, suggestion.Category, onlyIfNeeded: true))
+                set.Add(fix);
+            else
+                choose.Add(fix);
+        }
+        return (set, choose);
+    }
+
+    // The other company flags, keeping which were already moved.
+    private List<CompanyFlag> Flags(IEnumerable<WrongCompany> companies, IReadOnlyList<CompanyFlag> before) =>
+        [.. companies.Select(w => new CompanyFlag
+        {
+            EntryId = w.Entry.Id, Date = w.Entry.Date, Party = w.Entry.Party, Amount = w.Entry.Amount, From = w.Entry.CompanyId, ShouldBe = w.ShouldBe,
+            ShouldBeName = Clerkwell.Core.People.WhoFor.Of(services.Settings.Companies, w.ShouldBe)?.Name ?? w.ShouldBe, Why = w.Why,
+        }).Concat(before.Where(f => f.Moved)).DistinctBy(f => f.EntryId)];
+
+    /// <summary>
+    /// A shop or spelling changed (<see cref="ShopEditing"/>): the week's spends are looked at again with the shops as
+    /// they are now, so the card's category, other company and receipt lines follow. Categories now sure are set (with
+    /// the line's Undo, unless that was used) and receipts now sure are kept, as the reconcile itself does; the reading
+    /// runs off the screen's thread and PDFs aren't read again. Nothing is taken off that was already set or kept.
+    /// </summary>
+    public async Task RematchAsync()
+    {
+        var result = services.Settings.Friday;
+        if (result.At == default || IsRunning)
+            return;
+        var now = DateTimeOffset.Now;
+        var ids = result.Spends.Select(s => s.EntryId).ToHashSet(StringComparer.Ordinal);
+        var shops = services.Settings.Shops;
+        var cards = services.Settings.Cards;
+        var companySettings = services.Settings.Companies;
+        var (history, covered, receipts) = await Task.Run(() =>
+        {
+            var today = DateOnly.FromDateTime(now.LocalDateTime);
+            var history = services.Store.ListEntries(result.Day.AddDays(-365), today);
+            var covered = history.Where(e => ids.Contains(e.Id)).ToList();
+            List<(ReceiptMatch, ReceiptFound, byte[]?)>? receipts = null;
+            if (result.ReceiptsChecked)
+            {
+                var waiting = Cards.ReceiptsDue(cards, covered, now).Select(d => d.Entry).ToList();
+                receipts = ReceiptFinding.Find(services, waiting, new DateTimeOffset(result.From.AddDays(-Cards.ReceiptDaysNear).ToDateTime(TimeOnly.MinValue), now.Offset), readPdf: false);
+            }
+            return (history, covered, receipts);
+        });
+        var changed = services.Settings.Friday;
+        if (changed.At != result.At)
+            return;
+        if (changed.CategoriesChecked)
+        {
+            var wanting = covered.Where(CategorySuggestions.Needs).Select(s => (s, CategorySuggestions.Suggest(s, history, shops))).ToList();
+            var (set, choose) = Categorise(wanting, autoSet: !changed.CategoriesUndone);
+            changed = changed with
+            {
+                CategoriesSet = [.. changed.CategoriesSet.Where(c => set.All(n => n.EntryId != c.EntryId)), .. set],
+                CategoriesToChoose = choose,
+            };
+        }
+        if (changed.CompaniesChecked)
+            changed = changed with { OtherCompany = Flags(Cards.WrongCompanies(covered, history, companySettings, shops), changed.OtherCompany) };
+        if (receipts is not null)
+        {
+            var (kept, check) = ReceiptFinding.Keep(services, changed.KeptUndone ? receipts.Where(r => !r.Item1.Confident) : receipts);
+            changed = changed with { Kept = [.. changed.Kept, .. kept], ToCheck = check };
+        }
+        services.Settings.Friday = Refreshed(changed);
+        Changed?.Invoke();
     }
 
     /// <summary>The result with its spends and budgets read again from the money page: a receipt or category added elsewhere shows.</summary>

@@ -130,10 +130,11 @@ public static class Cards
     /// <summary>
     /// Spends that look as if they are the other company's: the same shop has mostly been the other company's before
     /// (at least two of its spends, and more than this company's). Each spend is named once, with the company it
-    /// would move to.
+    /// would move to. Every spelling of a shop the person named counts as that shop (<see cref="Shops.Key"/>).
     /// </summary>
-    public static IReadOnlyList<WrongCompany> WrongCompanies(IEnumerable<MoneyEntry> recent, IEnumerable<MoneyEntry> history, People.CompanySettings companies)
+    public static IReadOnlyList<WrongCompany> WrongCompanies(IEnumerable<MoneyEntry> recent, IEnumerable<MoneyEntry> history, People.CompanySettings companies, ShopSettings? shops = null)
     {
+        string Key(string party) => Shops.Key(party, shops);
         var byParty = history.Where(e => e.Kind == EntryKind.Expense && e.Party is not null && e.CompanyId is not null)
             .GroupBy(e => Key(e.Party!)).ToDictionary(g => g.Key, g => g.GroupBy(e => e.CompanyId!).ToDictionary(c => c.Key, c => c.Count()));
         var flags = new List<WrongCompany>();
@@ -146,7 +147,7 @@ public static class Cards
             if (other.Key is null || other.Value < 2 || other.Value <= mine)
                 continue;
             var name = People.WhoFor.Of(companies, other.Key)?.Name ?? other.Key;
-            flags.Add(new WrongCompany(spend, other.Key, $"{spend.Party} is usually {name}'s ({other.Value} of {other.Value + mine} spends)"));
+            flags.Add(new WrongCompany(spend, other.Key, $"{Shops.Show(spend.Party, shops)} is usually {name}'s ({other.Value} of {other.Value + mine} spends)"));
         }
         return flags;
     }
@@ -175,8 +176,6 @@ public static class Cards
         return made;
     }
 
-    private static string Key(string party) => ShopKey(party);
-
     /// <summary>A shop's name squashed to letters and digits, lower case, so "Pret A Manger" and "PRET A MANGER" are one shop.</summary>
     public static string ShopKey(string party) => new([.. party.ToLowerInvariant().Where(char.IsLetterOrDigit)]);
 
@@ -199,17 +198,18 @@ public static class Cards
 
     /// <summary>
     /// The personal spending sheet: every spend marked Personal in a month, as CSV for a spreadsheet, with a total to
-    /// be paid back. Dates and amounts are written the invariant way so the sheet reads the same anywhere.
+    /// be paid back. Dates and amounts are written the invariant way so the sheet reads the same anywhere. Where is the
+    /// shop's name (<see cref="Shops.Show"/>) and As on the statement the bank's own text, kept so it can be explained.
     /// </summary>
-    public static string PersonalSheet(CardSettings settings, IEnumerable<MoneyEntry> entries, DateOnly month)
+    public static string PersonalSheet(CardSettings settings, IEnumerable<MoneyEntry> entries, DateOnly month, ShopSettings? shops = null)
     {
         var first = new DateOnly(month.Year, month.Month, 1);
         var personal = entries.Where(e => e.Kind == EntryKind.Expense && e.Category == Personal && e.Date >= first && e.Date < first.AddMonths(1))
             .OrderBy(e => e.Date).ToList();
-        var sheet = new StringBuilder("Date,Card,Where,Note,Amount\n");
+        var sheet = new StringBuilder("Date,Card,Where,As on the statement,Note,Amount\n");
         foreach (var e in personal)
-            sheet.Append(CultureInfo.InvariantCulture, $"{e.Date:yyyy-MM-dd},{Csv(Of(settings, e.CardId)?.Name)},{Csv(e.Party)},{Csv(e.Note)},{e.Amount.ToString("0.00", CultureInfo.InvariantCulture)}\n");
-        sheet.Append(CultureInfo.InvariantCulture, $",,,Total to pay back,{personal.Sum(e => e.Amount).ToString("0.00", CultureInfo.InvariantCulture)}\n");
+            sheet.Append(CultureInfo.InvariantCulture, $"{e.Date:yyyy-MM-dd},{Csv(Of(settings, e.CardId)?.Name)},{Csv(Shops.Show(e.Party, shops))},{Csv(e.Party)},{Csv(e.Note)},{e.Amount.ToString("0.00", CultureInfo.InvariantCulture)}\n");
+        sheet.Append(CultureInfo.InvariantCulture, $",,,,Total to pay back,{personal.Sum(e => e.Amount).ToString("0.00", CultureInfo.InvariantCulture)}\n");
         return sheet.ToString();
     }
 

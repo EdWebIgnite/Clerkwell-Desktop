@@ -19,6 +19,7 @@ public partial class SettingsViewModel
         new("mail", "Mail"),
         new("emails", "Email wording"),
         new("documents", "Quotes and invoices"),
+        new("shops", "Shops"),
         new("diaries", "Diaries and hours"),
         new("files", "Files"),
         new("notes", "Notes"),
