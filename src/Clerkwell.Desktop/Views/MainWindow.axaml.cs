@@ -87,6 +87,7 @@ public partial class MainWindow : Window
             WireShortcuts(services);
             WirePictures(services);
             WireChat(services, main);
+            WireTour(services, main);
         }
     }
 

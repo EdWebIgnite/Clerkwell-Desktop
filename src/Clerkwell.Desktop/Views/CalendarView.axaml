@@ -125,7 +125,7 @@
         </ScrollViewer>
 
         <!-- The two weeks ahead: a line a day, how full it is as a bar, and anything that clashes. -->
-        <DockPanel Grid.Row="1" IsVisible="{Binding IsFortnight}">
+        <DockPanel x:Name="FortnightList" Grid.Row="1" IsVisible="{Binding IsFortnight}">
           <Border DockPanel.Dock="Top" Classes="calhead" Padding="20,0">
             <Grid ColumnDefinitions="110,110,170,*">
               <TextBlock Classes="calweekday" Text="DAY" HorizontalAlignment="Left" Margin="0,10" />

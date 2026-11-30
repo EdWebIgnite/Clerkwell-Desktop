@@ -15,6 +15,33 @@ public sealed partial class SettingsDemoViewModel(AppServices services) : ViewMo
 
     public string SwitchText => IsDemo ? "Back to my own data" : "Show demo data";
 
+    /// <summary>The showcase tour shows its keys faintly in a corner; off for a clean recording.</summary>
+    public bool TourShowsKeys
+    {
+        get => services.Settings.TourShowsKeys;
+        set
+        {
+            services.Settings.TourShowsKeys = value;
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Why the tour didn't start, shown under its button.</summary>
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty] public partial string TourMessage { get; private set; } = "";
+
+    /// <summary>Plays the showcase tour over the window: on demo data only, as it shows the invented companies.</summary>
+    [RelayCommand]
+    private void PlayTour()
+    {
+        if (Showcase.ShowcaseTour.Refusal(services) is { } refused)
+        {
+            TourMessage = refused;
+            return;
+        }
+        TourMessage = "";
+        services.Go.PlayTour();
+    }
+
     /// <summary>Set by tests and the screenshot tool, which have no app to restart.</summary>
     internal Action<bool>? Switched { get; set; }
 
