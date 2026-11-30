@@ -11,8 +11,8 @@ using Clerkwell.Core.Tools;
 namespace Clerkwell.Desktop.Controls;
 
 /// <summary>
-/// A small pill with a swatch of a colour, its code and a chevron, that opens the colour picker under it: how a
-/// colour of the person's own is picked in a form. <see cref="Colour"/> follows the picker as it moves; when the
+/// A small pill with a swatch of a colour, its code and a chevron, that opens the shared colour list under it (one
+/// click picks one) with the colour picker for any other: how a colour of the person's own is picked in a form. <see cref="Colour"/> follows the picker as it moves; when the
 /// picker closes on a new colour, <see cref="PickCommand"/> is given it as it is kept (#RRGGBB, or #RRGGBBAA when
 /// see-through). <see cref="Code"/> takes a kept colour, a category colour's name included, to start from. The
 /// picker is made when it opens and let go when it closes.
@@ -114,7 +114,7 @@ public sealed class ColourButton : Button
         if (open is not null)
             return;
         atOpen = Colour;
-        var flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft, Content = Picture() };
+        var flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft, Content = Choices() };
         flyout.Closed += (_, _) =>
         {
             if (open == flyout)
@@ -130,7 +130,13 @@ public sealed class ColourButton : Button
     /// <summary>Closes the picker if it is open, keeping the colour it is on.</summary>
     public void Close() => open?.Hide();
 
-    /// <summary>The picker the pill opens, built without opening it. For the screenshot tool, which can't draw pop-ups.</summary>
+    /// <summary>
+    /// What the pill opens, built without opening it: the shared colour list with the picker under "Other colour…"
+    /// (<see cref="ColourChoices"/>), or the picker alone where there is no list (no services, as in some tests).
+    /// </summary>
+    public Control Choices() => App.Services is null ? Picture() : new ColourChoices(this);
+
+    /// <summary>The picker alone, built without opening it. For the screenshot tool, which can't draw pop-ups.</summary>
     public SimpleColourPicker Picture()
     {
         var picker = new SimpleColourPicker { ShowAlpha = ShowAlpha, Colour = Colour };

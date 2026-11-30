@@ -76,6 +76,8 @@ public partial class MainWindow : Window
             Restore(services.Settings.Window, main);
             ApplyAppearance(services.Settings.Appearance);
             services.Settings.AppearanceChanged += ApplyAppearance;
+            AreaColours.Apply(services.Settings.ColourCoding);
+            services.Settings.ColoursChanged += () => AreaColours.Apply(services.Settings.ColourCoding);
             FollowMenu(main);
             WireScreenshots(main, services);
             WireRecording(main, services);

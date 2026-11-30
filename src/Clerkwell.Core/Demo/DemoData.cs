@@ -108,7 +108,7 @@ public static partial class DemoData
 
     /// <summary>The people the assistant works for: Sam, Alex, and the family for family tasks.</summary>
     public static IReadOnlyList<Principal> People { get; } =
-        [new("sam", "Sam", "blue"), new("alex", "Alex", "green"), new("family", Family, "pink", Family: true)];
+        [new("sam", "Sam", "#586BA4"), new("alex", "Alex", "#2A9D8F"), new("family", Family, "#E07AA6", Family: true)];
 
     /// <summary>
     /// The two companies, each in its own colour, both in pounds and neither VAT registered (no VAT or tax returns
@@ -118,12 +118,12 @@ public static partial class DemoData
     {
         Companies =
         [
-            new(SalesId, Sales, "purple")
+            new(SalesId, Sales, "#324376")
             {
                 Currency = Currency, XeroTenantName = Sales, VatRegistered = false, QuotePrefix = "MSQ-", InvoicePrefix = "MSS-", MailboxId = SamMailbox,
                 AccountantName = "Hannah Lowe", AccountantEmail = "hannah@loweandpartners.example",
             },
-            new(BooksId, Books, "orange")
+            new(BooksId, Books, "#F68E5F")
             {
                 Currency = Currency, XeroTenantName = Books, VatRegistered = false, QuotePrefix = "AMQ-", InvoicePrefix = "AMB-", MailboxId = BooksMailbox,
                 AccountantName = "Ravi Desai", AccountantEmail = "ravi@desaiandco.example",
@@ -133,7 +133,16 @@ public static partial class DemoData
 
     /// <summary>The three diaries looked after: Sam's, Alex's and the family's.</summary>
     public static IReadOnlyList<DiaryCalendar> Calendars { get; } =
-        [new("sam", "Sam", "blue"), new("alex", "Alex", "green"), new("family", Family, "pink", Family: true)];
+        [new("sam", "Sam", "#586BA4"), new("alex", "Alex", "#2A9D8F"), new("family", Family, "#E07AA6", Family: true)];
+
+    /// <summary>The labels on the demo's tasks, each in a colour well apart from the others; diary chips coloured by diary.</summary>
+    public static Clerkwell.Core.Layout.ColourCodingSettings ColourCoding { get; } = new()
+    {
+        Tags = new Dictionary<string, string>
+        {
+            ["decision"] = "#5B4B8A", ["events"] = "#F2B84B", ["buy"] = "#4FB3BF", ["travel"] = "#7FA7E0", ["school"] = "#F5DD90", ["pay"] = "#C8553D",
+        },
+    };
 
     /// <summary>The diaries with the UK clock and the assistant's 1pm to 5pm SAST (11:00 to 15:00 UK), as the demo runs on.</summary>
     public static DiarySettings DiarySetup { get; } = new() { Calendars = Calendars };

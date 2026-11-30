@@ -149,7 +149,23 @@ public sealed partial class PersonEditRow : ObservableObject
             Keep(person with { Name = value.Trim() });
     }
 
-    partial void OnColourChanged(string value) => Keep(person with { Colour = value });
+    partial void OnColourChanged(string value)
+    {
+        OnPropertyChanged(nameof(Code));
+        Keep(person with { Colour = value });
+    }
+
+    /// <summary>The colour for the colour button: a category name from before is shown as the palette has it.</summary>
+    public string? Code => Controls.ColourBrushes.HexOf(Colour);
+
+    /// <summary>A colour from the shared list or the picker, kept as #RRGGBB.</summary>
+    [RelayCommand]
+    private void PickColour(string colour)
+    {
+        if (Clerkwell.Core.Layout.ColourLibrary.Hex(colour) is { } hex)
+            Colour = hex;
+    }
+
     partial void OnFamilyChanged(bool value) => Keep(person with { Family = value });
 
     private void Keep(Principal changed)
@@ -193,7 +209,23 @@ public sealed partial class CompanyEditRow : ObservableObject
             Keep(company with { Name = value.Trim() });
     }
 
-    partial void OnColourChanged(string value) => Keep(company with { Colour = value });
+    partial void OnColourChanged(string value)
+    {
+        OnPropertyChanged(nameof(Code));
+        Keep(company with { Colour = value });
+    }
+
+    /// <summary>The colour for the colour button: a category name from before is shown as the palette has it.</summary>
+    public string? Code => Controls.ColourBrushes.HexOf(Colour);
+
+    /// <summary>A colour from the shared list or the picker, kept as #RRGGBB.</summary>
+    [RelayCommand]
+    private void PickColour(string colour)
+    {
+        if (Clerkwell.Core.Layout.ColourLibrary.Hex(colour) is { } hex)
+            Colour = hex;
+    }
+
 
     private void Keep(Company changed)
     {

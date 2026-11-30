@@ -1956,6 +1956,13 @@ Save("client-mail");
         Save("settings-file-tags-colour-button");
         Check("A tag's colour button starts from its colour", own.Colour == Avalonia.Media.Color.FromRgb(0x2A, 0x9D, 0x8F));
         SaveBeside(own, own.Picture(), "settings-file-tags-colour-picker");
+        var offered = own.Choices();
+        Check("A colour button offers the shared colour list first, the tag's colour ringed", offered is ColourChoices { ShowsPicker: false } list
+            && list.Dots.Count >= Clerkwell.Core.Layout.ColourLibrary.Presets.Count && list.Dots.Count(d => d.Classes.Contains("on")) == 1);
+        SaveBeside(own, offered, "colour-button-choices");
+        var otherButton = new ColourButton { Code = "#0B6E4F", ShowAlpha = false };
+        Check("A colour that isn't in the list opens on the picker with Add to my colours", otherButton.Choices() is ColourChoices { ShowsPicker: true });
+        SaveBeside(own, otherButton.Choices(), "colour-button-choices-other");
     }
     Open(Page.Files);
     Check("Files shows a tag's new colour straight away", Row("Quote QU-0042.pdf").Tags.Any(t => t.Colour == "pink"));
@@ -4554,7 +4561,7 @@ SaveLooks("projects");
         filteredAdd.Title = "Speed test the pages";
         filteredAdd.AddCommand.Execute(null);
         Check("A task added while filtered takes the filter, so it stays in view",
-            projectsPage.Rows.OfType<TaskRow>().Any(r => r.Title == "Speed test the pages" && r.IsHigh && r.Tags.Contains("Build")));
+            projectsPage.Rows.OfType<TaskRow>().Any(r => r.Title == "Speed test the pages" && r.IsHigh && r.Tags.Any(t => t.Name == "Build")));
         projectsPage.ClearFilterCommand.Execute(null);
         projectsPage.PickTagFilter(projectsPage.TagFilters.First(t => t.Value == "Build"));
         Dispatcher.UIThread.RunJobs();
@@ -6616,6 +6623,67 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
             boardProjects.Columns.Where(c => c.Section.Heading is not null).Select(c => c.Section.Heading!.Name).SequenceEqual(["Before launch", "Launch week", "After launch"]));
         SaveDemo(Page.Projects, "demo-projects-board");
         boardProjects.ListViewCommand.Execute(null);
+    }
+    {
+        // Colour coding: Settings, Colours in light and dark, the week's chips by diary and by kind, a board with
+        // coloured labels, and the top bar with Mail in a colour of the person's own.
+        demoVm.GoTo(Page.Settings);
+        Dispatcher.UIThread.RunJobs();
+        var colourSettings = (SettingsViewModel)demoVm[Page.Settings].Main.Page;
+        colourSettings.Open("colours");
+        Dispatcher.UIThread.RunJobs();
+        var colourPart = colourSettings.Colours;
+        Check("Settings, Colours has the presets, the five areas, the demo's people, companies and diaries, the eight kinds and the labels",
+            colourPart.Presets.Count >= 16 && colourPart.Areas.Count == 5 && colourPart.People.Count == 3 && colourPart.Companies.Count == 2
+            && colourPart.Diaries.Count == 3 && colourPart.Kinds.Count == 8 && colourPart.Labels.Any(l => l.Name == "School"));
+        Check("The demo's people, companies and diaries each have a colour of their own",
+            colourPart.People.Concat(colourPart.Companies).Select(r => r.Code).Distinct().Count() == 5);
+        var colourHeading = demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().FirstOrDefault(t => t.Text == "Colours" && t.Classes.Contains("h2"));
+        if (colourHeading is not null)
+            Avalonia.Controls.ControlExtensions.BringIntoView(colourHeading);
+        demoWindow.Height = 1900;
+        SaveDemo(Page.Settings, "settings-colours");
+        demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = Theme.Dark, DarkPalette = DarkPalette.Midnight };
+        Palettes.Apply(demoServices.Settings.Appearance);
+        SaveDemo(Page.Settings, "settings-colours-dark");
+        demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = Theme.Light };
+        Palettes.Apply(demoServices.Settings.Appearance);
+        demoWindow.Height = 860;
+
+        demoVm.GoTo(Page.Calendar);
+        Dispatcher.UIThread.RunJobs();
+        var colourCalendar = (CalendarViewModel)demoVm[Page.Calendar].Main.Page;
+        colourCalendar.ShowWeekCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        var weekChips = colourCalendar.Week!.Days.SelectMany(d => d.Timed.Select(t => t.Item).Concat(d.AllDay)).ToList();
+        Check("By diary, the week's entries take their diary's colour", weekChips.Any(c => c.IsEvent && c.Look is not null) && weekChips.Where(c => !c.IsEvent).All(c => c.Look is null));
+        SaveDemo(Page.Calendar, "colours-week-by-diary");
+        demoServices.Settings.ColourCoding = demoServices.Settings.ColourCoding with { ChipsBy = Clerkwell.Core.Layout.ChipColouring.Kind };
+        colourCalendar.Refresh();
+        Dispatcher.UIThread.RunJobs();
+        var kindChips = colourCalendar.Week!.Days.SelectMany(d => d.Timed.Select(t => t.Item)).Where(c => c.IsEvent).Select(c => c.Look?.Back).Distinct().Count();
+        Check("By kind, the week's entries show more than one kind's colour", kindChips > 1);
+        SaveDemo(Page.Calendar, "colours-week-by-kind");
+        colourCalendar.ShowMonthCommand.Execute(null);
+        SaveDemo(Page.Calendar, "colours-month-by-kind");
+        demoServices.Settings.ColourCoding = demoServices.Settings.ColourCoding with { ChipsBy = Clerkwell.Core.Layout.ChipColouring.Diary };
+        colourCalendar.Refresh();
+
+        var labelProjects = (ProjectsViewModel)demoVm[Page.Projects].Main.Page;
+        demoVm.GoTo(Page.Projects);
+        labelProjects.OpenProject("demo-proj-family");
+        labelProjects.BoardViewCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Check("The family board's cards carry their labels as coloured chips",
+            labelProjects.Columns.SelectMany(c => c.Cards).OfType<TaskRow>().Any(r => r.Tags.Any(t => t.Name == "School")));
+        SaveDemo(Page.Projects, "colours-board-labels");
+        labelProjects.ListViewCommand.Execute(null);
+
+        colourPart.Areas.Single(a => a.Name == "Mail").PickCommand.Execute("#F76C5E");
+        Check("Mail's own colour is laid over the look's", Application.Current!.Resources.ContainsKey("AreaMail"));
+        SaveDemo(Page.Overview, "colours-top-bar");
+        colourPart.Areas.Single(a => a.Name == "Mail").ResetCommand.Execute(null);
+        Check("Back to the look's colours takes Mail's own away", !Application.Current.Resources.ContainsKey("AreaMail"));
     }
     {
         // Step 15: the travel planner: Sam's Manchester visit booked end to end opens first, Edinburgh has no hotel yet,

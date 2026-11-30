@@ -6,6 +6,9 @@ namespace Clerkwell.Desktop.ViewModels;
 public sealed class AgendaItemViewModel(AgendaItem item, Action<AgendaItemViewModel>? delete = null, string? joinLink = null, Action<AgendaItemViewModel>? clear = null, string? abroad = null)
 {
     public AgendaItem Item { get; } = item;
+
+    /// <summary>Its own colours (<see cref="ChipPainter"/>), or null for the usual look.</summary>
+    public ChipLook? Look { get; init; }
     public string Title => Item.Title;
     public string Time => Item.Time?.ToString("HH:mm") ?? "";
     public bool HasTime => Item.Time is not null;

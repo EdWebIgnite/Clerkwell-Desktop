@@ -115,7 +115,8 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 - **Voice notes**: Make tasks from a voice note on My day. Paste the words a phone wrote out, or pick the recording (WAV) and Windows writes it out on this PC. It splits into one task per thing asked, leaving out greetings and sign-offs; change any, untick any, tick ClickUp too, then Add the ticked ones.
 - **ClickUp**: tasks assigned to you in ClickUp come into a ClickUp project every 15 minutes (Settings, ClickUp: your API token, the workspace and the list tasks go to). Send to ClickUp on a task's panel makes it there and links the two; Open in ClickUp opens it in the browser. Ticking a ClickUp task off here shows a note to tick it off there too. Nothing changes in ClickUp without a click.
 - **For and Company**: each task can say who it is for (Sam, Alex, the family) and which company, shown as coloured dots on its row.
-- **Projects**: shared or personal, with a client, status (On track, At risk, Off track), due date, star, colour and icon. Starred projects come first.
+- **Labels**: a task's labels show as chips in each label's own colour on the list, the board and My day (Settings, Colours).
+- **Projects**: shared or personal, with a client, status (On track, At risk, Off track), due date, star, colour (from the shared colour list or any colour) and icon. Starred projects come first.
 - **Project views**: Overview, List, Board, Timeline, Calendar, Matrix and Files as tabs, and each project remembers its own.
 - **Overview tab**: the project's description, key links, milestones, status updates and progress.
 - **List**: headings that fold, subtasks under their task, round ticks, Filter, Sort and Group, and columns for assignee, due date, priority and your own fields.
@@ -317,6 +318,7 @@ Tools they can use:
 - **Screenshots and screen tools**: the shortcuts for screenshots, recording, the colour picker, snippets and text from the screen, where screenshots go, and recording the microphone.
 - **Reminders**: reminders for tasks and events with a time, how long before, and Windows notifications too, with Show me one now.
 - **Shortcuts**: every keyboard shortcut with a search box.
+- **Colours**: colour-code anything. One list of colours (a preset set that suits the brand colours, plus any you add, rename or take off with Undo) is offered everywhere a colour is picked, on both PCs; Other colour… opens the picker for any colour, with Add to my colours. Then each group with its colour and Reset to default: the top bar's areas (Back to the look's colours), people and companies, diaries, kinds of entry (meeting, call, visit, travel, school, deadline, family, personal, guessed from each entry), labels on tasks, and a link to projects. Calendar chips are coloured by the diary, the person or the kind of entry. Dark mode keeps the colours picked, and writing on a colour is black or white, whichever reads.
 - **Look and feel**: light and dark looks, style, the menu (tabs, dock or both), the dock's colour and place, and motion (full, reduced or off).
 - **Xero**: connect and disconnect, the Client ID of your own Xero app, the branding theme and the sales account.
 - **Claude and ChatGPT**: connecting them, and the list of what they changed lately, with Put back.

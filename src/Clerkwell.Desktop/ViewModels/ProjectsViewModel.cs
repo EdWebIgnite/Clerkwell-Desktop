@@ -89,9 +89,11 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         var flags = Clerkwell.Core.Calendar.Diaries.Check(events, services.Settings.Diaries, today, today);
         // Notes on the people at each meeting ("Takes coffee black"), read only when a meeting has someone on it.
         var people = events.Any(e => e.Attendees.Count > 0) ? services.Store.ListContacts().Where(p => p.Preferences.Count > 0).ToList() : [];
+        var painter = events.Count > 0 ? new ChipPainter(services) : null;
         foreach (var meeting in events.OrderBy(e => e.Start is null ? 0 : 1).ThenBy(e => e.Start))
             TodayMeetings.Add(new MyDayMeeting(meeting, string.Join(" · ", flags.Where(f => f.Events.Any(x => x.Id == meeting.Id)).Select(f => f.Text)),
-                Clerkwell.Core.Clients.PeopleNotes.WithNotesAt(people, meeting).Select(Clerkwell.Core.Clients.PeopleNotes.Hint).OfType<string>().FirstOrDefault()));
+                Clerkwell.Core.Clients.PeopleNotes.WithNotesAt(people, meeting).Select(Clerkwell.Core.Clients.PeopleNotes.Hint).OfType<string>().FirstOrDefault(),
+                painter?.Colour(meeting)));
         OnPropertyChanged(nameof(HasTodayMeetings));
     }
 
@@ -424,7 +426,13 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     public bool HasHealth => EditHealth != ProjectHealth.None;
 
     public static IReadOnlyList<string> IconChoices => ProjectLooks.Icons;
-    public static IReadOnlyList<string> ColourChoices => ProjectLooks.Colours;
+    /// <summary>The colours offered for a project: the shared list (Settings, Colours), presets and the person's own.</summary>
+    public IReadOnlyList<Clerkwell.Core.Layout.LibraryColour> ColourChoices => Clerkwell.Core.Layout.ColourLibrary.All(services.Settings.ColourLibrary);
+
+    /// <summary>The project's colour for the colour picker to start from, when it is one picked by code.</summary>
+    public string? EditColourCode => EditColour.StartsWith('#') ? EditColour : null;
+
+    partial void OnEditColourChanged(string value) => OnPropertyChanged(nameof(EditColourCode));
 
     public static IReadOnlyList<ProjectHealth> HealthChoices { get; } = [ProjectHealth.OnTrack, ProjectHealth.AtRisk, ProjectHealth.OffTrack];
 
@@ -436,8 +444,25 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
     [RelayCommand]
     private void PickColour(string colour)
     {
+        // Any colour, kept as #RRGGBB; a name of Asana's set still works, as projects saved before have them.
+        colour = Clerkwell.Core.Layout.ColourLibrary.Hex(colour) ?? (ProjectLooks.Colours.Contains(colour) ? colour : EditColour);
+        if (colour == EditColour)
+            return;
+        if (open is not { } project)
+            return;
+        var was = project.Colour;
         EditColour = colour;
         ChangeProject(p => p with { Colour = colour });
+        services.OfferUndo($"Changed the colour of {project.Name}", () =>
+        {
+            services.Projects.Change(project.Id, p => p with { Colour = was });
+            if (open?.Id == project.Id)
+            {
+                open = services.Projects.Projects().FirstOrDefault(p => p.Id == project.Id) ?? open;
+                EditColour = ProjectLooks.ColourOf(open);
+                ShowList();
+            }
+        });
     }
 
     [RelayCommand]
@@ -733,6 +758,7 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         EditName = project.Name;
         EditShared = project.Shared;
         EditColour = ProjectLooks.ColourOf(project);
+        OnPropertyChanged(nameof(ColourChoices));
         EditIcon = ProjectLooks.IconOf(project);
         EditFavourite = project.Favourite;
         EditHealth = project.Health;
@@ -752,8 +778,21 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         OnPropertyChanged(nameof(Showing));
     }
 
+    private Clerkwell.Core.Layout.ColourCodingSettings? coding;
+
+    /// <summary>The labels' colours, read once each time the tasks are listed.</summary>
+    internal Clerkwell.Core.Layout.ColourCodingSettings Coding => coding ??= services.Settings.ColourCoding;
+
+    /// <summary>A label on a task as its coloured chip, with writing that reads on it.</summary>
+    internal TagChip Chip(string tag)
+    {
+        var colour = Clerkwell.Core.Layout.ColourCoding.TagColour(Coding, tag);
+        return new TagChip(tag, Controls.ColourBrushes.Of(colour)!, Controls.ColourBrushes.Ink(colour));
+    }
+
     internal void ShowTasks()
     {
+        coding = null;
         if (IsMyTasks)
         {
             ShowMyTasks();
@@ -1529,7 +1568,8 @@ public sealed partial class TaskRow : ObservableObject
     public string PriorityLabel => Task.Priority == TaskPriority.Normal ? "" : ProjectRules.Label(Task.Priority);
     public bool IsHigh => Task.Priority == TaskPriority.High;
     public bool IsLow => Task.Priority == TaskPriority.Low;
-    public IReadOnlyList<string> Tags => Task.Tags;
+    /// <summary>Its labels as coloured chips (Settings, Colours); made when asked for, as most rows show none.</summary>
+    public IReadOnlyList<TagChip> Tags => Task.Tags.Count == 0 ? [] : [.. Task.Tags.Select(page.Chip)];
     public bool HasMarks => Task.Priority != TaskPriority.Normal || Task.Tags.Count > 0 || Task.Repeat != TaskRepeat.None || HasFor || HasCompany;
 
     /// <summary>Who it is for and its company, each a dot in its own colour with the name.</summary>
@@ -1733,6 +1773,9 @@ public sealed partial class AddTaskRow(SectionRow section, ProjectsViewModel pag
 public enum ProjectTab { List, Board, Files, Overview, Timeline, Calendar, Messages, Matrix }
 
 /// <summary>Who a task is for and its company, as two coloured dots with names; made only for a row that has either.</summary>
+/// <summary>A label on a task as a chip: its name, its colour and the black or white writing that reads on it.</summary>
+public sealed record TagChip(string Name, Avalonia.Media.IBrush Back, Avalonia.Media.IBrush Ink);
+
 public sealed record WhoMarks(string ForName, string ForColour, bool HasFor, string CompanyName, string CompanyColour, bool HasCompany)
 {
     public static WhoMarks? For(Principal? person, Clerkwell.Core.People.Company? company) =>
