@@ -658,6 +658,9 @@ public sealed class AppServices : IDisposable
     public GoogleCalendarSession? Google => google ??= GoogleAccount is { } account ? new GoogleCalendarSession(account) : null;
     private GoogleCalendarSession? google;
 
+    /// <summary>Gmail's settings (send-as addresses), Google Contacts and Drive over the shared sign-in; null in the demo or before.</summary>
+    public GmailSettingsApi? GmailSettings => GoogleAccount is { } account ? new GmailSettingsApi(account) : null;
+
     /// <summary>Whether a Google part is switched on in Settings and granted by Google (always false in the demo).</summary>
     public bool GoogleHas(Clerkwell.Core.Google.GooglePart part) =>
         !IsDemo && Settings.Google.Parts.Contains(part) && GoogleAccount is { HasSavedSignIn: true } account

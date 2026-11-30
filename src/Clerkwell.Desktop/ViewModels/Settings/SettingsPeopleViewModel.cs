@@ -134,6 +134,7 @@ public sealed partial class PersonEditRow : ObservableObject
         Name = person.Name;
         Colour = person.Colour;
         Family = person.Family;
+        Email = person.Email ?? "";
         loading = false;
     }
 
@@ -142,6 +143,16 @@ public sealed partial class PersonEditRow : ObservableObject
     [ObservableProperty] public partial string Name { get; set; }
     [ObservableProperty] public partial string Colour { get; set; }
     [ObservableProperty] public partial bool Family { get; set; }
+
+    /// <summary>Their own address, so their Google calendar and send-as address are known as theirs.</summary>
+    [ObservableProperty] public partial string Email { get; set; }
+
+    partial void OnEmailChanged(string value)
+    {
+        var typed = value.Trim();
+        if (typed.Length == 0 || Clerkwell.Core.Mail.Addresses.LooksValid(typed))
+            Keep(person with { Email = typed.Length == 0 ? null : typed.ToLowerInvariant() });
+    }
 
     partial void OnNameChanged(string value)
     {

@@ -35,6 +35,9 @@ public sealed record MailDraft(MailAccount From, string? To, string Subject, str
     /// <see cref="BeforeSend"/>, so it shows what's true at that moment, such as a quote's new expiry date.
     /// </summary>
     public Func<MailLayout>? Layout { get; init; }
+
+    /// <summary>The person worked for this mail is for (<c>Principal.Id</c>): it then starts out sent as them, when the mailbox can.</summary>
+    public string? ForPerson { get; init; }
 }
 
 /// <summary>
@@ -85,6 +88,7 @@ public sealed class MailDrafts(AppServices services)
             Attachments = draft.Attachments,
             InReplyTo = draft.InReplyTo,
             References = draft.InReplyTo is { Length: > 0 } answered ? [answered] : [],
+            ForPerson = draft.ForPerson,
         };
         var beforeSend = draft.Layout is not { } layout ? draft.BeforeSend : async m =>
         {

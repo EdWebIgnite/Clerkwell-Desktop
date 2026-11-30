@@ -52,7 +52,10 @@ public partial class ComposeViewModel : ViewModelBase
         ShowBcc = mail.Bcc.Count > 0;
         ShowReplyTo = mail.ReplyTo.Count > 0;
         Subject = mail.Subject;
-        Document = Writing(mail, From);
+        SendAsChoices = SendAs.Choices(From);
+        var alias = mail.SendAs ?? SendAs.Pick(From, mail.ForPerson, answering is null ? null : [.. answering.To, .. answering.Cc]);
+        SendAsPicked = SendAsChoices.FirstOrDefault(c => c.Alias?.Address == alias?.Address) ?? SendAsChoices[0];
+        Document = Writing(mail, From, SendAsPicked.Alias);
         foreach (var attachment in mail.Attachments)
             Attachments.Add(new ComposeAttachmentViewModel(attachment, this));
         QuoteHtml = mail.Quote is { } quote
@@ -78,6 +81,23 @@ public partial class ComposeViewModel : ViewModelBase
     public bool HasQuote => QuoteHtml.Length > 0;
 
     [ObservableProperty] public partial MailAccount From { get; set; }
+
+    /// <summary>What the mailbox can send as: its own address, then each verified "Send mail as" address (Sam's, Alex's).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSendAs))]
+    public partial IReadOnlyList<SendAsChoice> SendAsChoices { get; private set; }
+
+    public bool CanSendAs => SendAsChoices.Count > 1;
+
+    /// <summary>The address the mail goes from: the mailbox's own, or one it sends as. Its signature goes under the mail.</summary>
+    [ObservableProperty] public partial SendAsChoice SendAsPicked { get; set; }
+
+    partial void OnSendAsPickedChanged(SendAsChoice oldValue, SendAsChoice newValue)
+    {
+        if (oldValue is null || newValue is null || Document is null)
+            return;
+        SwapSignature(Signature(From, newValue.Alias));
+    }
     [ObservableProperty] public partial string To { get; set; } = "";
     [ObservableProperty] public partial string Cc { get; set; } = "";
     [ObservableProperty] public partial string Bcc { get; set; } = "";
@@ -122,10 +142,10 @@ public partial class ComposeViewModel : ViewModelBase
     /// mail, a reply or a draft an assistant wrote included, gets the mailbox's signature right after the writing
     /// when it doesn't carry it already.
     /// </summary>
-    private static RichDocument Writing(OutgoingMail mail, MailAccount from)
+    private static RichDocument Writing(OutgoingMail mail, MailAccount from, SendAsAddress? alias)
     {
         if (mail.Html is null && mail.DraftUid is null)
-            return RichText.Starting(mail.Body, Signature(from));
+            return RichText.Starting(mail.Body, Signature(from, alias));
         RichDocument writing;
         if (mail.Html is { } html)
         {
@@ -134,24 +154,38 @@ public partial class ComposeViewModel : ViewModelBase
         }
         else
             writing = RichText.FromText(mail.Body);
-        RichText.AddSignatureIfMissing(writing, Signature(from));
+        RichText.AddSignatureIfMissing(writing, Signature(from, alias));
         return writing;
     }
 
-    private static IReadOnlyList<Block> Signature(MailAccount account) =>
-        RichText.Signature(account.Signature, account.SignatureImage, account.SignatureImageType);
+    /// <summary>The signature for mail from a mailbox, or sent as one of its addresses (that address's own, else the mailbox's).</summary>
+    private static IReadOnlyList<Block> Signature(MailAccount account, SendAsAddress? alias = null) =>
+        alias is { Signature: { Length: > 0 } own }
+            ? RichText.Signature(own, null, null)
+            : RichText.Signature(account.Signature, account.SignatureImage, account.SignatureImageType);
 
     /// <summary>Switching mailbox swaps the signature too, wherever it sits; an untouched new mail just gets the new one.</summary>
     partial void OnFromChanged(MailAccount oldValue, MailAccount newValue)
     {
         if (oldValue is null || Document is null)
             return;
+        // Another mailbox sends as its own addresses: start from its own, or the one for the same person.
+        SendAsChoices = SendAs.Choices(newValue);
+        var alias = SendAs.Pick(newValue, start.ForPerson ?? SendAsPicked?.Alias?.PersonId, answering is null ? null : [.. answering.To, .. answering.Cc]);
+        var picked = SendAsChoices.FirstOrDefault(c => c.Alias?.Address == alias?.Address) ?? SendAsChoices[0];
+        if (!ReferenceEquals(picked, SendAsPicked))
+            SendAsPicked = picked;
+        SwapSignature(Signature(newValue, picked.Alias));
+    }
+
+    private void SwapSignature(IReadOnlyList<Block> signature)
+    {
         var writing = Document.Clone();
-        if (!RichEditing.SwapSignature(writing, Signature(newValue)))
+        if (!RichEditing.SwapSignature(writing, signature))
         {
             if (!writing.IsBlank)
                 return;
-            writing = RichText.Starting(null, Signature(newValue));
+            writing = RichText.Starting(null, signature);
         }
         Document = writing;
     }
@@ -161,7 +195,7 @@ public partial class ComposeViewModel : ViewModelBase
     /// <summary>Whether anything has changed since it was opened or last saved.</summary>
     public bool HasChanges => State() != savedState;
 
-    private string State() => string.Join('\u0001', From.Id, To, Cc, Bcc, ReplyTo, Subject, RichHtml.Write(Document, PictureId),
+    private string State() => string.Join('\u0001', From.Id, SendAsPicked?.Alias?.Address, To, Cc, Bcc, ReplyTo, Subject, RichHtml.Write(Document, PictureId),
         string.Join('|', Attachments.Select(a => a.Name)));
 
     // The same picture keeps the same id through undo and copies, which share its bytes.
@@ -223,6 +257,7 @@ public partial class ComposeViewModel : ViewModelBase
         var mail = start with
         {
             AccountId = From.Id,
+            SendAs = SendAsPicked?.Alias,
             To = to.People,
             Cc = cc.People,
             Bcc = bcc.People,

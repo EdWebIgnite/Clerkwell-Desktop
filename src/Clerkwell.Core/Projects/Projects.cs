@@ -20,7 +20,11 @@ public sealed record Teammate
 /// Someone the assistant works for: an owner, or the family. Tasks, diaries and spends can be for one. The colour
 /// is the person's own pick (a mail category colour name), shown as a dot beside what is theirs.
 /// </summary>
-public sealed record Principal(string Id, string Name, string Colour, bool Family = false);
+public sealed record Principal(string Id, string Name, string Colour, bool Family = false)
+{
+    /// <summary>Their own email address, so their Google calendar and "Send mail as" address are known as theirs.</summary>
+    public string? Email { get; init; }
+}
 
 /// <summary>How the Projects page shows a project's tasks: as a list, or as a board with a column per heading.</summary>
 public sealed record ProjectViewSettings

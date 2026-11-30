@@ -86,6 +86,7 @@ public static class TaskMenus
             return;
         }
         var to = ContactRules.Named(services.Contacts.List(), task.WaitingFor)?.Emails.FirstOrDefault()?.Value;
-        services.Drafts.Open(new MailDraft(from, to, subject, body));
+        // A chase on a task for Sam goes as Sam, when the mailbox can send as them.
+        services.Drafts.Open(new MailDraft(from, to, subject, body) { ForPerson = task.For });
     }
 }

@@ -41,8 +41,18 @@ public sealed partial class SettingsGoogleViewModel : ObservableObject
     private void ShowDiaries(IReadOnlyList<(string Id, string Name)> calendars)
     {
         Diaries.Clear();
+        // Sam's and Alex's calendars shared with this account are named as theirs, by their address.
+        var people = services.Team().People;
         var choices = new List<Choice<string?>> { new("Kept on this PC only", null) };
-        choices.AddRange(calendars.Select(c => new Choice<string?>(c.Name, c.Id)));
+        choices.AddRange(calendars.Select(c => new Choice<string?>(SharedCalendars.Label(c.Id, c.Name, people), c.Id)));
+        // A diary not yet given a calendar takes its person's shared calendar when Google lists it.
+        if (calendars.Count > 0)
+        {
+            var settings = services.Settings.Diaries;
+            var suggested = settings.Calendars.Select(d => d with { GoogleId = SharedCalendars.Suggest(d, calendars, people) }).ToList();
+            if (!suggested.SequenceEqual(settings.Calendars))
+                services.Settings.Diaries = settings with { Calendars = suggested };
+        }
         foreach (var diary in services.Settings.Diaries.Calendars)
         {
             if (diary.GoogleId is { } id && choices.All(c => c.Value != id))

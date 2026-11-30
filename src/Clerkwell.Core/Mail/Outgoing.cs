@@ -47,6 +47,12 @@ public sealed record OutgoingMail
 
     /// <summary>A designed frame put around the words as the mail goes (quotes and invoices); null for plain mail.</summary>
     public MailLayout? Layout { get; init; }
+
+    /// <summary>The address it goes from when not the mailbox's own (Gmail's "Send mail as", e.g. Sam's address); null for the mailbox's own.</summary>
+    public SendAsAddress? SendAs { get; init; }
+
+    /// <summary>The person worked for this mail is for (<c>Principal.Id</c>), so it starts out sent as them (<see cref="Mail.SendAs.Pick"/>).</summary>
+    public string? ForPerson { get; init; }
 }
 
 /// <summary>A picture inside the mail's text, sent as part of the message.</summary>

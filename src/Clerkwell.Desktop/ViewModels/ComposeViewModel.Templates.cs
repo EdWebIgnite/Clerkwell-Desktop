@@ -40,7 +40,7 @@ public partial class ComposeViewModel
             Subject = MailTemplates.Subject(template, firstName, client?.Name);
         if (Document.IsBlank)
         {
-            Document = MailTemplates.Writing(template, firstName, client?.Name, Signature(From));
+            Document = MailTemplates.Writing(template, firstName, client?.Name, Signature(From, SendAsPicked?.Alias));
             return null;
         }
         return MailTemplates.Writing(template, firstName, client?.Name, []);

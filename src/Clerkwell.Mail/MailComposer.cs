@@ -16,7 +16,9 @@ public static partial class MailComposer
     public static MimeMessage Build(OutgoingMail mail, MailAccount from, byte[]? source = null)
     {
         var message = new MimeMessage();
-        message.From.Add(new MailboxAddress(string.IsNullOrWhiteSpace(from.DisplayName) ? null : from.DisplayName, from.Address));
+        // Sent as someone else (Gmail's verified "Send mail as"): their address in From; Gmail adds the rest.
+        var sender = SendAs.From(from, mail.SendAs);
+        message.From.Add(new MailboxAddress(sender.Name, sender.Address));
         message.To.AddRange(Boxes(mail.To));
         message.Cc.AddRange(Boxes(mail.Cc));
         message.Bcc.AddRange(Boxes(mail.Bcc));
@@ -167,9 +169,12 @@ public static partial class MailComposer
             }
         }
         var (html, images) = Written(draft);
+        // A draft saved as Sam (Gmail's "Send mail as") opens as Sam again.
+        var from = MailService.People(draft.From) is [var sender, ..] ? sender.Address : null;
         return new OutgoingMail
         {
             AccountId = account.Id,
+            SendAs = account.SendAs.FirstOrDefault(a => a.Address.Equals(from, StringComparison.OrdinalIgnoreCase)),
             To = MailService.People(draft.To),
             Cc = MailService.People(draft.Cc),
             Bcc = MailService.People(draft.Bcc),

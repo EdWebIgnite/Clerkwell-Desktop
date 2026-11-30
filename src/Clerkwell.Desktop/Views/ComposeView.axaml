@@ -105,6 +105,17 @@
           </ComboBox.ItemTemplate>
         </ComboBox>
       </DockPanel>
+      <!-- Gmail's "Send mail as": Sam's address in From, sent from your own mailbox. -->
+      <DockPanel IsVisible="{Binding CanSendAs}">
+        <TextBlock DockPanel.Dock="Left" Width="64" Classes="muted" Text="Send as" VerticalAlignment="Center" />
+        <ComboBox ItemsSource="{Binding SendAsChoices}" SelectedItem="{Binding SendAsPicked}" HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="core:SendAsChoice">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </DockPanel>
       <DockPanel>
         <TextBlock DockPanel.Dock="Left" Width="64" Classes="muted" Text="To" VerticalAlignment="Center" />
         <!-- Cc, Bcc and Reply-To are buttons until clicked, so the boxes above the mail take room only when used. -->

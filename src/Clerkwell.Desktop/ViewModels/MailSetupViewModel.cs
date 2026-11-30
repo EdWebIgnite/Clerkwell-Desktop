@@ -14,6 +14,9 @@ public partial class MailSetupViewModel(AppServices services, Action<bool> done)
 {
     private MailAccount? editing;
 
+    /// <summary>The addresses a Google mailbox sends as (Sam's, Alex's), with whose each is.</summary>
+    public MailSendAsPart SendAsPart => field ??= new MailSendAsPart(services, () => Address.Trim().ToLowerInvariant());
+
     public ObservableCollection<MailAccount> Existing { get; } = [];
     public bool HasExisting => Existing.Count > 0;
     public bool IsOpen { get; private set; }
@@ -162,6 +165,7 @@ public partial class MailSetupViewModel(AppServices services, Action<bool> done)
         AssistantsMayRead = true;
         ShowServers = false;
         IsGoogle = false;
+        SendAsPart.Load([]);
         Refresh();
     }
 
@@ -184,6 +188,7 @@ public partial class MailSetupViewModel(AppServices services, Action<bool> done)
         AssistantsMayRead = account.AssistantsMayRead;
         ShowServers = false;
         IsGoogle = account.IsGoogle;
+        SendAsPart.Load(account.SendAs);
         ImapHost = account.ImapHost;
         SmtpHost = account.SmtpHost;
         Message = account.IsGoogle || services.Mail.HasPassword(account) ? "" : "The password isn't saved on this PC yet.";
@@ -230,6 +235,8 @@ public partial class MailSetupViewModel(AppServices services, Action<bool> done)
         SendsInvoices = SendsInvoices,
         AssistantsMayRead = AssistantsMayRead,
         SignIn = IsGoogle ? MailSignIn.Google : MailSignIn.Password,
+        // Only Gmail lets a mailbox send with another address in From.
+        SendAs = IsGoogle ? SendAsPart.Current : [],
     };
 
     [RelayCommand]

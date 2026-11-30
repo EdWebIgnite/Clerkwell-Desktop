@@ -98,6 +98,45 @@
           <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap"
                      Text="A logo or banner, PNG or JPG, under 300 KB. It goes under your signature on mail sent from this mailbox." />
         </StackPanel>
+        <!-- A Google mailbox: the addresses it sends as, and what Google allows for mail delegated to you. -->
+        <StackPanel Spacing="8" IsVisible="{Binding IsGoogle}">
+          <TextBlock Classes="h2" Text="Send mail as" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Mail for Sam can go from your mailbox with Sam's address in From, once Sam's address is verified in Gmail (Settings, Accounts, Send mail as). Compose then offers it, and a draft for Sam starts out going as Sam." />
+          <ItemsControl ItemsSource="{Binding SendAsPart.Rows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SendAsRow">
+                <Border Classes="trow" Padding="0,6">
+                  <Grid ColumnDefinitions="2*,8,2*,8,2*,8,Auto" RowDefinitions="Auto,6,Auto">
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Address}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Source}" />
+                    </StackPanel>
+                    <TextBox Grid.Column="2" Text="{Binding Name}" PlaceholderText="Name people see" />
+                    <ComboBox Grid.Column="4" ItemsSource="{Binding People}" SelectedItem="{Binding Person}" HorizontalAlignment="Stretch" />
+                    <Button Grid.Column="6" Classes="link" Content="Remove" Command="{Binding RemoveCommand}" />
+                    <TextBox Grid.Row="2" Grid.ColumnSpan="7" Text="{Binding Signature}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44"
+                             PlaceholderText="Signature for mail sent as this address (empty: the mailbox's own)" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="2*,8,2*,8,Auto,8,Auto">
+            <TextBox Grid.Column="0" Text="{Binding SendAsPart.NewAddress}" PlaceholderText="e.g. sam@mercerstudio.co.uk" />
+            <TextBox Grid.Column="2" Text="{Binding SendAsPart.NewName}" PlaceholderText="e.g. Sam Mercer" />
+            <Button Grid.Column="4" Classes="quiet" Content="Add" Command="{Binding SendAsPart.AddCommand}" />
+            <Button Grid.Column="6" Classes="quiet" Content="Read from Gmail" Command="{Binding SendAsPart.ReadFromGmailCommand}" IsEnabled="{Binding SendAsPart.CanRead}"
+                    ToolTip.Tip="Needs Send mail as switched on under Settings, Google" />
+          </Grid>
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding SendAsPart.Message}"
+                     IsVisible="{Binding SendAsPart.Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+          <TextBlock Classes="h2" Text="Mailboxes delegated to you" Margin="0,8,0,0" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="When Sam or Alex add you as a delegate in Gmail, Google lets you open their mail in Gmail in the browser only: Google doesn't allow a delegated mailbox over IMAP, so Clerkwell can't show it here. What works here without your Workspace admin: their calendars (shared with you, listed under Settings, Google) and sending as them, above. Reading their mail in Clerkwell needs your admin to set up domain-wide delegation; the steps are in the handover notes." />
+        </StackPanel>
+
         <CheckBox Content="Invoices are sent from this mailbox" IsChecked="{Binding SendsInvoices}" />
         <CheckBox Content="Claude and ChatGPT may read this mailbox and draft replies (they can never send)" IsChecked="{Binding AssistantsMayRead}" />
 
