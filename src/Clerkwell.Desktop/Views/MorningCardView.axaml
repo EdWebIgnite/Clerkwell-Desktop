@@ -103,6 +103,26 @@
         </ItemsControl>
       </StackPanel>
 
+      <StackPanel IsVisible="{Binding HasBriefsLine}" Spacing="4">
+        <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding ToggleBriefsCommand}" ToolTip.Tip="The next working day's meetings with someone in them, each with a brief">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{Binding BriefsLine}" TextWrapping="Wrap" />
+            <c:Icon Data="{StaticResource Icon.ChevronDown}" Size="12" VerticalAlignment="Center" IsVisible="{Binding !BriefsOpen}" />
+            <c:Icon Data="{StaticResource Icon.ChevronUp}" Size="12" VerticalAlignment="Center" IsVisible="{Binding BriefsOpen}" />
+          </StackPanel>
+        </Button>
+        <ItemsControl ItemsSource="{Binding BriefRows}" IsVisible="{Binding BriefsOpen}" Margin="12,0,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MorningBriefRow">
+              <DockPanel Margin="0,2">
+                <Button DockPanel.Dock="Right" Classes="quiet" Content="Open" Command="{Binding OpenCommand}" VerticalAlignment="Center" ToolTip.Tip="Its brief on Meeting briefs" />
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis"><Run Text="{Binding Time}" Foreground="{DynamicResource Muted}" /><Run Text="  " /><Run Text="{Binding Title}" /></TextBlock>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
       <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding OpenSweepCommand}" IsVisible="{Binding HasSweepLine}" ToolTip.Tip="See them all on Overview">
         <TextBlock Classes="muted" Text="{Binding SweepLine}" TextWrapping="Wrap" />
       </Button>

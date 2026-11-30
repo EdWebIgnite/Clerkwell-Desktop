@@ -39,7 +39,7 @@ public static class MailTriage
 
     /// <summary>
     /// Opens the reply for an answer in Mail, from the mailbox the request came to, with free times from the first
-    /// person's diary for Suggest a time. Nothing is sent until Send. Returns a problem to show, or null.
+    /// person's diary for Suggest a time (Find a time's rules; Overview's Find a time offers more people and days). Nothing is sent until Send. Returns a problem to show, or null.
     /// </summary>
     public static string? DraftReply(AppServices services, MeetingAsk ask, MeetingAnswer answer)
     {
@@ -49,8 +49,19 @@ public static class MailTriage
         var diaries = services.Settings.Diaries;
         var diary = diaries.Calendars.FirstOrDefault(c => !c.Family);
         var today = DateOnly.FromDateTime(DateTime.Today);
+        // Suggest a time uses Find a time's rules over the person's diary: the working day, gaps and travel around
+        // meetings, no day with an all-day entry, and the offers spread out.
         var free = answer == MeetingAnswer.SuggestTime
-            ? MeetingRequests.FreeTimes(services.Store.ListEvents(today.AddDays(1), today.AddDays(15)), diary?.Key, today.AddDays(1))
+            ? Clerkwell.Core.Calendar.FindTime.Find(new Clerkwell.Core.Calendar.FindTimeAsk
+            {
+                Diaries = diary is null ? [] : [diary.Key],
+                From = today.AddDays(1),
+                To = today.AddDays(14),
+                DayStarts = MeetingRequests.DayStarts,
+                DayEnds = MeetingRequests.DayEnds,
+                TravelMinutes = diaries.TravelMinutes,
+                Count = 3,
+            }, services.Store.ListEvents(today.AddDays(1), today.AddDays(15))).Select(o => (o.Day, o.Start)).ToList()
             : [];
         var (subject, body) = MeetingRequests.Reply(ask, answer, services.Me().Name, diary?.Name ?? "they", free,
             Clerkwell.Core.Calendar.Diaries.Label(diaries.TheirZone));

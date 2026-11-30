@@ -37,6 +37,9 @@
     <DataTemplate DataType="vm:CardsViewModel"><v:CardsView /></DataTemplate>
     <DataTemplate DataType="vm:TripsViewModel"><v:TripsView /></DataTemplate>
     <DataTemplate DataType="vm:FamilyViewModel"><v:FamilyView /></DataTemplate>
+    <DataTemplate DataType="vm:PersonListsViewModel"><v:PersonListsView /></DataTemplate>
+    <DataTemplate DataType="vm:MeetingBriefsViewModel"><v:MeetingBriefsView /></DataTemplate>
+    <DataTemplate DataType="vm:FindTimeViewModel"><v:FindTimeView /></DataTemplate>
     <DataTemplate DataType="vm:TimeViewModel"><v:TimeView /></DataTemplate>
     <DataTemplate DataType="vm:CalendarViewModel"><v:CalendarView /></DataTemplate>
     <DataTemplate DataType="vm:PlannerViewModel"><v:PlannerView /></DataTemplate>

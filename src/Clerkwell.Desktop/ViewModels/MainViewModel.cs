@@ -288,7 +288,10 @@ public partial class MainViewModel : ViewModelBase
             new Module(Page.Home, "My day", () => new ProjectsViewModel(services, myDay: true), "Home", fullBleed: true) { InPlanner = true },
             new Module(Page.Inbox, "Inbox", () => new InboxViewModel(services), "Inbox") { InPlanner = true },
             new Module(Page.Projects, "Projects", () => new ProjectsViewModel(services), "Projects", fullBleed: true) { InPlanner = true },
+            new Module(Page.Lists, "Lists", () => new PersonListsViewModel(services), "Lists") { InPlanner = true },
             new Module(Page.Calendar, "Calendar", () => new CalendarViewModel(services), "Calendar", fullBleed: true) { InPlanner = true },
+            new Module(Page.Briefs, "Briefs", () => new MeetingBriefsViewModel(services), "Briefs") { InPlanner = true },
+            new Module(Page.FindTime, "Find a time", () => new FindTimeViewModel(services), "FindTime") { InPlanner = true },
             new Module(Page.Time, "Time", () => new TimeViewModel(services), "Time") { InPlanner = true },
             new Module(Page.Trips, "Trips", () => new TripsViewModel(services), "Trips") { InPlanner = true },
             new Module(Page.Family, "Family", () => new FamilyViewModel(services), "Family") { InPlanner = true },
@@ -486,6 +489,21 @@ public partial class MainViewModel : ViewModelBase
         {
             Selected = this[Page.Calendar];
             PageOf<CalendarViewModel>(Page.Calendar).ShowDiary(day);
+        };
+        go.OpenBriefAction = id =>
+        {
+            Selected = this[Page.Briefs];
+            PageOf<MeetingBriefsViewModel>(Page.Briefs).ShowMeeting(id);
+        };
+        go.FindTimeAction = start =>
+        {
+            Selected = this[Page.FindTime];
+            PageOf<FindTimeViewModel>(Page.FindTime).Start(start);
+        };
+        go.OpenPersonListAction = id =>
+        {
+            Selected = this[Page.Lists];
+            PageOf<PersonListsViewModel>(Page.Lists).Show(id);
         };
         go.OpenTripAction = id =>
         {

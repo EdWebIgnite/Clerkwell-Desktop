@@ -126,6 +126,13 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("morning-sweep-settings", value);
     }
 
+    /// <summary>Times offered by mail from Find a time, newest first, so the answer can be booked (<see cref="Clerkwell.Core.Calendar.FindTimeOffer"/>). On this PC.</summary>
+    public IReadOnlyList<Clerkwell.Core.Calendar.FindTimeOffer> FindTimeOffers
+    {
+        get => store.GetSetting<List<Clerkwell.Core.Calendar.FindTimeOffer>>("find-time-offers") ?? [];
+        set => store.SetSetting("find-time-offers", value.Take(Clerkwell.Core.Calendar.FindTimeOffer.Kept).ToList());
+    }
+
     /// <summary>What today's morning sweep did and found (<see cref="MorningSweeper"/>), for My day, Overview and the connector. On this PC.</summary>
     public Clerkwell.Core.Alerts.MorningResult Morning
     {

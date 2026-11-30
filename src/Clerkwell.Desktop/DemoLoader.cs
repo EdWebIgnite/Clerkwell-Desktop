@@ -82,6 +82,20 @@ public static class DemoLoader
         foreach (var todo in demo.Todos)
             store.SaveTask(todo);
         LoadMail(services, demo.Mail, demo.Sent);
+        // Times offered to Megan for the lighting plan call yesterday, which she has answered: Find a time shows Book this.
+        var options = Clerkwell.Core.Calendar.FindTime.Find(new Clerkwell.Core.Calendar.FindTimeAsk
+        {
+            Diaries = ["sam"], Minutes = 30, From = DateOnly.FromDateTime(DateTime.Today).AddDays(1), To = DateOnly.FromDateTime(DateTime.Today).AddDays(10), Count = 3,
+            DayStarts = MeetingRequests.DayStarts, DayEnds = MeetingRequests.DayEnds,
+        }, demo.Events);
+        services.Settings.FindTimeOffers =
+        [
+            new Clerkwell.Core.Calendar.FindTimeOffer
+            {
+                Id = "demo-offer-lighting", Title = "Lighting plan call", Subject = "Lighting plan call", ToName = "Megan Doyle", ToAddress = "megan@harbourlane.example",
+                Diaries = ["sam"], Attendees = ["megan@harbourlane.example"], Options = options, Made = now.AddDays(-1),
+            },
+        ];
         // The morning sweep as if it ran at 08:00 today, so My day opens on Your morning.
         var today = DateOnly.FromDateTime(DateTime.Today);
         var eight = today.ToDateTime(new TimeOnly(8, 0));

@@ -1240,6 +1240,8 @@
           <CheckBox Content="Check today's and tomorrow's diaries, and the next two weeks for clashes" IsChecked="{Binding DiaryCheck}" />
           <CheckBox Content="Match receipts in mail to card spends, keeping the sure ones" IsChecked="{Binding Receipts}"
                     ToolTip.Tip="Sure means the same amount to the penny, within 3 days and from the shop. The rest are listed for you to check." />
+          <CheckBox Content="Briefs for tomorrow's meetings" IsChecked="{Binding MeetingBriefs}"
+                    ToolTip.Tip="Lists the next working day's meetings with someone in them, each with Open for its brief on Meeting briefs" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="12">
           <Button Classes="quiet" Content="Run the morning sweep now" Command="{Binding RunNowCommand}" IsEnabled="{Binding !Running}" />

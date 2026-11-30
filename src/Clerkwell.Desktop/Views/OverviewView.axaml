@@ -215,6 +215,8 @@
                   <Button Classes="filter" Classes.on="{Binding IsSuggest}" Content="Suggest a time" Command="{Binding DraftCommand}" CommandParameter="SuggestTime" />
                   <Button Classes="filter" Classes.on="{Binding IsDelegate}" Content="Delegate" Command="{Binding DraftCommand}" CommandParameter="Delegate" />
                   <Button Classes="filter" Classes.on="{Binding IsDecline}" Content="Decline" Command="{Binding DraftCommand}" CommandParameter="Decline" />
+                  <Button Classes="link" Content="Find a time" Command="{Binding FindTimeCommand}" VerticalAlignment="Center" Margin="6,0,0,0"
+                          ToolTip.Tip="Times free in every diary picked, to offer in the reply, then Book this when they answer" />
                 </StackPanel>
               </StackPanel>
             </DataTemplate>

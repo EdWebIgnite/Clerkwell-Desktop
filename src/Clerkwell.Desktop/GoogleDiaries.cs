@@ -6,7 +6,8 @@ namespace Clerkwell.Desktop;
 /// <summary>
 /// The diaries read from Google Calendar: each diary given a Google calendar (Settings, Diaries and hours) is read
 /// into the Calendar every 15 minutes, a week back and four weeks ahead, and a change the person clicks (a
-/// proposal on Overview, <see cref="DiaryProposals"/>) is written back to Google with Undo. Nothing else is ever
+/// proposal on Overview, <see cref="DiaryProposals"/>) is written back to Google with Undo, as are new entries the
+/// person clicks for (Plan my day's task blocks, Find a time's Book this, <see cref="AddAsync"/>). Nothing else is ever
 /// written to Google. Off in the demo, whose diaries stay on this PC.
 /// </summary>
 public sealed class GoogleDiaries(AppServices services)
@@ -81,6 +82,60 @@ public sealed class GoogleDiaries(AppServices services)
         services.OfferUndo(proposal.Text.Replace("Move ", "Moved ", StringComparison.Ordinal), () =>
             WriteAsync(proposal.Before).Forget("Putting the meeting back", tell: true));
         return null;
+    }
+
+    /// <summary>
+    /// Adds new entries the person clicked for: in Google first for a diary read from there (inviting these addresses),
+    /// then here, with one Undo that takes them all out again the same way. Returns what was made and a problem to
+    /// show, or null; when one can't go to Google, those added before it stay and can be undone.
+    /// </summary>
+    public async Task<(IReadOnlyList<CalendarEvent> Made, string? Problem)> AddAsync(IReadOnlyList<CalendarEvent> entries, IReadOnlyList<string> invite, string undoText, Action? undone = null)
+    {
+        var made = new List<CalendarEvent>();
+        string? problem = null;
+        var settings = services.Settings.Diaries;
+        foreach (var entry in entries)
+        {
+            var saved = entry;
+            if (IsOn && settings.Calendars.FirstOrDefault(c => c.Key == entry.Calendar)?.GoogleId is { Length: > 0 } calendar && services.Google is { } google)
+            {
+                try
+                {
+                    var reply = await google.InsertEventAsync(calendar, GoogleEvents.New(entry, settings.TheirZone, invite), CancellationToken.None);
+                    if ((string?)reply["id"] is { Length: > 0 } googleId)
+                        saved = entry with { Id = GoogleEvents.LocalId(calendar, googleId), GoogleId = googleId, GoogleCalendarId = calendar };
+                }
+                catch (Exception e) when (e is GoogleCalendarException or HttpRequestException or Clerkwell.Xero.XeroException)
+                {
+                    Clerkwell.Data.AppLog.Write("Adding an entry in Google", e);
+                    problem = e is HttpRequestException ? "Google couldn't be reached, so the rest weren't added." : e.Message;
+                    break;
+                }
+            }
+            services.Store.SaveEvent(saved);
+            made.Add(saved);
+        }
+        if (made.Count > 0)
+        {
+            Changed?.Invoke();
+            services.AreasChanged?.Invoke(["calendar"]);
+            services.OfferUndo(undoText, () => RemoveAsync(made, undone).Forget("Taking entries out of the diary again", tell: true));
+        }
+        return (made, problem);
+    }
+
+    /// <summary>Takes entries just added out again (the Undo of <see cref="AddAsync"/>): from Google too for those put there.</summary>
+    public async Task RemoveAsync(IReadOnlyList<CalendarEvent> entries, Action? undone = null)
+    {
+        foreach (var entry in entries)
+        {
+            if (entry.GoogleId is { } googleId && entry.GoogleCalendarId is { } calendar && services.Google is { HasSavedSignIn: true } google)
+                await google.DeleteEventAsync(calendar, googleId, CancellationToken.None);
+            services.Store.DeleteEvent(entry.Id);
+        }
+        undone?.Invoke();
+        Changed?.Invoke();
+        services.AreasChanged?.Invoke(["calendar"]);
     }
 
     private async Task<string?> WriteAsync(CalendarEvent changed)
