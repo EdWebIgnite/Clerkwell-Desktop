@@ -7,23 +7,31 @@
              x:DataType="vm:ProjectsViewModel"
              x:Name="Root">
   <UserControl.Styles>
-    <!-- The list, as Asana's: a heading row for the columns, cells with thin lines between them, round ticks. -->
+    <!-- The list, as Asana's, in the tables' look (Styles/Tables.axaml): a quiet heading band with the titles in a
+         medium weight and a thin divider between them, and under it rows with one hairline each and no lines down. -->
     <Style Selector="Border.listhead">
-      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
-      <Setter Property="BorderThickness" Value="0,1,0,1" />
-      <!-- The same sides as a task's row (Border.taskrow), so the column lines run straight down -->
-      <Setter Property="Padding" Value="16,6,8,6" />
+      <Setter Property="Background" Value="{DynamicResource TableHead}" />
+      <Setter Property="MinHeight" Value="40" />
+      <!-- The same sides as a task's row (Border.taskrow), so the titles sit over their cells -->
+      <Setter Property="Padding" Value="16,0,8,0" />
       <Setter Property="Margin" Value="0,4,0,0" />
     </Style>
     <Style Selector="Border.listhead > Grid > TextBlock, Border.listhead > Grid > Border > TextBlock">
-      <Setter Property="FontSize" Value="{DynamicResource Text12}" />
+      <Setter Property="FontSize" Value="{DynamicResource Text12x5}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource Muted}" />
       <Setter Property="Margin" Value="8,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Border.cellline">
-      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
-      <Setter Property="BorderThickness" Value="1,0,0,0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line2}" />
+      <Setter Property="BorderThickness" Value="0" />
       <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+    <!-- Only the heading has lines between its titles, short ones; the rows have none. -->
+    <Style Selector="Border.listhead Border.cellline">
+      <Setter Property="BorderThickness" Value="1,0,0,0" />
+      <Setter Property="Margin" Value="0,10" />
     </Style>
     <Style Selector="Border.whocell"><Setter Property="Width" Value="160" /></Style>
     <Style Selector="Border.duecell"><Setter Property="Width" Value="120" /></Style>
@@ -35,7 +43,13 @@
     <Style Selector="Border.taskrow">
       <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
       <Setter Property="BorderThickness" Value="0,0,0,1" />
-      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="MinHeight" Value="42" />
+    </Style>
+    <Style Selector="Border.taskrow:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    </Style>
+    <Style Selector="Border.taskrow.picked, Border.taskrow.picked:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Picked}" />
     </Style>
     <Style Selector="Border.taskrow.subtask > Grid > DockPanel">
       <Setter Property="Margin" Value="26,0,0,0" />

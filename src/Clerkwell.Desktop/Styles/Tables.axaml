@@ -61,6 +61,11 @@
     <Setter Property="Padding" Value="4,6" />
   </Style>
 
+  <!-- Rows of boxes to type in (a quote's lines): closer together, the boxes' own edges are the lines. -->
+  <Style Selector="c|TableRow.lines">
+    <Setter Property="Padding" Value="4,4" />
+  </Style>
+
   <!-- A table in a card with a title and boxes above it, 20 in: the first and last cells line up with them. -->
   <Style Selector="Border.titled c|TableRow">
     <Setter Property="Padding" Value="8,6" />

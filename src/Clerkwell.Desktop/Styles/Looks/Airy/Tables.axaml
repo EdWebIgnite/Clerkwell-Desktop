@@ -15,6 +15,9 @@
   <Style Selector="Window.look-airy c|TableRow">
     <Setter Property="Padding" Value="8,9" />
   </Style>
+  <Style Selector="Window.look-airy c|TableRow.lines">
+    <Setter Property="Padding" Value="8,5" />
+  </Style>
   <Style Selector="Window.look-airy Button.trow">
     <Setter Property="MinHeight" Value="50" />
   </Style>
