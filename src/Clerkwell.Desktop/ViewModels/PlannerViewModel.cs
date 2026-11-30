@@ -44,6 +44,9 @@ public partial class PlannerViewModel : ViewModelBase, IRefreshable
         Refresh();
     }
 
+    /// <summary>A double-click on an item: opens what it is about, or the diary at its day (<see cref="AgendaLinks"/>).</summary>
+    public void Open(AgendaItem item) => AgendaLinks.Open(services, item);
+
     /// <summary>Adds what was typed on a day as a task due that day, unless the line names another.</summary>
     internal void AddOn(PlannerDayViewModel day)
     {

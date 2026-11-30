@@ -306,6 +306,21 @@ public partial class ClientDetailViewModel : ViewModelBase
         Refresh();
     }
 
+    /// <summary>
+    /// A task's title clicked: the quote or invoice it is about opens here; any other to-do opens My day, where
+    /// to-dos are listed and changed.
+    /// </summary>
+    public void OpenTask(TaskItem task)
+    {
+        if (task.DocumentId is { } id && services.Documents.Get(id) is { } stored)
+            Editor = new DocumentEditorViewModel(stored, services, CloseEditor);
+        else
+            services.Go.MyTasks();
+    }
+
+    /// <summary>Something coming up clicked: the diary at its day.</summary>
+    public void OpenEvent(CalendarEvent ev) => services.Go.Diary(ev.Date);
+
     public void Finish(TaskItem task)
     {
         services.Store.ChangeTask(task.Id, t => t with { Done = true, DoneAt = DateTimeOffset.UtcNow });
@@ -382,7 +397,7 @@ public partial class ClientDetailViewModel : ViewModelBase
             foreach (var task in summary.OpenTasks)
                 Tasks.Add(new ClientTaskViewModel(task, this));
             foreach (var ev in summary.UpcomingEvents)
-                Events.Add(new ClientEventViewModel(ev));
+                Events.Add(new ClientEventViewModel(ev, this));
             Owed = summary.Owed == 0 ? "" : $"{Money.Show(summary.Owed)} invoiced and not yet marked paid";
             LoadMoney(summary.Documents);
         }
@@ -407,11 +422,17 @@ public partial class ClientTaskViewModel(TaskItem task, ClientDetailViewModel ow
 
     [RelayCommand]
     private void Finish() => owner.Finish(task);
+
+    [RelayCommand]
+    private void Open() => owner.OpenTask(task);
 }
 
-public sealed class ClientEventViewModel(CalendarEvent ev)
+public sealed partial class ClientEventViewModel(CalendarEvent ev, ClientDetailViewModel owner)
 {
     public string Title => ev.Title;
+
+    [RelayCommand]
+    private void Open() => owner.OpenEvent(ev);
     public string When => ev.Start is { } start ? $"{ev.Date:ddd d MMM}, {start:HH\\:mm}" : ev.Date.ToString("ddd d MMM");
 }
 

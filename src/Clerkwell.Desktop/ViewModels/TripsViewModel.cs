@@ -73,6 +73,13 @@ public sealed partial class TripsViewModel : ViewModelBase, IRefreshable, ITabTi
         NewFor ??= ForChoices[0];
     }
 
+    /// <summary>Picks a trip by its id, e.g. from a gap the sweep found on Overview. Nothing changes when it is gone.</summary>
+    public void OpenTrip(string id)
+    {
+        if (services.Settings.Trips.FirstOrDefault(t => t.Id == id) is { } trip)
+            Show(trip);
+    }
+
     internal void Show(Trip? trip)
     {
         Open = trip;

@@ -63,9 +63,19 @@
                   <c:Icon Data="{StaticResource Icon.Close}" Size="12" />
                 </Button>
                 <StackPanel Spacing="4">
-                  <TextBlock Text="{Binding Title}" />
+                  <!-- The name shows the spends that make up the total, under the bar; built only once asked for. -->
+                  <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding ToggleSpendsCommand}" ToolTip.Tip="{Binding SpendsTip}">
+                    <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Text}" />
+                  </Button>
                   <ProgressBar Minimum="0" Maximum="1" Value="{Binding Share}" Height="6" MinWidth="0" Classes.over="{Binding Over}" />
                   <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Classes.problem="{Binding Over}" Text="{Binding Spent}" />
+                  <ItemsControl ItemsSource="{Binding Spends}" Margin="12,2,0,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding}" Margin="0,1" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
                 </StackPanel>
               </DockPanel>
             </DataTemplate>

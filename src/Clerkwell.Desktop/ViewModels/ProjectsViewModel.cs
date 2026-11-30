@@ -87,6 +87,9 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         OnPropertyChanged(nameof(HasTodayMeetings));
     }
 
+    /// <summary>One of today's meetings clicked on My day: the diary at its day.</summary>
+    public void OpenMeeting(MyDayMeeting meeting) => services.Go.Diary(meeting.Day);
+
     public PanelsViewModel Panels { get; }
 
     /// <summary>

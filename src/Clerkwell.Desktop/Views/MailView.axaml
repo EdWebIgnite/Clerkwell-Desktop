@@ -9,6 +9,14 @@
              x:Class="Clerkwell.Desktop.Views.MailView"
              x:DataType="vm:MailViewModel">
   <UserControl.Styles>
+    <!-- The sender's client and contact beside their name in the reader: small rounded chips. -->
+    <Style Selector="Button.senderchip">
+      <Setter Property="FontSize" Value="{DynamicResource Text12}" />
+      <Setter Property="Padding" Value="8,1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    </Style>
     <!-- A mailbox's Edit and New folder show while the pointer is on that mailbox. -->
     <Style Selector="StackPanel.mailbox > Button.onhover, StackPanel.mailbox > DockPanel > Button.onhover">
       <Setter Property="Opacity" Value="0" />
@@ -681,6 +689,21 @@
                 <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Margin="12,0,0,0" Text="{Binding Date}" VerticalAlignment="Center" />
                 <Button DockPanel.Dock="Right" Classes="link" FontSize="{DynamicResource Text12}" Padding="8,0" Content="{Binding RecipientsToggleText}" Command="{Binding ToggleRecipientsCommand}"
                         ToolTip.Tip="Who else it went to" VerticalAlignment="Center" />
+                <!-- The sender's client and them in Contacts, as small chips that open them; built only when known. -->
+                <ContentControl DockPanel.Dock="Right" Content="{Binding PersonChip}" VerticalAlignment="Center" Margin="6,0,0,0">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:SenderChip">
+                      <Button Classes="link senderchip" Content="{Binding Label}" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Tip}" />
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+                <ContentControl DockPanel.Dock="Right" Content="{Binding ClientChip}" VerticalAlignment="Center" Margin="6,0,0,0">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:SenderChip">
+                      <Button Classes="link senderchip" Content="{Binding Label}" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Tip}" />
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
                 <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding From}">
                   <Run Text="{Binding FromName}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding FromAddress}" Foreground="{DynamicResource Muted}" FontSize="{DynamicResource Text12}" />
                 </TextBlock>

@@ -550,6 +550,7 @@ public sealed partial class TaskDetail : ObservableObject
     partial void OnWaitingForChanged(string value)
     {
         var who = value.Trim();
+        WaitingContact = ContactRules.Named(services.Contacts.List(), who);
         Change(t => t with
         {
             WaitingFor = who.Length > 0 ? who : null,
@@ -565,7 +566,39 @@ public sealed partial class TaskDetail : ObservableObject
             Change(t => t with { WaitingSince = value is { } d ? DateOnly.FromDateTime(d) : DateOnly.FromDateTime(DateTime.Today) });
     }
 
-    partial void OnForChanged(Choice<string?>? value) => Change(t => t with { For = value?.Value });
+    partial void OnForChanged(Choice<string?>? value)
+    {
+        Change(t => t with { For = value?.Value });
+        ForContact = value?.Value is null ? null : ContactRules.Named(services.Contacts.List(), value.Label);
+    }
+
+    /// <summary>The person in Contacts the task is for, when one has that name: the For field's Open.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasForContact))]
+    public partial Person? ForContact { get; private set; }
+
+    public bool HasForContact => ForContact is not null;
+
+    /// <summary>The person in Contacts it waits on, when one has that name or address: the Waiting for field's Open.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasWaitingContact))]
+    public partial Person? WaitingContact { get; private set; }
+
+    public bool HasWaitingContact => WaitingContact is not null;
+
+    [RelayCommand]
+    private void OpenForContact()
+    {
+        if (ForContact is { } person)
+            services.Go.Person(person.Id);
+    }
+
+    [RelayCommand]
+    private void OpenWaitingContact()
+    {
+        if (WaitingContact is { } person)
+            services.Go.Person(person.Id);
+    }
     partial void OnCompanyChanged(Choice<string?>? value) => Change(t => t with { CompanyId = value?.Value });
     partial void OnStartChanged(DateTime? value) => Change(t => t with { Start = value is { } d ? DateOnly.FromDateTime(d) : null });
     partial void OnDueChanged(DateTime? value)

@@ -325,6 +325,9 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
         Refresh();
     }
 
+    /// <summary>A double-click on an item: opens what it is about, or the diary at its day (<see cref="AgendaLinks"/>).</summary>
+    public void Open(AgendaItem item) => AgendaLinks.Open(services, item);
+
     public void Refresh()
     {
         if (IsFortnight)

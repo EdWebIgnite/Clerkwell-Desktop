@@ -9,7 +9,13 @@ using Clerkwell.Core.Tasks;
 
 namespace Clerkwell.Core.Search;
 
-public enum HitKind { Client, Person, Quote, Invoice, Mail, Todo, Note, Login, File, Renewal }
+public enum HitKind { Client, Person, Quote, Invoice, Mail, Todo, Note, Login, File, Renewal, Page, Setting }
+
+/// <summary>
+/// A page, a tool or a Settings section, so typing its name ("trips", "backups") goes there. The key is the app's own
+/// way of opening it; the words are more it can be found by, such as what it does.
+/// </summary>
+public sealed record SearchPlace(string Key, string Title, string Detail, bool IsSetting = false);
 
 /// <summary>One search result. Exactly one of the references is set, matching the kind.</summary>
 public sealed record SearchHit(HitKind Kind, string Title, string Detail, int Score)
@@ -30,8 +36,13 @@ public sealed record SearchHit(HitKind Kind, string Title, string Detail, int Sc
 
     public string? FilePath { get; init; }
 
+    /// <summary>The page, tool or Settings section a Page or Setting hit opens.</summary>
+    public SearchPlace? Place { get; init; }
+
     public string KindLabel => Kind switch
     {
+        HitKind.Page => "Page",
+        HitKind.Setting => "Settings",
         HitKind.Client => "Client",
         HitKind.Person => "Person",
         HitKind.Quote => "Quote",
@@ -67,10 +78,14 @@ public sealed record SearchSources
 
     /// <summary>More to find a file by: its tags, and the words around a match found inside it.</summary>
     public IReadOnlyDictionary<string, string> FileWords { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>The pages, tools and Settings sections, found by name.</summary>
+    public IReadOnlyList<SearchPlace> Places { get; init; } = [];
 }
 
 /// <summary>
-/// Search across clients, quotes, invoices, mail, to-dos, notes, site logins, files and renewals. Every word typed must appear somewhere;
+/// Search across clients, quotes, invoices, mail, to-dos, notes, site logins, files and renewals, and the app's
+/// own pages, tools and Settings sections. Every word typed must appear somewhere;
 /// a match at the start of the title ranks highest. Accents and case don't matter.
 /// </summary>
 public static class QuickSearch
@@ -131,6 +146,12 @@ public static class QuickSearch
         Add(hits, words, sources.Renewals.Select(r => new SearchHit(HitKind.Renewal, r.Name,
             Join(RenewalRules.KindLabel(r.Kind), r.ClientName, "renews " + r.RenewsOn.ToString("d MMM yyyy", CultureInfo.InvariantCulture)), 0) { Renewal = r }),
             h => h.Renewal!.Provider ?? "");
+
+        // Pages and tools, then Settings sections: found by their name, or by what they do.
+        foreach (var setting in new[] { false, true })
+            Add(hits, words, sources.Places.Where(p => p.IsSetting == setting).DistinctBy(p => p.Key, StringComparer.Ordinal)
+                .Select(p => new SearchHit(setting ? HitKind.Setting : HitKind.Page, p.Title, setting ? "Settings" : p.Detail, 0) { Place = p }),
+                h => h.Place!.Detail);
 
         return hits.OrderByDescending(h => h.Score).ThenBy(h => h.Kind).Take(Limit).ToList();
     }

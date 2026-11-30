@@ -34,6 +34,14 @@ public partial class CalendarView : FullBleedView
     private void ChipPressed(object? sender, PointerPressedEventArgs e)
     {
         chipPressed = null;
+        // A double-click opens what it is about: the task, the invoice or quote, or the diary at that day.
+        if (e.ClickCount == 2 && (sender as Control)?.DataContext is AgendaItemViewModel open && DataContext is CalendarViewModel opening
+            && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            e.Handled = true;
+            opening.Open(open.Item);
+            return;
+        }
         if ((sender as Control)?.DataContext is not AgendaItemViewModel { IsQuote: false, IsInvoice: false } item || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
         chipDragging = item;
