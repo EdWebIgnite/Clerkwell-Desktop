@@ -295,6 +295,7 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
                 lines.Add(new("Open the receipt", () => OpenReceipt(entry)));
             else if (entry.BillId is null)
                 lines.Add(new("Add receipt…", () => AddReceipt(entry).Forget("Adding a receipt", tell: true)));
+            lines.AddRange(ShopEditing.MenuLines(services, entry.Party, Refresh, AskShopName));
         }
         lines.Add(MenuLine.Separator);
         lines.AddRange(MoneyMenus.MoveLines(services, entry, Refresh));
@@ -333,6 +334,7 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
             expected?.Refresh();
         services.CatchUp();
         var entries = services.Store.ListEntries(Month, Month.AddMonths(1).AddDays(-1)).Where(e => Companies.Passes(e.CompanyId)).ToList();
+        ShopList = services.Settings.Shops;
 
         ReceivedRows.Clear();
         foreach (var e in entries.Where(e => e.Kind == EntryKind.Received).OrderByDescending(e => e.Date))
@@ -375,7 +377,13 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
 public partial class EntryRowViewModel(MoneyEntry entry, MoneyViewModel owner) : ViewModelBase
 {
     public string Date => entry.Date.ToString("d MMM");
-    public string Party => entry.Party ?? (entry.Kind == EntryKind.Received ? "Not said" : "");
+    public string Party => entry.Kind == EntryKind.Expense ? Shops.Show(entry.Party, owner.ShopList) : entry.Party ?? "Not said";
+
+    /// <summary>
+    /// The bank's own text under the name, when something else is shown: a spend at one of the named shops (Settings,
+    /// Shops), or any line renamed at import (the statement's text kept as <see cref="MoneyEntry.Original"/>).
+    /// </summary>
+    public string? Raw => entry.Kind == EntryKind.Expense ? Shops.Raw(entry, owner.ShopList) : MoneyEntry.OriginalFor(entry.Original, entry.Party);
     public string Detail => string.Join("  ·  ", new[] { entry.Category, entry.Note, entry.RecurringKey is null ? null : "Monthly" }
         .Where(s => !string.IsNullOrWhiteSpace(s)));
     public bool HasDetail => Detail.Length > 0;

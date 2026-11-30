@@ -59,6 +59,7 @@ public sealed partial class CardsViewModel : ObservableObject
     public void Refresh()
     {
         var settings = services.Settings.Cards;
+        ShopList = services.Settings.Shops;
         var today = Today;
         var month = services.Store.ListEntries(new DateOnly(today.Year, today.Month, 1).AddDays(-60), today);
         Cards.Clear();
@@ -66,7 +67,7 @@ public sealed partial class CardsViewModel : ObservableObject
             Cards.Add(new CardRow(card, services.Settings.Companies, this));
         Budgets.Clear();
         foreach (var budget in Clerkwell.Core.Finance.Cards.Budgets(settings, month, today))
-            Budgets.Add(new BudgetRow(budget, this, month));
+            Budgets.Add(new BudgetRow(budget, this, month, ShopList));
         var due = Clerkwell.Core.Finance.Cards.ReceiptsDue(settings, month, DateTimeOffset.Now);
         Receipts.Clear();
         foreach (var d in due.Take(Shown))
@@ -77,7 +78,7 @@ public sealed partial class CardsViewModel : ObservableObject
             _ => $"{Wording.Count(due.Count, "spend")} without a receipt, {due.Count(d => d.Late)} past the 24 hours." + (due.Count > Shown ? $" The first {Shown} are here." : ""),
         };
         Wrong.Clear();
-        foreach (var w in Clerkwell.Core.Finance.Cards.WrongCompanies(month.Where(e => e.Date > today.AddDays(-31)), month, services.Settings.Companies).Take(Shown))
+        foreach (var w in Clerkwell.Core.Finance.Cards.WrongCompanies(month.Where(e => e.Date > today.AddDays(-31)), month, services.Settings.Companies, services.Settings.Shops).Take(Shown))
             Wrong.Add(new WrongCompanyRow(w, this));
         OnPropertyChanged(nameof(HasCards));
         OnPropertyChanged(nameof(HasBudgets));
@@ -166,6 +167,18 @@ public sealed partial class CardsViewModel : ObservableObject
         Message = opened ? "The chase is open in Mail. Nothing goes until you press Send." : MailDrafts.AnotherOpen;
     }
 
+    /// <summary>The shops as they were at the last refresh, so each spend shows its shop's name with the bank's text.</summary>
+    internal ShopSettings ShopList { get; private set; } = new();
+
+    /// <summary>Set by the page: asks for a new shop's name next to the row, starting from the given text; null when cancelled.</summary>
+    public Func<string, Task<string?>>? AskShopName { get; set; }
+
+    /// <summary>"Pret A Manger" for a spend at a named shop, else the bank's text.</summary>
+    internal string ShopName(string? party) => party is null ? "A spend" : Shops.Show(party, ShopList);
+
+    /// <summary>The bank's own text (kept at import when a rule renamed the spend) when the shop's name is shown instead, else null.</summary>
+    internal string? Raw(MoneyEntry entry) => Shops.Raw(entry, ShopList);
+
     /// <summary>Set by the page: asks for a receipt file and gives its path, or null when none was picked.</summary>
     public Func<Task<string?>>? PickReceipt { get; set; }
 
@@ -176,6 +189,7 @@ public sealed partial class CardsViewModel : ObservableObject
         if (MoneyMenus.FindMail(services, due.Entry.Party) is { } mail)
             lines.Add(mail);
         lines.AddRange(MoneyMenus.MoveLines(services, due.Entry, Refresh));
+        lines.AddRange(ShopEditing.MenuLines(services, due.Entry.Party, Refresh, AskShopName));
         lines.Add(MenuLine.Separator);
         lines.Add(new("Draft a chase", () => Chase(due)) { Tip = "A short mail to the card holder asking for it, opened in Mail for you to send" });
         return lines;
@@ -214,18 +228,27 @@ public sealed partial class CardsViewModel : ObservableObject
         foreach (var entry in made)
             services.Store.SaveEntry(entry);
         services.Settings.Bank = bank.WithSeen(fresh.Select(l => l.Key));
+        // A copy is kept for the month-end pack.
+        try
+        {
+            CardStatementKeeping.Keep(services, card, fileName, text, statement.Lines);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Clerkwell.Data.AppLog.Write("Keeping a card statement for the month-end", e);
+        }
         Refresh();
         return Message = made.Count == 0 ? "Nothing new on that statement." : $"Brought in {Wording.Count(made.Count, "spend")} on {card.Name}. Each has 24 hours to get its receipt.";
     }
 
     /// <summary>The personal spending sheet for this month, as CSV.</summary>
     public string PersonalSheet() =>
-        Clerkwell.Core.Finance.Cards.PersonalSheet(services.Settings.Cards, services.Store.ListEntries(new DateOnly(Today.Year, Today.Month, 1), Today), Today);
+        Clerkwell.Core.Finance.Cards.PersonalSheet(services.Settings.Cards, services.Store.ListEntries(new DateOnly(Today.Year, Today.Month, 1), Today), Today, services.Settings.Shops);
 
     public string PersonalSheetName => $"Personal spending {Today:yyyy-MM}.csv";
 }
 
-public sealed partial class BudgetRow(BudgetState state, CardsViewModel owner, IReadOnlyList<MoneyEntry> entries) : ObservableObject
+public sealed partial class BudgetRow(BudgetState state, CardsViewModel owner, IReadOnlyList<MoneyEntry> entries, ShopSettings shops) : ObservableObject
 {
     public const int SpendsShown = 12;
 
@@ -245,7 +268,7 @@ public sealed partial class BudgetRow(BudgetState state, CardsViewModel owner, I
         {
             var spends = Clerkwell.Core.Finance.Cards.Spends(state.Budget, entries, DateOnly.FromDateTime(DateTime.Today));
             Spends = spends.Count == 0 ? ["Nothing spent on it this month."]
-                : [.. spends.Take(SpendsShown).Select(e => $"{e.Date:d MMM}  {e.Party ?? "A spend"}, {Money.Show(e.Amount)}"),
+                : [.. spends.Take(SpendsShown).Select(e => $"{e.Date:d MMM}  {Shops.Both(e, shops) ?? "A spend"}, {Money.Show(e.Amount)}"),
                     .. spends.Count > SpendsShown ? new[] { $"And {spends.Count - SpendsShown} more under Month." } : []];
         }
         OnPropertyChanged(nameof(SpendsTip));
@@ -272,8 +295,8 @@ public sealed partial class CardRow(Card card, Clerkwell.Core.People.CompanySett
 
 public sealed partial class ReceiptRow(ReceiptDue due, CardsViewModel owner)
 {
-    public string What => $"{due.Entry.Party ?? "A spend"}, {Money.Show(due.Entry.Amount)}";
-    public string Detail => (due.Card?.Name is { } card ? card + " · " : "") + due.Entry.Date.ToString("d MMM");
+    public string What => $"{owner.ShopName(due.Entry.Party)}, {Money.Show(due.Entry.Amount)}";
+    public string Detail => string.Join(" · ", new[] { owner.Raw(due.Entry), due.Card?.Name, due.Entry.Date.ToString("d MMM") }.OfType<string>());
     public string Clock => Clerkwell.Core.Finance.Cards.Clock(due);
     public bool Late => due.Late;
 
@@ -286,8 +309,8 @@ public sealed partial class ReceiptRow(ReceiptDue due, CardsViewModel owner)
 
 public sealed partial class WrongCompanyRow(WrongCompany wrong, CardsViewModel owner)
 {
-    public string What => $"{wrong.Entry.Party}, {Money.Show(wrong.Entry.Amount)} on {wrong.Entry.Date:d MMM}";
-    public string Why => wrong.Why;
+    public string What => $"{owner.ShopName(wrong.Entry.Party)}, {Money.Show(wrong.Entry.Amount)} on {wrong.Entry.Date:d MMM}";
+    public string Why => owner.Raw(wrong.Entry) is { } raw ? raw + " · " + wrong.Why : wrong.Why;
 
     [RelayCommand]
     private void Move() => owner.Move(wrong);

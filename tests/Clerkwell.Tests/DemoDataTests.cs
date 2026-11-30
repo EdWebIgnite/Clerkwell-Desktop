@@ -46,8 +46,24 @@ public sealed class DemoDataTests
         Assert.All(Demo.Spends, s => Assert.InRange(Today.DayNumber - s.Entry.Date.DayNumber, 0, 45));
         var timber = Assert.Single(Demo.Spends, s => s.Entry.Party == "Travis Perkins" && Today.DayNumber - s.Entry.Date.DayNumber <= 31);
         Assert.Equal(DemoData.Studio, DemoData.CardOwner(timber.Card));
-        Assert.Equal(2, Demo.Spends.Count(s => s.Entry.Party == "Travis Perkins" && DemoData.CardOwner(s.Card) == DemoData.Homes));
+        Assert.Equal(2, Demo.Spends.Count(s => Shops.NameFor(s.Entry.Party, DemoData.ShopSetup) == "Travis Perkins" && DemoData.CardOwner(s.Card) == DemoData.Homes));
+        // One of them is in the bank's own spelling, which the shop's spellings tie to Travis Perkins.
+        Assert.Contains(Demo.Spends, s => s.Entry.Party == "TRAVISPERKINS.CO.UK");
         Assert.Contains(Demo.Spends, s => DemoData.CardOwner(s.Card) == DemoData.Homes);
+    }
+
+    [Fact]
+    public void The_spends_renamed_by_the_demo_s_bank_rules_keep_the_card_s_text()
+    {
+        var renamed = Demo.Spends.Where(s => s.Entry.Original is not null).Select(s => s.Entry).ToList();
+        Assert.Equal(["Adobe", "Uber", "Zoom"], renamed.Select(e => e.Party).Order(StringComparer.Ordinal));
+        // Brought in again from their statements, the demo's rules give the same names and keep the same text.
+        var card = DemoData.CardSetup.Cards[0];
+        foreach (var e in renamed)
+        {
+            var made = Assert.Single(Cards.FromStatement([new BankLine(e.Date, -e.Amount, e.Original!, e.Id)], card, DemoData.BankSetup.Rules, [], DateTimeOffset.Now));
+            Assert.Equal((e.Party, e.Original, e.Category), (made.Party, made.Original, made.Category));
+        }
     }
 
     [Fact]

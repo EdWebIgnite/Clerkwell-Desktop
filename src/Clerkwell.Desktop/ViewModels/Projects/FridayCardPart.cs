@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using Clerkwell.Core;
 using Clerkwell.Core.Alerts;
 using Clerkwell.Core.Documents;
+using Clerkwell.Core.Finance;
 
 namespace Clerkwell.Desktop.ViewModels;
 
@@ -37,6 +38,7 @@ public sealed partial class FridayCardPart : ObservableObject
     public void Reload(FridayResult changed)
     {
         result = changed;
+        shops = null;
         OnPropertyChanged(string.Empty);
         foreach (var list in Lists)
             if (list.Open)
@@ -94,7 +96,7 @@ public sealed partial class FridayCardPart : ObservableObject
     // The lists, each made only when its line is opened.
 
     public FridayList Spends => field ??= new FridayList(() => result.Spends.Where(s => s.Missing)
-        .Select(s => (object)new FridaySpendRow(Line(s.Party, s.Amount, s.Date), CardName(s.CardId) + (s.HasReceipt ? "" : ", no receipt yet"), s.Date, this)));
+        .Select(s => (object)new FridaySpendRow(s.Party, Line(s.Party, s.Original, s.Amount, s.Date), CardName(s.CardId) + (s.HasReceipt ? "" : ", no receipt yet"), s.Date, this)));
 
     public FridayList Receipts => field ??= new FridayList(() =>
         (result.KeptUndone ? [] : result.Kept.Select(k => (object)new FridayReceiptRow(k, true, this))).Concat(result.ToCheck.Select(c => new FridayReceiptRow(c, false, this))));
@@ -112,8 +114,26 @@ public sealed partial class FridayCardPart : ObservableObject
     public FridayList Money => field ??= new FridayList(() =>
         result.Overdue.Select(o => (object)new FridayOverdueRow(o, this)).Concat(result.Payments.Select(p => new FridayPaymentRow(p))));
 
-    internal static string Line(string? party, decimal amount, DateOnly date) =>
-        $"{party ?? "A spend"}, {Clerkwell.Core.Documents.Money.Show(amount)}, {date.ToString("d MMM", CultureInfo.CurrentCulture)}";
+    /// <summary>
+    /// "Pret A Manger · PRET*A*MANGER LDN, £12.60, 26 Nov": the shop's name and the bank's own text (the original kept
+    /// at import when a rule renamed it) when they differ.
+    /// </summary>
+    internal string Line(string? party, string? original, decimal amount, DateOnly date) =>
+        SpendLine(party, original, amount, date, shops ??= services.Settings.Shops);
+
+    /// <summary>One spend for a card's list: the shop and the bank's text, the amount and the day.</summary>
+    internal static string SpendLine(string? party, string? original, decimal amount, DateOnly date, Clerkwell.Core.Finance.ShopSettings? shops) =>
+        $"{Clerkwell.Core.Finance.Shops.Both(party, shops, original) ?? "A spend"}, {Clerkwell.Core.Documents.Money.Show(amount)}, {date.ToString("d MMM", CultureInfo.CurrentCulture)}";
+
+    // The shops, read once each time the lists are made again.
+    private Clerkwell.Core.Finance.ShopSettings? shops;
+
+    /// <summary>Set by the card: asks for a new shop's name next to the row, starting from the given text; null when cancelled.</summary>
+    public Func<string, Task<string?>>? AskShopName { get; set; }
+
+    /// <summary>A spend's right-click menu on the card: This is the same shop as…</summary>
+    internal IReadOnlyList<MenuLine> SpendMenu(string? party) =>
+        [.. ShopEditing.MenuLines(services, party, services.FridayReconcile.Refresh, AskShopName)];
 
     internal string CardName(string? id) => Clerkwell.Core.Finance.Cards.Of(services.Settings.Cards, id)?.Name ?? "No card";
 
@@ -157,8 +177,10 @@ public sealed partial class FridayList(Func<IEnumerable<object>> rows) : Observa
 }
 
 /// <summary>A spend still without its receipt, with Open in Money.</summary>
-public sealed partial class FridaySpendRow(string spend, string about, DateOnly date, FridayCardPart card)
+public sealed partial class FridaySpendRow(string? party, string spend, string about, DateOnly date, FridayCardPart card)
 {
+    public IReadOnlyList<MenuLine> Menu() => card.SpendMenu(party);
+
     public string Spend => spend;
     public string About => about;
 
@@ -169,7 +191,9 @@ public sealed partial class FridaySpendRow(string spend, string about, DateOnly 
 /// <summary>A receipt from mail: kept (undone with the line's Undo), or to check with Use this or Not this.</summary>
 public sealed partial class FridayReceiptRow(ReceiptFound found, bool kept, FridayCardPart card)
 {
-    public string Spend => FridayCardPart.Line(found.Party, found.Amount, found.EntryDate);
+    public IReadOnlyList<MenuLine> Menu() => card.SpendMenu(found.Party);
+
+    public string Spend => card.Line(found.Party, found.Original, found.Amount, found.EntryDate);
     public string About => $"{found.FileName} from {found.From}. {found.Why}.";
     public bool Kept => kept;
     public bool ToCheck => !kept;
@@ -184,7 +208,9 @@ public sealed partial class FridayReceiptRow(ReceiptFound found, bool kept, Frid
 /// <summary>A spend that looks like the other company's, with Move.</summary>
 public sealed partial class FridayCompanyRow(CompanyFlag flag, FridayCardPart card)
 {
-    public string Spend => FridayCardPart.Line(flag.Party, flag.Amount, flag.Date);
+    public IReadOnlyList<MenuLine> Menu() => card.SpendMenu(flag.Party);
+
+    public string Spend => card.Line(flag.Party, flag.Original, flag.Amount, flag.Date);
     public string About => flag.Why;
     public string MoveText => "Move to " + flag.ShouldBeName;
 
@@ -195,7 +221,9 @@ public sealed partial class FridayCompanyRow(CompanyFlag flag, FridayCardPart ca
 /// <summary>A category set (undone with the line's Undo), or to choose: Use this when there is a suggestion, Open in Money always.</summary>
 public sealed partial class FridayCategoryRow(CategoryFix fix, bool set, FridayCardPart card)
 {
-    public string Spend => FridayCardPart.Line(fix.Party, fix.Amount, fix.Date);
+    public IReadOnlyList<MenuLine> Menu() => card.SpendMenu(fix.Party);
+
+    public string Spend => card.Line(fix.Party, fix.Original, fix.Amount, fix.Date);
     public string About => set ? $"Set to {fix.Category}. {fix.Why}." : fix.Category is { } c ? $"Suggested: {c}. {fix.Why}." : fix.Why + ".";
     public bool Set => set;
     public bool CanUse => !set && fix.Category is not null;
@@ -212,7 +240,7 @@ public sealed partial class FridayCategoryRow(CategoryFix fix, bool set, FridayC
 public sealed partial class FridayChaseRow(ReceiptChaseGroup group, FridayCardPart card)
 {
     public string Who => group.Holder ?? "Spends on a card with no holder";
-    public string About => string.Join("; ", group.Spends.Select(s => FridayCardPart.Line(s.Party, s.Amount, s.Date)));
+    public string About => string.Join("; ", group.Spends.Select(s => card.Line(s.Party, s.Original, s.Amount, s.Date)));
 
     [RelayCommand]
     private void DraftChase() => card.DraftReceiptChase(group);
@@ -243,6 +271,8 @@ public sealed partial class FridayOverdueRow(OverdueInvoice overdue, FridayCardP
 /// <summary>A payment that came in this week.</summary>
 public sealed class FridayPaymentRow(PaymentIn payment)
 {
-    public string Line => $"{payment.Party ?? "A payment"}, {Money.Show(payment.Amount)}, {payment.Date.ToString("d MMM", CultureInfo.CurrentCulture)}";
-    public string About => payment.Note is { Length: > 0 } note ? "Came in: " + note : "Came in";
+    public string Line => $"{payment.Party ?? payment.Original ?? "A payment"}, {Money.Show(payment.Amount)}, {payment.Date.ToString("d MMM", CultureInfo.CurrentCulture)}";
+
+    /// <summary>"Came in: NH-1088 · FPS GREENWAY LETTINGS REF NH1088", with the statement's own text when the payment was given another name.</summary>
+    public string About => string.Join(" · ", new[] { payment.Note is { Length: > 0 } note ? "Came in: " + note : "Came in", MoneyEntry.OriginalFor(payment.Original, payment.Party) }.OfType<string>());
 }

@@ -31,6 +31,9 @@ public sealed record DemoSet
     public IReadOnlyList<StoredDocument> Documents { get; init; } = [];
     public IReadOnlyList<MoneyEntry> Received { get; init; } = [];
     public IReadOnlyList<DemoSpend> Spends { get; init; } = [];
+
+    /// <summary>Supplier's bills for the month-end packs, one per company.</summary>
+    public IReadOnlyList<SupplierBill> Bills { get; init; } = [];
     public IReadOnlyList<Clerkwell.Core.Travel.Trip> Trips { get; init; } = [];
     public IReadOnlyList<Clerkwell.Core.Family.FamilyDate> Family { get; init; } = [];
     public IReadOnlyList<CalendarEvent> Events { get; init; } = [];
@@ -70,11 +73,14 @@ public static class DemoData
     {
         Companies =
         [
-            new(StudioId, Studio, "purple") { Currency = Currency, XeroTenantName = Studio },
+            new(StudioId, Studio, "purple")
+            {
+                Currency = Currency, XeroTenantName = Studio, AccountantName = "Hannah Lowe", AccountantEmail = "hannah@loweandpartners.example",
+            },
             new(HomesId, Homes, "orange")
             {
                 Currency = Currency, XeroTenantName = Homes, VatRegistered = true, VatRate = 20m, VatNumber = "GB 987 6543 21",
-                QuotePrefix = "NHQ-", InvoicePrefix = "NH-",
+                QuotePrefix = "NHQ-", InvoicePrefix = "NH-", AccountantName = "Ravi Shah", AccountantEmail = "ravi@shahandco.example",
             },
         ],
     };
@@ -116,6 +122,36 @@ public static class DemoData
             new("homes-debit", "Office", 100m),
         ],
     };
+
+    /// <summary>
+    /// Two shops named with the spellings their card statements use, so this week's PRET*A*MANGER LDN takes Pret's
+    /// usual category and the Travis Perkins spends written TRAVISPERKINS.CO.UK count as Travis Perkins.
+    /// </summary>
+    public static ShopSettings ShopSetup { get; } = new()
+    {
+        Shops =
+        [
+            new("Pret A Manger") { Spellings = ["PRET A MANGER", "PRET*A*MANGER"] },
+            new("Travis Perkins") { Spellings = ["TRAVIS PERKINS", "TRAVISPERKINS", "travisperkins.co.uk"] },
+        ],
+    };
+
+    /// <summary>
+    /// What the bank statement import learnt before: three statement texts renamed at import, so their spends show
+    /// Adobe, Zoom and Uber with the bank's own text (kept as <see cref="MoneyEntry.Original"/>) beside them.
+    /// </summary>
+    public static BankSettings BankSetup { get; } = new()
+    {
+        Rules =
+        [
+            new(BankMatching.Key(AdobeText), "Software and subscriptions", "Adobe"),
+            new(BankMatching.Key(ZoomText), "Software and subscriptions", "Zoom"),
+            new(BankMatching.Key(UberText), "Travel", "Uber"),
+        ],
+    };
+
+    /// <summary>The card statements' own text for the spends the bank rules rename.</summary>
+    public const string AdobeText = "ADOBE *CREATIVE CLD 0800 028 0472", ZoomText = "ZOOM.US 888-799-9666 SAN JOSE", UberText = "UBER *TRIP HELP.UBER.COM";
 
     /// <summary>
     /// A trip in three days: Sam by train to York for the site visit, a night in a hotel, dinner, and Alex driving the
@@ -186,6 +222,7 @@ public static class DemoData
             Documents = Documents(today, now),
             Received = Received(today),
             Spends = Spends(today),
+            Bills = Bills(today),
             Trips = TripsFor(today),
             Family = FamilyFor(today),
             Events = Events(today),
@@ -212,7 +249,8 @@ public static class DemoData
         Contact("demo-p-alex", Alex, Homes, "Director", "alex@northfieldhomes.example", "07700 900102"),
         Contact("demo-p-priya", "Priya Shah", Studio, "Studio manager", "priya@mercerstudio.example", "07700 900103"),
         Contact("demo-p-tom", "Tom Reid", Homes, "Site manager", "tom@northfieldhomes.example", "07700 900104"),
-        Contact("demo-p-hannah", "Hannah Lowe", "Lowe and Partners", "Accountant to both companies", "hannah@loweandpartners.example", "0113 496 0105"),
+        Contact("demo-p-hannah", "Hannah Lowe", "Lowe and Partners", "Accountant, " + Studio, "hannah@loweandpartners.example", "0113 496 0105"),
+        Contact("demo-p-ravi", "Ravi Shah", "Shah and Co Accountants", "Accountant, " + Homes, "ravi@shahandco.example", "01423 496 0107"),
         Contact("demo-p-school", "St Anne's Primary, office", "St Anne's Primary", "School office", "office@stannes.example", "0113 496 0106") with { Groups = ["Family"] },
     ];
 
@@ -299,6 +337,24 @@ public static class DemoData
         new() { Id = "demo-m-in-2", Kind = EntryKind.Received, Date = today.AddDays(-8), Amount = 2100m, Party = "Greenway Lettings", Note = "NH-1088", DocumentId = "demo-d-homes-paid", CompanyId = HomesId },
     ];
 
+    /// <summary>
+    /// The month the demo's month-end covers: in the first week of a month the month just ended, as a real run would,
+    /// else this month so far, so the card has the demo's spends to show (on 30 November 2026, November).
+    /// </summary>
+    public static DateOnly MonthEndMonth(DateOnly today) => today.Day <= 7 ? Dates.MonthStart(today).AddMonths(-1) : Dates.MonthStart(today);
+
+    // A bill from each company's supplier in the month-end's month, each with its PDF kept (a short text file in the demo).
+    private static List<SupplierBill> Bills(DateOnly today)
+    {
+        var month = MonthEndMonth(today);
+        DateOnly Day(int day) => month.AddDays(day - 1) is var d && d <= today ? d : today;
+        return
+        [
+            new() { Id = "demo-bill-print", Supplier = "Wexford Print Ltd", Number = "WP-2291", Date = Day(10), Due = Day(10).AddDays(30), Total = 145m, Category = "Marketing", Description = "Sample books", CompanyId = StudioId },
+            new() { Id = "demo-bill-skips", Supplier = "Dales Skip Hire", Number = "DS-0418", Date = Day(12), Due = Day(12).AddDays(14), Total = 280m, Category = "Equipment", Description = "Two skips, Hollins Road", CompanyId = HomesId },
+        ];
+    }
+
     /// <summary>How many days ago the demo's Friday reconcile ran: today on a Friday, else the last Friday.</summary>
     public static int ReconcileDaysAgo(DateOnly today) => ((int)today.DayOfWeek - (int)DayOfWeek.Friday + 7) % 7;
 
@@ -306,7 +362,7 @@ public static class DemoData
     private static List<DemoSpend> Spends(DateOnly today)
     {
         var list = new List<DemoSpend>();
-        void Spend(int daysAgo, decimal amount, string party, string category, string card, bool receipt, string? note = null) =>
+        void Spend(int daysAgo, decimal amount, string party, string category, string card, bool receipt, string? note = null, string? original = null) =>
             list.Add(new DemoSpend(new MoneyEntry
             {
                 Id = $"demo-m-{list.Count + 1:00}",
@@ -314,6 +370,7 @@ public static class DemoData
                 Date = today.AddDays(-daysAgo),
                 Amount = amount,
                 Party = party,
+                Original = MoneyEntry.OriginalFor(original, party),
                 Category = category,
                 Note = note is null ? card : card + ". " + note,
                 CompanyId = card == HomesCard ? HomesId : StudioId,
@@ -322,11 +379,12 @@ public static class DemoData
 
         Spend(1, 42.80m, "LNER", "Travel", StudioCard, false, "Sam's train to York");
         Spend(1, 418.60m, "Travis Perkins", "Equipment", StudioCard, false, "Timber and fixings");
-        Spend(2, 18.99m, "Adobe", "Software and subscriptions", StudioCard, true);
+        // Adobe, Uber and Zoom came in from the card statements and were renamed by bank rules; their bank text is kept.
+        Spend(2, 18.99m, "Adobe", "Software and subscriptions", StudioCard, true, original: AdobeText);
         Spend(3, 64.50m, "The Ivy Leeds", "Marketing", StudioCard, false, "Lunch with Ashby and Cole");
         Spend(4, 129.00m, "Screwfix", "Equipment", HomesCard, true, "Site tools");
-        Spend(5, 23.40m, "Uber", "Travel", HomesCard, true);
-        Spend(6, 11.99m, "Zoom", "Software and subscriptions", StudioCard, true);
+        Spend(5, 23.40m, "Uber", "Travel", HomesCard, true, original: UberText);
+        Spend(6, 11.99m, "Zoom", "Software and subscriptions", StudioCard, true, original: ZoomText);
         Spend(8, 236.00m, "Premier Inn", "Travel", HomesCard, false, "Alex, two nights in London");
         Spend(9, 48.00m, "Instant EV charging", "Travel", HomesCard, true);
         Spend(11, 89.95m, "Fabric House", "Office", StudioCard, true, "Samples");
@@ -339,20 +397,20 @@ public static class DemoData
         Spend(27, 32.50m, "Google Workspace", "Software and subscriptions", HomesCard, true);
         // Earlier building materials for Northfield, which is why the timber on the studio's card looks wrong.
         Spend(33, 265.10m, "Travis Perkins", "Equipment", HomesCard, true, "Joists");
-        Spend(41, 184.75m, "Travis Perkins", "Equipment", HomesCard, true, "Sand and cement");
+        Spend(41, 184.75m, "TRAVISPERKINS.CO.UK", "Equipment", HomesCard, true, "Sand and cement");
 
         // The week the demo's Friday reconcile covers (to the last Friday, or today on a Friday): receipts missing,
         // Wickes on the studio's card though it is usually Northfield's, Pret brought in as Other (its past spends say
-        // Office, so the reconcile sets it), Hobbycraft with nothing to go on, and Northfield's office budget nearly used.
+        // Office, so the reconcile sets it, its bank text matched by one of Pret's spellings), Hobbycraft with nothing to go on, and Northfield's office budget nearly used.
         var friday = today.AddDays(-ReconcileDaysAgo(today));
         int Before(int days) => today.DayNumber - friday.AddDays(-days).DayNumber;
         Spend(Before(0), 92.40m, "Viking", "Office", HomesCard, false, "Printer paper and toner");
         Spend(Before(1), 38.75m, "Wickes", "Equipment", StudioCard, true, "Sealant");
-        Spend(Before(2), 12.60m, "Pret A Manger", "Other", StudioCard, true);
+        Spend(Before(2), 12.60m, "PRET*A*MANGER LDN", "Other", StudioCard, true);
         Spend(Before(3), 27.30m, "Hobbycraft", "Other", StudioCard, false, "Mood board card");
         Spend(Before(3), 64.20m, "Trainline", "Travel", StudioCard, false, "Sam to Manchester");
         Spend(Before(9), 8.45m, "Pret A Manger", "Office", StudioCard, true);
-        Spend(Before(16), 9.10m, "Pret A Manger", "Office", StudioCard, true);
+        Spend(Before(16), 9.10m, "PRET A MANGER 0231 LEEDS", "Office", StudioCard, true);
         Spend(Before(35), 46.00m, "Wickes", "Equipment", HomesCard, true, "Paint");
         Spend(Before(38), 71.25m, "Wickes", "Equipment", HomesCard, true, "Fence panels");
         return list;

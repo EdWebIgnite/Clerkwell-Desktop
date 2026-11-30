@@ -67,6 +67,12 @@ public sealed class PaTools(AssistantPa pa, LocalStore store)
         + "invoices and payments in. Read it first for the reconcile routine.")]
     public string FridayReconcile() => Run(pa.FridayReconcile);
 
+    [McpServerTool(Name = "month_end", Title = "The last month-end", ReadOnly = true, OpenWorld = false)]
+    [Description("What Clerkwell's last month-end did: each company's pack for the month (its folder, card spend totals, receipts, bills and statements "
+        + "copied in, receipts missing, personal spends, the accountant), the receipts still missing, spends that look like the other company's, and "
+        + "categories set and to choose. Read it first for the month-end routine.")]
+    public string MonthEnd() => Run(pa.MonthEnd);
+
     [McpServerTool(Name = "waiting_for_eddie", Title = "Prepared, waiting for Eddie", ReadOnly = true, OpenWorld = false)]
     [Description("What you or the other assistant prepared that still waits for Eddie to Confirm or Decline.")]
     public string WaitingForEddie() => Run(pa.StillWaiting);

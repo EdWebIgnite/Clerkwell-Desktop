@@ -72,14 +72,15 @@ public static class BuiltInTemplates
             T("Write the agenda for Monday's call", "Every Friday", 0, repeat: TaskRepeat.Weekly)),
 
         Make("month-end", "Month-end receipts", Assistant,
-            "The last days of the month: every receipt in, every spend on the right company's books, card budgets checked, and anything odd raised before the books close.",
+            "The last days of the month: every receipt in, every spend on the right company's books, card budgets checked, and anything odd raised before the books close. Clerkwell's own month-end makes each company's pack and the accountant's mail on the first working day.",
             "Notebook", "YellowOrange", board: false,
             ["Before the month closes", "After"],
             T("List spends with no receipt", "Before the month closes", 0, repeat: TaskRepeat.Monthly),
             T("Check each spend is on the right company", "Before the month closes", 1, repeat: TaskRepeat.Monthly),
             T("Check card spending against each budget", "Before the month closes", 1, repeat: TaskRepeat.Monthly),
             T("Raise anything odd with the owners", "Before the month closes", 2, repeat: TaskRepeat.Monthly, priority: TaskPriority.High),
-            T("File the month's receipts", "After", 3, repeat: TaskRepeat.Monthly)),
+            T("File the month's receipts", "After", 3, repeat: TaskRepeat.Monthly, notes: "Clerkwell's month-end copies them into each company's pack: see Your month-end on My day."),
+            T("Send each accountant the month's pack", "After", 3, repeat: TaskRepeat.Monthly, notes: "Open the accountant draft on Your month-end, check it, then Send.")),
 
         Make("trip", "Plan a trip", Assistant,
             "Everything for a trip in one place: travel and stay booked, the diary cleared around it, documents checked, and an itinerary sent before they go.",
