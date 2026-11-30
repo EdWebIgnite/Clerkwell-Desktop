@@ -4100,6 +4100,16 @@ SaveLooks("projects");
         window.Width = 1900;
         Dispatcher.UIThread.RunJobs();
         Save("projects-board");
+        SaveLooks("projects-board");
+        // The board in a dark look: columns a step lighter than the page, cards a step lighter than their column.
+        {
+            var lookWas = services.Settings.Appearance;
+            services.Settings.Appearance = lookWas with { Theme = Theme.Dark, DarkPalette = DarkPalette.Graphite };
+            Dispatcher.UIThread.RunJobs();
+            Save("projects-board-dark");
+            services.Settings.Appearance = lookWas;
+            Dispatcher.UIThread.RunJobs();
+        }
         window.Width = 1280;
         // Put the project back as it was for the checks after: no Aftercare heading, no extra card.
         services.Projects.DeleteHeading(projectsPage.Columns.Last().Section.Heading!.Id);

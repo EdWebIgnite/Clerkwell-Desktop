@@ -149,4 +149,12 @@
   <BoxShadows x:Key="ShadowCard">0 1 3 0 #122E3440, 0 4 16 0 #172E3440</BoxShadows>
   <BoxShadows x:Key="ShadowLift">0 2 6 0 #142E3440, 0 10 28 0 #242E3440</BoxShadows>
   <SolidColorBrush x:Key="CardLine" Color="#122E3440" />
+  <!-- Board: the Projects board. Each column a card on the page, a step lighter in the dark looks; the task cards
+       in it with a hairline and a very soft shadow, a little stronger under the pointer. -->
+  <SolidColorBrush x:Key="BoardColumn" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="BoardColumnLine" Color="#DCE1EA" />
+  <SolidColorBrush x:Key="BoardCard" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="BoardCardLine" Color="#DCE1EA" />
+  <BoxShadows x:Key="BoardCardShadow">0 1 2 0 #0F2E3440</BoxShadows>
+  <BoxShadows x:Key="BoardCardShadowHover">0 1 2 0 #0F2E3440, 0 3 8 0 #1A2E3440</BoxShadows>
 </ResourceDictionary>

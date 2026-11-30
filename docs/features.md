@@ -86,7 +86,7 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 - **Project views**: Overview, List, Board, Timeline, Calendar, Matrix and Files as tabs, and each project remembers its own.
 - **Overview tab**: the project's description, key links, milestones, status updates and progress.
 - **List**: headings that fold, subtasks under their task, round ticks, Filter, Sort and Group, and columns for assignee, due date, priority and your own fields.
-- **Board**: a column per heading, cards with cover picture, tags, priority, due date and counts, dragged between columns.
+- **Board**: a column per heading, each a card of its own with its name in bold; small, calm cards with a tick, the name, cover picture, tags, priority and field pills, then one quiet line with who it's for, the due date and counts, dragged between columns.
 - **Timeline**: each dated task as a bar from start to due date, dragged or stretched a day at a time, with arrows for what waits on what.
 - **Calendar tab**: six weeks with each task on its due day, dragged to another day.
 - **Priority matrix**: four boxes, Do now, Plan it, Quick or hand over, and Later. Drag a card to another box to change its priority and urgency, with Undo.
