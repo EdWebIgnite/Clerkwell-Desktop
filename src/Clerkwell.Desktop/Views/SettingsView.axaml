@@ -1232,6 +1232,40 @@
       </StackPanel>
     </Border>
 
+    <!-- The Friday reconcile: once a week it goes over the card spends, receipts, categories, budgets and money in. -->
+    <Border Classes="card" IsVisible="{Binding ShowReminders}">
+      <StackPanel Spacing="12" DataContext="{Binding FridayReconcile}" x:DataType="vm:SettingsFridayReconcileViewModel">
+        <TextBlock Classes="h2" Text="Friday reconcile" />
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="Once a week Clerkwell goes over every card spend since the last reconcile and puts what it did and found on My day, for you to check. If Clerkwell isn't open at the time, it runs when you next open it that day or on the next working day. It never sends, pays or writes to Xero: chases and the weekly summary only open in Mail for you to send." />
+        <CheckBox Content="Run the Friday reconcile" IsChecked="{Binding On}" />
+        <StackPanel Spacing="12" IsEnabled="{Binding On}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="On" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding DayNames}" SelectedIndex="{Binding DayIndex}" MinWidth="140" />
+            <TextBlock Text="at" VerticalAlignment="Center" />
+            <TextBox Text="{Binding Time}" Width="90" PlaceholderText="15:00" ToolTip.Tip="On this PC's clock" />
+            <TextBlock Classes="muted" Text="{Binding Next}" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Classes="label" Text="What it does" />
+          <CheckBox Content="Match receipts in the week's mail to card spends, keeping the sure ones" IsChecked="{Binding Receipts}"
+                    ToolTip.Tip="As the morning sweep does, over every spend since the last reconcile. Undo takes them off again." />
+          <CheckBox Content="List spends that look like the other company's, with Move" IsChecked="{Binding Companies}" />
+          <CheckBox Content="Set categories from past spends at the same shop when sure, and list the rest" IsChecked="{Binding Categories}"
+                    ToolTip.Tip="Sure means the shop's last two spends or more all had the same category, and it isn't Personal. Undo puts them back." />
+          <CheckBox Content="Get a receipt chase ready for each card holder" IsChecked="{Binding Chase}" />
+          <CheckBox Content="Say how each budget stands for the month, flagging any over or within 10%" IsChecked="{Binding Budgets}" />
+          <CheckBox Content="List overdue invoices and the payments that came in this week" IsChecked="{Binding MoneyIn}" />
+          <CheckBox Content="Get the weekly summary ready, with a section on the week's spends" IsChecked="{Binding Summary}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Button Classes="quiet" Content="Run the reconcile now" Command="{Binding RunNowCommand}" IsEnabled="{Binding !Running}" />
+          <Button Classes="link" Content="See it on My day" Command="{Binding OpenMyDayCommand}" />
+          <TextBlock Classes="muted" Text="{Binding Message}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
     <Border Classes="card" IsVisible="{Binding ShowShortcuts}">
       <StackPanel Spacing="12">
         <TextBlock Classes="h2" Text="Keyboard shortcuts" />

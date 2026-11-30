@@ -23,6 +23,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
         services.RepliesChanged += Refresh;
         services.Sweep.Changed += ShowSweep;
         services.MorningSweep.Changed += ShowSweep;
+        services.FridayReconcile.Changed += ShowSweep;
         // The person's own widgets are only built when there are some, so a plain Overview starts as light as before.
         if (services.Settings.OverviewBoard is { Widgets.Count: > 0 })
             Board = new MyPagesViewModel(services, home: true);
@@ -34,6 +35,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
         services.RepliesChanged -= Refresh;
         services.Sweep.Changed -= ShowSweep;
         services.MorningSweep.Changed -= ShowSweep;
+        services.FridayReconcile.Changed -= ShowSweep;
         Board?.Keep();
         Board?.Dispose();
     }
@@ -297,8 +299,18 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void OpenMorning() => services.Go.MyTasks();
 
+    /// <summary>"Your Friday reconcile: 34 spends this week…", one line from the week's reconcile, opening My day; empty when it isn't showing.</summary>
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    [CommunityToolkit.Mvvm.ComponentModel.NotifyPropertyChangedFor(nameof(HasFriday))]
+    public partial string FridayLine { get; private set; } = "";
+
+    public bool HasFriday => FridayLine.Length > 0;
+
     private void ShowSweep()
     {
+        var friday = services.Settings.Friday;
+        FridayLine = FridayReconciler.Shows(friday, DateOnly.FromDateTime(DateTime.Today))
+            ? "Your Friday reconcile: " + string.Join(". ", Clerkwell.Core.Alerts.FridayLines.All(friday, services.Settings.Cards).Take(4)) + "." : "";
         var morning = services.Settings.Morning;
         var lines = new[] { Clerkwell.Core.Alerts.MorningLines.Sorting(morning), Clerkwell.Core.Alerts.MorningLines.Quiet(morning),
             Clerkwell.Core.Alerts.MorningLines.Diary(morning), Clerkwell.Core.Alerts.MorningLines.Receipts(morning) }.OfType<string>().ToList();

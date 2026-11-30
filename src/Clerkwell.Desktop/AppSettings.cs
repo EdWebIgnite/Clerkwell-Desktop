@@ -133,6 +133,27 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("morning-sweep-last", value is { } day ? Clerkwell.Core.Alerts.MorningSweepSchedule.ShowLast(day) : "");
     }
 
+    /// <summary>The Friday reconcile's day, time and steps (<see cref="Clerkwell.Core.Alerts.FridayReconcileSettings"/>). On this PC.</summary>
+    public Clerkwell.Core.Alerts.FridayReconcileSettings FridayReconcile
+    {
+        get => store.GetSetting<Clerkwell.Core.Alerts.FridayReconcileSettings>("friday-reconcile-settings") ?? new Clerkwell.Core.Alerts.FridayReconcileSettings();
+        set => store.SetSetting("friday-reconcile-settings", value);
+    }
+
+    /// <summary>What the latest Friday reconcile did and found (<see cref="FridayReconciler"/>), for My day, Overview and the connector. On this PC.</summary>
+    public Clerkwell.Core.Alerts.FridayResult Friday
+    {
+        get => store.GetSetting<Clerkwell.Core.Alerts.FridayResult>("friday-reconcile") ?? new Clerkwell.Core.Alerts.FridayResult();
+        set => store.SetSetting("friday-reconcile", value);
+    }
+
+    /// <summary>The day the Friday reconcile last ran, kept as yyyy-MM-dd so it never runs twice for one week. On this PC.</summary>
+    public DateOnly? FridayLastRun
+    {
+        get => Clerkwell.Core.Alerts.FridayReconcile.ReadLast(store.GetSetting<string>("friday-reconcile-last"));
+        set => store.SetSetting("friday-reconcile-last", value is { } day ? Clerkwell.Core.Alerts.FridayReconcile.ShowLast(day) : "");
+    }
+
     /// <summary>Sent mail waited on: nudges asked for and mail no longer waited for (<see cref="Clerkwell.Core.Mail.WaitingSettings"/>). On this PC.</summary>
     public Clerkwell.Core.Mail.WaitingSettings Waiting
     {

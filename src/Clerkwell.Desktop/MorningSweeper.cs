@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Clerkwell.Core.Alerts;
 using Clerkwell.Core.Calendar;
 using Clerkwell.Core.Finance;
@@ -66,7 +65,7 @@ public sealed class MorningSweeper(AppServices services)
             };
         }
         if (settings.Receipts)
-            await FetchReceiptMailAsync(now);
+            await ReceiptFinding.FetchAsync(services, now.AddDays(-ReceiptMatching.LookBackDays));
         var looked = await Task.Run(() => Look(settings, now, readPdf: true));
         result = Keep(result, looked);
         services.Settings.Morning = result;
@@ -131,127 +130,17 @@ public sealed class MorningSweeper(AppServices services)
             result = result with { DiaryChecked = true, Diary = [.. diary.Select(f => new DiaryProblem(f.Kind, f.Date, f.Text, [.. f.Events.Select(e => e.Id)]))] };
         if (looked.Receipts is { } receipts)
         {
-            var kept = new List<ReceiptFound>();
-            var check = new List<ReceiptFound>();
-            foreach (var (match, found, file) in receipts)
-            {
-                if (match.Confident && file is not null
-                    && ReceiptKeeping.KeepQuietly(services, found.EntryId, found.EntryDate, found.FileName, file) is { } receipt)
-                    kept.Add(found with { FileName = receipt.FileName });
-                else
-                    check.Add(found);
-            }
+            var (kept, check) = ReceiptFinding.Keep(services, receipts);
             result = result with { ReceiptsChecked = true, Kept = kept, ToCheck = check };
         }
         return result;
-    }
-
-    // Receipt mail not yet on this PC is fetched first, a few at most, so the words and file can be read.
-    private async Task FetchReceiptMailAsync(DateTimeOffset now)
-    {
-        if (services.IsDemo)
-            return;
-        var fetched = 0;
-        foreach (var (account, mail) in ReceiptMail(now))
-        {
-            if (fetched >= 20)
-                break;
-            if (services.Store.GetMailBody(account.Id, mail.Folder, mail.Uid) is not null
-                || !(ReceiptMatching.HasReceiptWords(mail.Subject, mail.Preview) || mail.From is null))
-                continue;
-            try
-            {
-                await services.Mail.GetMessageAsync(account, mail.Folder, mail.Uid);
-                fetched++;
-            }
-            catch (Clerkwell.Mail.MailException e)
-            {
-                AppLog.Write("Fetching mail to look for receipts", e);
-                return;
-            }
-        }
-    }
-
-    // Mail from the last week that came in with attachments, from someone other than the mailboxes themselves.
-    private IEnumerable<(MailAccount Account, MailSummary Mail)> ReceiptMail(DateTimeOffset now)
-    {
-        var accounts = services.Store.ListMailAccounts();
-        var own = accounts.Select(a => a.Address.Trim().ToLowerInvariant()).ToHashSet();
-        var since = now.AddDays(-ReceiptMatching.LookBackDays);
-        foreach (var account in accounts)
-            foreach (var folder in services.Store.ListMailFolders(account.Id).Where(f => f.Role is FolderRole.Inbox or FolderRole.Archive or FolderRole.Other))
-                foreach (var mail in services.Store.ListMailSummaries(account.Id, folder.Path, 300))
-                    if (mail.Date >= since && mail.HasAttachments && mail.From is { } from && !own.Contains(from.Address.Trim().ToLowerInvariant()))
-                        yield return (account, mail);
     }
 
     private List<(ReceiptMatch, ReceiptFound, byte[]?)> Receipts(DateTimeOffset now, bool readPdf)
     {
         var today = DateOnly.FromDateTime(now.LocalDateTime);
         var waiting = Cards.ReceiptsDue(services.Settings.Cards, services.Store.ListEntries(today.AddDays(-14), today), now).Select(d => d.Entry).ToList();
-        if (waiting.Count == 0)
-            return [];
-        var candidates = new List<(ReceiptCandidate Candidate, MailSummary Mail, int Index, byte[] Mime)>();
-        foreach (var (account, mail) in ReceiptMail(now))
-        {
-            if (services.Store.GetMailBody(account.Id, mail.Folder, mail.Uid) is not { } mime)
-                continue;
-            try
-            {
-                var message = Clerkwell.Mail.MailReader.Parse(mime);
-                var file = Clerkwell.Mail.MailReader.Attachments(message).FirstOrDefault(a => ReceiptMatching.IsReceiptFile(a.FileName, a.ContentType));
-                if (file is null)
-                    continue;
-                var text = Clerkwell.Mail.MailReader.Text(message);
-                if (readPdf && file.FileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
-                    text += "\n" + PdfWords(mime, file.Index);
-                var key = mail.MessageId is { Length: > 0 } id ? id.Trim() : $"{account.Id}|{mail.Folder}|{mail.Uid}";
-                candidates.Add((new ReceiptCandidate(key, mail.From!.Name, mail.From.Address, mail.Subject, text, DateOnly.FromDateTime(mail.Date.LocalDateTime), file.FileName),
-                    mail, file.Index, mime));
-            }
-            catch (FormatException e)
-            {
-                AppLog.Write("Reading a mail for a receipt", e);
-            }
-        }
-        var matches = ReceiptMatching.Match(candidates.Select(c => c.Candidate), waiting, services.Settings.ReceiptMatches.NotThis);
-        var list = new List<(ReceiptMatch, ReceiptFound, byte[]?)>();
-        foreach (var match in matches)
-        {
-            var (_, mail, index, mime) = candidates.First(c => c.Candidate.Key == match.Mail.Key);
-            var found = new ReceiptFound
-            {
-                EntryId = match.Spend.Id, EntryDate = match.Spend.Date, Party = match.Spend.Party, Amount = match.Spend.Amount,
-                AccountId = mail.AccountId, Folder = mail.Folder, Uid = mail.Uid, Attachment = index, FileName = match.Mail.FileName,
-                MailKey = match.Mail.Key, From = mail.From?.Display ?? "", Why = match.Why,
-            };
-            list.Add((match, found, match.Confident ? Attachment(mime, index) : null));
-        }
-        return list;
-    }
-
-    private static byte[]? Attachment(byte[] mime, int index)
-    {
-        using var buffer = new MemoryStream();
-        Clerkwell.Mail.MailReader.SaveAttachment(mime, index, buffer);
-        return buffer.Length > 0 ? buffer.ToArray() : null;
-    }
-
-    // The words in the first pages of an attached PDF. Clerkwell.Tools is only read from disk when this runs.
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static string PdfWords(byte[] mime, int index)
-    {
-        if (Attachment(mime, index) is not { } pdf)
-            return "";
-        try
-        {
-            return Clerkwell.Tools.PdfText.Read(pdf, maxPages: 2);
-        }
-        catch (Exception e) when (e is not OutOfMemoryException)
-        {
-            AppLog.Write("Reading a PDF for a receipt", e);
-            return "";
-        }
+        return ReceiptFinding.Find(services, waiting, now.AddDays(-ReceiptMatching.LookBackDays), readPdf);
     }
 
     /// <summary>Tells "Your morning sweep is ready" once, when it ran by itself, outside quiet hours.</summary>
@@ -300,15 +189,7 @@ public sealed class MorningSweeper(AppServices services)
     /// <summary>Use this: the mail's file becomes the spend's receipt (with its own note and Undo), and the row goes.</summary>
     public bool UseThis(ReceiptFound found)
     {
-        var mailbox = services.Store.ListMailAccounts().FirstOrDefault(a => a.Id == found.AccountId);
-        var mime = services.Store.GetMailBody(found.AccountId, found.Folder, found.Uid);
-        var entry = services.Store.ListEntries(found.EntryDate, found.EntryDate).FirstOrDefault(e => e.Id == found.EntryId);
-        if (mailbox is null || mime is null || entry is null || Attachment(mime, found.Attachment) is not { } file)
-        {
-            services.ShowNote?.Invoke("Couldn't keep the receipt", "The mail or the spend isn't there any more.", null);
-            return false;
-        }
-        if (!ReceiptKeeping.Keep(services, entry, found.FileName, file))
+        if (!ReceiptFinding.UseThis(services, found))
             return false;
         Change(r => r with { ToCheck = [.. r.ToCheck.Where(c => c.MailKey != found.MailKey || c.EntryId != found.EntryId)] });
         return true;

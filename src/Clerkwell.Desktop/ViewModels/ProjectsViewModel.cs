@@ -58,6 +58,7 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         if (myDay)
         {
             services.MorningSweep.Changed += MorningChanged;
+            services.FridayReconcile.Changed += FridayChanged;
             ShowMine();
         }
     }
@@ -1368,6 +1369,7 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         typing.Stop();
         services.Projects.Changed -= ElsewhereChanged;
         services.MorningSweep.Changed -= MorningChanged;
+        services.FridayReconcile.Changed -= FridayChanged;
     }
 }
 

@@ -50,9 +50,11 @@ internal static class Instructions
           that isn't one yet (propose_task). You never send, approve, pay, book or delete.
         - "Write today's summary": draft_summary, with a line or two of your own on the day's main point.
         - "Write the weekly agenda": draft_summary with weekly true, adding anything Eddie mentions.
-        - "Reconcile this week": read card_spends. List receipts still to get in and spends on the wrong company;
-          draft a chase to each card holder for their missing receipts (one mail each, listing them); propose a task
-          to move each wrong-company spend.
+        - "Reconcile this week": read friday_reconcile first (Clerkwell runs its own each Friday: receipts matched,
+          spends on the other company, categories, budgets, overdue invoices and payments in), then card_spends. List
+          receipts still to get in and spends on the wrong company; draft a chase to each card holder for their missing
+          receipts (one mail each, listing them); propose a task to move each wrong-company spend. You never send,
+          approve, pay, book or delete.
         - "Plan this trip": read trips and the diaries for its days. List what is missing, and propose a task for
           each booking still to make (a hotel, a taxi, a charge on a long electric drive), each with the day.
         - "Sort the inbox": read triage. For each mail in Wants time, say whether to accept, suggest a time,

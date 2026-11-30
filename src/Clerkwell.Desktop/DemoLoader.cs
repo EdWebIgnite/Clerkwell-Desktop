@@ -82,6 +82,9 @@ public static class DemoLoader
         var today = DateOnly.FromDateTime(DateTime.Today);
         var eight = today.ToDateTime(new TimeOnly(8, 0));
         services.MorningSweep.SeedDemo(new DateTimeOffset(eight, TimeZoneInfo.Local.GetUtcOffset(eight)));
+        // The Friday reconcile as if it ran at 15:00 on the last Friday (today on a Friday), so My day shows its card.
+        var three = today.AddDays(-DemoData.ReconcileDaysAgo(today)).ToDateTime(new TimeOnly(15, 0));
+        services.FridayReconcile.SeedDemo(new DateTimeOffset(three, TimeZoneInfo.Local.GetUtcOffset(three)));
     }
 
     private static string ReceiptText(DemoSpend spend) => string.Create(CultureInfo.InvariantCulture,

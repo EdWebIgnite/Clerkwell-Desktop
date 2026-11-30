@@ -247,6 +247,36 @@ public sealed class AssistantPa(LocalStore store, TimeProvider? clock = null)
             result.KeptUndone ? [] : [.. result.Kept.Select(Receipt)], [.. result.ToCheck.Select(Receipt)], result.Problems);
     }
 
+    public sealed record Friday(string? Date, string? Ran, string? From, IReadOnlyList<string> Lines, IReadOnlyList<object> MissingReceipts,
+        IReadOnlyList<object> ReceiptsKept, IReadOnlyList<object> ReceiptsToCheck, IReadOnlyList<object> OtherCompany, IReadOnlyList<object> CategoriesSet,
+        IReadOnlyList<object> CategoriesToChoose, IReadOnlyList<object> Budgets, IReadOnlyList<object> OverdueInvoices, IReadOnlyList<object> PaymentsIn,
+        IReadOnlyList<string> Problems);
+
+    /// <summary>
+    /// The week's Friday reconcile, as My day's card shows it: every card spend since the last one with what is missing,
+    /// receipts kept and to check, spends on the other company, categories set and to choose, budgets, overdue
+    /// invoices and payments in. Empty lists when it hasn't run in the last week.
+    /// </summary>
+    public Friday FridayReconcile()
+    {
+        var result = Setting<FridayResult>("friday-reconcile");
+        if (result.At == default || result.Day <= Today.AddDays(-7))
+            return new Friday(null, null, null, ["The Friday reconcile hasn't run this week. Eddie can run it from Settings, Reminders and sweeps."], [], [], [], [], [], [], [], [], [], []);
+        var cards = Setting<CardSettings>("cards");
+        string? Card(string? id) => Cards.Of(cards, id)?.Name;
+        static object Receipt(ReceiptFound r) => new { Spend = r.Party, r.Amount, Date = D(r.EntryDate), r.FileName, r.From, r.Why };
+        static object Category(CategoryFix c) => new { Spend = c.Party, c.Amount, Date = D(c.Date), c.Before, Suggested = c.Category, c.Why };
+        return new Friday(D(result.Day), result.At.ToString("HH:mm", CultureInfo.InvariantCulture), D(result.From), FridayLines.All(result, cards),
+            [.. result.Spends.Where(s => s.Missing).Select(s => new { Spend = s.Party, s.Amount, Date = D(s.Date), Card = Card(s.CardId), Company = CompanyName(s.CompanyId) })],
+            result.KeptUndone ? [] : [.. result.Kept.Select(Receipt)], [.. result.ToCheck.Select(Receipt)],
+            [.. FridayLines.OtherCompany(result).Select(f => new { Spend = f.Party, f.Amount, Date = D(f.Date), Now = CompanyName(f.From), ShouldBe = f.ShouldBeName, f.Why })],
+            result.CategoriesUndone ? [] : [.. result.CategoriesSet.Select(Category)], [.. FridayLines.ToChoose(result).Select(Category)],
+            [.. result.Budgets.Select(b => new { b.Title, b.Spent, b.Monthly, b.Over, b.Near })],
+            [.. result.Overdue.Select(o => new { o.Customer, o.Number, o.Amount, o.Currency, o.Company, DaysOverdue = o.Days })],
+            [.. result.Payments.Select(p => new { p.Party, p.Amount, Date = D(p.Date), p.Note, Company = CompanyName(p.CompanyId) })],
+            result.Problems);
+    }
+
     /// <summary>What still waits for the person, so the same thing isn't prepared twice.</summary>
     public IReadOnlyList<object> StillWaiting() =>
         [.. List<AssistantProposal>("assistant-proposals").Select(p => new { p.Id, Kind = p.Kind.ToString(), p.Title, p.From, Created = p.Created.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) })];
