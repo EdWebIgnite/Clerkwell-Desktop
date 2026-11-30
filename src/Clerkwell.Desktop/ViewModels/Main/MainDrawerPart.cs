@@ -141,7 +141,7 @@ public sealed partial class MainDrawerPart(MainViewModel main, AppServices servi
                 // Its Inbox holds what others do on shared projects, so it waits until there is someone to share with.
                 foreach (var module in main.Modules.Where(m => m.InPlanner && (m.Key != Desktop.Page.Inbox || services.MaySync)))
                     Page(module.Title, module.Icon, module.Key);
-                items.Add(new DrawerItem("Templates", "Tiles", services.Go.NewProject, Close));
+                items.Add(new DrawerItem("Templates", "Clipboard", services.Go.NewProject, Close));
                 Page("My pages", "Tiles", Desktop.Page.MyPages);
                 break;
             case AppArea.Business:

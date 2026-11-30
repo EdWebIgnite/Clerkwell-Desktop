@@ -14,7 +14,7 @@
 
     <Border Classes="card" IsVisible="{Binding HasReminders}">
       <StackPanel Spacing="8">
-        <TextBlock Classes="h2" FontSize="{DynamicResource Text14}" Text="Reminders" />
+        <TextBlock Classes="h2" Text="Reminders" />
         <ItemsControl ItemsSource="{Binding Reminders}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:FamilyReminderRow">
@@ -33,8 +33,8 @@
 
     <Border Classes="card">
       <StackPanel Spacing="8">
-        <TextBlock Classes="h2" FontSize="{DynamicResource Text14}" Text="The next eight weeks" />
-        <c:EmptyState IsVisible="{Binding IsEmpty}" Icon="{StaticResource Icon.Family}" Title="Nothing yet" Text="Add the school terms, clubs, appointments and birthdays below." />
+        <TextBlock Classes="h2" Text="The next eight weeks" />
+        <c:EmptyState IsVisible="{Binding IsEmpty}" Icon="{StaticResource Icon.Family}" Title="No family dates yet" Text="Add the school terms, clubs, appointments and birthdays below." />
         <ItemsControl ItemsSource="{Binding Coming}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:FamilyOccasionRow">
@@ -58,7 +58,7 @@
 
     <Border Classes="card">
       <StackPanel Spacing="10">
-        <TextBlock Classes="h2" FontSize="{DynamicResource Text14}" Text="Add" />
+        <TextBlock Classes="h2" Text="Add" />
         <Grid ColumnDefinitions="*,8,*,8,*,8,*" RowDefinitions="Auto,8,Auto">
           <ComboBox ItemsSource="{x:Static vm:FamilyViewModel.Kinds}" SelectedItem="{Binding Kind}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
           <TextBox Grid.Column="2" Grid.ColumnSpan="3" Text="{Binding Title}" PlaceholderText="What, e.g. Swimming, or Ella's birthday" />

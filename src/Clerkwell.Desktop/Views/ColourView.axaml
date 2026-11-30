@@ -135,7 +135,7 @@
       </Grid>
       <Border CornerRadius="8" Padding="18,16" Background="{Binding ContrastBackBrush}" BorderBrush="{DynamicResource Line}" BorderThickness="1" IsVisible="{Binding HasContrast}">
         <StackPanel Spacing="4">
-          <TextBlock Text="A heading in this colour" FontSize="24" FontWeight="SemiBold" Foreground="{Binding ContrastTextBrush}" />
+          <TextBlock Text="A heading in this colour" FontSize="{DynamicResource Text24}" FontWeight="SemiBold" Foreground="{Binding ContrastTextBrush}" />
           <TextBlock Text="And a line of ordinary text, the size most of a page is set in." Foreground="{Binding ContrastTextBrush}" TextWrapping="Wrap" />
         </StackPanel>
       </Border>

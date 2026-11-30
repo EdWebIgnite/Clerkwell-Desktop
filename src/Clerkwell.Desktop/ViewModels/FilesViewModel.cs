@@ -223,7 +223,7 @@ public sealed partial class FilesViewModel : ViewModelBase, IRefreshable, IDispo
         if (services.FileTags.Tags.Count > 0)
             groups.Add(new FilePlaceGroup("TAGS", [.. services.FileTags.Tags.Select(t => new FilePlace(t.Name, TagPrefix + t.Id, "Tag", this) { Colour = t.Colour })]));
         groups.Add(new FilePlaceGroup("FOLDERS", [.. FileOps.UsualFolders().Select(f => new FilePlace(f.Name, f.Path, "Folder", this))]));
-        groups.Add(new FilePlaceGroup("THIS PC", [.. FileOps.Drives().Select(d => new FilePlace(d.Name, d.Path, "Domains", this))]));
+        groups.Add(new FilePlaceGroup("THIS PC", [.. FileOps.Drives().Select(d => new FilePlace(d.Name, d.Path, "HardDrive", this))]));
         return groups;
     }
 

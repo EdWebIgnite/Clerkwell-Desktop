@@ -1,6 +1,5 @@
 using Clerkwell.Core.Clients;
 using Clerkwell.Core.Mail;
-using Clerkwell.Core.Renewals;
 using Clerkwell.Core.Search;
 using Clerkwell.Core.Tasks;
 
@@ -28,7 +27,6 @@ public sealed class QuickSearchTests
             new TaskItem { Id = "t1", Title = "Send Bosveld the sitemap", Created = DateTimeOffset.UnixEpoch },
             new TaskItem { Id = "t2", Title = "Old coffee task", Done = true, Created = DateTimeOffset.UnixEpoch },
         ],
-        Renewals = [new Renewal { Id = "r1", Name = "karoocoffee.co.za", ClientName = "Karoo Coffee Roasters", RenewsOn = new DateOnly(2026, 11, 13) }],
     };
 
     [Fact]
@@ -37,7 +35,6 @@ public sealed class QuickSearchTests
         var kinds = QuickSearch.Find("karoo", Sources).Select(h => h.Kind).ToList();
         Assert.Contains(HitKind.Client, kinds);
         Assert.Contains(HitKind.Invoice, kinds);
-        Assert.Contains(HitKind.Renewal, kinds);
     }
 
     [Fact]

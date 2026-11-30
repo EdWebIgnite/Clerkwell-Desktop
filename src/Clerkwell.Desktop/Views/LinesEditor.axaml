@@ -27,7 +27,7 @@
             <TextBox Grid.Column="1" Text="{Binding Description}" PlaceholderText="{Binding $parent[v:LinesEditor].Placeholder}" TextWrapping="Wrap" Margin="0,0,8,0" />
             <TextBox Grid.Column="2" Text="{Binding Quantity}" LostFocus="SettleSum" HorizontalContentAlignment="Right" Margin="0,0,8,0" />
             <TextBox Grid.Column="3" Text="{Binding Price}" PlaceholderText="0.00" LostFocus="SettleSum"
-                     ToolTip.Tip="Type an amount, or a sum like 3.5 x 650" HorizontalContentAlignment="Right" Margin="0,0,8,0" />
+                     ToolTip.Tip="Type an amount, or a sum like 3.5 x 45" HorizontalContentAlignment="Right" Margin="0,0,8,0" />
             <TextBlock Grid.Column="4" Classes="amount" Text="{Binding AmountText}" VerticalAlignment="Center" Margin="0,0,8,0" />
             <Button Grid.Column="5" Classes="link" ToolTip.Tip="Remove line"
                     Command="{Binding $parent[v:LinesEditor].RemoveCommand}" CommandParameter="{Binding}">

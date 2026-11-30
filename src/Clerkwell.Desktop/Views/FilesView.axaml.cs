@@ -496,7 +496,7 @@ public partial class FilesView : FullBleedView
         {
             menu.Items.Add(Item("Turn left", null, () => files.RotateLeftCommand.Execute(null)));
             menu.Items.Add(Item("Turn right", null, () => files.RotateRightCommand.Execute(null)));
-            menu.Items.Add(Item("Make a smaller copy for a website", null, () => files.ShrinkCommand.Execute(null)));
+            menu.Items.Add(Item("Make a smaller copy", null, () => files.ShrinkCommand.Execute(null)));
         }
         if (files.CanCombine && !files.IsGathered)
             menu.Items.Add(Item("Put into one PDF", null, () => files.CombineCommand.Execute(null)));

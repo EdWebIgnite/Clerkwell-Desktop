@@ -39,7 +39,7 @@ public static class ToolCatalogue
     private const string Clients = "Clients";
     private const string Kept = "Files and notes";
     private const string Small = "Small tools";
-    private const string Sites = "Websites";
+    private const string Sites = "Web pages";
     private const string Brand = "Pictures and brand";
 
     public static IReadOnlyList<AppEntry> All { get; } =
@@ -48,8 +48,9 @@ public static class ToolCatalogue
 
         new("Overview", "Overview", AppArea.Planner, Day, "What needs you today: diary problems, receipts to get in and decisions waiting.", Page: Page.Overview, Starts: true),
         new("Planner", "Planner", AppArea.Planner, "Planner", "Projects, tasks, your calendar, diary and time.", Section: "planner", Starts: true),
-        new("All my pages", "Tiles", AppArea.Planner, Day, "Pages you put together yourself from widgets.", Page: Page.MyPages),
-        new("Contacts", "Contacts", AppArea.Business, Clients, "The people you deal with, linked to their clients.", Page: Page.Contacts),
+        new("My pages", "Tiles", AppArea.Planner, Day, "Pages you put together yourself from widgets.", Page: Page.MyPages),
+        // A PA's contacts go with mail: they are on the Mail tab, beside Mail.
+        new("Contacts", "Contacts", AppArea.Mail, "Mail", "The people you deal with, linked to their clients.", Page: Page.Contacts),
         new("Clients and billing", "Clients", AppArea.Business, Clients, "Clients, their quotes and invoices, money and what recurs, on tabs.",
             Page: Page.Billing, Starts: true),
 
@@ -62,12 +63,12 @@ public static class ToolCatalogue
         new("Password generator", "Key", AppArea.Computer, Small, "Word or random passwords, made on this PC and never saved.", ToolKind.Passwords),
         new("Text snippets", "Snippets", AppArea.Computer, Small, "Bits of text you type often, ready to paste.", ToolKind.Snippets),
         new("Text from the screen", "ScreenText", AppArea.Computer, Small, "Copy the words out of a picture or any part of the screen.", ToolKind.ScreenText),
+        new("Mark-up", "Markup", AppArea.Computer, Small, "Draw and write on a screenshot to show someone what you mean.", Page: Page.Markup),
 
-        new("Mark-up", "Markup", AppArea.Tools, Sites, "Draw and write on a screenshot to show a client what you mean.", Page: Page.Markup),
         new("Browser and phone preview", "Browser", AppArea.Tools, Sites, "See a page at phone, tablet and desktop sizes.", ToolKind.Browser),
         new("Page to PDF or picture", "PageCapture", AppArea.Tools, Sites, "Save a whole web page as a PDF or a picture.", ToolKind.PageCapture),
         new("QR code", "Qr", AppArea.Tools, Sites, "A QR code for a link, a Wi-Fi network or a phone number.", ToolKind.Qr),
-        new("Website images", "Picture", AppArea.Tools, Brand, "Shrink and convert pictures so pages load fast.", ToolKind.Images),
+        new("Smaller pictures", "Picture", AppArea.Tools, Brand, "Make smaller copies of pictures, or change their format.", ToolKind.Images),
         new("Logos and brand sheet", "Logos", AppArea.Tools, Brand, "A logo pack, favicons and a brand sheet from one file.", ToolKind.Logos),
         new("Social images", "Social", AppArea.Tools, Brand, "Pictures cut to the right size for each social network.", ToolKind.Social),
         new("Colours", "Palette", AppArea.Tools, Brand, "Pick a colour from the screen and get its codes, shades and what goes with it.", ToolKind.Colours),

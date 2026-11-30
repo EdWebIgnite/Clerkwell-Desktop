@@ -47,6 +47,7 @@ public sealed record AppearanceSettings
     /// <summary>Spacing, corners and text sizes; see <see cref="Looks"/>.</summary>
     public LookStyle Style { get; init; } = LookStyle.Classic;
 
+    /// <summary>The side tray's tone, no longer offered or used: kept so saved settings read as before.</summary>
     public SidebarTone Sidebar { get; init; } = SidebarTone.Dark;
 
     /// <summary>How pages are reached: the sidebar, or a dock along the bottom.</summary>

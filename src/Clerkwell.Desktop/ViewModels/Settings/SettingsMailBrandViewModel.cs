@@ -83,7 +83,7 @@ public sealed partial class SettingsMailBrandViewModel : ViewModelBase, IDisposa
         var info = new FileInfo(path);
         if (!info.Exists || info.Length > MailBrand.LargestLogo)
         {
-            SayBrand("The logo must be a PNG or JPEG under 400 KB. Make it smaller (Website images can shrink it) and try again.", problem: true);
+            SayBrand("The logo must be a PNG or JPEG under 400 KB. Make it smaller (Smaller pictures, under Tools, can do it) and try again.", problem: true);
             return;
         }
         var type = Path.GetExtension(path).ToLowerInvariant() is ".jpg" or ".jpeg" ? "image/jpeg" : "image/png";

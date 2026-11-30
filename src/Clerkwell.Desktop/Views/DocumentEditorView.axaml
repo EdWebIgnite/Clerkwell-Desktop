@@ -195,9 +195,9 @@
             <TextBlock FontWeight="SemiBold" Text="{Binding PaymentTitle}" />
             <TextBlock TextWrapping="Wrap" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding PaymentHint}" />
             <Grid ColumnDefinitions="140,12,170,12,*">
-              <TextBox Text="{Binding PaymentAmountText}" PlaceholderText="Amount (R)" />
+              <TextBox Text="{Binding PaymentAmountText}" PlaceholderText="Amount" />
               <c:DateBox Grid.Column="2" SelectedDate="{Binding PaymentDay}" Latest="{x:Static sys:DateTime.Today}" HorizontalAlignment="Stretch" />
-              <TextBox Grid.Column="4" Text="{Binding PaymentNote}" PlaceholderText="Note, e.g. EFT or PayFast" IsVisible="{Binding IsIssued}" />
+              <TextBox Grid.Column="4" Text="{Binding PaymentNote}" PlaceholderText="Note, e.g. Bank transfer" IsVisible="{Binding IsIssued}" />
               <ComboBox Grid.Column="4" ItemsSource="{Binding BankAccounts}" SelectedItem="{Binding PaymentAccount}" IsVisible="{Binding !IsIssued}"
                         PlaceholderText="Bank account it went into" HorizontalAlignment="Stretch">
                 <ComboBox.ItemTemplate>
@@ -218,7 +218,7 @@
             <TextBlock FontWeight="SemiBold" Text="{Binding CreditTitle}" />
             <TextBlock TextWrapping="Wrap" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding CreditHint}" />
             <Grid ColumnDefinitions="140,12,*">
-              <TextBox Text="{Binding CreditAmountText}" PlaceholderText="Amount (R)" />
+              <TextBox Text="{Binding CreditAmountText}" PlaceholderText="Amount" />
               <TextBox Grid.Column="2" Text="{Binding CreditReason}" PlaceholderText="Reason, e.g. Hosting cancelled for December" />
             </Grid>
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -295,7 +295,7 @@
           <Border Height="1" Background="{DynamicResource Line}" />
           <DockPanel>
             <TextBlock FontWeight="SemiBold" Text="Total" />
-            <TextBlock Classes="amount" FontSize="20" FontWeight="SemiBold" Text="{Binding Total}" />
+            <TextBlock Classes="amount" FontSize="{DynamicResource Text20}" FontWeight="SemiBold" Text="{Binding Total}" />
           </DockPanel>
           <!-- Made final here (Settings, Quotes and invoices): numbered and mailed with Clerkwell's own PDF. -->
           <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,6,0,0"
@@ -330,7 +330,7 @@
           <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding EmailedText}" IsVisible="{Binding HasEmailedText}" />
           <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                   Content="See as PDF" Command="{Binding SeePdfCommand}"
-                  ToolTip.Tip="Clerkwell's own PDF of this, with your logo, banking details and PayFast link. Nothing is sent." />
+                  ToolTip.Tip="Clerkwell's own PDF of this, with your logo and banking details. Nothing is sent." />
           <Grid ColumnDefinitions="*,8,*" IsVisible="{Binding CanDecideQuote}">
             <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                     Content="Client accepted" Command="{Binding AcceptQuoteCommand}"
