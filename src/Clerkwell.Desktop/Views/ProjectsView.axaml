@@ -740,11 +740,13 @@
               </ItemsControl>
             </StackPanel>
           </Border>
-          <StackPanel Orientation="Horizontal" Spacing="2">
-            <Button Classes="viewtab" Classes.on="{Binding MyDayAsList}" Content="List" Command="{Binding MyDayListCommand}" />
-            <Button Classes="viewtab" Classes.on="{Binding MyDayAsMatrix}" Content="Matrix" Command="{Binding MyDayMatrixCommand}"
-                    ToolTip.Tip="Your tasks in four boxes by urgent and important" />
-          </StackPanel>
+          <Border Classes="tabs-line">
+            <StackPanel Orientation="Horizontal">
+              <Button Classes="tab" Classes.on="{Binding MyDayAsList}" Content="List" Command="{Binding MyDayListCommand}" />
+              <Button Classes="tab" Classes.on="{Binding MyDayAsMatrix}" Content="Matrix" Command="{Binding MyDayMatrixCommand}"
+                      ToolTip.Tip="Your tasks in four boxes by urgent and important" />
+            </StackPanel>
+          </Border>
           <!-- The priority matrix: four boxes by urgent and important. Drag a card to another box to change its priority (ProjectsView.axaml.cs). -->
           <ItemsControl ItemsSource="{Binding MatrixBoxes}" IsVisible="{Binding MyDayAsMatrix}">
             <ItemsControl.ItemsPanel>
@@ -960,27 +962,28 @@
           </DockPanel>
 
           <!-- The views, as Asana's tabs -->
-          <DockPanel Margin="0,-6,0,0">
-            <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Summary}" VerticalAlignment="Center" />
-            <WrapPanel>
-              <Button Classes="viewtab" Classes.on="{Binding IsOverview}" Content="Overview" Command="{Binding OverviewViewCommand}"
-                      ToolTip.Tip="What the project is about, its key links and milestones, and how it's going" />
-              <Button Classes="viewtab" Classes.on="{Binding IsList}" Content="List" Command="{Binding ListViewCommand}" />
-              <Button Classes="viewtab" Classes.on="{Binding IsMessages}" Content="Messages" Command="{Binding MessagesViewCommand}" IsVisible="{Binding CanShare}"
-                      ToolTip.Tip="Conversations about the whole project, with replies" />
-              <Button Classes="viewtab" Classes.on="{Binding IsBoard}" Content="Board" Command="{Binding BoardViewCommand}"
-                      ToolTip.Tip="Headings as columns; drag cards across and up and down" />
-              <Button Classes="viewtab" Classes.on="{Binding IsMatrix}" Content="Matrix" Command="{Binding MatrixViewCommand}"
-                      ToolTip.Tip="Four boxes by urgent and important; drag a task to another box to change its priority" />
-              <Button Classes="viewtab" Classes.on="{Binding IsTimeline}" Content="Timeline" Command="{Binding TimelineViewCommand}"
-                      ToolTip.Tip="Tasks as bars from start to due date; drag to move them" />
-              <Button Classes="viewtab" Classes.on="{Binding IsCalendar}" Content="Calendar" Command="{Binding CalendarViewCommand}"
-                      ToolTip.Tip="A month with each task on its due date" />
-              <Button Classes="viewtab" Classes.on="{Binding IsFiles}" Content="Files" Command="{Binding FilesViewCommand}"
-                      ToolTip.Tip="Every file attached to the project's tasks" />
-            </WrapPanel>
-          </DockPanel>
-          <Border Height="1" Background="{DynamicResource Line}" Margin="0,-17,0,0" />
+          <Border Classes="tabs-card" Margin="0,-6,0,0">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Summary}" VerticalAlignment="Center" />
+              <WrapPanel>
+                <Button Classes="tab" Classes.on="{Binding IsOverview}" Content="Overview" Command="{Binding OverviewViewCommand}"
+                        ToolTip.Tip="What the project is about, its key links and milestones, and how it's going" />
+                <Button Classes="tab" Classes.on="{Binding IsList}" Content="List" Command="{Binding ListViewCommand}" />
+                <Button Classes="tab" Classes.on="{Binding IsMessages}" Content="Messages" Command="{Binding MessagesViewCommand}" IsVisible="{Binding CanShare}"
+                        ToolTip.Tip="Conversations about the whole project, with replies" />
+                <Button Classes="tab" Classes.on="{Binding IsBoard}" Content="Board" Command="{Binding BoardViewCommand}"
+                        ToolTip.Tip="Headings as columns; drag cards across and up and down" />
+                <Button Classes="tab" Classes.on="{Binding IsMatrix}" Content="Matrix" Command="{Binding MatrixViewCommand}"
+                        ToolTip.Tip="Four boxes by urgent and important; drag a task to another box to change its priority" />
+                <Button Classes="tab" Classes.on="{Binding IsTimeline}" Content="Timeline" Command="{Binding TimelineViewCommand}"
+                        ToolTip.Tip="Tasks as bars from start to due date; drag to move them" />
+                <Button Classes="tab" Classes.on="{Binding IsCalendar}" Content="Calendar" Command="{Binding CalendarViewCommand}"
+                        ToolTip.Tip="A month with each task on its due date" />
+                <Button Classes="tab" Classes.on="{Binding IsFiles}" Content="Files" Command="{Binding FilesViewCommand}"
+                        ToolTip.Tip="Every file attached to the project's tasks" />
+              </WrapPanel>
+            </DockPanel>
+          </Border>
 
           <!-- Under the tabs, as Asana's: Add task on the left; filter, sort and group on the right -->
           <DockPanel IsVisible="{Binding ShowsTaskTools}">
@@ -2184,10 +2187,12 @@
 
             <!-- The feed, as Asana's: Comments or All activity, then a box to comment -->
             <Border Height="1" Background="{DynamicResource Line}" Margin="-24,4" />
-            <StackPanel Orientation="Horizontal" Spacing="4">
-              <Button Classes="feedtab" Classes.on="{Binding ShowsComments}" Content="Comments" Command="{Binding ShowCommentsCommand}" />
-              <Button Classes="feedtab" Classes.on="{Binding ShowsAll}" Content="All activity" Command="{Binding ShowAllActivityCommand}" />
-            </StackPanel>
+            <Border Classes="tabs-line">
+              <StackPanel Orientation="Horizontal">
+                <Button Classes="tab" Classes.on="{Binding ShowsComments}" Content="Comments" Command="{Binding ShowCommentsCommand}" />
+                <Button Classes="tab" Classes.on="{Binding ShowsAll}" Content="All activity" Command="{Binding ShowAllActivityCommand}" />
+              </StackPanel>
+            </Border>
             <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="No comments yet. Write one below." IsVisible="{Binding NoFeed}" />
             <ItemsControl ItemsSource="{Binding Feed}">
               <ItemsControl.ItemTemplate>

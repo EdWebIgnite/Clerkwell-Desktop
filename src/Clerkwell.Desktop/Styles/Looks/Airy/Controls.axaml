@@ -163,4 +163,14 @@
   <Style Selector="Window.look-airy Border.poptab">
     <Setter Property="CornerRadius" Value="10,10,0,0" />
   </Style>
+
+  <!-- Tabs inside a page (Styles/Tabs.axaml): more room round the words, rounder cards. -->
+  <Style Selector="Window.look-airy Border.tabs-card Button.tab">
+    <Setter Property="Padding" Value="14,9,14,10" />
+    <Setter Property="CornerRadius" Value="8,8,0,0" />
+  </Style>
+  <Style Selector="Window.look-airy Border.tabs-line Button.tab">
+    <Setter Property="Padding" Value="0,9,0,9" />
+    <Setter Property="Margin" Value="0,0,36,-1" />
+  </Style>
 </Styles>
