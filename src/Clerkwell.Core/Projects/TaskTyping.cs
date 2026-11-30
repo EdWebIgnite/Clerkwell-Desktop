@@ -31,7 +31,7 @@ public sealed record TypedTask
 /// <summary>
 /// The one add box: "Call the school Friday @Sam #Family" is a task called "Call the school", due Friday, for Sam,
 /// in the Family project. Understood anywhere in the line: today, tomorrow, a weekday (the next one), "next week"
-/// (Monday), "in 3 days", "4 Dec", a time ("at 3pm", "15:00"), @someone, #project, and ! or !high, !low. Words are
+/// (Monday), "in 3 days", "4 Dec", what a mail's due words say ("by the 12th", "end of the month", EOD; <see cref="Tasks.DueFromText"/>), a time ("at 3pm", "15:00"), @someone, #project, and ! or !high, !low. Words are
 /// matched in English whatever the PC's region, as they are typed in English.
 /// </summary>
 public static class TaskTyping
@@ -157,12 +157,20 @@ public static class TaskTyping
             kept.Add(word);
         }
 
+        // Phrases the words above don't cover ("by the 12th", "end of the month", "EOD", "within 2 days") are read as a
+        // mail's are, and taken out of the title. Dates in figures are left alone, as the order isn't known here.
+        var title = string.Join(' ', kept);
+        if (due is null && Tasks.DueFromText.Find(title, today, dayFirst: null) is { } phrase)
+        {
+            due = phrase.Due;
+            title = Tasks.DueFromText.Without(title, phrase);
+        }
         // A time with no day is today's.
         if (time is not null && due is null)
             due = today;
         return new TypedTask
         {
-            Title = string.Join(' ', kept),
+            Title = title,
             Due = due,
             DueTime = time,
             AssignedTo = person,

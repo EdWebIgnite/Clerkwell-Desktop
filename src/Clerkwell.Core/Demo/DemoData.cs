@@ -218,7 +218,7 @@ public static class DemoData
         return new DemoSet
         {
             Clients = Clients(),
-            Contacts = Contacts(),
+            Contacts = Contacts(today),
             Documents = Documents(today, now),
             Received = Received(today),
             Spends = Spends(today),
@@ -243,16 +243,57 @@ public static class DemoData
         new() { Id = "demo-oakridge", Name = "Oakridge Parish Council", ContactPerson = "Graham Hollis", Email = "clerk@oakridgepc.example", Phone = "01423 496 0104", Notes = "Customer of " + Homes + ". The village hall extension." },
     ];
 
-    private static List<Person> Contacts() =>
-    [
-        Contact("demo-p-sam", Sam, Studio, "Director", "sam@mercerstudio.example", "07700 900101"),
-        Contact("demo-p-alex", Alex, Homes, "Director", "alex@northfieldhomes.example", "07700 900102"),
-        Contact("demo-p-priya", "Priya Shah", Studio, "Studio manager", "priya@mercerstudio.example", "07700 900103"),
-        Contact("demo-p-tom", "Tom Reid", Homes, "Site manager", "tom@northfieldhomes.example", "07700 900104"),
-        Contact("demo-p-hannah", "Hannah Lowe", "Lowe and Partners", "Accountant, " + Studio, "hannah@loweandpartners.example", "0113 496 0105"),
-        Contact("demo-p-ravi", "Ravi Shah", "Shah and Co Accountants", "Accountant, " + Homes, "ravi@shahandco.example", "01423 496 0107"),
-        Contact("demo-p-school", "St Anne's Primary, office", "St Anne's Primary", "School office", "office@stannes.example", "0113 496 0106") with { Groups = ["Family"] },
-    ];
+    // The people around Sam and Alex, with what their assistant keeps in the little black book: how they take their
+    // coffee, allergies, their own assistants, birthdays (Priya's in nine days), and who to keep in touch with (Grace,
+    // every three months, not mailed or met yet, so she shows under Haven't been in touch).
+    private static List<Person> Contacts(DateOnly today)
+    {
+        Birthday In(int days, int? year = null)
+        {
+            var on = today.AddDays(days);
+            return new Birthday(on.Day, on.Month, year);
+        }
+        return
+        [
+            Contact("demo-p-sam", Sam, Studio, "Director", "sam@mercerstudio.example", "07700 900101") with
+            {
+                Preferences = ["Takes coffee black, no sugar", "Prefers calls after 10", "No meetings on Friday afternoons"],
+                Birthday = In(40, 1981),
+            },
+            Contact("demo-p-alex", Alex, Homes, "Director", "alex@northfieldhomes.example", "07700 900102") with
+            {
+                Preferences = ["Tea, milk and one sugar", "Drives an electric car: book hotels with charging"],
+                Birthday = In(75, 1979),
+            },
+            Contact("demo-p-priya", "Priya Shah", Studio, "Studio manager", "priya@mercerstudio.example", "07700 900103") with
+            {
+                Preferences = ["Vegetarian"],
+                Birthday = In(9, 1990),
+                KeepInTouchMonths = 1,
+            },
+            Contact("demo-p-tom", "Tom Reid", Homes, "Site manager", "tom@northfieldhomes.example", "07700 900104"),
+            Contact("demo-p-hannah", "Hannah Lowe", "Lowe and Partners", "Accountant, " + Studio, "hannah@loweandpartners.example", "0113 496 0105") with
+            {
+                Assistant = new PersonAssistant("Ben Carter", "ben@loweandpartners.example", "0113 496 0115"),
+                Preferences = ["Closes the month on the 5th working day"],
+                KeepInTouchMonths = 3,
+            },
+            Contact("demo-p-ravi", "Ravi Shah", "Shah and Co Accountants", "Accountant, " + Homes, "ravi@shahandco.example", "01423 496 0107"),
+            Contact("demo-p-daniel", "Daniel Ashby", "Ashby and Cole Architects", "Partner", "daniel@ashbycole.example", "0113 496 0102") with
+            {
+                ClientId = "demo-ashby",
+                Preferences = ["Allergic to nuts", "Likes drawings printed, not sent as PDFs"],
+                Assistant = new PersonAssistant("Chloe Hart", "chloe@ashbycole.example", null),
+                KeepInTouchMonths = 1,
+            },
+            Contact("demo-p-grace", "Grace Whitfield", "Whitfield Consulting", "Sam's business mentor", "grace@whitfieldconsulting.example", "07700 900107") with
+            {
+                Preferences = ["Lunch at Fallow, never before 1pm"],
+                KeepInTouchMonths = 3,
+            },
+            Contact("demo-p-school", "St Anne's Primary, office", "St Anne's Primary", "School office", "office@stannes.example", "0113 496 0106") with { Groups = ["Family"] },
+        ];
+    }
 
     private static Person Contact(string id, string name, string company, string role, string email, string phone) =>
         new() { Id = id, Name = name, Company = company, Role = role, Emails = [new ContactWay("Work", email)], Phones = [new ContactWay("Mobile", phone)] };
@@ -481,6 +522,15 @@ public static class DemoData
         Add(26, "LNER", "tickets@lner.example", "Your booking LNER-DEMO-4471", "Booking confirmed.\n\nLeeds to London King's Cross, 07:15, Coach C seat 22.\nReturn: open.\n\nThis is a demo booking.", "fyi", seen: true);
         Add(30, "Capital on Tap", "statements@capitalontap.example", "Your statement is ready", "Your monthly statement for the Mercer Studio card is ready to view. 17 transactions this month.", "fyi", seen: true);
         Add(34, "Megan Doyle", "megan@harbourlane.example", "Re: Front room refit quote", "Thanks for the quote. We're keen but would like to talk through the lighting plan before we say yes. Is Sam free one afternoon this week?", "wants-time");
+        // A long conversation to summarise: the Plot 6 show flat's furniture, between Daniel, Priya and Sam.
+        Add(62, "Daniel Ashby", "daniel@ashbycole.example", "Plot 6 show flat: furniture delivery",
+            "Hi all,\n\nThe furniture for the Plot 6 show flat can come on Tuesday or Thursday next week. Which day suits you? We need to confirm with the van company by Friday.\n\nDaniel", "wants-time", seen: true);
+        Add(50, "Priya Shah", "priya@mercerstudio.example", "Re: Plot 6 show flat: furniture delivery",
+            "Thursday is better for the studio, as the rugs arrive on Wednesday. Could someone check the lift is booked for the morning?\n\nPriya", "wants-time", seen: true);
+        Add(28, Sam, "sam@mercerstudio.example", "Re: Plot 6 show flat: furniture delivery",
+            "Agreed, let's go with Thursday. Can you also send me the photographer's quote before the 12th?\n\nSam", "wants-time", seen: true);
+        Add(4, "Daniel Ashby", "daniel@ashbycole.example", "Re: Plot 6 show flat: furniture delivery",
+            "Thursday is confirmed with the van company and the lift is booked from 9am. I still need the code for the side gate. Can you send it over by end of the day?\n\nDaniel", "wants-time");
         Add(48, "Instant EV charging", "receipts@instantev.example", "Charging receipt", "Thanks for charging with us. 38.4 kWh at Wetherby services.", "fyi", seen: true);
         // Two receipts the morning sweep matches to card spends: The Ivy's for certain (amount, day and shop), the
         // timber order from a sender it can't tie to Travis Perkins, so it is left to check.

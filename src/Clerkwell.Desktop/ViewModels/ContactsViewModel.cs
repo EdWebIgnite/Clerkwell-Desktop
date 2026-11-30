@@ -164,6 +164,7 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
         EditGroups = string.Join(", ", person.Groups);
         EditNotes = person.Notes ?? "";
         EditClient = ClientChoices.FirstOrDefault(c => c.Value?.Id == person.ClientId) ?? ClientChoices.FirstOrDefault();
+        ShowNotes(person);
         // Someone new gets an empty email and number to type into; someone saved without one just gets the link to add it.
         var isNew = services.Contacts.Get(person.Id) is null;
         Emails.Clear();
@@ -199,7 +200,7 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
     }
 
     // The person as typed on screen, over the copy that was shown.
-    private Person AsTyped() => open! with
+    private Person AsTyped() => WithNotes(open!) with
     {
         Name = EditName,
         Role = EditRole,
@@ -234,6 +235,10 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
             Groups = PickList(p => p.Groups),
             Emails = PickList(p => p.Emails),
             Phones = PickList(p => p.Phones),
+            Preferences = PickList(p => p.Preferences),
+            Assistant = Pick(p => p.Assistant),
+            Birthday = Pick(p => p.Birthday),
+            KeepInTouchMonths = Pick(p => p.KeepInTouchMonths),
         };
     }
 
@@ -245,7 +250,8 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
         var (edited, before) = (ContactRules.Tidy(AsTyped()), ContactRules.Tidy(open));
         return edited.Name != before.Name || edited.Role != before.Role || edited.Company != before.Company || edited.Notes != before.Notes
             || edited.ClientId != before.ClientId || !edited.Groups.SequenceEqual(before.Groups)
-            || !edited.Emails.SequenceEqual(before.Emails) || !edited.Phones.SequenceEqual(before.Phones);
+            || !edited.Emails.SequenceEqual(before.Emails) || !edited.Phones.SequenceEqual(before.Phones)
+            || NotesDiffer(edited, before) || TypedBirthday().Problem is not null;
     }
 
     [RelayCommand]
@@ -269,6 +275,13 @@ public sealed partial class ContactsViewModel : ViewModelBase, IRefreshable, IHo
     {
         if (open is null)
             return true;
+        if (TypedBirthday().Problem is { } wrong)
+        {
+            Problems.Clear();
+            Problems.Add(wrong);
+            OnPropertyChanged(nameof(HasProblems));
+            return false;
+        }
         var (saved, problems) = services.Contacts.Save(Typed());
         Problems.Clear();
         foreach (var problem in problems)

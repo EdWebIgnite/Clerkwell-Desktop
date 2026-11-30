@@ -44,6 +44,19 @@ The owner's top goal: the app does the routine steps and the person only checks,
 2. ~~Friday reconcile~~ Done: once a week (Friday 15:00 to start; later that day or the next working day if the app wasn't open, never twice for one week) it goes over every card spend since the last one: receipts matched from the week's mail again, spends on the other company with Move, categories set from the shop's past when sure and suggested otherwise, a receipt chase drafted to each card holder, budgets over or within 10%, overdue invoices with Draft a chase and the payments in, and the weekly summary with a card spends section; Your Friday reconcile on My day, with Undo; the connector reads it (friday_reconcile).
 3. ~~Month-end~~ Done: once a month (the first working day at 09:00 to start; later that month if the app wasn't open, never twice for one month) each company gets a pack in its folder (`Month-end/2026-11 November`): every card spend's receipt, the month's bills and card statements copied in, a spends sheet keeping each spend's own words, the personal spending sheet and a one-page summary; the receipts still missing with a chase per card holder, spends on the wrong company and categories with Undo, and a mail to each company's accountant with the pack attached, opened in Mail; Your month-end on My day; the connector reads it (month_end).
 
+## Mail picks
+
+Chosen by Eddie from a list of eight Mail ideas.
+
+1. ~~Waiting for a reply~~ Done with the morning sweep (mail gone quiet, Draft a chase, Nudge me).
+2. ~~One mail at a time~~ Done: Focus in Mail, with Reply, Make a task, Delegate, Snooze, Archive and Skip, and their keys.
+3. Not picked yet.
+4. Not picked yet.
+5. ~~Thread summary~~ Done: Summarise this conversation, worked out on this PC, with Copy and Draft a brief; Claude can write a fuller one through `thread_summary_request`.
+6. Not picked yet.
+7. ~~Dates in a mail become the task's due date~~ Done: `DueFromText`, for tasks made from mail and the add box.
+8. ~~People notes~~ Done: preferences, their assistant, birthdays, Keep in touch and Haven't been in touch.
+
 ## Fitted to the job
 
 What the PA role in the brief needs on top of the order above, agreed with Eddie. Each goes into the step it belongs to, or a step of its own after 17.

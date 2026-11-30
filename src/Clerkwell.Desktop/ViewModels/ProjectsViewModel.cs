@@ -87,8 +87,11 @@ public sealed partial class ProjectsViewModel : ViewModelBase, IRefreshable, IHo
         var events = services.Store.ListEvents(today, today).Where(e => e.Date == today).ToList();
         // Each meeting with what the diary checks find wrong with it, as Overview's Diaries card has them.
         var flags = Clerkwell.Core.Calendar.Diaries.Check(events, services.Settings.Diaries, today, today);
+        // Notes on the people at each meeting ("Takes coffee black"), read only when a meeting has someone on it.
+        var people = events.Any(e => e.Attendees.Count > 0) ? services.Store.ListContacts().Where(p => p.Preferences.Count > 0).ToList() : [];
         foreach (var meeting in events.OrderBy(e => e.Start is null ? 0 : 1).ThenBy(e => e.Start))
-            TodayMeetings.Add(new MyDayMeeting(meeting, string.Join(" · ", flags.Where(f => f.Events.Any(x => x.Id == meeting.Id)).Select(f => f.Text))));
+            TodayMeetings.Add(new MyDayMeeting(meeting, string.Join(" · ", flags.Where(f => f.Events.Any(x => x.Id == meeting.Id)).Select(f => f.Text)),
+                Clerkwell.Core.Clients.PeopleNotes.WithNotesAt(people, meeting).Select(Clerkwell.Core.Clients.PeopleNotes.Hint).OfType<string>().FirstOrDefault()));
         OnPropertyChanged(nameof(HasTodayMeetings));
     }
 

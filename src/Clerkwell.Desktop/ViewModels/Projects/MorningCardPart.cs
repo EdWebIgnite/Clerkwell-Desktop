@@ -44,6 +44,8 @@ public sealed partial class MorningCardPart : ObservableObject
             FillDiary();
         if (ReceiptsOpen)
             FillReceipts();
+        if (TouchOpen)
+            FillTouch();
     }
 
     public string When => $"Swept at {result.At.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)}";
@@ -175,6 +177,36 @@ public sealed partial class MorningCardPart : ObservableObject
             ReceiptRows.Add(new MorningReceiptRow(check, false, this));
     }
 
+    // Keep in touch
+
+    public string? TouchLine => MorningLines.Touch(result);
+    public bool HasTouchLine => TouchLine is not null;
+
+    [ObservableProperty] public partial bool TouchOpen { get; set; }
+    public ObservableCollection<MorningTouchRow> TouchRows { get; } = [];
+
+    [RelayCommand]
+    private void ToggleTouch()
+    {
+        TouchOpen = !TouchOpen;
+        if (TouchOpen)
+            FillTouch();
+        else
+            TouchRows.Clear();
+    }
+
+    private void FillTouch()
+    {
+        TouchRows.Clear();
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        foreach (var touch in result.Touch)
+            TouchRows.Add(new MorningTouchRow(touch, today, this));
+    }
+
+    internal void WriteTo(TouchPerson touch) => Message = services.MorningSweep.WriteTo(touch) ?? "The mail is open in Mail. Nothing goes until you click Send.";
+
+    internal void SnoozeTouch(TouchPerson touch) => services.MorningSweep.SnoozeTouch(touch);
+
     internal void UseThis(ReceiptFound found) => services.MorningSweep.UseThis(found);
 
     internal void NotThis(ReceiptFound found) => services.MorningSweep.NotThis(found);
@@ -191,6 +223,19 @@ public sealed partial class MorningQuietRow(QuietMail quiet, MorningCardPart car
 
     [RelayCommand]
     private void StopWaiting() => card.StopWaiting(quiet);
+}
+
+/// <summary>Someone to keep in touch with: who, when it last was, and Write a mail or Snooze 2 weeks.</summary>
+public sealed partial class MorningTouchRow(TouchPerson touch, DateOnly today, MorningCardPart card)
+{
+    public string Name => touch.Name;
+    public string Line => Clerkwell.Core.Clients.PeopleNotes.LastText(touch.Last, today);
+
+    [RelayCommand]
+    private void Write() => card.WriteTo(touch);
+
+    [RelayCommand]
+    private void Snooze() => card.SnoozeTouch(touch);
 }
 
 /// <summary>A diary problem: what and when, and the change that would fix it, or the diary at its day.</summary>

@@ -46,6 +46,31 @@
         </ItemsControl>
       </StackPanel>
 
+      <StackPanel IsVisible="{Binding HasTouchLine}" Spacing="4">
+        <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding ToggleTouchCommand}" ToolTip.Tip="People you chose to keep in touch with, not mailed or met for that long">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{Binding TouchLine}" TextWrapping="Wrap" />
+            <c:Icon Data="{StaticResource Icon.ChevronDown}" Size="12" VerticalAlignment="Center" IsVisible="{Binding !TouchOpen}" />
+            <c:Icon Data="{StaticResource Icon.ChevronUp}" Size="12" VerticalAlignment="Center" IsVisible="{Binding TouchOpen}" />
+          </StackPanel>
+        </Button>
+        <ItemsControl ItemsSource="{Binding TouchRows}" IsVisible="{Binding TouchOpen}" Margin="12,0,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MorningTouchRow">
+              <DockPanel Margin="0,2">
+                <Button DockPanel.Dock="Right" Classes="link" Content="Snooze 2 weeks" Command="{Binding SnoozeCommand}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                <Button DockPanel.Dock="Right" Classes="quiet" Content="Write a mail" Command="{Binding WriteCommand}" VerticalAlignment="Center"
+                        ToolTip.Tip="A short note, opened in Mail for you to check and send" />
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Line}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
       <StackPanel IsVisible="{Binding HasDiaryLine}" Spacing="4">
         <Button Classes="link" Padding="0" HorizontalAlignment="Left" Command="{Binding ToggleDiaryCommand}" ToolTip.Tip="Clashes, calls with no link, nobody invited, no time to travel">
           <StackPanel Orientation="Horizontal" Spacing="6">
