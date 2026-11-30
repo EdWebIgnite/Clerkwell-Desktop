@@ -353,8 +353,8 @@ public static class DemoData
         Spend(Before(3), 64.20m, "Trainline", "Travel", StudioCard, false, "Sam to Manchester");
         Spend(Before(9), 8.45m, "Pret A Manger", "Office", StudioCard, true);
         Spend(Before(16), 9.10m, "Pret A Manger", "Office", StudioCard, true);
-        Spend(Before(20), 46.00m, "Wickes", "Equipment", HomesCard, true, "Paint");
-        Spend(Before(30), 71.25m, "Wickes", "Equipment", HomesCard, true, "Fence panels");
+        Spend(Before(35), 46.00m, "Wickes", "Equipment", HomesCard, true, "Paint");
+        Spend(Before(38), 71.25m, "Wickes", "Equipment", HomesCard, true, "Fence panels");
         return list;
     }
 

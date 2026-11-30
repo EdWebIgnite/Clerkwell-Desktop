@@ -41,8 +41,8 @@ How it is hosted (built in step 4): Microsoft's own small wrapper (`Microsoft.We
 The owner's top goal: the app does the routine steps and the person only checks, approves and sends.
 
 1. ~~Morning sweep~~ Done: once a day at a set time (08:00 on weekdays to start; later the same day if the app wasn't open, never twice) it sorts every inbox into the triage groups, lists sent mail gone quiet with Draft a chase and Stop waiting, checks the diaries with their fixes, and matches receipts in mail to card spends, keeping the sure ones; Your morning on My day says what it did, with Undo; the connector reads it (morning_sweep). Mail has Waiting for a reply and Nudge me.
-2. Friday reconcile: next. Each card's spends for the week with what still needs a receipt, a category or a company, chases drafted to each card holder, and the list to tick off in Xero.
-3. Month-end: then. A checklist per company: receipts in, bills drafted, statements sent, the personal spending sheet, ready for the accountant.
+2. ~~Friday reconcile~~ Done: once a week (Friday 15:00 to start; later that day or the next working day if the app wasn't open, never twice for one week) it goes over every card spend since the last one: receipts matched from the week's mail again, spends on the other company with Move, categories set from the shop's past when sure and suggested otherwise, a receipt chase drafted to each card holder, budgets over or within 10%, overdue invoices with Draft a chase and the payments in, and the weekly summary with a card spends section; Your Friday reconcile on My day, with Undo; the connector reads it (friday_reconcile).
+3. Month-end: next. A checklist per company: receipts in, bills drafted, statements sent, the personal spending sheet, ready for the accountant.
 
 ## Fitted to the job
 
