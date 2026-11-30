@@ -106,7 +106,7 @@ public sealed class MorningSweeper(AppServices services)
         if (settings.DiaryCheck)
         {
             var events = services.Store.ListEvents(today, today.AddDays(14));
-            diary = Problems(events, services.Settings.Diaries, today);
+            diary = Problems(events, services.Settings.Diaries, today, AttendeeZones.Of(services));
         }
         var receipts = settings.Receipts ? Receipts(now, readPdf) : null;
         var touch = settings.KeepInTouch ? KeepInTouch.Find(services, today) : null;
@@ -120,8 +120,9 @@ public sealed class MorningSweeper(AppServices services)
     }
 
     /// <summary>The diary problems the morning cares about: serious ones today and tomorrow, and clashes in the two weeks ahead.</summary>
-    internal static IReadOnlyList<DiaryFlag> Problems(IReadOnlyList<CalendarEvent> events, DiarySettings diaries, DateOnly today) =>
-        [.. Diaries.Check(events, diaries, today, today.AddDays(14))
+    internal static IReadOnlyList<DiaryFlag> Problems(IReadOnlyList<CalendarEvent> events, DiarySettings diaries, DateOnly today,
+        IReadOnlyDictionary<string, string>? zones = null) =>
+        [.. Diaries.Check(events, diaries, today, today.AddDays(14), zones)
             .Where(f => (f.Date <= today.AddDays(1) && f.Serious) || f.Kind == DiaryFlagKind.Clash)];
 
     // Puts what was found into the result, keeping the sure receipts now (on the screen's thread).

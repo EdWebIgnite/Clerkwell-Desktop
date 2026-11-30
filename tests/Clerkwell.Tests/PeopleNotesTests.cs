@@ -140,7 +140,7 @@ public sealed class PeopleNotesTests
     [Fact]
     public void The_sweep_tells_a_contact_s_birthday_two_weeks_ahead()
     {
-        var found = Sweeps.Check(new SweepFacts { People = [Grace() with { Birthday = new Birthday(9, 12) }] }, new DateTimeOffset(Today.ToDateTime(new TimeOnly(9, 0))));
+        var found = Sweeps.Check(new SweepFacts { Contacts = [Grace() with { Birthday = new Birthday(9, 12) }] }, new DateTimeOffset(Today.ToDateTime(new TimeOnly(9, 0))));
         var alert = Assert.Single(found, a => a.Kind == AlertKind.Birthday);
         Assert.Equal("grace", Sweeps.Link(alert).Id);
         Assert.Contains("Allergic to nuts", alert.Text, StringComparison.Ordinal);

@@ -57,6 +57,17 @@ public static class DemoLoader
         services.Settings.Bank = DemoData.BankSetup;
         services.Settings.Trips = demo.Trips;
         services.Settings.Family = demo.Family;
+        services.Settings.KitLists = demo.KitLists;
+        services.Settings.TravelProfiles = demo.Profiles;
+        // Numbers go to the password store; the demo's is in memory only (AppServices.ForDemo).
+        if (services.IsDemo)
+            foreach (var (name, number) in DemoData.ProfileNumbers)
+                services.Secrets.Write(name, number);
+        var renewals = demo.Renewals.ToList();
+        foreach (var profile in demo.Profiles)
+            renewals = [.. Clerkwell.Core.Travel.TravelProfiles.WithPassport(renewals, profile, DateTimeOffset.UtcNow)];
+        foreach (var renewal in renewals)
+            store.SaveRenewal(renewal);
         // Two things Claude prepared, waiting on Overview for Confirm or Decline.
         var now = DateTimeOffset.UtcNow;
         services.Store.SetSetting("assistant-proposals", new List<Clerkwell.Core.Assistants.AssistantProposal>

@@ -245,8 +245,11 @@ public sealed class Navigator
         var link = Clerkwell.Core.Alerts.Sweeps.Link(alert);
         switch (alert.Kind)
         {
-            case Clerkwell.Core.Alerts.AlertKind.Trip when link.Id is { } trip:
+            case Clerkwell.Core.Alerts.AlertKind.Trip or Clerkwell.Core.Alerts.AlertKind.Passport when link.Id is { } trip:
                 Trip(trip);
+                break;
+            case Clerkwell.Core.Alerts.AlertKind.Renewal:
+                To(Page.Renewals);
                 break;
             case Clerkwell.Core.Alerts.AlertKind.Task or Clerkwell.Core.Alerts.AlertKind.Waiting when link.Id is { } task:
                 ProjectTask(task);

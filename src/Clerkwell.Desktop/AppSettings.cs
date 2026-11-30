@@ -91,6 +91,20 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("trips", value.ToList());
     }
 
+    /// <summary>How each person travels (<see cref="Clerkwell.Core.Travel.TravelProfile"/>); their passport and card numbers are in the password store, not here. Shared with the other PC.</summary>
+    public IReadOnlyList<Clerkwell.Core.Travel.TravelProfile> TravelProfiles
+    {
+        get => store.GetSetting<List<Clerkwell.Core.Travel.TravelProfile>>("travel-profiles") ?? [];
+        set => store.SetSetting("travel-profiles", value.ToList());
+    }
+
+    /// <summary>Kit and packing lists for clubs, weekdays and trips (<see cref="Clerkwell.Core.Family.KitList"/>). Shared with the other PC.</summary>
+    public IReadOnlyList<Clerkwell.Core.Family.KitList> KitLists
+    {
+        get => store.GetSetting<List<Clerkwell.Core.Family.KitList>>("kit-lists") ?? [];
+        set => store.SetSetting("kit-lists", value.ToList());
+    }
+
     /// <summary>The cards and their budgets (<see cref="Clerkwell.Core.Finance.CardSettings"/>). Shared with the other PC.</summary>
     public Clerkwell.Core.Finance.CardSettings Cards
     {

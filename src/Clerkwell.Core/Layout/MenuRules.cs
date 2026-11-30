@@ -244,8 +244,14 @@ public sealed record BarLayout(IReadOnlyList<BarWidget> Left, IReadOnlyList<BarW
 /// <summary>What sits beside the dock. The person adds, moves and takes off their own.</summary>
 public static class DockBar
 {
-    /// <summary>What a new install shows: the day and the timer on the left, chat and the time on the right.</summary>
-    public static readonly BarLayout Usual = new([BarWidget.Today, BarWidget.Timer], [BarWidget.Chat, BarWidget.Clock]);
+    /// <summary>What a new install shows: the day on the left, chat and the time on the right.</summary>
+    public static readonly BarLayout Usual = new([BarWidget.Today], [BarWidget.Chat, BarWidget.Clock]);
+
+    /// <summary>
+    /// Tucked away and never on the bar: the timer, as the work isn't billed by the hour (Time is still under More and
+    /// in search, with what it kept). A bar saved with it shows without it.
+    /// </summary>
+    public static bool IsTucked(BarWidget widget) => widget == BarWidget.Timer;
 
     /// <summary>What each is called where the person picks them.</summary>
     public static string Name(BarWidget widget) => widget switch
@@ -270,13 +276,13 @@ public static class DockBar
         var seen = new HashSet<BarWidget>();
         List<BarWidget> Read(IReadOnlyList<string>? saved) =>
             [.. (saved ?? []).Select(name => Enum.TryParse<BarWidget>(name, out var widget) && Enum.IsDefined(widget) ? widget : (BarWidget?)null)
-                .Where(widget => widget is not null && seen.Add(widget.Value)).Select(widget => widget!.Value)];
+                .Where(widget => widget is not null && !IsTucked(widget.Value) && seen.Add(widget.Value)).Select(widget => widget!.Value)];
         var onLeft = Read(left);
         return new(onLeft, Read(right));
     }
 
     /// <summary>What isn't on the bar yet, in the order of <see cref="BarWidget"/>.</summary>
-    public static IReadOnlyList<BarWidget> Available(BarLayout bar) => [.. Enum.GetValues<BarWidget>().Except(bar.All)];
+    public static IReadOnlyList<BarWidget> Available(BarLayout bar) => [.. Enum.GetValues<BarWidget>().Except(bar.All).Where(w => !IsTucked(w))];
 
     /// <summary>Adds one at the end of a side. One already on the bar moves to that side.</summary>
     public static BarLayout Add(BarLayout bar, BarWidget widget, BarSide side)

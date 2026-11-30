@@ -78,11 +78,15 @@ public partial class DiaryViewModel : ViewModelBase, IRefreshable, IHoldsWork
         Fill();
     }
 
+    /// <summary>People's time zones, read at each fill, so a meeting with someone abroad shows their time too.</summary>
+    internal IReadOnlyDictionary<string, string> Zones { get; private set; } = new Dictionary<string, string>();
+
     private void Fill()
     {
         var right = left.AddDays(1);
         var items = Agenda.Build(left, right, services.Store.ListEvents(left, right), services.Store.ListTasks(), services.Documents.List(),
             [.. services.Projects.Agenda(left, right, services.Me().Id), .. Diary.MoneyDates(left, right, [], services.Store.ListRetainers())]);
+        Zones = AttendeeZones.Of(services);
         Left = new DiaryPageViewModel(Diary.Day(left, items), Today, services, this);
         Right = new DiaryPageViewModel(Diary.Day(right, items), Today, services, this);
         Title = left.Month == right.Month
@@ -216,6 +220,11 @@ public partial class DiaryPageViewModel : ViewModelBase
     internal string? JoinLinkOf(DiaryEntryViewModel entry) =>
         entry.Item.Kind == AgendaKind.Event ? services.Store.GetEvent(entry.Item.SourceId)?.JoinLink : null;
 
+    /// <summary>The time for anyone on a meeting abroad, "10:00 New York", or empty.</summary>
+    internal string AbroadOf(DiaryEntryViewModel entry) =>
+        entry.Item.Kind == AgendaKind.Event && services.Store.GetEvent(entry.Item.SourceId) is { } e
+            ? Clerkwell.Core.Calendar.TimeZones.Others(e, services.Settings.Diaries.TheirZone, diary.Zones) : "";
+
     internal string? PlaceOf(DiaryEntryViewModel entry) =>
         entry.Item.Kind == AgendaKind.Event ? services.Store.GetEvent(entry.Item.SourceId)?.Location : null;
 }
@@ -246,7 +255,12 @@ public partial class DiaryEntryViewModel : ViewModelBase
         Item = item;
         JoinLink = page.JoinLinkOf(this);
         Place = page.PlaceOf(this) ?? "";
+        Abroad = page.AbroadOf(this);
     }
+
+    /// <summary>The meeting's time for anyone on it abroad: "10:00 New York".</summary>
+    public string Abroad { get; }
+    public bool HasAbroad => Abroad.Length > 0;
 
     public AgendaItem Item { get; }
     public string Title => Item.Title;

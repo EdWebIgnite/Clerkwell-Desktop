@@ -202,6 +202,12 @@ public sealed class AreaTabsTests
             // Accounts has one entry on the menus (Clients and billing); its ribbon shows that entry's five tabs.
             if (area == AppArea.Business)
                 Assert.Equal(["Clients and billing"], listed);
+            else if (area == AppArea.Planner)
+            {
+                // Time is tucked away: under More, but off the ribbon.
+                Assert.Contains("Time", listed);
+                Assert.Equal(ribbon, listed.Where(t => t != "Time"));
+            }
             else
                 Assert.Equal(ribbon, listed);
         }

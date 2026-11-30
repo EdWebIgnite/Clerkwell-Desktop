@@ -619,6 +619,9 @@ public sealed class AppServices : IDisposable
     /// <summary>What Xero is reached through. The app's own connection unless a test stands in for Xero.</summary>
     public HttpClient XeroHttp { get; init; } = Http;
 
+    /// <summary>What a calendar link the person gave (a school's term dates) is read through. The app's own connection unless a test stands in.</summary>
+    public HttpClient WebHttp { get; init; } = Http;
+
     public XeroSession? Xero =>
         xero ??= Settings.Xero.ClientId is { Length: > 0 } id ? new XeroSession(new XeroOptions { ClientId = id }, XeroHttp, TokenStore) : null;
 

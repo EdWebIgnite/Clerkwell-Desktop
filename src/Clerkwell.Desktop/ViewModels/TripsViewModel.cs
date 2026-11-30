@@ -62,6 +62,29 @@ public sealed partial class TripsViewModel : ViewModelBase, IRefreshable, ITabTi
     // A booking mail pasted in
     [ObservableProperty] public partial string BookingText { get; set; } = "";
 
+    // Who is going: each traveller's profile summary, a passport warning, and Copy to booking.
+    public ObservableCollection<TravellerRow> Travellers { get; } = [];
+    public bool HasTravellers => Travellers.Count > 0;
+    [ObservableProperty] public partial IReadOnlyList<Choice<string>> AddableTravellers { get; private set; } = [];
+    [ObservableProperty] public partial Choice<string>? TravellerToAdd { get; set; }
+    public bool CanAddTraveller => AddableTravellers.Count > 0;
+
+    /// <summary>Copies text for a booking: set by the view, as the clipboard is the window's. A secret goes the password way (<see cref="SecretClipboard"/>).</summary>
+    public Func<string, bool, Task>? Copy { get; set; }
+
+    /// <summary>Travel profiles, made only while shown.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsProfiles), nameof(ShowsTrip))]
+    public partial TravelProfilesPart? Profiles { get; private set; }
+
+    public bool ShowsProfiles => Profiles is not null;
+    public bool ShowsTrip => Profiles is null && HasOpen;
+
+    partial void OnOpenChanged(Trip? value) => OnPropertyChanged(nameof(ShowsTrip));
+
+    [RelayCommand]
+    private void ToggleProfiles() => Profiles = Profiles is null ? new TravelProfilesPart(services, () => Show(Open is { } open ? services.Settings.Trips.FirstOrDefault(t => t.Id == open.Id) : null)) : null;
+
     public void Refresh()
     {
         var trips = services.Settings.Trips.OrderBy(t => t.Starts).ToList();
@@ -96,9 +119,90 @@ public sealed partial class TripsViewModel : ViewModelBase, IRefreshable, ITabTi
                 Gaps.Add(gap.Text);
             LegDate ??= trip.Starts.ToDateTime(TimeOnly.MinValue);
         }
+        ShowTravellers(trip);
         OnPropertyChanged(nameof(HasGaps));
         foreach (var row in Trips)
             row.IsOpen = row.Id == trip?.Id;
+    }
+
+    private void ShowTravellers(Trip? trip)
+    {
+        Travellers.Clear();
+        var profiles = services.Settings.TravelProfiles;
+        if (trip is not null)
+            foreach (var profile in TravelProfiles.OnTrip(trip, profiles))
+            {
+                var warning = TravelProfiles.Check(profile, trip);
+                if (warning is not null)
+                    Gaps.Add(warning.Text);
+                Travellers.Add(new TravellerRow(profile, warning, trip.For is { } f && profile.PrincipalId == f, this));
+            }
+        AddableTravellers = trip is null ? [] : [.. profiles.Where(p => !Travellers.Any(t => t.Profile.Id == p.Id)).Select(p => new Choice<string>(p.Name, p.Id))];
+        TravellerToAdd = AddableTravellers.FirstOrDefault();
+        OnPropertyChanged(nameof(HasTravellers));
+        OnPropertyChanged(nameof(CanAddTraveller));
+    }
+
+    [RelayCommand]
+    private void AddTraveller()
+    {
+        if (Open is not { } trip || TravellerToAdd is not { } pick)
+            return;
+        Save(trip with { Travellers = [.. trip.Travellers.Where(t => t != pick.Value), pick.Value] });
+        services.OfferUndo($"Added {pick.Label} to {trip.Name}", () =>
+        {
+            if (services.Settings.Trips.FirstOrDefault(t => t.Id == trip.Id) is { } now)
+                Save(now with { Travellers = [.. now.Travellers.Where(t => t != pick.Value)] });
+        });
+    }
+
+    internal void RemoveTraveller(TravelProfile profile)
+    {
+        if (Open is not { } trip || !trip.Travellers.Contains(profile.Id))
+            return;
+        Save(trip with { Travellers = [.. trip.Travellers.Where(t => t != profile.Id)] });
+        services.OfferUndo($"Took {profile.Name} off {trip.Name}", () =>
+        {
+            if (services.Settings.Trips.FirstOrDefault(t => t.Id == trip.Id) is { } now)
+                Save(now with { Travellers = [.. now.Travellers, profile.Id] });
+        });
+    }
+
+    /// <summary>What a traveller's Copy to booking offers: each detail a booking asks for, the numbers read from the password store when picked.</summary>
+    public IReadOnlyList<MenuLine> CopyMenu(TravelProfile profile)
+    {
+        var lines = new List<MenuLine>();
+        void Plain(string label, string? value)
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                lines.Add(new($"{label}: {value}", () => CopyText(value.Trim(), false, label)));
+        }
+        void Secret(string label, string name)
+        {
+            if (services.Secrets.Read(name) is { Length: > 0 } number)
+                lines.Add(new($"{label}: {TravelProfiles.Masked(number)}", () => CopyText(services.Secrets.Read(name) ?? "", true, label))
+                    { Tip = "Copied to paste once; Windows keeps it out of clipboard history, and it is cleared soon after" });
+        }
+        Plain("Name on passport", profile.PassportName ?? profile.Name);
+        Secret("Passport number", TravelProfiles.PassportSecret(profile));
+        Plain("Passport country", profile.PassportCountry);
+        Plain("Passport expiry", profile.PassportExpires?.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture));
+        foreach (var card in profile.Cards)
+            Secret(card.Name.Length > 0 ? card.Name : TravelProfiles.CardLabel(card.Kind), TravelProfiles.CardSecret(profile, card));
+        Plain("Seat", profile.Seat == SeatChoice.None ? null : profile.Seat.ToString());
+        Plain("Dietary needs", profile.Dietary);
+        Plain("Hotel preferences", profile.Hotels);
+        if (lines.Count == 0)
+            lines.Add(new("Nothing written down yet"));
+        return lines;
+    }
+
+    private void CopyText(string text, bool secret, string label)
+    {
+        if (Copy is null || text.Length == 0)
+            return;
+        Copy(text, secret).Forget("Copying for a booking", tell: true);
+        Message = $"Copied the {label.ToLowerInvariant()}" + (secret ? ". It is cleared from the clipboard soon." : ".");
     }
 
     private void Save(Trip trip)
@@ -277,4 +381,21 @@ public sealed partial class LegRow(Leg leg, TripsViewModel owner)
 
     [RelayCommand]
     private void OpenFile(string path) => owner.OpenFile(path);
+}
+
+/// <summary>Someone on the trip: their profile summary, a passport warning, Copy to booking, and Remove for one added.</summary>
+public sealed partial class TravellerRow(TravelProfile profile, PassportWarning? warning, bool isMain, TripsViewModel owner)
+{
+    public TravelProfile Profile => profile;
+    public string Name => profile.Name;
+    public string Summary => TravelProfiles.Summary(profile);
+    public string Warning => warning?.Text ?? "";
+    public bool HasWarning => warning is not null;
+    public bool CanRemove => !isMain;
+
+    /// <summary>Copy to booking's menu, made when asked for.</summary>
+    public IReadOnlyList<MenuLine> CopyMenu() => owner.CopyMenu(profile);
+
+    [RelayCommand]
+    private void Remove() => owner.RemoveTraveller(profile);
 }

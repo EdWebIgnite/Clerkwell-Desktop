@@ -43,6 +43,8 @@ public sealed record DemoSet
     public IReadOnlyList<ProjectTask> Tasks { get; init; } = [];
     public IReadOnlyList<TaskItem> Todos { get; init; } = [];
     public IReadOnlyList<Renewal> Renewals { get; init; } = [];
+    public IReadOnlyList<Clerkwell.Core.Travel.TravelProfile> Profiles { get; init; } = [];
+    public IReadOnlyList<Clerkwell.Core.Family.KitList> KitLists { get; init; } = [];
 }
 
 /// <summary>
@@ -231,8 +233,75 @@ public static class DemoData
             Projects = Projects(),
             Tasks = Tasks(today),
             Todos = Todos(today, now),
+            Renewals = RenewalsFor(today),
+            Profiles = ProfilesFor(today),
+            KitLists = KitListsFor(today),
         };
     }
+
+    /// <summary>
+    /// What expires or renews: Sam's car insurance in six days (its 7-day reminder due), Alex's car's MOT, the TV
+    /// licence, home insurance, a dishwasher's warranty and Northfield's van lease. Sam's passport comes from his
+    /// travel profile.
+    /// </summary>
+    public static IReadOnlyList<Renewal> RenewalsFor(DateOnly today)
+    {
+        Renewal R(string id, RenewalKind kind, string name, int inDays, string? who, string? company, int months, decimal? cost, string? provider, string? notes = null) => new()
+        {
+            Id = id, Kind = kind, Name = name, RenewsOn = today.AddDays(inDays), For = who, CompanyId = company, PeriodMonths = months, Cost = cost,
+            Provider = provider, Notes = notes,
+        };
+        return
+        [
+            R("demo-ren-1", RenewalKind.CarInsurance, "Car insurance (the Volvo)", 6, "sam", null, 12, 612.40m, "Direct Line", "Renewal quote came by post; compare before it rolls over."),
+            R("demo-ren-2", RenewalKind.Mot, "MOT for the electric car", 45, "alex", null, 12, 54.85m, "Kwik Fit Leeds"),
+            R("demo-ren-3", RenewalKind.TvLicence, "TV licence", 120, "family", null, 12, 174.50m, "TV Licensing"),
+            R("demo-ren-4", RenewalKind.HomeInsurance, "Home insurance", 200, "family", null, 12, 486.00m, "Aviva"),
+            R("demo-ren-5", RenewalKind.Warranty, "Dishwasher warranty", 90, "family", null, 0, null, "Bosch"),
+            R("demo-ren-6", RenewalKind.Contract, "Van lease", 300, null, HomesId, 0, 3600.00m, "Leeds Van Hire"),
+        ];
+    }
+
+    /// <summary>The passport and card numbers on the demo profiles, kept in the demo's own password store (in memory) by name.</summary>
+    public static IReadOnlyList<(string Name, string Number)> ProfileNumbers { get; } =
+    [
+        ("Travel/demo-tp-sam/passport", "548812345"), ("Travel/demo-tp-sam/demo-card-ba", "88123456"), ("Travel/demo-tp-sam/demo-card-rail", "TT2026441"),
+        ("Travel/demo-tp-alex/passport", "561177889"), ("Travel/demo-tp-ella/passport", "570022113"),
+    ];
+
+    /// <summary>Travel profiles for Sam, Alex and Ella. Sam's passport runs out about five months from now, inside six months of the York trip.</summary>
+    public static IReadOnlyList<Clerkwell.Core.Travel.TravelProfile> ProfilesFor(DateOnly today) =>
+    [
+        new()
+        {
+            Id = "demo-tp-sam", Name = "Sam", PrincipalId = "sam", For = "sam", PassportName = "Samuel James Mercer", PassportCountry = "United Kingdom",
+            PassportExpires = today.AddDays(150), Seat = Clerkwell.Core.Travel.SeatChoice.Window, Airports = "Leeds Bradford, Manchester", Stations = "Leeds",
+            Hotels = "Quiet room, away from the lift",
+            Cards =
+            [
+                new() { Id = "demo-card-ba", Kind = Clerkwell.Core.Travel.CardKind.FrequentFlyer, Name = "BA Executive Club" },
+                new() { Id = "demo-card-rail", Kind = Clerkwell.Core.Travel.CardKind.Railcard, Name = "Two Together Railcard", Expires = today.AddDays(210) },
+            ],
+        },
+        new()
+        {
+            Id = "demo-tp-alex", Name = "Alex", PrincipalId = "alex", For = "alex", PassportName = "Alexandra Mercer", PassportCountry = "United Kingdom",
+            PassportExpires = today.AddDays(2100), Seat = Clerkwell.Core.Travel.SeatChoice.Aisle, Dietary = "Vegetarian", Stations = "Leeds, York",
+        },
+        new()
+        {
+            Id = "demo-tp-ella", Name = "Ella", For = "family", PassportName = "Ella Rose Mercer", PassportCountry = "United Kingdom",
+            PassportExpires = today.AddDays(1300), Seat = Clerkwell.Core.Travel.SeatChoice.Window, Dietary = "No nuts",
+        },
+    ];
+
+    /// <summary>Ella's swimming kit on her swimming days, Noah's PE kit on today's weekday (so My day shows it), and packing for York.</summary>
+    public static IReadOnlyList<Clerkwell.Core.Family.KitList> KitListsFor(DateOnly today) =>
+    [
+        new() { Id = "demo-kit-swim", Name = "Swimming kit", Who = "Ella", For = Clerkwell.Core.Family.KitFor.Club, ClubId = "demo-fam-3", Items = ["Costume", "Towel", "Goggles", "Swim hat", "Snack"] },
+        new() { Id = "demo-kit-pe", Name = "PE kit", Who = "Noah", For = Clerkwell.Core.Family.KitFor.Weekday, Day = today.DayOfWeek, Items = ["Shorts", "T-shirt", "Trainers", "Water bottle"] },
+        new() { Id = "demo-kit-york", Name = "Packing for York", Who = "Sam", For = Clerkwell.Core.Family.KitFor.Trip, TripId = "demo-trip-york", Items = ["Hard hat", "Site boots", "Laptop charger", "Tablet with the plans"] },
+    ];
 
     // The companies' own customers, who quotes and invoices go to.
     private static List<Client> Clients() =>
@@ -292,6 +361,8 @@ public static class DemoData
                 KeepInTouchMonths = 3,
             },
             Contact("demo-p-school", "St Anne's Primary, office", "St Anne's Primary", "School office", "office@stannes.example", "0113 496 0106") with { Groups = ["Family"] },
+            Contact("demo-p-jordan", "Jordan Blake", "Hudson Fabrics", "Sales, New York", "jordan@hudsonfabrics.example", "+1 212 555 0147") with { TimeZone = "America/New_York" },
+            Contact("demo-p-mia", "Mia Chen", "Harbour Light Studio", "Showroom, Sydney", "mia@harbourlight.example", "+61 2 5550 1234") with { TimeZone = "Australia/Sydney" },
         ];
     }
 
@@ -505,6 +576,10 @@ public static class DemoData
         var toMonday = ((int)DayOfWeek.Monday - (int)today.DayOfWeek + 7) % 7;
         foreach (var week in new[] { 0, 7 })
             Add("sam", "Weekly catch-up with Sam and Alex", toMonday + week, 8, 30, 30, "Zoom", Zoom, "Agenda: done, coming up, needs a decision.", who: ["Sam Mercer", "Alex Mercer"]);
+        // People abroad, whose contacts carry their time zone: New York's time shows beside the call, and the one with
+        // Sydney falls at 3am for her, which the diary check flags.
+        Add("sam", "Call with Hudson Fabrics", 0, 15, 0, 30, "Zoom", Zoom, "Agenda: the spring samples.", who: ["Jordan Blake"]);
+        Add("sam", "Showroom catch-up with Harbour Light", 2, 16, 0, 30, "Zoom", Zoom, "Agenda: the lighting range for Plot 6.", who: ["Mia Chen"]);
         return list;
     }
 

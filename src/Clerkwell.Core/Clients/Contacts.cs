@@ -27,6 +27,9 @@ public sealed record Person
     /// <summary>Groups the person is in, e.g. "Hosting clients", usable in To, Cc and Bcc.</summary>
     public IReadOnlyList<string> Groups { get; init; } = [];
 
+    /// <summary>Where their clock is (IANA or Windows id, e.g. America/New_York), so meetings show their time and a 3am one is flagged.</summary>
+    public string? TimeZone { get; init; }
+
     public DateTimeOffset Created { get; init; }
     public DateTimeOffset Changed { get; init; }
 
@@ -91,6 +94,7 @@ public static class ContactRules
         Preferences = PeopleNotes.Lines(contact.Preferences),
         Assistant = contact.Assistant is { } a && !a.IsEmpty ? new PersonAssistant(Blank(a.Name), Blank(a.Email), Blank(a.Phone)) : null,
         KeepInTouchMonths = Math.Max(0, contact.KeepInTouchMonths),
+        TimeZone = Blank(contact.TimeZone),
     };
 
     /// <summary>Groups typed with commas between them, once each, in the order typed.</summary>

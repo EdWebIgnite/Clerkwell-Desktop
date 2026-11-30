@@ -11,6 +11,28 @@ public partial class TripsView : UserControl
 {
     public TripsView() => InitializeComponent();
 
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (DataContext is TripsViewModel trips)
+            trips.Copy = async (text, secret) =>
+            {
+                if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+                    return;
+                if (secret)
+                    await SecretClipboard.CopyAsync(clipboard, text);
+                else
+                    await Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(clipboard, text);
+            };
+    }
+
+    // Copy to booking: a menu of the traveller's details, made as it opens.
+    private void CopyToBooking(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is TravellerRow row)
+            Menus.Show(sender as Control, row.CopyMenu());
+    }
+
     // A leg's right-click menu: into the diary, its booking file, Remove.
     private void LegMenu(object? sender, ContextRequestedEventArgs e)
     {

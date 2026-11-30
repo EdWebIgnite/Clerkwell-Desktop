@@ -377,8 +377,13 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
             ? byDay[SelectedDate]
             : Agenda.Build(SelectedDate, SelectedDate, services.Store.ListEvents(SelectedDate, SelectedDate), services.Store.ListTasks(), services.Documents.List(),
                 services.Projects.Agenda(SelectedDate, SelectedDate, services.Me().Id));
+        var zones = AttendeeZones.Of(services);
         SelectedRows.Set(selected.Select(item =>
-            new AgendaItemViewModel(item, DeleteEvent, item.Kind == AgendaKind.Event ? services.Store.GetEvent(item.SourceId)?.JoinLink : null)));
+        {
+            var e = item.Kind == AgendaKind.Event ? services.Store.GetEvent(item.SourceId) : null;
+            return new AgendaItemViewModel(item, DeleteEvent, e?.JoinLink,
+                abroad: e is null ? null : Clerkwell.Core.Calendar.TimeZones.Others(e, services.Settings.Diaries.TheirZone, zones));
+        }));
         OnPropertyChanged(nameof(SelectedIsEmpty));
     }
 
