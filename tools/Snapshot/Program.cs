@@ -6010,10 +6010,19 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         sweptOverview.Refresh();
         Check("Overview lists what the sweep found, urgent first", sweptOverview.HasSweep && sweptOverview.SweepRows[0].Urgent);
         SaveDemo(Page.Overview, "demo-sweep-overview");
+        // Step 10: changes that would fix the clash, made only when clicked.
+        Check("Overview proposes a change for the demo's clash, made only when clicked", sweptOverview.DiaryPart.HasProposals
+            && sweptOverview.DiaryPart.Proposals[0].Text.StartsWith("Move ", StringComparison.Ordinal));
+        var proposalsShot = demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().FirstOrDefault(t => t.Text == "CHANGES THAT WOULD FIX THEM");
+        if (proposalsShot is not null)
+            Avalonia.Controls.ControlExtensions.BringIntoView(proposalsShot);
+        SaveDemo(Page.Overview, "demo-diary-proposals");
         demoVm.GoTo(Page.Settings);
         Dispatcher.UIThread.RunJobs();
         ((SettingsViewModel)demoVm[Page.Settings].Main.Page).Open("reminders");
         SaveDemo(Page.Settings, "demo-settings-sweeps");
+        ((SettingsViewModel)demoVm[Page.Settings].Main.Page).Open("diaries");
+        SaveDemo(Page.Settings, "demo-settings-diaries-google");
     }
     SaveDemo(Page.Calendar, "demo-calendar");
     {

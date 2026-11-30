@@ -1,6 +1,6 @@
 namespace Clerkwell.Core.Calendar;
 
-/// <summary>A meeting or appointment, kept on this PC only.</summary>
+/// <summary>A meeting or appointment, kept on this PC, or read from one of the Google calendars looked after.</summary>
 public sealed record CalendarEvent
 {
     public required string Id { get; init; }
@@ -26,6 +26,12 @@ public sealed record CalendarEvent
 
     /// <summary>The mail it was added from, so the event can open it again.</summary>
     public string? MailId { get; init; }
+
+    /// <summary>For an event read from Google Calendar: its id there, so a change made here can be written back.</summary>
+    public string? GoogleId { get; init; }
+
+    /// <summary>The Google calendar it was read from.</summary>
+    public string? GoogleCalendarId { get; init; }
 
     public static string NewId() => Guid.CreateVersion7().ToString("N");
 }

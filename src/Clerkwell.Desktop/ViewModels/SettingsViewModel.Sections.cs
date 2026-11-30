@@ -199,5 +199,8 @@ public partial class SettingsViewModel
 
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void ChangeDiaries() => services.ChangeDiarySetup?.Invoke();
+
+    /// <summary>Google Calendar for the diaries, made the first time Diaries and hours shows it.</summary>
+    public SettingsGoogleViewModel Google => field ??= new SettingsGoogleViewModel(services);
     public bool ShowHelp => Current.Key == "help";
 }

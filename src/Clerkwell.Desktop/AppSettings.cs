@@ -33,6 +33,15 @@ public sealed record XeroSettings
     public string? PaymentAccountId { get; init; }
 }
 
+/// <summary>Clerkwell's own Google app, for reading the diaries. The id isn't secret; the secret is in Credential Manager.</summary>
+public sealed record GoogleSettings
+{
+    public string? ClientId { get; init; }
+
+    /// <summary>The Google account signed in, to show in Settings.</summary>
+    public string? Account { get; init; }
+}
+
 /// <summary>
 /// Everything the person has set up, each read from and written to the settings table as it's used. A new
 /// setting is one property here: a record in Core (or here, when it's only about the app) with defaults, read
@@ -52,6 +61,13 @@ public sealed class AppSettings(LocalStore store)
     {
         get => store.GetSetting<Clerkwell.Core.People.CompanySettings>("companies") ?? new Clerkwell.Core.People.CompanySettings();
         set => store.SetSetting("companies", value);
+    }
+
+    /// <summary>Clerkwell's Google app for the diaries (<see cref="GoogleSettings"/>). On this PC.</summary>
+    public GoogleSettings Google
+    {
+        get => store.GetSetting<GoogleSettings>("google") ?? new GoogleSettings();
+        set => store.SetSetting("google", value);
     }
 
     /// <summary>When the sweep runs and whether it keeps quiet outside the working day (<see cref="Clerkwell.Core.Alerts.SweepSettings"/>). On this PC.</summary>

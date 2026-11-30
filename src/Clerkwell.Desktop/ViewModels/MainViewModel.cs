@@ -251,6 +251,8 @@ public partial class MainViewModel : ViewModelBase
         WelcomePart = new(services, this);
         FirstRunPart = new(services);
         services.ChangeDiarySetup = FirstRunPart.Show;
+        // Meetings read from Google, or a change made there, show on the Calendar and Overview at once.
+        services.GoogleDiaries.Changed += () => ShowAssistantChanges(["calendar"]);
         DockBarPart = new(services, this);
         MenuPart = new(services, this);
         DrawerPart = new(this, services);

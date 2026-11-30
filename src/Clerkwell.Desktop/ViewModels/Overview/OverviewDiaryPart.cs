@@ -34,6 +34,30 @@ public sealed partial class OverviewDiaryPart(AppServices services, Action chang
     /// <summary>The problems over the two weeks ahead, for the headline card.</summary>
     public IReadOnlyList<DiaryFlag> Flags { get; private set; } = [];
 
+    /// <summary>Changes that would fix a clash or make room to travel, each made only when clicked (the first few).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasProposals))]
+    public partial IReadOnlyList<ProposalRow> Proposals { get; private set; } = [];
+
+    public bool HasProposals => Proposals.Count > 0;
+
+    public const int ProposalsShown = 4;
+
+    /// <summary>What happened with the last change made, or why it couldn't be.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasProposalMessage))]
+    public partial string ProposalMessage { get; private set; } = "";
+
+    public bool HasProposalMessage => ProposalMessage.Length > 0;
+
+    internal async Task Make(DiaryProposal proposal)
+    {
+        var problem = await services.GoogleDiaries.MakeAsync(proposal);
+        ProposalMessage = problem ?? "";
+        Refresh();
+        changed();
+    }
+
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
     public void Refresh()
@@ -42,6 +66,7 @@ public sealed partial class OverviewDiaryPart(AppServices services, Action chang
         var today = Today;
         var events = services.Store.ListEvents(today, today.AddDays(DaysChecked));
         Flags = Diaries.Check(events, settings, today, today.AddDays(DaysChecked));
+        Proposals = [.. DiaryProposals.For(Flags, events, settings).Take(ProposalsShown).Select(p => new ProposalRow(p, this))];
         Hours = Diaries.WorkingHours(today, settings);
         HasCalendars = settings.Calendars.Count > 0;
         Days.Clear();
@@ -71,6 +96,30 @@ public sealed partial class OverviewDiaryPart(AppServices services, Action chang
     }
 
     private void Closed() => Editor = null;
+}
+
+/// <summary>A change that would fix a diary problem, with its button.</summary>
+public sealed partial class ProposalRow(DiaryProposal proposal, OverviewDiaryPart owner) : ObservableObject
+{
+    public string Text => proposal.Text;
+    public string Day => Wording.Capital(Wording.Day(proposal.Before.Date, DateOnly.FromDateTime(DateTime.Today)));
+    public string Where => proposal.Before.GoogleId is null ? "On this PC" : "In Google Calendar; guests get Google's update";
+
+    [ObservableProperty] public partial bool Making { get; private set; }
+
+    [RelayCommand]
+    private async Task Make()
+    {
+        Making = true;
+        try
+        {
+            await owner.Make(proposal);
+        }
+        finally
+        {
+            Making = false;
+        }
+    }
 }
 
 /// <summary>One day on the card: its name ("Today", "Tomorrow", "Friday"), its date, and what is in it.</summary>

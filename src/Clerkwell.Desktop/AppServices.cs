@@ -5,6 +5,7 @@ using Clerkwell.Core.Backups;
 using Clerkwell.Data;
 using Clerkwell.Mail;
 using Clerkwell.Services;
+using Clerkwell.Services.Google;
 using Clerkwell.Xero.Auth;
 
 using Clerkwell.Core.Documents;
@@ -602,6 +603,27 @@ public sealed class AppServices : IDisposable
 
     public XeroSession? Xero =>
         xero ??= Settings.Xero.ClientId is { Length: > 0 } id ? new XeroSession(new XeroOptions { ClientId = id }, XeroHttp, TokenStore) : null;
+
+    /// <summary>Where the Google app's secret is kept (Credential Manager on Windows), under the name typed with its id.</summary>
+    public const string GoogleSecretName = "google-client-secret";
+
+    /// <summary>Google Calendar for the diaries, once Clerkwell's Google app is typed in Settings; null in the demo or before.</summary>
+    public GoogleCalendarSession? Google =>
+        IsDemo ? null
+        : google ??= Settings.Google.ClientId is { Length: > 0 } id && Secrets.Read(GoogleSecretName) is { Length: > 0 } secret
+            ? new GoogleCalendarSession(id, secret, XeroHttp, new SecretTokenStore(Secrets, "google-sign-in")) : null;
+    private GoogleCalendarSession? google;
+
+    /// <summary>Lets go of the Google session, after its app details change or it is disconnected.</summary>
+    public void ForgetGoogle()
+    {
+        google?.Dispose();
+        google = null;
+    }
+
+    /// <summary>The diaries read from Google, and changes clicked written back (<see cref="GoogleDiaries"/>).</summary>
+    public GoogleDiaries GoogleDiaries => googleDiaries ??= new GoogleDiaries(this);
+    private GoogleDiaries? googleDiaries;
 
     /// <summary>Xero's accounting API for the connected organisation, or null when Xero isn't connected.</summary>
     public Clerkwell.Xero.XeroApi? XeroApi => XeroApiFor(null);
