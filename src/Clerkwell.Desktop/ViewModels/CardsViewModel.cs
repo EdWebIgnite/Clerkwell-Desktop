@@ -77,7 +77,7 @@ public sealed partial class CardsViewModel : ObservableObject
             _ => $"{Wording.Count(due.Count, "spend")} without a receipt, {due.Count(d => d.Late)} past the 24 hours." + (due.Count > Shown ? $" The first {Shown} are here." : ""),
         };
         Wrong.Clear();
-        foreach (var w in Clerkwell.Core.Finance.Cards.WrongCompanies(month.Where(e => e.Date > today.AddDays(-31)), month, services.Settings.Companies).Take(Shown))
+        foreach (var w in Clerkwell.Core.Finance.Cards.WrongCompanies(month.Where(e => e.Date > today.AddDays(-31)), month, services.Settings.Companies, services.Settings.Shops).Take(Shown))
             Wrong.Add(new WrongCompanyRow(w, this));
         OnPropertyChanged(nameof(HasCards));
         OnPropertyChanged(nameof(HasBudgets));

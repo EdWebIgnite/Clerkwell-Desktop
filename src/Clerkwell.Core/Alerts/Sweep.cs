@@ -50,6 +50,9 @@ public sealed record SweepFacts
     public IReadOnlyList<ProjectTask> Tasks { get; init; } = [];
     public CardSettings Cards { get; init; } = new();
     public People.CompanySettings Companies { get; init; } = new();
+
+    /// <summary>The shops named with their spellings, so a spend counts as its shop however the bank wrote it.</summary>
+    public ShopSettings Shops { get; init; } = new();
     public IReadOnlyList<Travel.Trip> Trips { get; init; } = [];
     public IReadOnlyList<Family.FamilyDate> Family { get; init; } = [];
 }
@@ -166,7 +169,7 @@ public static class Sweeps
             alerts.Add(new($"budget:{over.Budget.CardId}:{over.Budget.Category}:{today:yyyy-MM}", AlertKind.Budget, "Over budget: " + over.Title,
                 $"{Money.Show(over.Spent)} spent of {Money.Show(over.Budget.Monthly)} this month.", false));
 
-        var wrong = Cards.WrongCompanies(facts.Entries.Where(e => e.Date > today.AddDays(-31)), facts.Entries, facts.Companies);
+        var wrong = Cards.WrongCompanies(facts.Entries.Where(e => e.Date > today.AddDays(-31)), facts.Entries, facts.Companies, facts.Shops);
         if (wrong.Count > 0)
             alerts.Add(new($"wrong:{string.Join(",", wrong.Select(w => w.Entry.Id).Order(StringComparer.Ordinal))}", AlertKind.WrongCompany,
                 Wording.Count(wrong.Count, "spend on the wrong company?", "spends on the wrong company?"),

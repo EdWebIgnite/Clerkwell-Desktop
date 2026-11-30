@@ -95,15 +95,16 @@ public sealed class FridayReconciler(AppServices services)
         var today = DateOnly.FromDateTime(now.LocalDateTime);
         var history = services.Store.ListEntries(today.AddDays(-365), today);
         var covered = FridayReconcile.Covered(history, from, since, now);
+        var shops = services.Settings.Shops;
         IReadOnlyList<(ReceiptMatch, ReceiptFound, byte[]?)>? receipts = null;
         if (settings.Receipts)
         {
             var waiting = Cards.ReceiptsDue(services.Settings.Cards, covered, now).Select(d => d.Entry).ToList();
             receipts = ReceiptFinding.Find(services, waiting, new DateTimeOffset(from.AddDays(-Cards.ReceiptDaysNear).ToDateTime(TimeOnly.MinValue), now.Offset), readPdf);
         }
-        var companies = settings.Companies ? Cards.WrongCompanies(covered, history, services.Settings.Companies) : null;
+        var companies = settings.Companies ? Cards.WrongCompanies(covered, history, services.Settings.Companies, shops) : null;
         var categories = settings.Categories
-            ? covered.Where(CategorySuggestions.Needs).Select(s => (s, CategorySuggestions.Suggest(s, history))).ToList()
+            ? covered.Where(CategorySuggestions.Needs).Select(s => (s, CategorySuggestions.Suggest(s, history, shops))).ToList()
             : null;
         IReadOnlyList<OverdueInvoice>? overdue = null;
         IReadOnlyList<PaymentIn>? payments = null;

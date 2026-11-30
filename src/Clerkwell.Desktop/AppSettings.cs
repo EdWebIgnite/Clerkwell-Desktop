@@ -98,6 +98,13 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("cards", value);
     }
 
+    /// <summary>The shops named with their spellings (<see cref="Clerkwell.Core.Finance.Shops"/>). Shared with the other PC.</summary>
+    public Clerkwell.Core.Finance.ShopSettings Shops
+    {
+        get => store.GetSetting<Clerkwell.Core.Finance.ShopSettings>(Clerkwell.Core.Finance.Shops.SettingName) ?? new Clerkwell.Core.Finance.ShopSettings();
+        set => store.SetSetting(Clerkwell.Core.Finance.Shops.SettingName, value);
+    }
+
     /// <summary>What inbox triage has learned from the person's corrections (<see cref="Clerkwell.Core.Mail.TriageLearning"/>). Shared with the other PC.</summary>
     public Clerkwell.Core.Mail.TriageLearning TriageLearned
     {

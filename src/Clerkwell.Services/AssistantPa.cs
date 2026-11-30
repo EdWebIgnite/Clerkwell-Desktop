@@ -128,7 +128,7 @@ public sealed class AssistantPa(LocalStore store, TimeProvider? clock = null)
         return new
         {
             Receipts = Cards.ReceiptsDue(cards, entries, Now).Take(30).Select(r => new { r.Entry.Id, Date = D(r.Entry.Date), r.Entry.Party, Amount = Money.Show(r.Entry.Amount), Card = r.Card?.Name, Clock = Cards.Clock(r) }),
-            WrongCompany = Cards.WrongCompanies(entries.Where(e => e.Date > Today.AddDays(-31)), entries, Setting<CompanySettings>("companies")).Select(w => new { w.Entry.Id, w.Entry.Party, Amount = Money.Show(w.Entry.Amount), w.Why }),
+            WrongCompany = Cards.WrongCompanies(entries.Where(e => e.Date > Today.AddDays(-31)), entries, Setting<CompanySettings>("companies"), Setting<ShopSettings>(Shops.SettingName)).Select(w => new { w.Entry.Id, w.Entry.Party, Amount = Money.Show(w.Entry.Amount), w.Why }),
             Budgets = Cards.Budgets(cards, entries, Today).Select(b => new { b.Title, Spent = Money.Show(b.Spent), Monthly = Money.Show(b.Budget.Monthly), b.Over }),
         };
     }

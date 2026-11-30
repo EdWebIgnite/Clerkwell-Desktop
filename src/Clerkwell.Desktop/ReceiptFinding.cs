@@ -83,7 +83,7 @@ public static class ReceiptFinding
                 AppLog.Write("Reading a mail for a receipt", e);
             }
         }
-        var matches = ReceiptMatching.Match(candidates.Select(c => c.Candidate), waiting, services.Settings.ReceiptMatches.NotThis);
+        var matches = ReceiptMatching.Match(candidates.Select(c => c.Candidate), waiting, services.Settings.ReceiptMatches.NotThis, services.Settings.Shops);
         var list = new List<(ReceiptMatch, ReceiptFound, byte[]?)>();
         foreach (var match in matches)
         {

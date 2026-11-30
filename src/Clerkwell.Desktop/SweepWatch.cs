@@ -66,6 +66,7 @@ public sealed class SweepWatch(AppServices services)
             Tasks = [.. services.Projects.EveryTask()],
             Cards = services.Settings.Cards,
             Companies = services.Settings.Companies,
+            Shops = services.Settings.Shops,
             Trips = services.Settings.Trips,
             Family = services.Settings.Family,
         };
