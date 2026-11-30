@@ -28,19 +28,19 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
 
     /// <summary>Showing one week, a column a day, with the tasks that have no day yet beneath; otherwise the month.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsMonth), nameof(Title), nameof(Week), nameof(TodayLabel), nameof(ShowsOwnHeader))]
+    [NotifyPropertyChangedFor(nameof(IsMonth), nameof(Title), nameof(Week), nameof(TodayLabel), nameof(ShowsOwnHeader), nameof(ViewName), nameof(ShowsStepper), nameof(BigTitle))]
     public partial bool IsWeek { get; set; }
 
     /// <summary>Showing the diary: two days as a book, with their hours, tasks and notes.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsMonth), nameof(Title), nameof(Diary), nameof(ShowsOwnHeader))]
+    [NotifyPropertyChangedFor(nameof(IsMonth), nameof(Title), nameof(Diary), nameof(ShowsOwnHeader), nameof(ViewName), nameof(ShowsStepper), nameof(BigTitle))]
     public partial bool IsDiary { get; set; }
 
     public bool IsMonth => !IsWeek && !IsDiary && !IsFortnight;
 
     /// <summary>Showing the two weeks ahead: a line a day with meetings, tasks due, clashes and how full it is.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsMonth), nameof(Title))]
+    [NotifyPropertyChangedFor(nameof(IsMonth), nameof(Title), nameof(ViewName), nameof(ShowsStepper), nameof(BigTitle))]
     public partial bool IsFortnight { get; set; }
 
     public System.Collections.ObjectModel.ObservableCollection<FortnightRow> FortnightDays { get; } = [];
@@ -79,6 +79,20 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
 
     /// <summary>The month and the week use the calendar's title and arrows; the diary has its own above its pages.</summary>
     public bool ShowsOwnHeader => !IsDiary;
+
+    /// <summary>The month and the week step back and forward; the two weeks always start today.</summary>
+    public bool ShowsStepper => IsMonth || IsWeek;
+
+    /// <summary>The view on show, as the picker at the top left of the calendar names it.</summary>
+    public string ViewName => IsWeek ? "Week" : IsFortnight ? "Two weeks" : IsDiary ? "Diary" : "Month";
+
+    /// <summary>The big title at the top right of the calendar: the month, or the month or months the week is in.</summary>
+    public string BigTitle => IsWeek && Week is { Days: [{ } first, .., { } last] }
+        ? CalendarLabels.Months(first.Date, last.Date, CultureInfo.CurrentCulture)
+        : IsFortnight ? "The next two weeks" : MonthTitle;
+
+    /// <summary>The weekday names across the top of the month, whole and short; the view shows the short ones when the days are narrow.</summary>
+    public IReadOnlyList<WeekdayHead> WeekdayHeads { get; } = WeekdayHead.All(CultureInfo.CurrentCulture);
 
     private DiaryViewModel? diary;
 
@@ -131,7 +145,10 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
                 week.PropertyChanged += (_, e) =>
                 {
                     if (e.PropertyName == nameof(PlannerViewModel.WeekTitle))
+                    {
                         OnPropertyChanged(nameof(Title));
+                        OnPropertyChanged(nameof(BigTitle));
+                    }
                 };
             }
             return IsWeek ? week : null;
@@ -153,7 +170,11 @@ public partial class CalendarViewModel : ViewModelBase, IRefreshable, IHoldsWork
             week?.Refresh();
     }
 
-    partial void OnMonthTitleChanged(string value) => OnPropertyChanged(nameof(Title));
+    partial void OnMonthTitleChanged(string value)
+    {
+        OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(BigTitle));
+    }
 
     [RelayCommand]
     private void ShowMonth()
@@ -383,7 +404,9 @@ public sealed class DayCellViewModel(DateOnly date, int month, DateOnly today, D
 {
 
     public DateOnly Date { get; } = date;
-    public string DayNumber => Date.Day.ToString();
+    public string DayNumber => Date.Day.ToString(CultureInfo.CurrentCulture);
+    /// <summary>The number at the top right of the day; the 1st names its month too ("December 1").</summary>
+    public string DayLabel => CalendarLabels.Day(Date, CultureInfo.CurrentCulture);
     public bool IsToday => Date == today;
     public bool IsSelected => Date == selected;
     public bool IsOtherMonth => Date.Month != month;
@@ -407,4 +430,12 @@ public sealed class FortnightRow(Clerkwell.Core.Calendar.FortnightDay day, DateO
     public string Clashes => string.Join(" · ", day.Clashes);
     public bool HasClashes => day.Clashes.Count > 0;
     public bool IsWeekend => day.Date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+    public bool IsToday => day.Date == today;
+}
+
+/// <summary>A weekday's name over its column, whole ("MONDAY") and short ("MON").</summary>
+public sealed record WeekdayHead(string Full, string Short)
+{
+    public static IReadOnlyList<WeekdayHead> All(CultureInfo culture) =>
+        [.. CalendarLabels.Weekdays(culture, full: true).Zip(CalendarLabels.Weekdays(culture, full: false), (full, brief) => new WeekdayHead(full, brief))];
 }

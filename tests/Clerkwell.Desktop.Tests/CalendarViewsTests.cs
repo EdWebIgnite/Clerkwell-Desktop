@@ -34,6 +34,22 @@ public sealed class CalendarViewsTests
     });
 
     [Fact]
+    public Task The_view_picker_names_the_view_and_only_month_and_week_step() => Ui.Run(() =>
+    {
+        using var app = new TestApp();
+        var calendar = new CalendarViewModel(app.Services);
+
+        Assert.True(calendar is { ViewName: "Month", ShowsStepper: true } && calendar.BigTitle == calendar.MonthTitle);
+        calendar.ShowWeekCommand.Execute(null);
+        Assert.True(calendar is { ViewName: "Week", ShowsStepper: true } && calendar.BigTitle.Length > 0);
+        calendar.ShowFortnightCommand.Execute(null);
+        Assert.True(calendar is { ViewName: "Two weeks", ShowsStepper: false, BigTitle: "The next two weeks" });
+        calendar.ShowDiaryViewCommand.Execute(null);
+        Assert.True(calendar is { ViewName: "Diary", ShowsStepper: false, ShowsOwnHeader: false });
+        Assert.Equal(7, calendar.WeekdayHeads.Count);
+    });
+
+    [Fact]
     public void The_old_diary_page_opens_the_calendar() =>
         Assert.Equal(Page.Calendar, MainViewModel.NowIn(Page.Diary));
 }

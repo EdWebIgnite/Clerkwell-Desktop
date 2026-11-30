@@ -20,6 +20,8 @@ public partial class PlannerView : UserControl
         AgendaChipMenus.Listen(this, () => Week is { } week ? week.Refresh : null);
         AddHandler(DragDrop.DragOverEvent, DraggedOver);
         AddHandler(DragDrop.DropEvent, Dropped);
+        // Whole weekday names while a day is wide enough for WEDNESDAY, short ones (WED) when it isn't.
+        WeekBand.SizeChanged += (_, e) => WeekBand.Classes.Set("narrow", e.NewSize.Width / 7 < 118);
     }
 
     private PlannerViewModel? Week => DataContext as PlannerViewModel;
