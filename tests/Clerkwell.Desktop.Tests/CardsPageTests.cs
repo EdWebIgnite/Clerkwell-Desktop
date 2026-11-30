@@ -34,7 +34,7 @@ public sealed class CardsPageTests
         using var app = new TestApp();
         var demo = AppServices.ForDemo(app.Store);
         DemoLoader.LoadIfEmpty(demo, DateOnly.FromDateTime(DateTime.Today));
-        var cards = new CardsViewModel(demo) { BudgetCategory = "Office", BudgetAmount = "250" };
+        var cards = new CardsViewModel(demo) { BudgetCategory = "Office", BudgetAmount = "600" };
         cards.AddBudgetCommand.Execute(null);
         Assert.Contains(cards.Budgets, b => b.Title == "Office" && b.Spent.Contains("left", StringComparison.Ordinal));
     });
@@ -47,7 +47,7 @@ public sealed class CardsPageTests
         var notes = new List<string>();
         demo.ShowNote = (title, _, _) => notes.Add(title);
         DemoLoader.LoadIfEmpty(demo, DateOnly.FromDateTime(DateTime.Today));
-        var cards = new CardsViewModel(demo) { BudgetCategory = "Office", BudgetAmount = "250" };
+        var cards = new CardsViewModel(demo) { BudgetCategory = "Office", BudgetAmount = "600" };
         cards.AddBudgetCommand.Execute(null);
 
         cards.Budgets.Single(b => b.Title == "Office").RemoveCommand.Execute(null);

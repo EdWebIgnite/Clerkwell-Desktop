@@ -113,6 +113,7 @@ public static class DemoData
             new("studio-cot", "Software and subscriptions", 80m),
             new("homes-debit", "Equipment", 500m),
             new("homes-debit", "Travel", 400m),
+            new("homes-debit", "Office", 100m),
         ],
     };
 
@@ -298,6 +299,9 @@ public static class DemoData
         new() { Id = "demo-m-in-2", Kind = EntryKind.Received, Date = today.AddDays(-8), Amount = 2100m, Party = "Greenway Lettings", Note = "NH-1088", DocumentId = "demo-d-homes-paid", CompanyId = HomesId },
     ];
 
+    /// <summary>How many days ago the demo's Friday reconcile ran: today on a Friday, else the last Friday.</summary>
+    public static int ReconcileDaysAgo(DateOnly today) => ((int)today.DayOfWeek - (int)DayOfWeek.Friday + 7) % 7;
+
     // A month of card spends. Most have their receipt; a few don't yet, and one on the studio's card is for building materials.
     private static List<DemoSpend> Spends(DateOnly today)
     {
@@ -336,6 +340,21 @@ public static class DemoData
         // Earlier building materials for Northfield, which is why the timber on the studio's card looks wrong.
         Spend(33, 265.10m, "Travis Perkins", "Equipment", HomesCard, true, "Joists");
         Spend(41, 184.75m, "Travis Perkins", "Equipment", HomesCard, true, "Sand and cement");
+
+        // The week the demo's Friday reconcile covers (to the last Friday, or today on a Friday): receipts missing,
+        // Wickes on the studio's card though it is usually Northfield's, Pret brought in as Other (its past spends say
+        // Office, so the reconcile sets it), Hobbycraft with nothing to go on, and Northfield's office budget nearly used.
+        var friday = today.AddDays(-ReconcileDaysAgo(today));
+        int Before(int days) => today.DayNumber - friday.AddDays(-days).DayNumber;
+        Spend(Before(0), 92.40m, "Viking", "Office", HomesCard, false, "Printer paper and toner");
+        Spend(Before(1), 38.75m, "Wickes", "Equipment", StudioCard, true, "Sealant");
+        Spend(Before(2), 12.60m, "Pret A Manger", "Other", StudioCard, true);
+        Spend(Before(3), 27.30m, "Hobbycraft", "Other", StudioCard, false, "Mood board card");
+        Spend(Before(3), 64.20m, "Trainline", "Travel", StudioCard, false, "Sam to Manchester");
+        Spend(Before(9), 8.45m, "Pret A Manger", "Office", StudioCard, true);
+        Spend(Before(16), 9.10m, "Pret A Manger", "Office", StudioCard, true);
+        Spend(Before(20), 46.00m, "Wickes", "Equipment", HomesCard, true, "Paint");
+        Spend(Before(30), 71.25m, "Wickes", "Equipment", HomesCard, true, "Fence panels");
         return list;
     }
 
