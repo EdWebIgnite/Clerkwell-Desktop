@@ -535,16 +535,18 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Opacity" Value="0.35" />
   </Style>
-  <!-- The week: each day's head, and its hours below; today's edged in the button colour. -->
+  <!-- The week, in the calendar's card: each day's head, and its hours below, parted by faint lines; today warm. -->
   <Style Selector="Border.weekday, Border.weekhours">
     <Setter Property="Background" Value="{DynamicResource Surface}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CalendarLine}" />
+    <Setter Property="BorderThickness" Value="0,0,1,1" />
     <Setter Property="ClipToBounds" Value="True" />
   </Style>
+  <Style Selector="Border.weekhours">
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
+  </Style>
   <Style Selector="Border.weekday.today, Border.weekhours.today">
-    <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+    <Setter Property="Background" Value="{DynamicResource CalendarToday}" />
   </Style>
   <Style Selector="Button.calday.today">
     <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />

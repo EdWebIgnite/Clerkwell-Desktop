@@ -130,4 +130,12 @@
   <SolidColorBrush x:Key="AreaAccounts" Color="#B07F25" />
   <SolidColorBrush x:Key="AreaComputer" Color="#8B6A87" />
   <SolidColorBrush x:Key="AreaTools" Color="#4C566A" />
+
+  <!-- Calendar: the grid's faint lines, the weekday band, the numbers of days outside the month, and today's soft
+       warm fill (its line along the top is Primary). -->
+  <SolidColorBrush x:Key="CalendarLine" Color="#EEEEEE" />
+  <SolidColorBrush x:Key="CalendarHead" Color="#F8F8F8" />
+  <SolidColorBrush x:Key="CalendarOtherDay" Color="#A3A3A3" />
+  <SolidColorBrush x:Key="CalendarToday" Color="#FFF8D8" />
+  <BoxShadows x:Key="CalendarTodayLine">inset 0 2 0 0 #4075CF</BoxShadows>
 </ResourceDictionary>
