@@ -61,6 +61,8 @@ Chosen by Eddie from a list of eight Mail ideas.
 
 Features the owner picked for the Planner after the plan was done, built on branches of their own: 2 to 5 on `planner-a`, 6 to 10 on `planner-b`.
 
+1. ~~Routines that run themselves~~ Done as PA automation: the morning sweep, the Friday reconcile and the month-end.
+
 2. ~~Sam's list and Alex's list~~ Done: Planner, Lists, a tab per person worked for with In hand, Waiting on, Done this week and Need from you, from their tasks, their mail by triage group and their diary asks; Draft the update (a status mail to them) and Add to Monday's agenda (a section per person in `Briefs.Weekly`), both drafts (`Core/Projects/PersonLists.cs`).
 3. ~~Plan my day~~ Done: on My day, times for the tasks due soon in today's or tomorrow's free time (working hours, meetings with gaps and travel, matrix order, an estimate on each task, 30 minutes by default); Put these in the diary makes private task blocks linked to their tasks, with Undo (`Core/Calendar/DayPlan.cs`, `FreeTime.cs`). Dragging a task onto the week's hours was already there (step 4) and sets its due time.
 4. ~~Meeting prep pack~~ Done: Planner, Briefs, and Prepare a brief on a meeting's right-click: who's coming, their client, the last three mails, open tasks, invoices and quotes, files changed lately, the agenda and the link; Draft the brief and Save as PDF; the morning sweep's Briefs for tomorrow's meetings step (`Core/Calendar/MeetingBriefs.cs`).
