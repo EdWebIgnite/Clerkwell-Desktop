@@ -145,6 +145,26 @@ public sealed class QuickSearchTests
     }
 
     [Fact]
+    public void Pages_tools_and_settings_sections_are_found_by_name()
+    {
+        var sources = Sources with
+        {
+            Places =
+            [
+                new SearchPlace("page:Trips", "Trips", "Travel plans day by day."),
+                new SearchPlace("tool:Calculator", "Calculator", "Quick sums."),
+                new SearchPlace("page:Trips", "Trips", "The same page twice."),
+                new SearchPlace("setting:backups", "Backups", "", IsSetting: true),
+            ],
+        };
+        var trips = Assert.Single(QuickSearch.Find("trips", sources));
+        Assert.Equal((HitKind.Page, "page:Trips", "Page"), (trips.Kind, trips.Place!.Key, trips.KindLabel));
+        var backups = Assert.Single(QuickSearch.Find("backups", sources));
+        Assert.Equal((HitKind.Setting, "setting:backups", "Settings"), (backups.Kind, backups.Place!.Key, backups.KindLabel));
+        Assert.Equal("Calculator", Assert.Single(QuickSearch.Find("sums", sources)).Title);
+    }
+
+    [Fact]
     public void People_are_found_by_name_role_client_and_number()
     {
         var sources = Sources with

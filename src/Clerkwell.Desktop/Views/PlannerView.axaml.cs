@@ -35,6 +35,15 @@ public partial class PlannerView : UserControl
             TimedItem timed => timed.Item,
             _ => null,
         };
+        // A double-click opens what it is about: the task, the invoice or quote, or the diary at that day.
+        if (e.ClickCount == 2 && dragging is not null && Week is { } week)
+        {
+            e.Handled = true;
+            var open = dragging;
+            dragging = null;
+            week.Open(open.Item);
+            return;
+        }
         if (dragging is null || dragging.IsQuote || dragging.IsInvoice)
             return;
         pressed = e;

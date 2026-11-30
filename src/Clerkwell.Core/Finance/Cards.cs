@@ -67,12 +67,20 @@ public static class Cards
     /// <summary>Each budget this month, the ones over first, then the close ones.</summary>
     public static IReadOnlyList<BudgetState> Budgets(CardSettings settings, IEnumerable<MoneyEntry> entries, DateOnly month)
     {
-        var first = new DateOnly(month.Year, month.Month, 1);
-        var spends = entries.Where(e => e.Kind == EntryKind.Expense && e.Date >= first && e.Date < first.AddMonths(1)).ToList();
+        var list = entries as IReadOnlyCollection<MoneyEntry> ?? [.. entries];
         return [.. settings.Budgets.Select(b => new BudgetState(b,
                 (Of(settings, b.CardId)?.Name is { } card ? card + ", " : "") + b.Category,
-                spends.Where(e => (b.CardId is null || e.CardId == b.CardId) && string.Equals(e.Category, b.Category, StringComparison.OrdinalIgnoreCase)).Sum(e => e.Amount)))
+                Spends(b, list, month).Sum(e => e.Amount)))
             .OrderByDescending(s => s.Over).ThenByDescending(s => s.Close).ThenBy(s => s.Title, StringComparer.CurrentCulture)];
+    }
+
+    /// <summary>The spends that count against a budget in a month: on its card (any, for all cards) and in its category, newest first.</summary>
+    public static IReadOnlyList<MoneyEntry> Spends(Budget budget, IEnumerable<MoneyEntry> entries, DateOnly month)
+    {
+        var first = new DateOnly(month.Year, month.Month, 1);
+        return [.. entries.Where(e => e.Kind == EntryKind.Expense && e.Date >= first && e.Date < first.AddMonths(1)
+                && (budget.CardId is null || e.CardId == budget.CardId) && string.Equals(e.Category, budget.Category, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(e => e.Date)];
     }
 
     /// <summary>Card spends with no receipt, the latest-to-be-late last: the clock runs from the start of the day of the spend.</summary>

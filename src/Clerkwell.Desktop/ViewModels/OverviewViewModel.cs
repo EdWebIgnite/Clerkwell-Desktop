@@ -58,6 +58,14 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
     [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
     public partial Clerkwell.Core.Overview.HeadlineCard DecisionsCard { get; private set; } = new("0", "", false);
 
+    internal Navigator Go => services.Go;
+
+    /// <summary>A click on one of the sweep's finds: opens where it lives.</summary>
+    public void OpenAlert(Clerkwell.Core.Alerts.SweepAlert alert) => services.Go.Alert(alert);
+
+    /// <summary>A double-click on one of Today's items: opens what it is about, or the diary at today.</summary>
+    public void OpenAgenda(AgendaItemViewModel item) => AgendaLinks.Open(services, item.Item);
+
     [RelayCommand]
     private void OpenCalendar() => services.Go.To(Page.Calendar);
 
@@ -431,6 +439,10 @@ public sealed partial class MeetingRequestRow(Clerkwell.Core.Mail.MeetingAsk ask
 
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void Draft(string answer) => owner.Draft(ask, Enum.Parse<Clerkwell.Core.Mail.MeetingAnswer>(answer));
+
+    /// <summary>Opens the request in Mail, to read it in full.</summary>
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void Open() => owner.Go.Mail(ask.Mail);
 }
 
 /// <summary>Something Claude or ChatGPT prepared, on Overview: what, why, who, and Confirm or Decline.</summary>

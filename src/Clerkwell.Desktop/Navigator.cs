@@ -175,6 +175,60 @@ public sealed class Navigator
     /// <summary>Opens the diary at a day.</summary>
     public void Diary(DateOnly day) => OpenDiaryAction?.Invoke(day);
 
+    internal Action<string>? OpenTripAction { get; set; }
+
+    /// <summary>Opens a trip on the Trips page.</summary>
+    public void Trip(string id) => OpenTripAction?.Invoke(id);
+
+    internal Action? OpenCardsAction { get; set; }
+
+    /// <summary>Opens Money on its Cards tab: the cards, budgets and receipts to get in.</summary>
+    public void Cards() => OpenCardsAction?.Invoke();
+
+    internal Action<DateOnly>? OpenMoneyMonthAction { get; set; }
+
+    /// <summary>Opens Money on a month.</summary>
+    public void MoneyMonth(DateOnly month) => OpenMoneyMonthAction?.Invoke(month);
+
+    /// <summary>
+    /// Opens what one of the sweep's finds is about: the trip, the task, the diary at that day, the cards (a budget,
+    /// a receipt, a spend on the wrong company), the invoices or Family.
+    /// </summary>
+    public void Alert(Clerkwell.Core.Alerts.SweepAlert alert)
+    {
+        var link = Clerkwell.Core.Alerts.Sweeps.Link(alert);
+        switch (alert.Kind)
+        {
+            case Clerkwell.Core.Alerts.AlertKind.Trip when link.Id is { } trip:
+                Trip(trip);
+                break;
+            case Clerkwell.Core.Alerts.AlertKind.Task or Clerkwell.Core.Alerts.AlertKind.Waiting when link.Id is { } task:
+                ProjectTask(task);
+                break;
+            case Clerkwell.Core.Alerts.AlertKind.Diary when link.Day is { } day:
+                Diary(day);
+                break;
+            case Clerkwell.Core.Alerts.AlertKind.Budget or Clerkwell.Core.Alerts.AlertKind.WrongCompany or Clerkwell.Core.Alerts.AlertKind.Receipt:
+                Cards();
+                break;
+            case Clerkwell.Core.Alerts.AlertKind.Invoice:
+                To(Page.Invoices);
+                break;
+            case Clerkwell.Core.Alerts.AlertKind.Family:
+                To(Page.Family);
+                break;
+            case Clerkwell.Core.Alerts.AlertKind.Trip:
+                To(Page.Trips);
+                break;
+            case Clerkwell.Core.Alerts.AlertKind.Diary:
+                To(Page.Calendar);
+                break;
+            default:
+                To(Page.Projects);
+                break;
+        }
+    }
+
     /// <summary>Opens a task on the Projects page, beside its project.</summary>
     public void ProjectTask(string id) => OpenProjectTaskAction?.Invoke(id);
 

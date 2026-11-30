@@ -94,7 +94,7 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
     private ReportsViewModel? reports;
 
     /// <summary>The reports, built the first time they are asked for.</summary>
-    public ReportsViewModel? Reports => IsReports ? reports ??= new ReportsViewModel(services) : null;
+    public ReportsViewModel? Reports => IsReports ? reports ??= new ReportsViewModel(services, OpenMonth) : null;
 
     public string Blurb => IsCards ? "The cards, their budgets this month, receipts still to get in and spends on the wrong company."
         : IsExpected ? "What you think is coming, typed by hand. Only on this PC."
@@ -170,6 +170,13 @@ public partial class MoneyViewModel : ViewModelBase, IRefreshable, IDisposable
 
     [RelayCommand]
     private void ThisMonth() => ShowMonth(Dates.MonthStart(Today));
+
+    /// <summary>Shows a month under the Month tab, e.g. one clicked in the reports.</summary>
+    public void OpenMonth(DateOnly month)
+    {
+        ShowMonth();
+        ShowMonth(Dates.MonthStart(month));
+    }
 
     private void ShowMonth(DateOnly month)
     {

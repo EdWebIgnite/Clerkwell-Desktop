@@ -15,6 +15,9 @@ public sealed partial class MyDayMeeting(CalendarEvent meeting, string problems 
         : "All day";
 
     public string Title => meeting.Title;
+
+    /// <summary>The day it is on, for the diary to open at.</summary>
+    public DateOnly Day => meeting.Date;
     public string Where => meeting.Location ?? "";
     public bool HasWhere => !string.IsNullOrWhiteSpace(meeting.Location);
     public bool CanJoin => meeting.JoinLink is { Length: > 0 };

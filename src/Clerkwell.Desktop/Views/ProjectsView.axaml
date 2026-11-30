@@ -615,7 +615,8 @@
               <ItemsControl ItemsSource="{Binding TodayMeetings}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="vm:MyDayMeeting">
-                    <Grid ColumnDefinitions="72,*,Auto" Margin="0,3">
+                    <!-- A click on the meeting opens the diary at its day: a plain line, as My day is kept light. -->
+                    <Grid ColumnDefinitions="72,*,Auto" Margin="0,3" Background="Transparent" Cursor="Hand" PointerPressed="MeetingPressed">
                       <TextBlock Classes="muted" Text="{Binding Time}" VerticalAlignment="Center" />
                       <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
@@ -663,7 +664,7 @@
                       <Button DockPanel.Dock="Right" Classes="quiet" Content="Draft a chase" Command="{Binding ChaseCommand}" IsVisible="{Binding DueANudge}" VerticalAlignment="Center"
                               ToolTip.Tip="A short follow-up mail, opened for you to check and send" />
                       <StackPanel>
-                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" Cursor="Hand" PointerPressed="WaitingPressed" ToolTip.Tip="Open the task" />
                         <TextBlock Classes="muted" Classes.problem="{Binding DueANudge}" FontSize="{DynamicResource Text12}" Text="{Binding Line}" />
                       </StackPanel>
                     </DockPanel>
@@ -1882,6 +1883,8 @@
               <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8">
                 <ComboBox ItemsSource="{Binding ForChoices}" SelectedItem="{Binding For}" MinWidth="150" ToolTip.Tip="Who it's done for: one of the people you work for, or the family" />
                 <ComboBox ItemsSource="{Binding CompanyChoices}" SelectedItem="{Binding Company}" MinWidth="150" ToolTip.Tip="Which company it belongs to" />
+                <Button Classes="link" Content="Open" Command="{Binding OpenForContactCommand}" IsVisible="{Binding HasForContact}" VerticalAlignment="Center"
+                        ToolTip.Tip="Open them in Contacts" />
               </StackPanel>
               <TextBlock Grid.Row="2" Classes="field" Text="Due date" />
               <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,16,*">
@@ -1980,6 +1983,8 @@
                 <TextBlock Classes="muted" Text="since" VerticalAlignment="Center" IsVisible="{Binding WaitingFor, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 <c:DateBox SelectedDate="{Binding WaitingSince}" PlaceholderText="Asked on" MinWidth="130"
                            IsVisible="{Binding WaitingFor, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <Button Classes="link" Content="Open" Command="{Binding OpenWaitingContactCommand}" IsVisible="{Binding HasWaitingContact}" VerticalAlignment="Center"
+                        ToolTip.Tip="Open them in Contacts" />
               </StackPanel>
             </Grid>
             <!-- ClickUp: sent there only on this click; one already there opens in ClickUp. -->

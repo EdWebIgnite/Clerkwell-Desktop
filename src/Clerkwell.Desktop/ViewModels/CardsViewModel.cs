@@ -66,7 +66,7 @@ public sealed partial class CardsViewModel : ObservableObject
             Cards.Add(new CardRow(card, services.Settings.Companies, this));
         Budgets.Clear();
         foreach (var budget in Clerkwell.Core.Finance.Cards.Budgets(settings, month, today))
-            Budgets.Add(new BudgetRow(budget, this));
+            Budgets.Add(new BudgetRow(budget, this, month));
         var due = Clerkwell.Core.Finance.Cards.ReceiptsDue(settings, month, DateTimeOffset.Now);
         Receipts.Clear();
         foreach (var d in due.Take(Shown))
@@ -197,9 +197,31 @@ public sealed partial class CardsViewModel : ObservableObject
     public string PersonalSheetName => $"Personal spending {Today:yyyy-MM}.csv";
 }
 
-public sealed partial class BudgetRow(BudgetState state, CardsViewModel owner)
+public sealed partial class BudgetRow(BudgetState state, CardsViewModel owner, IReadOnlyList<MoneyEntry> entries) : ObservableObject
 {
+    public const int SpendsShown = 12;
+
     public string Title => state.Title;
+
+    /// <summary>The spends that make up this month's total, listed under the budget once its name is clicked; null while folded.</summary>
+    [ObservableProperty] public partial IReadOnlyList<string>? Spends { get; private set; }
+
+    public string SpendsTip => Spends is null ? "Show what was spent" : "Hide what was spent";
+
+    [RelayCommand]
+    private void ToggleSpends()
+    {
+        if (Spends is not null)
+            Spends = null;
+        else
+        {
+            var spends = Clerkwell.Core.Finance.Cards.Spends(state.Budget, entries, DateOnly.FromDateTime(DateTime.Today));
+            Spends = spends.Count == 0 ? ["Nothing spent on it this month."]
+                : [.. spends.Take(SpendsShown).Select(e => $"{e.Date:d MMM}  {e.Party ?? "A spend"}, {Money.Show(e.Amount)}"),
+                    .. spends.Count > SpendsShown ? new[] { $"And {spends.Count - SpendsShown} more under Month." } : []];
+        }
+        OnPropertyChanged(nameof(SpendsTip));
+    }
     public double Share => state.Share;
     public bool Over => state.Over;
     public string Spent => state.Over

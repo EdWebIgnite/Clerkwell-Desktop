@@ -30,6 +30,19 @@ public sealed class CardTests
     }
 
     [Fact]
+    public void A_budget_lists_the_spends_that_make_up_its_total_newest_first()
+    {
+        var entries = new[]
+        {
+            Spend("a", 180m, "LNER", "Travel", Studio, daysAgo: 3), Spend("b", 50m, "Uber", "travel", Studio),
+            Spend("c", 20m, "Bus", "Travel", Homes), Spend("d", 90m, "LNER", "Travel", Studio, daysAgo: 40), Spend("e", 10m, "Pens", "Office", Studio),
+        };
+        Assert.Equal(["b", "a"], Cards.Spends(Settings.Budgets[0], entries, Today).Select(e => e.Id));
+        Assert.Equal(["c"], Cards.Spends(new Budget(null, "Travel", 0m), entries, Today).Where(e => e.CardId == Homes.Id).Select(e => e.Id));
+        Assert.Equal(3, Cards.Spends(new Budget(null, "Travel", 0m), entries, Today).Count);
+    }
+
+    [Fact]
     public void Budgets_add_up_this_month_by_card_and_category_over_ones_first()
     {
         var states = Cards.Budgets(Settings, [Spend("a", 180m, "LNER", "Travel", Studio), Spend("b", 50m, "Uber", "Travel", Studio),
