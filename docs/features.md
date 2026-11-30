@@ -86,7 +86,7 @@ Clerkwell is a Windows app for a remote personal assistant working for two busin
 - **Project views**: Overview, List, Board, Timeline, Calendar, Matrix and Files as tabs, and each project remembers its own.
 - **Overview tab**: the project's description, key links, milestones, status updates and progress.
 - **List**: headings that fold, subtasks under their task, round ticks, Filter, Sort and Group, and columns for assignee, due date, priority and your own fields.
-- **Board**: a column per heading, cards with cover picture, tags, priority, due date and counts, dragged between columns.
+- **Board**: a column per heading, each a card of its own with its name in bold; small, calm cards with a tick, the name, cover picture, tags, priority and field pills, then one quiet line with who it's for, the due date and counts, dragged between columns.
 - **Timeline**: each dated task as a bar from start to due date, dragged or stretched a day at a time, with arrows for what waits on what.
 - **Calendar tab**: six weeks with each task on its due day, dragged to another day.
 - **Priority matrix**: four boxes, Do now, Plan it, Quick or hand over, and Later. Drag a card to another box to change its priority and urgency, with Undo.
@@ -165,6 +165,7 @@ One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a c
 ### Files
 
 - **Files**: an explorer for the whole PC, with the client folders first in its side list. New folder, rename, copy, cut and paste (to and from Explorer too) and the Recycle Bin, each undone with Ctrl+Z.
+- **The look of the Files app**: the look of the open-source Files app for Windows, in light and dark. The tabs sit on a band, and under them the toolbar and the files each sit on a rounded card over a soft tint. The toolbar has New, Cut, Copy, Paste, Rename, Mail it, Delete, Properties and Undo, then Tags, Show, Sort, Group and Layout as small menus, Space and the details pane. What needs something picked is greyed until it is. The address bar has a house at its start and the search inside its end. The side list sits on the tint with headings that fold (kept for next time), the folder you're in as a pill with an accent bar, and Settings at its foot. On Windows each file shows Windows' own icon, and in the thumbnails view a PDF or video shows Windows' thumbnail of it. Elsewhere, or until Windows answers, the line icons are coloured by kind, with folders filled yellow. Details is the view to start with.
 - **Tabs**: tabs along the top as in File Explorer, each with its own Back and Forward. Duplicate, close other tabs and close tabs to the right on right-click.
 - **Tags**: named, coloured tags on files and folders, kept when a file is renamed or moved. A tag in the side list shows its files from every folder.
 - **Search**: as you type, through a folder and everything below it, and by the words inside PDFs, Word and text files if asked.

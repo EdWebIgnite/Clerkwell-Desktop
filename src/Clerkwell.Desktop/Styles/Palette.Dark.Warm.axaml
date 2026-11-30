@@ -144,4 +144,34 @@
   <BoxShadows x:Key="ShadowCard">0 1 2 0 #59000000, 0 3 14 0 #4D000000</BoxShadows>
   <BoxShadows x:Key="ShadowLift">0 2 4 0 #66000000, 0 10 28 0 #80000000</BoxShadows>
   <SolidColorBrush x:Key="CardLine" Color="#3A332C" />
+  <!-- Board: the Projects board. Each column a card on the page, a step lighter in the dark looks; the task cards
+       in it with a hairline and a very soft shadow, a little stronger under the pointer. -->
+  <SolidColorBrush x:Key="BoardColumn" Color="#231F1B" />
+  <SolidColorBrush x:Key="BoardColumnLine" Color="#332D27" />
+  <SolidColorBrush x:Key="BoardCard" Color="#2A2520" />
+  <SolidColorBrush x:Key="BoardCardLine" Color="#3A332C" />
+  <BoxShadows x:Key="BoardCardShadow">0 1 2 0 #33000000</BoxShadows>
+  <BoxShadows x:Key="BoardCardShadowHover">0 1 2 0 #40000000, 0 3 10 0 #59000000</BoxShadows>
+  <!-- Files, in the look of the Files app: the band its tabs sit on, the tint the side list and the status line sit
+       on, the cards the toolbar and the list sit on (a step lighter than the tint in the dark looks), their hairline,
+       the soft fills under the mouse and on what is picked, the accent bar and outline, and the colours of the icons
+       by kind of file (never red or green, which mean problem and done). -->
+  <SolidColorBrush x:Key="FilesBand" Color="#14110F" />
+  <SolidColorBrush x:Key="FilesTint" Color="#1A1714" />
+  <SolidColorBrush x:Key="FilesCard" Color="#26221D" />
+  <SolidColorBrush x:Key="FilesCardLine" Color="#3A322B" />
+  <SolidColorBrush x:Key="FilesHover" Color="#302A24" />
+  <SolidColorBrush x:Key="FilesSideHover" Color="#29241F" />
+  <SolidColorBrush x:Key="FilesSelected" Color="#4A3D2C" />
+  <SolidColorBrush x:Key="FilesAccent" Color="#E2C59D" />
+  <SolidColorBrush x:Key="FolderIcon" Color="#E9B949" />
+  <SolidColorBrush x:Key="FolderIconLine" Color="#C08F2C" />
+  <SolidColorBrush x:Key="FileIconPicture" Color="#D1A8D8" />
+  <SolidColorBrush x:Key="FileIconDoc" Color="#9DBBE6" />
+  <SolidColorBrush x:Key="FileIconPdf" Color="#F0A072" />
+  <SolidColorBrush x:Key="FileIconSheet" Color="#7CC4BA" />
+  <SolidColorBrush x:Key="FileIconSlides" Color="#E6BE6A" />
+  <SolidColorBrush x:Key="FileIconMedia" Color="#E3A2C4" />
+  <SolidColorBrush x:Key="FileIconArchive" Color="#BFA98A" />
+  <SolidColorBrush x:Key="FileIconCode" Color="#A89D90" />
 </ResourceDictionary>
