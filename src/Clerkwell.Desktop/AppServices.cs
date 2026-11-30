@@ -627,6 +627,10 @@ public sealed class AppServices : IDisposable
         google = null;
     }
 
+    /// <summary>What Claude and ChatGPT prepared, to Confirm or Decline (<see cref="AssistantProposals"/>).</summary>
+    public AssistantProposals Proposals => proposals ??= new AssistantProposals(this);
+    private AssistantProposals? proposals;
+
     /// <summary>ClickUp both ways (<see cref="ClickUpSync"/>).</summary>
     public ClickUpSync ClickUp => clickUp ??= new ClickUpSync(this);
     private ClickUpSync? clickUp;

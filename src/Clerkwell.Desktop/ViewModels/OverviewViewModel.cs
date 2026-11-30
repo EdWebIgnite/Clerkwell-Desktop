@@ -225,6 +225,28 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
     [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
     public partial string BriefMessage { get; private set; } = "";
 
+    /// <summary>What Claude and ChatGPT prepared, each to Confirm or Decline.</summary>
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    [CommunityToolkit.Mvvm.ComponentModel.NotifyPropertyChangedFor(nameof(HasProposals))]
+    public partial IReadOnlyList<ProposalWaitingRow> Proposals { get; private set; } = [];
+
+    public bool HasProposals => Proposals.Count > 0;
+
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    public partial string ProposalsMessage { get; private set; } = "";
+
+    internal async Task Confirm(Clerkwell.Core.Assistants.AssistantProposal proposal)
+    {
+        ProposalsMessage = await services.Proposals.ConfirmAsync(proposal) ?? "";
+        Refresh();
+    }
+
+    internal void Decline(Clerkwell.Core.Assistants.AssistantProposal proposal)
+    {
+        services.Proposals.Decline(proposal);
+        Refresh();
+    }
+
     /// <summary>Today's summary, drafted in Mail from what is in the app: done today, tomorrow, decisions.</summary>
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void DraftSummary() =>
@@ -268,6 +290,7 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRefreshable, IHo
         Board?.Refresh();
         ShowSweep();
         Requests = [.. MailTriage.Requests(services, RequestsShown).Select(a => new MeetingRequestRow(a, this))];
+        Proposals = [.. services.Proposals.Waiting.OrderBy(p => p.Created).Take(8).Select(p => new ProposalWaitingRow(p, this))];
         Approvals.Refresh();
         var today = DateOnly.FromDateTime(DateTime.Today);
         // The assistant's headline cards: the diaries, receipts still to get in, and what waits on a decision.
@@ -408,4 +431,19 @@ public sealed partial class MeetingRequestRow(Clerkwell.Core.Mail.MeetingAsk ask
 
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void Draft(string answer) => owner.Draft(ask, Enum.Parse<Clerkwell.Core.Mail.MeetingAnswer>(answer));
+}
+
+/// <summary>Something Claude or ChatGPT prepared, on Overview: what, why, who, and Confirm or Decline.</summary>
+public sealed partial class ProposalWaitingRow(Clerkwell.Core.Assistants.AssistantProposal proposal, OverviewViewModel owner)
+{
+    public string Title => proposal.Title;
+    public string Detail => $"{proposal.From}" + (proposal.Why is { } why ? ": " + why : "")
+        + (proposal.Kind is Clerkwell.Core.Assistants.ProposalKind.Reply or Clerkwell.Core.Assistants.ProposalKind.Summary or Clerkwell.Core.Assistants.ProposalKind.Chase
+            ? ". Confirm opens it in Mail to read and send." : ".");
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private Task Confirm() => owner.Confirm(proposal);
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void Decline() => owner.Decline(proposal);
 }
