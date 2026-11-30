@@ -564,6 +564,23 @@ public static class RichEditing
         document.Blocks.InsertRange(at < 0 || at > document.Blocks.Count ? document.Blocks.Count : at, signature);
     }
 
+    /// <summary>
+    /// Adds a line with a link just above the signature (or at the end when there is none), after any empty lines
+    /// that sit there: used to put a Drive file's link in a mail. The words are the link's text.
+    /// </summary>
+    public static void AddLinkLine(RichDocument document, string words, string link)
+    {
+        var at = document.Blocks.FindIndex(b => b.IsSignature);
+        if (at < 0)
+            at = document.Blocks.Count;
+        // Into an empty line just above, rather than leaving a gap, keeping one empty line before the signature.
+        var line = new TextBlock(words, new RunFormat(Link: link));
+        if (at > 0 && document.Blocks[at - 1] is TextBlock { Length: 0, IsSignature: false })
+            document.Blocks.Insert(at - 1, line);
+        else
+            document.Blocks.Insert(at, line);
+    }
+
     /// <summary>Swaps the signature for another, keeping its place in the mail. Returns true when one was there.</summary>
     public static bool SwapSignature(RichDocument document, IReadOnlyList<Block> signature)
     {

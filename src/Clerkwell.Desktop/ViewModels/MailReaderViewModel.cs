@@ -177,6 +177,7 @@ public partial class MailReaderViewModel(MailSummary summary, MailAccount accoun
             : body.RepliesElsewhere is { } elsewhere ? $"Replies to this mail go to {elsewhere}, not the sender's own address. Check it's right before you answer."
             : "";
         FindMeeting(body);
+        FindDriveLinks(body.Html ?? body.Text);
         Attachments.Clear();
         foreach (var attachment in body.Attachments)
             Attachments.Add(new AttachmentViewModel(attachment, this));

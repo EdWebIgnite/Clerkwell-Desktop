@@ -229,12 +229,16 @@ public sealed partial class FilesViewModel : ViewModelBase, IRefreshable, IDispo
         ], this));
         if (services.FileTags.Tags.Count > 0)
             groups.Add(new FilePlaceGroup(TagsHeading, [.. services.FileTags.Tags.Select(t => new FilePlace(t.Name, TagPrefix + t.Id, "Tag", this) { Colour = t.Colour })], this));
+        var drives = FileOps.Drives();
+        // Drive for desktop's My Drive (G:\My Drive, or the folder set in Settings, Google), with the usual folders.
+        var googleDrive = Clerkwell.Core.Files.DriveLinks.DesktopFolder(services.Settings.Google.DriveFolder, Directory.Exists,
+            OperatingSystem.IsWindows() ? drives.Select(d => d.Path) : [], Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
         groups.Add(new FilePlaceGroup(FolderHeading, [.. FileOps.UsualFolders().Select(f =>
         {
             var (icon, tone) = UsualFolderLook(f.Name);
             return new FilePlace(f.Name, f.Path, icon, this) { Tone = tone };
-        })], this));
-        groups.Add(new FilePlaceGroup(DrivesHeading, [.. FileOps.Drives().Select(d => new FilePlace(d.Name, d.Path, "HardDrive", this))], this));
+        }), .. googleDrive is null ? [] : new[] { new FilePlace("Google Drive", googleDrive, "Folder", this) { Tone = "FolderIconLine", FillTone = "FolderIcon" } }], this));
+        groups.Add(new FilePlaceGroup(DrivesHeading, [.. drives.Select(d => new FilePlace(d.Name, d.Path, "HardDrive", this))], this));
         return groups;
     }
 

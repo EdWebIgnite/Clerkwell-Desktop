@@ -52,6 +52,9 @@ public sealed record GoogleSettings
 
     /// <summary>When Contacts were last put in step with Google Contacts.</summary>
     public DateTimeOffset? ContactsSynced { get; init; }
+
+    /// <summary>Where Drive for desktop keeps My Drive on this PC, when it isn't G:\My Drive; shown in Files.</summary>
+    public string? DriveFolder { get; init; }
 }
 
 /// <summary>

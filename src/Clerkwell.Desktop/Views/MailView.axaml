@@ -819,6 +819,26 @@
                 </ContentControl.ContentTemplate>
               </ContentControl>
 
+              <!-- Drive files linked in the mail, named as Drive has them (Settings, Google, Drive). -->
+              <ItemsControl ItemsSource="{Binding DriveCards}" IsVisible="{Binding HasDriveCards}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:DriveCardViewModel">
+                    <Button Classes="quiet" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Link}" Padding="10,8" MaxWidth="320">
+                      <DockPanel>
+                        <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Link}" Size="16" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <StackPanel>
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </DockPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
               <Button Classes="link" Content="Add to calendar" Command="{Binding OfferMeetingCommand}" IsVisible="{Binding CanOfferMeeting}" HorizontalAlignment="Left" Padding="0"
                       ToolTip.Tip="Put this mail in your calendar as a meeting or appointment" />
               <!-- A meeting in the mail (an invite, or a Teams, Zoom or Meet link): check it and add it to the calendar. -->

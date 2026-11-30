@@ -4,6 +4,7 @@
              xmlns:c="using:Clerkwell.Desktop.Controls"
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
              xmlns:core="using:Clerkwell.Core.Mail"
+             xmlns:files="using:Clerkwell.Core.Files"
              xmlns:html="using:TheArtOfDev.HtmlRenderer.Avalonia"
              x:Class="Clerkwell.Desktop.Views.ComposeView"
              x:DataType="vm:ComposeViewModel">
@@ -177,6 +178,8 @@
 
       <DockPanel>
         <Button DockPanel.Dock="Left" Classes="quiet" Content="Attach files" Click="OnAttach" VerticalAlignment="Top" Margin="0,0,10,0" />
+        <Button DockPanel.Dock="Left" Classes="quiet" Content="Attach from Drive" Command="{Binding OpenDriveCommand}" VerticalAlignment="Top" Margin="0,0,10,0"
+                IsVisible="{Binding CanAttachFromDrive}" ToolTip.Tip="Puts a link to a Drive file in the mail instead of a copy" />
         <TextBlock DockPanel.Dock="Left" Classes="muted" FontSize="{DynamicResource Text11}" Text="or drop files here" VerticalAlignment="Top" Margin="0,9,10,0"
                    IsVisible="{Binding !HasAttachments}" />
         <ItemsControl ItemsSource="{Binding Attachments}">
@@ -196,6 +199,38 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </DockPanel>
+
+      <!-- Attach from Drive: a link goes in the mail; sharing stays as it is in Drive unless ticked. -->
+      <Border Classes="card" Padding="12,10" IsVisible="{Binding PickingDrive}">
+        <StackPanel Spacing="8">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="quiet" Content="Find" Command="{Binding FindInDriveCommand}" Margin="8,0,0,0" />
+            <TextBox Text="{Binding DriveSearch}" PlaceholderText="Search Drive by name, or leave empty for recent files">
+              <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding FindInDriveCommand}" /></TextBox.KeyBindings>
+            </TextBox>
+          </DockPanel>
+          <ItemsControl ItemsSource="{Binding DriveFiles}" MaxHeight="220">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="files:DriveFile">
+                <Button Classes="trow" Command="{Binding $parent[ItemsControl].((vm:ComposeViewModel)DataContext).LinkDriveFileCommand}" CommandParameter="{Binding}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Kind}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding Owner}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  </DockPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Spacing="4" IsVisible="{Binding CanShareWithCompany}">
+            <CheckBox Content="Let anyone at the company with the link open it" IsChecked="{Binding ShareWithCompany}" />
+            <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" Text="{Binding ShareWarning}" IsVisible="{Binding ShareWithCompany}" />
+          </StackPanel>
+          <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap" Text="{Binding DriveMessage}"
+                     IsVisible="{Binding DriveMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </Border>
     </StackPanel>
 
     <!-- Send bar -->

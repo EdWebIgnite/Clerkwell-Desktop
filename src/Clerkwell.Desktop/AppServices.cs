@@ -661,6 +661,7 @@ public sealed class AppServices : IDisposable
     /// <summary>Gmail's settings (send-as addresses), Google Contacts and Drive over the shared sign-in; null in the demo or before.</summary>
     public GmailSettingsApi? GmailSettings => GoogleAccount is { } account ? new GmailSettingsApi(account) : null;
     public GoogleContactsApi? GoogleContacts => GoogleAccount is { } account ? new GoogleContactsApi(account) : null;
+    public GoogleDriveApi? GoogleDrive => GoogleAccount is { } account ? new GoogleDriveApi(account) : null;
 
     /// <summary>Whether a Google part is switched on in Settings and granted by Google (always false in the demo).</summary>
     public bool GoogleHas(Clerkwell.Core.Google.GooglePart part) =>
