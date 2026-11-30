@@ -6,7 +6,7 @@ using Avalonia.Media;
 namespace Clerkwell.Desktop.Controls;
 
 /// <summary>
-/// A line icon from Styles/Icons.axaml, drawn on a 24px grid and scaled to its size. It takes the text colour
+/// A line icon from Styles/Icons.axaml (Iconoir), drawn on a 24px grid and scaled to its size. It takes the text colour
 /// of whatever it sits in, so an icon in the sidebar is white and one on a page is the page's text colour.
 /// </summary>
 public sealed class Icon : Control
@@ -18,8 +18,11 @@ public sealed class Icon : Control
     /// <summary>A colour inside the lines, e.g. a folder's yellow in Files; none for the usual line icon.</summary>
     public static readonly StyledProperty<IBrush?> FillProperty = AvaloniaProperty.Register<Icon, IBrush?>(nameof(Fill));
 
-    /// <summary>The line's width on the 24px grid: 2 as drawn, thinner for a big icon so it doesn't look heavy.</summary>
-    public static readonly StyledProperty<double> StrokeWidthProperty = AvaloniaProperty.Register<Icon, double>(nameof(StrokeWidth), 2);
+    /// <summary>The line's width on the 24px grid: 1.5 as Iconoir draws it, thinner for a big icon so it doesn't look heavy.</summary>
+    public static readonly StyledProperty<double> StrokeWidthProperty = AvaloniaProperty.Register<Icon, double>(nameof(StrokeWidth), DefaultStroke);
+
+    /// <summary>Iconoir's own line width on its 24px grid.</summary>
+    public const double DefaultStroke = 1.5;
 
     static Icon()
     {
@@ -41,6 +44,15 @@ public sealed class Icon : Control
             return;
         var scale = Size / 24;
         using (context.PushTransform(Matrix.CreateScale(scale, scale)))
-            context.DrawGeometry(Fill, new Pen(brush, StrokeWidth, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), data);
+            context.DrawGeometry(Fill, new Pen(brush, Stroke(StrokeWidth, Size), lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), data);
     }
+
+    /// <summary>
+    /// The width to draw a line on the 24px grid, never thinner than <see cref="ThinnestLine"/> on screen, so a
+    /// small icon (a 10px close cross, a 16px ribbon or button icon) keeps the weight of the text beside it.
+    /// </summary>
+    public static double Stroke(double width, double size) => size > 0 ? Math.Max(width, ThinnestLine * 24 / size) : width;
+
+    /// <summary>The thinnest line an icon draws, in screen pixels: Iconoir's 1.5 on 24 is a hair at 16px.</summary>
+    public const double ThinnestLine = 1.2;
 }

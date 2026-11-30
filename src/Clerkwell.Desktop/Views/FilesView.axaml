@@ -595,7 +595,7 @@
                     <StackPanel Spacing="12" IsVisible="{Binding HasDetails}">
                       <Border Classes="fpreview" Height="190">
                         <Panel>
-                          <c:Icon Data="{Binding Details.Icon, Converter={x:Static c:IconConverter.Instance}, FallbackValue={x:Null}}" Size="56" StrokeWidth="1.5"
+                          <c:Icon Data="{Binding Details.Icon, Converter={x:Static c:IconConverter.Instance}, FallbackValue={x:Null}}" Size="56" StrokeWidth="1.2"
                                   c:PaletteBrush.Stroke="{Binding Details.ToneBrush, FallbackValue={x:Null}}" c:PaletteBrush.Fill="{Binding Details.FillBrush, FallbackValue={x:Null}}"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Details.ShowsIcon, FallbackValue=False}" />
                           <TextBlock Classes="muted" Text="Opening…" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Details.IsLoading, FallbackValue=False}" />
@@ -750,7 +750,7 @@
                         <StackPanel IsVisible="{Binding Owner.IsThumbnails}" Width="{Binding Owner.ThumbnailSize}" Spacing="6">
                           <Border Height="{Binding Owner.ThumbnailSize}" Classes="fthumb">
                             <Panel>
-                              <c:Icon Data="{Binding Icon, Converter={x:Static c:IconConverter.Instance}}" Size="{Binding Owner.GridIconSize}" StrokeWidth="1.3"
+                              <c:Icon Data="{Binding Icon, Converter={x:Static c:IconConverter.Instance}}" Size="{Binding Owner.GridIconSize}" StrokeWidth="1.1"
                                       c:PaletteBrush.Stroke="{Binding ToneBrush}" c:PaletteBrush.Fill="{Binding FillBrush}"
                                       HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ShowsGridIcon}" />
                               <Image Source="{Binding ShellIcon}" Stretch="Uniform" StretchDirection="DownOnly" IsVisible="{Binding ShowsGridShellIcon}" RenderOptions.BitmapInterpolationMode="HighQuality" />
