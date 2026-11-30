@@ -13,13 +13,20 @@ public partial class MoneyView : UserControl
         DataContextChanged += (_, _) =>
         {
             if (DataContext is MoneyViewModel money)
+            {
                 money.PickReceipt = async () => (await Picker.Files(this, "Pick the receipt", Clerkwell.Core.Finance.Receipts.Patterns, kindName: "Receipts")).FirstOrDefault();
+                money.AskShopName = start => ShopNameFlyout.Ask(menuRow ?? this, start);
+            }
         };
     }
 
     // A received payment's, an expense's or a bill's right-click menu, made as it is asked for.
+    // The row last right-clicked, so New shop name… opens beside it.
+    private Control? menuRow;
+
     private void RowMenu(object? sender, Avalonia.Input.ContextRequestedEventArgs e)
     {
+        menuRow = sender as Control;
         var lines = (sender as Control)?.DataContext switch
         {
             EntryRowViewModel entry => entry.Menu(),

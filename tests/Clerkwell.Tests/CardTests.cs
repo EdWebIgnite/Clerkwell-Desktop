@@ -96,9 +96,9 @@ public sealed class CardTests
     {
         var sheet = Cards.PersonalSheet(Settings, [Spend("p", 25.50m, "Boots, Leeds", Cards.Personal, Studio), Spend("w", 10m, "Costa", "Office", Studio)], Today);
         var lines = sheet.TrimEnd().Split('\n');
-        Assert.Equal("Date,Card,Where,Note,Amount", lines[0]);
-        Assert.Equal("2026-11-30,Capital on Tap,\"Boots, Leeds\",,25.50", lines[1]);
-        Assert.Equal(",,,Total to pay back,25.50", lines[^1]);
+        Assert.Equal("Date,Card,Where,As on the statement,Note,Amount", lines[0]);
+        Assert.Equal("2026-11-30,Capital on Tap,\"Boots, Leeds\",\"Boots, Leeds\",,25.50", lines[1]);
+        Assert.Equal(",,,,Total to pay back,25.50", lines[^1]);
         Assert.Equal(3, lines.Length);
     }
 }

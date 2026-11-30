@@ -130,10 +130,11 @@ public static class Cards
     /// <summary>
     /// Spends that look as if they are the other company's: the same shop has mostly been the other company's before
     /// (at least two of its spends, and more than this company's). Each spend is named once, with the company it
-    /// would move to.
+    /// would move to. Every spelling of a shop the person named counts as that shop (<see cref="Shops.Key"/>).
     /// </summary>
-    public static IReadOnlyList<WrongCompany> WrongCompanies(IEnumerable<MoneyEntry> recent, IEnumerable<MoneyEntry> history, People.CompanySettings companies)
+    public static IReadOnlyList<WrongCompany> WrongCompanies(IEnumerable<MoneyEntry> recent, IEnumerable<MoneyEntry> history, People.CompanySettings companies, ShopSettings? shops = null)
     {
+        string Key(string party) => Shops.Key(party, shops);
         var byParty = history.Where(e => e.Kind == EntryKind.Expense && e.Party is not null && e.CompanyId is not null)
             .GroupBy(e => Key(e.Party!)).ToDictionary(g => g.Key, g => g.GroupBy(e => e.CompanyId!).ToDictionary(c => c.Key, c => c.Count()));
         var flags = new List<WrongCompany>();
@@ -146,7 +147,7 @@ public static class Cards
             if (other.Key is null || other.Value < 2 || other.Value <= mine)
                 continue;
             var name = People.WhoFor.Of(companies, other.Key)?.Name ?? other.Key;
-            flags.Add(new WrongCompany(spend, other.Key, $"{spend.Party} is usually {name}'s ({other.Value} of {other.Value + mine} spends)"));
+            flags.Add(new WrongCompany(spend, other.Key, $"{Shops.Show(spend.Party, shops)} is usually {name}'s ({other.Value} of {other.Value + mine} spends)"));
         }
         return flags;
     }
@@ -154,8 +155,9 @@ public static class Cards
     /// <summary>
     /// A card statement's spends as money-page expenses on that card: each line of money out not already entered
     /// (the same amount within a few days) and not brought in before. The category and name come from what was
-    /// learned for those words (<see cref="BankMatching"/>), else Other with the statement's words. Repayments and
-    /// refunds (money in) are left out.
+    /// learned for those words (<see cref="BankMatching"/>), else Other with the statement's words. When a rule gives
+    /// the spend another name, the statement's words are kept as <see cref="MoneyEntry.Original"/>, never lost.
+    /// Repayments and refunds (money in) are left out.
     /// </summary>
     public static IReadOnlyList<MoneyEntry> FromStatement(IEnumerable<BankLine> lines, Card card, IReadOnlyList<BankRule> rules,
         IReadOnlyList<MoneyEntry> entered, DateTimeOffset now)
@@ -169,13 +171,11 @@ public static class Cards
             made.Add(OnCard(new MoneyEntry
             {
                 Id = MoneyEntry.NewId(), Kind = EntryKind.Expense, Date = line.Date, Amount = Math.Abs(line.Amount),
-                Party = match.Party ?? line.Description, Category = match.Category ?? "Other", Note = card.Name, Created = now,
+                Party = match.Party ?? line.Description, Original = MoneyEntry.OriginalFor(line.Description, match.Party ?? line.Description), Category = match.Category ?? "Other", Note = card.Name, Created = now,
             }, card));
         }
         return made;
     }
-
-    private static string Key(string party) => ShopKey(party);
 
     /// <summary>A shop's name squashed to letters and digits, lower case, so "Pret A Manger" and "PRET A MANGER" are one shop.</summary>
     public static string ShopKey(string party) => new([.. party.ToLowerInvariant().Where(char.IsLetterOrDigit)]);
@@ -195,23 +195,50 @@ public static class Cards
 
     /// <summary>One line for a spend in a menu of receipts: "LNER, £42.80, 28 Nov".</summary>
     public static string ReceiptChoice(ReceiptDue due, IFormatProvider culture) =>
-        $"{due.Entry.Party ?? "A spend"}, {Money.Show(due.Entry.Amount)}, {due.Entry.Date.ToString("d MMM", culture)}";
+        $"{due.Entry.Party ?? due.Entry.Original ?? "A spend"}, {Money.Show(due.Entry.Amount)}, {due.Entry.Date.ToString("d MMM", culture)}";
 
     /// <summary>
     /// The personal spending sheet: every spend marked Personal in a month, as CSV for a spreadsheet, with a total to
-    /// be paid back. Dates and amounts are written the invariant way so the sheet reads the same anywhere.
+    /// be paid back. Dates and amounts are written the invariant way so the sheet reads the same anywhere. Where is the
+    /// shop's name (<see cref="Shops.Show"/>) and As on the statement the bank's own text (<see cref="MoneyEntry.AsOnStatement"/>,
+    /// the original kept at import when a rule renamed it), kept so it can be explained.
     /// </summary>
-    public static string PersonalSheet(CardSettings settings, IEnumerable<MoneyEntry> entries, DateOnly month)
+    public static string PersonalSheet(CardSettings settings, IEnumerable<MoneyEntry> entries, DateOnly month, ShopSettings? shops = null)
     {
         var first = new DateOnly(month.Year, month.Month, 1);
         var personal = entries.Where(e => e.Kind == EntryKind.Expense && e.Category == Personal && e.Date >= first && e.Date < first.AddMonths(1))
             .OrderBy(e => e.Date).ToList();
-        var sheet = new StringBuilder("Date,Card,Where,Note,Amount\n");
+        var sheet = new StringBuilder("Date,Card,Where,As on the statement,Note,Amount\n");
         foreach (var e in personal)
-            sheet.Append(CultureInfo.InvariantCulture, $"{e.Date:yyyy-MM-dd},{Csv(Of(settings, e.CardId)?.Name)},{Csv(e.Party)},{Csv(e.Note)},{e.Amount.ToString("0.00", CultureInfo.InvariantCulture)}\n");
-        sheet.Append(CultureInfo.InvariantCulture, $",,,Total to pay back,{personal.Sum(e => e.Amount).ToString("0.00", CultureInfo.InvariantCulture)}\n");
+            sheet.Append(CultureInfo.InvariantCulture, $"{e.Date:yyyy-MM-dd},{Csv(Of(settings, e.CardId)?.Name)},{Csv(Shops.Show(e.Party, shops))},{Csv(e.AsOnStatement)},{Csv(e.Note)},{e.Amount.ToString("0.00", CultureInfo.InvariantCulture)}\n");
+        sheet.Append(CultureInfo.InvariantCulture, $",,,,Total to pay back,{personal.Sum(e => e.Amount).ToString("0.00", CultureInfo.InvariantCulture)}\n");
         return sheet.ToString();
     }
 
     private static string Csv(string? text) => text is null ? "" : text.Contains(',', StringComparison.Ordinal) || text.Contains('"', StringComparison.Ordinal) ? "\"" + text.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"" : text;
+}
+
+/// <summary>
+/// A card statement file brought in on the Cards tab, kept as a copy on this PC (under its id) so the month-end pack
+/// can include it: which card, the file's name, and the first and last day on it.
+/// </summary>
+public sealed record CardStatementFile
+{
+    public required string Id { get; init; }
+    public required string CardId { get; init; }
+    public required string FileName { get; init; }
+    public required DateOnly From { get; init; }
+    public required DateOnly To { get; init; }
+    public DateTimeOffset Kept { get; init; }
+
+    /// <summary>Whether any day on it falls in the month.</summary>
+    public bool Covers(DateOnly month)
+    {
+        var first = new DateOnly(month.Year, month.Month, 1);
+        return From < first.AddMonths(1) && To >= first;
+    }
+
+    /// <summary>The statements kept, with this one added in place of any for the same card, name and days.</summary>
+    public static IReadOnlyList<CardStatementFile> With(IReadOnlyList<CardStatementFile> kept, CardStatementFile file) =>
+        [.. kept.Where(k => !(k.CardId == file.CardId && k.From == file.From && k.To == file.To && string.Equals(k.FileName, file.FileName, StringComparison.OrdinalIgnoreCase))), file];
 }

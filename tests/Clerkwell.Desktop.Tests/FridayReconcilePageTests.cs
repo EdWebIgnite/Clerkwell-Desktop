@@ -74,10 +74,10 @@ public sealed class FridayReconcilePageTests
         var demo = Demo(app);
         var myDay = new ProjectsViewModel(demo, myDay: true);
         var card = Card(myDay);
-        Assert.Equal("Office", Entry(demo, "Pret A Manger").Category);
+        Assert.Equal("Office", Entry(demo, "PRET*A*MANGER LDN").Category);
 
         card.UndoCategoriesCommand.Execute(null);
-        Assert.Equal("Other", Entry(demo, "Pret A Manger").Category);
+        Assert.Equal("Other", Entry(demo, "PRET*A*MANGER LDN").Category);
         Assert.False(card.CanUndoCategories);
         Assert.Equal("2 spends need a category", card.CategoriesLine);
 
@@ -86,10 +86,10 @@ public sealed class FridayReconcilePageTests
         var pret = card.Categories.Rows.Cast<FridayCategoryRow>().Single(r => r.Spend.StartsWith("Pret", StringComparison.Ordinal));
         Assert.Equal("Use Office", pret.UseText);
         pret.UseCommand.Execute(null);
-        Assert.Equal("Office", Entry(demo, "Pret A Manger").Category);
+        Assert.Equal("Office", Entry(demo, "PRET*A*MANGER LDN").Category);
         Assert.Equal("1 spend needs a category", card.CategoriesLine);
         Assert.True(demo.UndoLast());
-        Assert.Equal("Other", Entry(demo, "Pret A Manger").Category);
+        Assert.Equal("Other", Entry(demo, "PRET*A*MANGER LDN").Category);
 
         // A receipt the reconcile kept from mail: Undo takes it off again.
         var trainline = Entry(demo, "Trainline");

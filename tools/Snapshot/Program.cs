@@ -6370,6 +6370,116 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
             Avalonia.Controls.ControlExtensions.BringIntoView(fridayButton);
         SaveDemo(Page.Settings, "settings-reconcile");
     }
+    {
+        // PA automation 3: the month-end, seeded in the demo as if it ran at 09:00 today, on My day.
+        demoVm.GoTo(Page.Home);
+        Dispatcher.UIThread.RunJobs();
+        var monthEndPage = (ProjectsViewModel)demoVm[Page.Home].Main.Page;
+        var monthEnd = monthEndPage.MonthEnd;
+        Check("My day shows Your month-end: the packs, receipts missing and the accountants' mails",
+            monthEnd is { HasPacksLine: true, HasMissingLine: true, HasAccountantLine: true } && monthEnd.Packs.Rows.Count == 0
+            && monthEnd.PacksLine!.StartsWith("Packs ready for 2 companies", StringComparison.Ordinal));
+        void ShowMonthEnd()
+        {
+            Dispatcher.UIThread.RunJobs();
+            if (demoWindow.GetVisualDescendants().OfType<MonthEndCardView>().FirstOrDefault() is { } view)
+                Avalonia.Controls.ControlExtensions.BringIntoView(view);
+            Dispatcher.UIThread.RunJobs();
+        }
+        ShowMonthEnd();
+        SaveDemo(Page.Home, "myday-month-end");
+        monthEnd!.Packs.ToggleCommand.Execute(null);
+        monthEnd.Missing.ToggleCommand.Execute(null);
+        monthEnd.Accountant.ToggleCommand.Execute(null);
+        Check("Opening the lines lists each pack with Open the folder, a chase per card holder and each accountant's mail",
+            monthEnd.Packs.Rows.Count == 2 && monthEnd.Missing.Rows.Count > 0 && monthEnd.Accountant.Rows.OfType<MonthAccountantRow>().Count() == 2);
+        demoWindow.Height = 1500;
+        ShowMonthEnd();
+        SaveDemo(Page.Home, "myday-month-end-expanded");
+        demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = Theme.Dark, DarkPalette = DarkPalette.Midnight };
+        Palettes.Apply(demoServices.Settings.Appearance);
+        SaveDemo(Page.Home, "myday-month-end-dark");
+        demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = Theme.Light };
+        Palettes.Apply(demoServices.Settings.Appearance);
+        demoWindow.Height = 860;
+        foreach (var list in new[] { monthEnd.Packs, monthEnd.Missing, monthEnd.Accountant })
+            list.ToggleCommand.Execute(null);
+        demoVm.GoTo(Page.Overview);
+        Dispatcher.UIThread.RunJobs();
+        Check("Overview has a line from the month-end", ((OverviewViewModel)demoVm[Page.Overview].Main.Page).MonthEndLine.StartsWith("Your month-end for ", StringComparison.Ordinal));
+        demoVm.GoTo(Page.Settings);
+        Dispatcher.UIThread.RunJobs();
+        var monthEndSettings = (SettingsViewModel)demoVm[Page.Settings].Main.Page;
+        monthEndSettings.Open("reminders");
+        Dispatcher.UIThread.RunJobs();
+        Check("Settings has the month-end's card: the first working day at 09:00, every step on, an accountant per company",
+            monthEndSettings.MonthEnd is { Time: "09:00", RuleIndex: 0, Pack: true, Missing: true, Tidy: true, Accountant: true } me
+            && me.Accountants.Count == 2 && me.Accountants.All(a => !a.EndsWith("no accountant yet", StringComparison.Ordinal)));
+        var monthEndButton = demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.Button>().FirstOrDefault(b => b.Content as string == "Run now for last month");
+        if (monthEndButton is not null)
+            Avalonia.Controls.ControlExtensions.BringIntoView(monthEndButton);
+        SaveDemo(Page.Settings, "settings-month-end");
+    }
+    {
+        // Shop names with several spellings: Settings, Shops, and This is the same shop as… on a spend's right-click menu.
+        demoVm.GoTo(Page.Settings);
+        Dispatcher.UIThread.RunJobs();
+        var shopSettings = (SettingsViewModel)demoVm[Page.Settings].Main.Page;
+        shopSettings.Open("shops");
+        Dispatcher.UIThread.RunJobs();
+        Check("Settings, Shops lists the demo's shops with their spellings and how many spends each matches",
+            shopSettings.Shops.Shops.Count == 2 && shopSettings.Shops.Shops.Single(s => s.Name == "Pret A Manger") is { Matches: "3 spends in the last year" } pret
+            && pret.Spellings.Select(c => c.Text).SequenceEqual(["PRET A MANGER", "PRET*A*MANGER"]));
+        var shopsHeading = demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().FirstOrDefault(t => t.Text == "Shops" && t.Classes.Contains("h2"));
+        if (shopsHeading is not null)
+            Avalonia.Controls.ControlExtensions.BringIntoView(shopsHeading);
+        SaveDemo(Page.Settings, "settings-shops");
+        demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = Theme.Dark, DarkPalette = DarkPalette.Midnight };
+        Palettes.Apply(demoServices.Settings.Appearance);
+        SaveDemo(Page.Settings, "settings-shops-dark");
+        demoServices.Settings.Appearance = demoServices.Settings.Appearance with { Theme = Theme.Light };
+        Palettes.Apply(demoServices.Settings.Appearance);
+
+        demoVm.GoTo(Page.Home);
+        Dispatcher.UIThread.RunJobs();
+        var shopCard = ((ProjectsViewModel)demoVm[Page.Home].Main.Page).Friday!;
+        shopCard.Categories.ToggleCommand.Execute(null);
+        var hobbycraft = shopCard.Categories.Rows.OfType<FridayCategoryRow>().Single(r => r.Spend.StartsWith("Hobbycraft", StringComparison.Ordinal));
+        var pretRow = shopCard.Categories.Rows.OfType<FridayCategoryRow>().FirstOrDefault(r => r.Spend.StartsWith("Pret A Manger · PRET*A*MANGER LDN", StringComparison.Ordinal));
+        var spendMenu = hobbycraft.Menu();
+        var sameShop = spendMenu.Single(l => l.Header == "This is the same shop as…");
+        Check("A spend's right-click menu offers This is the same shop as… with each shop and New shop name…; the card shows the shop's name with the bank's text",
+            sameShop.Items.Select(i => i.Header).SequenceEqual(["Pret A Manger", "Travis Perkins", "-", "New shop name…"]) && pretRow is not null);
+        Avalonia.Controls.Border MenuBox(IEnumerable<Avalonia.Controls.Control> items)
+        {
+            var panel = new Avalonia.Controls.StackPanel();
+            panel.Children.AddRange(items);
+            return new() { Classes = { "card" }, Padding = new Avalonia.Thickness(4), Width = 260, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top, Child = panel };
+        }
+        var menuPicture = new Avalonia.Controls.Window
+        {
+            Width = 620, SizeToContent = Avalonia.Controls.SizeToContent.Height, Padding = new Avalonia.Thickness(14),
+            Content = new Avalonia.Controls.StackPanel
+            {
+                Spacing = 14,
+                Children =
+                {
+                    new Avalonia.Controls.TextBlock { Text = "Right-click on Hobbycraft, Friday reconcile, Categories", Classes = { "muted" } },
+                    new Avalonia.Controls.StackPanel
+                    {
+                        Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6,
+                        Children = { MenuBox(Menus.Build(spendMenu)), MenuBox(Menus.Build(sameShop.Items)) },
+                    },
+                    new Avalonia.Controls.Border { Classes = { "card" }, Padding = new Avalonia.Thickness(10), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
+                        Child = ShopNameFlyout.Build(Clerkwell.Core.Finance.Shops.NameFrom("Hobbycraft"), _ => { }) },
+                },
+            },
+        };
+        menuPicture.Show();
+        SaveWindow(menuPicture, "spend-menu");
+        menuPicture.Close();
+        shopCard.Categories.ToggleCommand.Execute(null);
+    }
     SaveDemo(Page.Home, "demo-planner-home");
     {
         // Step 5: every task is for someone and belongs to a company, each a dot in its colour; My day can show one person's.

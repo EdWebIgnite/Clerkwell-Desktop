@@ -19,6 +19,7 @@ public partial class SettingsViewModel
         new("mail", "Mail"),
         new("emails", "Email wording"),
         new("documents", "Quotes and invoices"),
+        new("shops", "Shops"),
         new("diaries", "Diaries and hours"),
         new("files", "Files"),
         new("notes", "Notes"),
@@ -62,6 +63,9 @@ public partial class SettingsViewModel
 
     /// <summary>The Friday reconcile's card under Reminders and sweeps, made the first time its section shows.</summary>
     public SettingsFridayReconcileViewModel FridayReconcile => field ??= new SettingsFridayReconcileViewModel(services);
+
+    /// <summary>The month-end's card under Reminders and sweeps, made the first time its section shows.</summary>
+    public SettingsMonthEndViewModel MonthEnd => field ??= new SettingsMonthEndViewModel(services, () => Open("people"));
 
     /// <summary>Whether tasks and events with a time are announced a little before.</summary>
     public bool RemindersOn

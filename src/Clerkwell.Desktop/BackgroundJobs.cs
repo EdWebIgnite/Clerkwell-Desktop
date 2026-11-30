@@ -163,6 +163,15 @@ public sealed class BackgroundJobs(AppServices services) : IDisposable
         {
             Clerkwell.Data.AppLog.Write("Starting the Friday reconcile", problem);
         }
+        // The month-end, once a month on its day (or the first start after it that month), for the month just ended.
+        try
+        {
+            services.MonthEnd.Tick(now);
+        }
+        catch (Exception problem) when (problem is not OutOfMemoryException)
+        {
+            Clerkwell.Data.AppLog.Write("Starting the month-end", problem);
+        }
         // Lists kept unlocked for quick reading are let go once nothing has asked for them for a few minutes.
         services.Store.LetGoOfUnused(TimeSpan.FromMinutes(3));
         EveryMinute?.Invoke();

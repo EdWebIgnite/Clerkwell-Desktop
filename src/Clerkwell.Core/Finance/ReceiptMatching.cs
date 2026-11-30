@@ -61,36 +61,57 @@ public static partial class ReceiptMatching
         return amounts;
     }
 
-    /// <summary>Whether the mail's sender or words name the spend's shop, and how ("from LNER", "names Premier Inn").</summary>
-    public static string? ShopMatch(ReceiptCandidate mail, string? party)
+    /// <summary>
+    /// Whether the mail's sender or words name the spend's shop, and how ("from LNER", "names Premier Inn"). When the
+    /// spend is one of the person's shops (<see cref="Shops"/>), its name and every spelling are tried, and a spelling
+    /// that is a domain ("pret.co.uk") matches mail sent from it or from under it; else the bank's text and its text
+    /// before the first digit are tried.
+    /// </summary>
+    public static string? ShopMatch(ReceiptCandidate mail, string? party, ShopSettings? shops = null)
     {
         if (string.IsNullOrWhiteSpace(party))
             return null;
+        var shop = Shops.Find(party, shops);
+        var shown = shop?.Name ?? party.Trim();
+        var domain = mail.FromAddress.Contains('@', StringComparison.Ordinal) ? mail.FromAddress[(mail.FromAddress.LastIndexOf('@') + 1)..].Trim().ToLowerInvariant() : "";
+        var names = shop is null ? [party.Trim(), Shops.Clean(party)] : Shops.SpellingsOf(shop).ToList();
+        if (domain.Length > 0 && names.Where(Shops.IsDomain).Select(d => d.Trim().ToLowerInvariant())
+                .Any(d => domain == d || domain.EndsWith("." + d, StringComparison.Ordinal)))
+            return "from " + shown;
+        string? how = null;
+        foreach (var name in names.Where(n => !Shops.IsDomain(n)).Select(n => n.Replace('*', ' ')).Distinct(StringComparer.OrdinalIgnoreCase))
+            if (ShopMatch(mail, name, domain) is { } found && (how is null || found == "from"))
+                how = found;
+        return how is null ? null : how + " " + shown;
+    }
+
+    // "from" when the sender's name or domain is the shop, "names" when the words name it, else null.
+    private static string? ShopMatch(ReceiptCandidate mail, string party, string domain)
+    {
         var shop = Squash(party);
         if (shop.Length < 2)
             return null;
         var name = Squash(mail.FromName ?? "");
         if (name.Length >= 3 && (name.Contains(shop, StringComparison.Ordinal) || shop.Contains(name, StringComparison.Ordinal)))
-            return "from " + party.Trim();
-        var domain = mail.FromAddress.Contains('@', StringComparison.Ordinal) ? mail.FromAddress[(mail.FromAddress.LastIndexOf('@') + 1)..].ToLowerInvariant() : "";
+            return "from";
         var labels = domain.Split('.', StringSplitOptions.RemoveEmptyEntries).Select(Squash).Where(l => l.Length >= 3 && !CommonWords.Contains(l)).ToList();
         var words = Words(party);
         if (labels.Any(l => l.Contains(shop, StringComparison.Ordinal) || shop.Contains(l, StringComparison.Ordinal)
                 || words.Any(w => w.Length >= 4 && l.Contains(w, StringComparison.Ordinal))))
-            return "from " + party.Trim();
+            return "from";
         var text = " " + string.Join(' ', Words(mail.Subject + " " + mail.Text)) + " ";
         if (words.Count > 0 && text.Contains(" " + string.Join(' ', words) + " ", StringComparison.Ordinal))
-            return "names " + party.Trim();
+            return "names";
         return null;
     }
 
     /// <summary>How well a mail fits a spend, or null when it doesn't: the date must be close.</summary>
-    public static ReceiptMatch? Score(ReceiptCandidate mail, MoneyEntry spend)
+    public static ReceiptMatch? Score(ReceiptCandidate mail, MoneyEntry spend, ShopSettings? shops = null)
     {
         if (Math.Abs(mail.Day.DayNumber - spend.Date.DayNumber) > Cards.ReceiptDaysNear)
             return null;
         var amount = AmountsIn(mail.Subject + "\n" + mail.Text).Contains(Money.Cents(spend.Amount));
-        var shop = ShopMatch(mail, spend.Party);
+        var shop = ShopMatch(mail, spend.Party, shops);
         var words = HasReceiptWords(mail.Subject, mail.Text);
         var confident = amount && shop is not null;
         var listed = confident || (words && (amount || shop is not null));
@@ -111,10 +132,10 @@ public static partial class ReceiptMatching
     /// The matches between mail and the spends still wanting a receipt, the surest first, each mail and spend used
     /// once. <paramref name="notThis"/> holds "mail key|spend id" pairs the person turned down.
     /// </summary>
-    public static IReadOnlyList<ReceiptMatch> Match(IEnumerable<ReceiptCandidate> mail, IEnumerable<MoneyEntry> waiting, IReadOnlyCollection<string>? notThis = null)
+    public static IReadOnlyList<ReceiptMatch> Match(IEnumerable<ReceiptCandidate> mail, IEnumerable<MoneyEntry> waiting, IReadOnlyCollection<string>? notThis = null, ShopSettings? shops = null)
     {
         var spends = waiting.ToList();
-        var all = mail.SelectMany(m => spends.Select(s => Score(m, s))).OfType<ReceiptMatch>()
+        var all = mail.SelectMany(m => spends.Select(s => Score(m, s, shops))).OfType<ReceiptMatch>()
             .Where(m => notThis is null || !notThis.Contains(Pair(m)))
             .OrderByDescending(m => m.Confident).ThenByDescending(m => m.Score)
             .ThenBy(m => Math.Abs(m.Mail.Day.DayNumber - m.Spend.Date.DayNumber)).ThenBy(m => m.Spend.Id, StringComparer.Ordinal);

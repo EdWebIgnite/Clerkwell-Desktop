@@ -349,6 +349,10 @@ public sealed class AppServices : IDisposable
     public FridayReconciler FridayReconcile => fridayReconcile ??= new FridayReconciler(this);
     private FridayReconciler? fridayReconcile;
 
+    /// <summary>The month-end: once a month each company's pack, what is still missing and the accountant's mail (<see cref="MonthEndRunner"/>).</summary>
+    public MonthEndRunner MonthEnd => monthEnd ??= new MonthEndRunner(this);
+    private MonthEndRunner? monthEnd;
+
     /// <summary>Set by the main window: shows a note in the corner. The action runs when the note is clicked.</summary>
     public Action<string, string, Action?>? ShowNote { get; set; }
 

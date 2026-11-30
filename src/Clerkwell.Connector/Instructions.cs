@@ -55,6 +55,11 @@ internal static class Instructions
           receipts still to get in and spends on the wrong company; draft a chase to each card holder for their missing
           receipts (one mail each, listing them); propose a task to move each wrong-company spend. You never send,
           approve, pay, book or delete.
+        - "Do the month-end": read month_end first (Clerkwell runs its own on the first working day of each month: a
+          pack per company with the receipts, bills and statements, a spends sheet and summary, and a mail to each
+          accountant ready in Mail), then card_spends. List the receipts still missing per card holder and draft one
+          chase each (draft_chase); propose a task to move each wrong-company spend. Eddie's Planner has the "Month-end
+          receipts" template with the same steps. You never send, approve, pay, book or delete.
         - "Plan this trip": read trips and the diaries for its days. List what is missing, and propose a task for
           each booking still to make (a hotel, a taxi, a charge on a long electric drive), each with the day.
         - "Sort the inbox": read triage. For each mail in Wants time, say whether to accept, suggest a time,

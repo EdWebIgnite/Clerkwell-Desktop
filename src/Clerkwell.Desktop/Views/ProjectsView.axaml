@@ -694,6 +694,8 @@
           <ContentControl Content="{Binding Morning}" />
           <!-- Your Friday reconcile: the week's card spends, receipts, budgets and money in, made only when it ran in the last week. -->
           <ContentControl Content="{Binding Friday}" />
+          <!-- Your month-end: each company's pack, what is missing and the accountant's mails, made only after a run. -->
+          <ContentControl Content="{Binding MonthEnd}" />
           <!-- My day: today's meetings first, as the day is planned around them. -->
           <Border Classes="card" Padding="16,12" IsVisible="{Binding HasTodayMeetings}">
             <StackPanel Spacing="8">
@@ -2287,6 +2289,9 @@
     </DataTemplate>
     <DataTemplate DataType="vm:FridayCardPart">
       <v:FridayCardView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:MonthEndCardPart">
+      <v:MonthEndCardView />
     </DataTemplate>
     <!-- My day's one line from the sweep, made only when the sweep found something. -->
     <DataTemplate DataType="vm:SweepLineRow">

@@ -85,6 +85,7 @@ public partial class ProjectsViewModel
         SweepLine = SweepSummary.Length == 0 ? null : new SweepLineRow(SweepSummary, SweepUrgent, () => services.Go.To(Page.Overview));
         ShowMorning();
         ShowFriday();
+        ShowMonthEnd();
     }
 
     /// <summary>My day's Your morning card, or null so nothing is built: the morning sweep hasn't run today, was dismissed or found nothing.</summary>
@@ -126,6 +127,25 @@ public partial class ProjectsViewModel
     }
 
     private void FridayChanged() => ShowFriday();
+
+    /// <summary>My day's Your month-end card, or null so nothing is built: it hasn't run, or was dismissed.</summary>
+    [ObservableProperty]
+    public partial MonthEndCardPart? MonthEnd { get; private set; }
+
+    // Kept while it shows, so an open list stays open when a button changes the result.
+    private void ShowMonthEnd()
+    {
+        if (!IsMyDay)
+            return;
+        if (!MonthEndRunner.Shows(services.Settings.MonthEndResult))
+            MonthEnd = null;
+        else if (MonthEnd is { } card)
+            card.Reload(services.Settings.MonthEndResult);
+        else
+            MonthEnd = MonthEndCardPart.For(services);
+    }
+
+    private void MonthEndChanged() => ShowMonthEnd();
 
     /// <summary>The sweep's line as something to show, or null so nothing is built for it.</summary>
     [ObservableProperty]

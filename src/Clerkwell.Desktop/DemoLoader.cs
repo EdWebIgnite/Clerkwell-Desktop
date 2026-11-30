@@ -45,12 +45,16 @@ public static class DemoLoader
                 entry = entry with { Receipt = services.Receipts.Keep(entry.Id, $"Receipt {entry.Party}.txt", Encoding.UTF8.GetBytes(ReceiptText(spend))) };
             store.SaveEntry(entry);
         }
+        foreach (var bill in demo.Bills)
+            store.SaveSupplierBill(bill with { Receipt = services.Receipts.Keep(bill.Id, $"{bill.Supplier} {bill.Number}.txt", Encoding.UTF8.GetBytes(BillText(bill))) });
         foreach (var calendarEvent in demo.Events)
             store.SaveEvent(calendarEvent);
         services.Settings.Diaries = DemoData.DiarySetup;
         services.Settings.Team = services.Team() with { People = DemoData.People };
         services.Settings.Companies = DemoData.Companies;
         services.Settings.Cards = DemoData.CardSetup;
+        services.Settings.Shops = DemoData.ShopSetup;
+        services.Settings.Bank = DemoData.BankSetup;
         services.Settings.Trips = demo.Trips;
         services.Settings.Family = demo.Family;
         // Two things Claude prepared, waiting on Overview for Confirm or Decline.
@@ -85,7 +89,24 @@ public static class DemoLoader
         // The Friday reconcile as if it ran at 15:00 on the last Friday (today on a Friday), so My day shows its card.
         var three = today.AddDays(-DemoData.ReconcileDaysAgo(today)).ToDateTime(new TimeOnly(15, 0));
         services.FridayReconcile.SeedDemo(new DateTimeOffset(three, TimeZoneInfo.Local.GetUtcOffset(three)));
+        // The studio card's statement as if brought in, then the month-end as if it ran at 09:00 today, so My day shows its card.
+        var month = DemoData.MonthEndMonth(today);
+        var studioSpends = demo.Spends.Where(s => s.Entry.CardId == "studio-cot" && s.Entry.Date >= month && s.Entry.Date < month.AddMonths(1)).Select(s => s.Entry).ToList();
+        if (DemoData.CardSetup.Cards.FirstOrDefault(c => c.Id == "studio-cot") is { } studioCard && studioSpends.Count > 0)
+            CardStatementKeeping.Keep(services, studioCard, "Statement " + Clerkwell.Core.Alerts.MonthEnd.ShowLast(month) + ".csv", StatementText(studioSpends),
+                [.. studioSpends.Select(s => new Clerkwell.Core.Finance.BankLine(s.Date, -s.Amount, s.AsOnStatement ?? "", s.Id))]);
+        var nine = today.ToDateTime(new TimeOnly(9, 0));
+        services.MonthEnd.SeedDemo(new DateTimeOffset(nine, TimeZoneInfo.Local.GetUtcOffset(nine)), month);
     }
+
+    private static string BillText(Clerkwell.Core.Finance.SupplierBill bill) => string.Create(CultureInfo.InvariantCulture,
+        $"Demo bill\n{bill.Supplier}\n{bill.Number}\n{bill.Date:yyyy-MM-dd}\nGBP {bill.Total:0.00}\n{bill.Description}\n");
+
+    // A made-up card statement: the bank's words in upper case, as statements write them (the text kept at import
+    // when a bank rule renamed the spend).
+    private static string StatementText(IEnumerable<Clerkwell.Core.Finance.MoneyEntry> spends) =>
+        "Date,Description,Amount\n" + string.Concat(spends.Select(s => string.Create(CultureInfo.InvariantCulture,
+            $"{s.Date:yyyy-MM-dd},\"{(s.AsOnStatement ?? "").ToUpperInvariant()}\",-{s.Amount:0.00}\n")));
 
     private static string ReceiptText(DemoSpend spend) => string.Create(CultureInfo.InvariantCulture,
         $"Demo receipt\n{spend.Entry.Party}\n{spend.Entry.Date:yyyy-MM-dd}\nGBP {spend.Entry.Amount:0.00}\nPaid with: {spend.Card}\n");

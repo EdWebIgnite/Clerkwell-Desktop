@@ -147,6 +147,9 @@ public sealed partial class MorningCardPart : ObservableObject
 
     internal void OpenDay(DateOnly day) => services.Go.Diary(day);
 
+    /// <summary>The shops as saved, read once for the card's lists, so a spend shows its shop's name and the bank's text.</summary>
+    internal Clerkwell.Core.Finance.ShopSettings Shops => field ??= services.Settings.Shops;
+
     // Receipts
 
     [ObservableProperty] public partial bool ReceiptsOpen { get; set; }
@@ -208,7 +211,7 @@ public sealed partial class MorningDiaryRow(DiaryProblem problem, DiaryProposal?
 /// <summary>A receipt from mail: the spend, the mail it came in, why it matched, and Use this or Not this when not sure.</summary>
 public sealed partial class MorningReceiptRow(ReceiptFound found, bool kept, MorningCardPart card)
 {
-    public string Spend => $"{found.Party ?? "A spend"}, {Clerkwell.Core.Documents.Money.Show(found.Amount)}, {found.EntryDate.ToString("d MMM", CultureInfo.CurrentCulture)}";
+    public string Spend => FridayCardPart.SpendLine(found.Party, found.Original, found.Amount, found.EntryDate, card.Shops);
     public string About => $"{found.FileName} from {found.From}. {found.Why}.";
     public bool Kept => kept;
     public bool ToCheck => !kept;
