@@ -125,7 +125,7 @@ public static class DemoData
         Contact("demo-p-priya", "Priya Shah", Studio, "Studio manager", "priya@mercerstudio.example", "07700 900103"),
         Contact("demo-p-tom", "Tom Reid", Homes, "Site manager", "tom@northfieldhomes.example", "07700 900104"),
         Contact("demo-p-hannah", "Hannah Lowe", "Lowe and Partners", "Accountant to both companies", "hannah@loweandpartners.example", "0113 496 0105"),
-        Contact("demo-p-school", "St Anne's Primary, office", "St Anne's Primary", "School office", "office@stannes.example", "0113 496 0106"),
+        Contact("demo-p-school", "St Anne's Primary, office", "St Anne's Primary", "School office", "office@stannes.example", "0113 496 0106") with { Groups = ["Family"] },
     ];
 
     private static Person Contact(string id, string name, string company, string role, string email, string phone) =>

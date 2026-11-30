@@ -62,11 +62,16 @@ public partial class MailViewModel
     }
 
     /// <summary>Puts mail in a category or takes it out. With no mail given, the selected mail.</summary>
-    public async Task SetCategory(string keyword, bool on, IReadOnlyList<MailSummary>? mail = null)
+    public Task SetCategory(string keyword, bool on, IReadOnlyList<MailSummary>? mail = null) => SetCategory(keyword, on, mail, learn: true);
+
+    /// <summary>The same; putting mail in a triage group takes it out of the other groups and, unless sorting by itself, learns from it.</summary>
+    private async Task SetCategory(string keyword, bool on, IReadOnlyList<MailSummary>? mail, bool learn)
     {
         var changing = (mail ?? Targets()).Where(m => MailCategories.Has(m, keyword) != on).ToList();
         if (changing.Count == 0)
             return;
+        if (on && Triage.OfKeyword(keyword) is { } triage)
+            await Regroup(triage, changing, learn);
         var updated = new List<MailSummary>();
         foreach (var (account, group) in ByMailbox(changing))
             await Run(async () => updated.AddRange(await services.Mail.SetCategoryAsync(account, group, keyword, on)), quiet: true);

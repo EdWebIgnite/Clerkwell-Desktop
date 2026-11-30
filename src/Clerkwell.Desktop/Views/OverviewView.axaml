@@ -145,6 +145,33 @@
       </StackPanel>
     </Border>
 
+    <!-- Requests for time (the Wants time group): Accept, Suggest a time, Delegate or Decline, each a reply drafted in Mail. -->
+    <Border Classes="card" IsVisible="{Binding HasRequests}">
+      <StackPanel Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:Icon Classes="cardicon" Data="{StaticResource Icon.Calendar}" />
+          <TextBlock Classes="h2" Text="Meeting requests" VerticalAlignment="Center" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Requests}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MeetingRequestRow">
+              <StackPanel Spacing="4" Margin="0,4">
+                <TextBlock TextWrapping="Wrap"><Run Text="{Binding From}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{Binding Subject}" /></TextBlock>
+                <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap"><Run Text="{Binding Answer}" FontWeight="SemiBold" /><Run Text=". " /><Run Text="{Binding Why}" /></TextBlock>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Classes="filter" Classes.on="{Binding IsAccept}" Content="Accept" Command="{Binding DraftCommand}" CommandParameter="Accept" />
+                  <Button Classes="filter" Classes.on="{Binding IsSuggest}" Content="Suggest a time" Command="{Binding DraftCommand}" CommandParameter="SuggestTime" />
+                  <Button Classes="filter" Classes.on="{Binding IsDelegate}" Content="Delegate" Command="{Binding DraftCommand}" CommandParameter="Delegate" />
+                  <Button Classes="filter" Classes.on="{Binding IsDecline}" Content="Decline" Command="{Binding DraftCommand}" CommandParameter="Decline" />
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding RequestsMessage}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
     <!-- The diaries: the week ahead across every calendar looked after, changed right here. -->
     <Border Classes="card" IsVisible="{Binding DiaryPart.HasCalendars}">
       <StackPanel Spacing="10">

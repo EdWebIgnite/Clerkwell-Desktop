@@ -70,6 +70,13 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("google", value);
     }
 
+    /// <summary>What inbox triage has learned from the person's corrections (<see cref="Clerkwell.Core.Mail.TriageLearning"/>). Shared with the other PC.</summary>
+    public Clerkwell.Core.Mail.TriageLearning TriageLearned
+    {
+        get => store.GetSetting<Clerkwell.Core.Mail.TriageLearning>("triage-learned") ?? new Clerkwell.Core.Mail.TriageLearning();
+        set => store.SetSetting("triage-learned", value);
+    }
+
     /// <summary>When the sweep runs and whether it keeps quiet outside the working day (<see cref="Clerkwell.Core.Alerts.SweepSettings"/>). On this PC.</summary>
     public Clerkwell.Core.Alerts.SweepSettings Sweep
     {
