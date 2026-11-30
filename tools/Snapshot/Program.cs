@@ -6806,6 +6806,43 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
     Dispatcher.UIThread.RunJobs();
     ((SettingsViewModel)demoVm[Page.Settings].Main.Page).Open("demo");
     SaveDemo(Page.Settings, "demo-settings");
+    {
+        // The showcase tour, at 1920 by 1080 as it is recorded: a title card, then a step with its caption and outline,
+        // light and dark. A fast clock, paused on the step to draw it.
+        demoWindow.Width = 1920;
+        demoWindow.Height = 1080;
+        void SaveTour(string name)
+        {
+            for (var i = 0; i < 4; i++)
+                Dispatcher.UIThread.RunJobs();
+            using var frame = demoWindow.CaptureRenderedFrame();
+            using var file = File.Create(Path.Combine(output, name + ".png"));
+            frame?.Save(file, new PngBitmapEncoderOptions());
+            Console.WriteLine("Saved " + name);
+        }
+        var tour = demoWindow.PlayTour(demoServices, demoVm, Clerkwell.Desktop.Showcase.TourClock.Fast, countdown: false);
+        Check("The showcase tour plays on the demo", tour is not null);
+        if (tour is not null)
+        {
+            tour.TogglePause();
+            Check("It opens on its title card", Until(() => tour.IsCard && tour.Index == 0));
+            SaveTour("tour-title");
+            var step = Clerkwell.Core.Showcase.TourScript.Steps.ToList().FindIndex(st => st.Target == "card:Still to sort");
+            tour.GoTo(step);
+            Check("A step shows its caption with what it talks about outlined", Until(() => tour.Index == step && tour.IsStep && tour.Hole is not null));
+            SaveTour("tour-step");
+            var tourLook = demoServices.Settings.Appearance;
+            demoServices.Settings.Appearance = tourLook with { Theme = Theme.Dark, DarkPalette = DarkPalette.Clerkwell };
+            Palettes.Apply(demoServices.Settings.Appearance);
+            SaveTour("tour-step-dark");
+            demoServices.Settings.Appearance = tourLook;
+            Palettes.Apply(tourLook);
+            tour.Stop();
+            Check("Esc ends the tour and takes its overlay away", Until(() => !tour.IsRunning) && tour.Missed.Count == 0);
+        }
+        demoWindow.Width = 1280;
+        demoWindow.Height = 860;
+    }
     demoWindow.Close();
     Environment.SetEnvironmentVariable(Clerkwell.Data.DataPaths.EnvironmentVariable, wasDataDir);
 }

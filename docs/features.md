@@ -342,6 +342,7 @@ Colours and style are two separate choices, and any style goes with any palette.
 - **Demo data**: Settings, Demo data switches to a demo in a folder of its own, off everything real. A banner across the top says it is the demo.
 - **Kept off the real world**: in the demo, Xero, backups, mail checks and sending are all off, and every address ends in .example, so nothing can reach anybody.
 - **What it holds**: a remote PA's three weeks with an invented couple: Sam Mercer (Mercer Sales Systems Ltd, sales coaching and fixing sales systems, also through a partner firm) and Alex Mercer (Alex Mercer Books Ltd, an author in launch week), with four children and three diaries. Both companies are in GBP and not VAT registered. It has clients and contacts with notes, quotes and invoices in every Xero state, two waiting to approve, six months of money in, bills, a Capital on Tap card per company and a family card with budgets and spends (receipts missing, one on the wrong company), two mailboxes full of mail in each group, diaries two weeks ahead with every kind of problem and the busy peaks, four trips, family dates, renewals, projects with board columns, ClickUp tasks from a voice note, notes, client files, and the morning sweep, Friday reconcile and month-end as if they had run.
+- **Showcase tour**: Settings, Demo data, Play the showcase tour, or `Clerkwell.exe --tour` (a fresh demo, a 3, 2, 1, then the tour), plays about three and a half minutes of the bigger features with captions and the part talked about outlined, maximised, for a screen recording. Space pauses, the arrows go on and back, Esc stops, H hides the keys (or untick them in Settings, or add `--clean`). Demo data only, and it only shows: nothing is sent. Shot list: `docs/showcase/tour.md`.
 
 ## Keyboard shortcuts
 
@@ -394,4 +395,4 @@ The shortcuts that work from any program can be changed in Settings.
 
 ## Coming next
 
-Every step in the plan is done. Still to do by hand: make the 3 minute recording on Windows from `docs/showcase/recording-script.md`, and try Google, ClickUp and the second Xero organisation against the real accounts.
+Every step in the plan is done. Still to do by hand: record the showcase tour on Windows (`Clerkwell.exe --tour`, see `docs/showcase/tour.md`), and try Google, ClickUp and the second Xero organisation against the real accounts.

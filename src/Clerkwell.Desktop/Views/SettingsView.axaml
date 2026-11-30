@@ -1687,6 +1687,14 @@
         <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" TextWrapping="Wrap"
                    Text="Clerkwell closes and opens again to switch. Anything you have open is saved first." />
         <Button Classes="quiet" Content="{Binding Demo.SwitchText}" Command="{Binding Demo.SwitchCommand}" HorizontalAlignment="Left" />
+        <Border Height="1" Background="{DynamicResource Line}" Margin="0,4" />
+        <TextBlock FontWeight="SemiBold" Text="Showcase tour" />
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="About three minutes on the demo, with captions, to screen-record: the morning, mail, diaries, travel, bookkeeping, family and ClickUp. Space pauses, the arrows go on and back, Esc stops. It only shows; nothing is sent. Clerkwell.exe --tour starts it after a 3, 2, 1." />
+        <CheckBox Content="Show the keys in a corner during the tour" IsChecked="{Binding Demo.TourShowsKeys}" />
+        <Button Classes="quiet" Content="Play the showcase tour" Command="{Binding Demo.PlayTourCommand}" HorizontalAlignment="Left" />
+        <TextBlock Classes="problem" TextWrapping="Wrap" Text="{Binding Demo.TourMessage}"
+                   IsVisible="{Binding Demo.TourMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </StackPanel>
     </Border>
     <Border Classes="card" IsVisible="{Binding ShowHelp}">

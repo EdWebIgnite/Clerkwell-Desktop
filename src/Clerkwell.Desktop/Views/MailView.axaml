@@ -398,7 +398,7 @@
               </DockPanel>
               <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Margin="10,0,8,6" TextWrapping="Wrap" IsVisible="{Binding !HasCategories}"
                          Text="Make your own, like Waiting or Accounts, each with a colour. They show as dots on the mail." />
-              <ItemsControl ItemsSource="{Binding Categories}">
+              <ItemsControl x:Name="CategoryList" ItemsSource="{Binding Categories}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:CategoryNodeViewModel">
                     <Button Classes="folder" Classes.current="{Binding IsCurrent}" Classes.drop="{Binding IsDropTarget}" Padding="10,6" Command="{Binding OpenCommand}"

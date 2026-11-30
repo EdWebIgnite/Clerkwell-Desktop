@@ -298,5 +298,7 @@
         </DockPanel>
       </Border>
     </Grid>
+    <!-- The showcase tour (Views/TourOverlay), over everything, made only while it plays (MainWindow.Tour.cs). -->
+    <ContentControl x:Name="TourHost" />
   </Grid>
 </Window>
