@@ -4,7 +4,8 @@
              xmlns:c="using:Clerkwell.Desktop.Controls"
              xmlns:clients="using:Clerkwell.Core.Clients"
              x:Class="Clerkwell.Desktop.Views.MarkupView"
-             x:DataType="vm:MarkupViewModel">
+             x:DataType="vm:MarkupViewModel"
+             ClipToBounds="False">
   <UserControl.Styles>
     <!-- A small round button around a colour dot; the one in use has a ring. -->
     <Style Selector="Button.pendot">

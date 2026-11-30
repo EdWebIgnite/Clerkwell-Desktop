@@ -49,7 +49,7 @@
            pages and tools of the tab whose page is on screen, the page marked (MainDrawerPart). Ctrl+F1 folds it. -->
       <Border DockPanel.Dock="Top" Classes="areabar" IsVisible="{Binding MenuPart.HasTopTabs}">
         <DockPanel>
-          <ContentControl x:Name="MenuBarHost" DockPanel.Dock="Right" VerticalAlignment="Center" />
+          <ContentControl x:Name="MenuBarHost" DockPanel.Dock="Right" VerticalAlignment="Center" ClipToBounds="False" />
           <c:AreaBar x:Name="Areas" Tabs="{Binding AreaTabs}" HorizontalAlignment="Left" VerticalAlignment="Center" />
         </DockPanel>
       </Border>
@@ -65,7 +65,7 @@
             </Panel>
           </Button>
           <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding DrawerPart.ShowsRibbon}">
-            <ItemsControl x:Name="Ribbon" ItemsSource="{Binding DrawerPart.RibbonItems}">
+            <ItemsControl x:Name="Ribbon" ItemsSource="{Binding DrawerPart.RibbonItems}" ClipToBounds="False">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
@@ -189,7 +189,7 @@
           <Panel>
             <ScrollViewer IsVisible="{Binding Current.Scrolls}" HorizontalScrollBarVisibility="Auto">
               <c:FitWidth MinWidth="672">
-                <TransitioningContentControl x:Name="ScrollingHost" Content="{Binding Current.ScrollingPage}" Margin="36,30" MaxWidth="{Binding Current.MaxContentWidth}" MinWidth="600" HorizontalAlignment="Stretch" />
+                <TransitioningContentControl x:Name="ScrollingHost" Content="{Binding Current.ScrollingPage}" Margin="36,30" ClipToBounds="False" MaxWidth="{Binding Current.MaxContentWidth}" MinWidth="600" HorizontalAlignment="Stretch" />
               </c:FitWidth>
             </ScrollViewer>
             <ScrollViewer IsVisible="{Binding Current.FullBleed}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
@@ -225,7 +225,7 @@
           <Panel>
             <ScrollViewer IsVisible="{Binding Beside.Scrolls, FallbackValue=False}" HorizontalScrollBarVisibility="Auto">
               <c:FitWidth MinWidth="656">
-                <ContentControl Content="{Binding Beside.ScrollingPage, FallbackValue={x:Null}}" Margin="28,24" MaxWidth="{Binding Beside.MaxContentWidth, FallbackValue=1040}" MinWidth="600" HorizontalAlignment="Stretch" />
+                <ContentControl Content="{Binding Beside.ScrollingPage, FallbackValue={x:Null}}" Margin="28,24" ClipToBounds="False" MaxWidth="{Binding Beside.MaxContentWidth, FallbackValue=1040}" MinWidth="600" HorizontalAlignment="Stretch" />
               </c:FitWidth>
             </ScrollViewer>
             <ScrollViewer IsVisible="{Binding Beside.FullBleed, FallbackValue=False}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">

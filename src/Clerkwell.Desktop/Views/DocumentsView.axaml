@@ -4,9 +4,10 @@
              xmlns:c="using:Clerkwell.Desktop.Controls"
              x:Class="Clerkwell.Desktop.Views.DocumentsView"
              x:DataType="vm:DocumentsViewModel"
-             x:Name="Root">
+             x:Name="Root"
+             ClipToBounds="False">
   <Panel>
-    <ContentControl Content="{Binding Editor}" IsVisible="{Binding !IsListing}" c:Entrance.OnContent="True" />
+    <ContentControl Content="{Binding Editor}" IsVisible="{Binding !IsListing}" ClipToBounds="False" c:Entrance.OnContent="True" />
 
     <!-- Down and Up move between rows, Enter opens one. Esc going back is in MainViewModel.GoBack. -->
     <StackPanel Spacing="18" IsVisible="{Binding IsListing}" c:ListKeys.IsEnabled="True" c:Entrance.OnShow="True">

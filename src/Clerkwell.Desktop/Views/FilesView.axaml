@@ -671,7 +671,7 @@
                 </DockPanel>
               </Border>
               <Panel>
-                <c:EmptyState Title="{Binding EmptyTitle}" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Margin="0,60,0,0" />
+                <c:EmptyState Title="{Binding EmptyTitle}" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Margin="24,60,24,24" VerticalAlignment="Top" HorizontalAlignment="Center" />
                 <!-- Column view: the folders on the way, then this folder's list; the other views use the list alone. -->
                 <ScrollViewer x:Name="ColumnsScroller" HorizontalScrollBarVisibility="{Binding ColumnsScroll}" VerticalScrollBarVisibility="Disabled">
                 <DockPanel>

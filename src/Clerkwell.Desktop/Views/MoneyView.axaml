@@ -5,7 +5,8 @@
              xmlns:fin="using:Clerkwell.Core.Finance"
              xmlns:xero="using:Clerkwell.Core.Xero"
              x:Class="Clerkwell.Desktop.Views.MoneyView"
-             x:DataType="vm:MoneyViewModel">
+             x:DataType="vm:MoneyViewModel"
+             ClipToBounds="False">
   <UserControl.Styles>
     <!-- Rows in this page's cards start where the card's heading and boxes do. -->
     <Style Selector="Border.taskrow">
@@ -37,9 +38,9 @@
       </StackPanel>
     </c:TabRow>
 
-    <ContentControl Content="{Binding Reports}" IsVisible="{Binding IsReports}" />
-    <ContentControl Content="{Binding Expected}" IsVisible="{Binding IsExpected}" />
-    <ContentControl Content="{Binding CardsTab}" IsVisible="{Binding IsCards}" />
+    <ContentControl Content="{Binding Reports}" IsVisible="{Binding IsReports}" ClipToBounds="False" />
+    <ContentControl Content="{Binding Expected}" IsVisible="{Binding IsExpected}" ClipToBounds="False" />
+    <ContentControl Content="{Binding CardsTab}" IsVisible="{Binding IsCards}" ClipToBounds="False" />
 
     <StackPanel Spacing="18" IsVisible="{Binding IsMonth}">
 

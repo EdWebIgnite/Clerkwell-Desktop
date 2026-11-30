@@ -3,7 +3,8 @@
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
              xmlns:c="using:Clerkwell.Desktop.Controls"
              x:Class="Clerkwell.Desktop.Views.TimeView"
-             x:DataType="vm:TimeViewModel">
+             x:DataType="vm:TimeViewModel"
+             ClipToBounds="False">
   <StackPanel Spacing="18">
     <DockPanel>
       <ComboBox DockPanel.Dock="Right" ItemsSource="{x:Static vm:TimeViewModel.PeriodChoices}" SelectedItem="{Binding Period}"
@@ -102,7 +103,7 @@
             <TextBlock Classes="muted" FontSize="{DynamicResource Text12}" Text="{Binding PeriodValue}" IsVisible="{Binding PeriodValue, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
         </DockPanel>
-        <ItemsControl ItemsSource="{Binding Totals}">
+        <ItemsControl ItemsSource="{Binding Totals}" ClipToBounds="False">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:TimeTotalRow">
               <Grid ColumnDefinitions="*,176,110,90" Margin="0,4">
@@ -122,7 +123,7 @@
     </Border>
 
     <!-- Entries by day -->
-    <ItemsControl ItemsSource="{Binding Days}" c:Table.Columns="*>200,100>70,=44">
+    <ItemsControl ItemsSource="{Binding Days}" c:Table.Columns="*>200,100>70,=44" ClipToBounds="False">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:TimeDayGroup">
           <StackPanel Spacing="6" Margin="0,0,0,18">

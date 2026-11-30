@@ -3,7 +3,8 @@
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
              xmlns:c="using:Clerkwell.Desktop.Controls"
              x:Class="Clerkwell.Desktop.Views.MenuBarView"
-             x:DataType="vm:MainViewModel">
+             x:DataType="vm:MainViewModel"
+             ClipToBounds="False">
   <UserControl.Styles>
     <!-- Sits at the right end of the tabs' row, as Word's search and share sit by its tabs. -->
     <Style Selector="Border.menubar">
@@ -18,6 +19,7 @@
       <Setter Property="Foreground" Value="{DynamicResource Muted}" />
       <Setter Property="Padding" Value="10,5" />
       <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="ClipToBounds" Value="False" />
     </Style>
     <Style Selector="Button.barbutton /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="BoxShadow" Value="{DynamicResource ShadowLow}" />

@@ -176,13 +176,14 @@
       <Setter Property="Padding" Value="0,2" />
       <Setter Property="Background" Value="Transparent" />
     </Style>
-    <!-- The board: each column a card of its own with a hairline round it on the page, its name in bold at the top;
+    <!-- The board: each column a card of its own, held up by the card shadow as every card is, its name in bold at the top;
          the task cards inside it small and calm: a hairline, a very soft shadow, a little more under the pointer. -->
     <Style Selector="#ProjectArea Border.boardcolumn">
       <Setter Property="Width" Value="268" />
       <Setter Property="Background" Value="{DynamicResource BoardColumn}" />
       <Setter Property="BorderBrush" Value="{DynamicResource BoardColumnLine}" />
       <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BoxShadow" Value="{DynamicResource ShadowCard}" />
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="10,6,10,6" />
       <Setter Property="VerticalAlignment" Value="Top" />
@@ -606,7 +607,7 @@
           </ItemsControl>
           <c:EmptyState IsVisible="{Binding GalleryPart.GalleryEmpty}" Icon="{StaticResource Icon.Tiles}" Title="No templates of your own yet"
                         Text="Open a project and click Save as template in the menu next to its name. It shows here, ready to start the next one from." />
-          <ItemsControl ItemsSource="{Binding GalleryPart.GalleryCards}">
+          <ItemsControl ItemsSource="{Binding GalleryPart.GalleryCards}" ClipToBounds="False">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><WrapPanel ItemSpacing="12" LineSpacing="12" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
@@ -691,11 +692,11 @@
             <TextBlock Classes="muted" Text="{Binding MySummary}" />
           </StackPanel>
           <!-- Your morning: what today's morning sweep did, made only when it ran today and has something to say. -->
-          <ContentControl Content="{Binding Morning}" />
+          <ContentControl Content="{Binding Morning}" ClipToBounds="False" />
           <!-- Your Friday reconcile: the week's card spends, receipts, budgets and money in, made only when it ran in the last week. -->
-          <ContentControl Content="{Binding Friday}" />
+          <ContentControl Content="{Binding Friday}" ClipToBounds="False" />
           <!-- Your month-end: each company's pack, what is missing and the accountant's mails, made only after a run. -->
-          <ContentControl Content="{Binding MonthEnd}" />
+          <ContentControl Content="{Binding MonthEnd}" ClipToBounds="False" />
           <!-- My day: today's meetings first, as the day is planned around them. -->
           <Border Classes="card" Padding="16,12" IsVisible="{Binding HasTodayMeetings}">
             <StackPanel Spacing="8">
@@ -1697,7 +1698,7 @@
             </Border>
             <c:EmptyState IsVisible="{Binding MessagesPart.NoMessages}" Icon="{StaticResource Icon.Mail}" Title="No messages yet"
                           Text="Messages are for the whole project: a decision, an update, a note for whoever else works on it. Replies stay with them." />
-            <ItemsControl ItemsSource="{Binding MessagesPart.MessageThreads}">
+            <ItemsControl ItemsSource="{Binding MessagesPart.MessageThreads}" ClipToBounds="False">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
@@ -1793,9 +1794,10 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding IsBoard}">
-            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,0,0,8">
-            <ItemsControl x:Name="Board" ItemsSource="{Binding Columns}" DragDrop.AllowDrop="True">
+          <!-- Room each side for the columns' shadows, taken back by the scroller so the board still lines up with the page. -->
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding IsBoard}" Margin="-10,0">
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="10,0,10,12">
+            <ItemsControl x:Name="Board" ItemsSource="{Binding Columns}" DragDrop.AllowDrop="True" ClipToBounds="False">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="12" /></ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
@@ -1828,7 +1830,7 @@
                       </DockPanel>
                       <TextBox Classes="cardbox" Text="{Binding Add.Title}" PlaceholderText="Write a task name" IsVisible="{Binding Add.IsTypingTop}"
                                KeyDown="AddCardKey" LostFocus="CardBoxLeft" Loaded="CardBoxLoaded" Margin="0,4" />
-                      <ItemsControl ItemsSource="{Binding Cards}">
+                      <ItemsControl ItemsSource="{Binding Cards}" ClipToBounds="False">
                         <ItemsControl.ItemTemplate>
                           <!-- A card, kept to few parts as there are many: what a task may have but often hasn't (a cover, a
                                milestone or waiting mark, priority and tags, field pills, counts) is a ContentControl whose

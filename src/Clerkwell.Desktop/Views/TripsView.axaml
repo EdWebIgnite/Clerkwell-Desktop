@@ -3,7 +3,8 @@
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
              xmlns:c="using:Clerkwell.Desktop.Controls"
              x:Class="Clerkwell.Desktop.Views.TripsView"
-             x:DataType="vm:TripsViewModel">
+             x:DataType="vm:TripsViewModel"
+             ClipToBounds="False">
   <StackPanel Spacing="18">
     <DockPanel>
       <Button DockPanel.Dock="Right" Classes="primary" Content="Travel document (PDF)" Click="SaveDocument" IsVisible="{Binding HasOpen}" VerticalAlignment="Center"

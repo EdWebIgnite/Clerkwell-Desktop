@@ -3,7 +3,8 @@
              xmlns:vm="using:Clerkwell.Desktop.ViewModels"
              xmlns:c="using:Clerkwell.Desktop.Controls"
              x:Class="Clerkwell.Desktop.Views.InboxView"
-             x:DataType="vm:InboxViewModel">
+             x:DataType="vm:InboxViewModel"
+             ClipToBounds="False">
   <UserControl.Styles>
     <!-- Unread, as Asana's: a dot on the left and the words in full strength. -->
     <Style Selector="Ellipse.unread">
