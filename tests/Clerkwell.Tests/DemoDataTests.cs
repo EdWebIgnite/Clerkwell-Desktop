@@ -42,9 +42,11 @@ public sealed class DemoDataTests
     public void The_card_spends_have_receipts_missing_and_one_on_the_wrong_companys_card()
     {
         Assert.InRange(Demo.Spends.Count(s => !s.HasReceipt), 3, 8);
-        Assert.All(Demo.Spends, s => Assert.InRange(Today.DayNumber - s.Entry.Date.DayNumber, 0, 31));
-        var timber = Assert.Single(Demo.Spends, s => s.Entry.Party == "Travis Perkins");
+        // A month of spends, and two earlier ones that show Travis Perkins is usually Northfield's.
+        Assert.All(Demo.Spends, s => Assert.InRange(Today.DayNumber - s.Entry.Date.DayNumber, 0, 45));
+        var timber = Assert.Single(Demo.Spends, s => s.Entry.Party == "Travis Perkins" && Today.DayNumber - s.Entry.Date.DayNumber <= 31);
         Assert.Equal(DemoData.Studio, DemoData.CardOwner(timber.Card));
+        Assert.Equal(2, Demo.Spends.Count(s => s.Entry.Party == "Travis Perkins" && DemoData.CardOwner(s.Card) == DemoData.Homes));
         Assert.Contains(Demo.Spends, s => DemoData.CardOwner(s.Card) == DemoData.Homes);
     }
 

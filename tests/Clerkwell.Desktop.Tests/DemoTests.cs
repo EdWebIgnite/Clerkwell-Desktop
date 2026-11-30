@@ -25,7 +25,7 @@ public sealed class DemoTests
         Assert.Equal(expected.Mail.Count, app.Store.ListMailSummaries(DemoLoader.MailAccountId, "INBOX", 100).Count);
         Assert.Equal(DemoData.MailGroups.Count, demo.Settings.MailCategories.Count);
         var spends = app.Store.ListEntries(Today.AddDays(-40), Today).Where(e => e.Kind == Core.Finance.EntryKind.Expense).ToList();
-        Assert.Equal(expected.Spends.Count(s => s.HasReceipt), spends.Count(e => e.Receipt is not null));
+        Assert.Equal(expected.Spends.Count(s => s.HasReceipt && s.Entry.Date >= Today.AddDays(-40)), spends.Count(e => e.Receipt is not null));
         Assert.All(spends.Where(e => e.Receipt is not null), e => Assert.True(File.Exists(demo.Receipts.PathOf(e))));
     }
 

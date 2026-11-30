@@ -135,6 +135,7 @@ One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a c
 - **Money, Month by month**: income expected and came in, expenses and what was left over, with charts.
 - **Reports**: where the money went over the last 12 months and over the tax year.
 - **Expected**: money that may come in, with a month and how sure, ticked off as came in or lost.
+- **Cards**: a tab on Money. Each card with its company and holder; Bring in a card statement (Capital on Tap or the bank, CSV or OFX) puts each spend on that card and its company. Budgets per card and category this month, with what is left. Receipts to get in, each on a 24 hour clock with Draft a chase (a short mail to the card holder). On the wrong company? lists spends at a shop that is usually the other company's, with Move it and Undo. Personal spending sheet saves this month's spends marked Personal as a spreadsheet with the total to pay back.
 - **Recurring, Retainers**: monthly retainers with what they are for, the amount and the day they are invoiced. Xero's repeating invoices are listed and can be made into a retainer, made paused so nobody is billed twice.
 
 ### Contacts
@@ -330,7 +331,6 @@ The shortcuts that work from any program can be changed in Settings.
 
 The steps in the plan not yet done, one pull request each:
 
-- **Step 12**: card spends, budgets and receipts.
 - **Step 13**: ClickUp both ways, and voice notes to tasks.
 - **Step 14**: daily summary and weekly agenda.
 - **Step 15**: travel planner.

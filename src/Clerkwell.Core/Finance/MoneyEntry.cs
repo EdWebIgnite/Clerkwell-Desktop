@@ -46,6 +46,9 @@ public sealed record MoneyEntry
     /// <summary>The company (<see cref="People.Company"/>) it belongs to; null when no companies are set up.</summary>
     public string? CompanyId { get; init; }
 
+    /// <summary>The card it went on (<see cref="Card"/>), for a spend brought in from a card statement.</summary>
+    public string? CardId { get; init; }
+
     public DateTimeOffset Created { get; init; }
 
     public static string NewId() => Guid.CreateVersion7().ToString("N");
@@ -92,6 +95,7 @@ public static class ExpenseCategories
         "Travel",
         "Bank fees",
         "Tax",
+        "Personal",
         "Other",
     ];
 }

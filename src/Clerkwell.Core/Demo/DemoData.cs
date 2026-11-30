@@ -88,6 +88,23 @@ public static class DemoData
     /// <summary>The company a card belongs to: Capital on Tap for the studio, the bank card for Northfield.</summary>
     public static string CardOwner(string card) => card.Contains("Northfield", StringComparison.Ordinal) ? Homes : Studio;
 
+    /// <summary>The two cards, each paid by its company, with budgets for the month.</summary>
+    public static CardSettings CardSetup { get; } = new()
+    {
+        Cards =
+        [
+            new("studio-cot", StudioCard) { CompanyId = StudioId, Holder = Sam, HolderEmail = "sam@mercerstudio.example" },
+            new("homes-debit", HomesCard) { CompanyId = HomesId, Holder = Alex, HolderEmail = "alex@northfieldhomes.example" },
+        ],
+        Budgets =
+        [
+            new("studio-cot", "Travel", 150m),
+            new("studio-cot", "Software and subscriptions", 80m),
+            new("homes-debit", "Equipment", 500m),
+            new("homes-debit", "Travel", 400m),
+        ],
+    };
+
     public const string StudioCard = "Capital on Tap, Mercer Studio";
     public const string HomesCard = "Business debit card, Northfield Homes";
 
@@ -226,6 +243,7 @@ public static class DemoData
                 Category = category,
                 Note = note is null ? card : card + ". " + note,
                 CompanyId = card == HomesCard ? HomesId : StudioId,
+                CardId = card == HomesCard ? "homes-debit" : "studio-cot",
             }, card, receipt));
 
         Spend(1, 42.80m, "LNER", "Travel", StudioCard, false, "Sam's train to York");
@@ -245,6 +263,9 @@ public static class DemoData
         Spend(21, 55.20m, "Shell", "Travel", HomesCard, false, "Fuel");
         Spend(24, 199.00m, "Apple", "Equipment", StudioCard, true, "Keyboard and mouse");
         Spend(27, 32.50m, "Google Workspace", "Software and subscriptions", HomesCard, true);
+        // Earlier building materials for Northfield, which is why the timber on the studio's card looks wrong.
+        Spend(33, 265.10m, "Travis Perkins", "Equipment", HomesCard, true, "Joists");
+        Spend(41, 184.75m, "Travis Perkins", "Equipment", HomesCard, true, "Sand and cement");
         return list;
     }
 

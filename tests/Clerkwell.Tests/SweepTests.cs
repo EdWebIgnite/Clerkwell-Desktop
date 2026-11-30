@@ -126,4 +126,18 @@ public sealed class SweepTests
         Assert.Equal("The sweep found 2 things", title);
         Assert.Equal("2 tasks overdue. 1 receipt to get in.", text);
     }
+
+    [Fact]
+    public void A_budget_run_over_this_month_is_found()
+    {
+        var now = DateTimeOffset.Now;
+        var today = DateOnly.FromDateTime(now.LocalDateTime);
+        var card = new Card("c", "Capital on Tap");
+        var found = Sweeps.Check(new SweepFacts
+        {
+            Cards = new CardSettings { Cards = [card], Budgets = [new Budget("c", "Travel", 50m)] },
+            Entries = [new MoneyEntry { Id = "e", Kind = EntryKind.Expense, Date = today, Amount = 80m, Party = "LNER", Category = "Travel", CardId = "c", Receipt = new EntryReceipt("r", 1) }],
+        }, now);
+        Assert.Contains(found, a => a.Kind == AlertKind.Budget && a.Title == "Over budget: Capital on Tap, Travel");
+    }
 }

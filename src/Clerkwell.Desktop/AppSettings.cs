@@ -70,6 +70,13 @@ public sealed class AppSettings(LocalStore store)
         set => store.SetSetting("google", value);
     }
 
+    /// <summary>The cards and their budgets (<see cref="Clerkwell.Core.Finance.CardSettings"/>). Shared with the other PC.</summary>
+    public Clerkwell.Core.Finance.CardSettings Cards
+    {
+        get => store.GetSetting<Clerkwell.Core.Finance.CardSettings>("cards") ?? new Clerkwell.Core.Finance.CardSettings();
+        set => store.SetSetting("cards", value);
+    }
+
     /// <summary>What inbox triage has learned from the person's corrections (<see cref="Clerkwell.Core.Mail.TriageLearning"/>). Shared with the other PC.</summary>
     public Clerkwell.Core.Mail.TriageLearning TriageLearned
     {
