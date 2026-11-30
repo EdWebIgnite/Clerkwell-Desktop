@@ -6036,6 +6036,13 @@ void Sample(string customer, DocumentKind kind, params (string Description, deci
         if (requestsShot is not null)
             Avalonia.Controls.ControlExtensions.BringIntoView(requestsShot);
         SaveDemo(Page.Overview, "demo-meeting-requests");
+        // Step 17: what Claude prepared waits on Overview for Confirm or Decline.
+        sweptOverview.Refresh();
+        Check("Overview shows what Claude prepared, each to Confirm or Decline", sweptOverview.Proposals.Count == 2);
+        var proposalsCard = demoWindow.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().FirstOrDefault(t => t.Text == "Waiting for you to confirm");
+        if (proposalsCard is not null)
+            Avalonia.Controls.ControlExtensions.BringIntoView(proposalsCard);
+        SaveDemo(Page.Overview, "demo-proposals");
         // Step 14: the daily summary and weekly agenda, written from the demo.
         var (_, demoDaily) = Clerkwell.Core.Overview.Briefs.Daily(BriefDrafts.Facts(demoServices), "Eddie");
         Check("Today's summary is written from the demo, with what needs a decision", demoDaily.Contains("Approve the invoice", StringComparison.Ordinal));

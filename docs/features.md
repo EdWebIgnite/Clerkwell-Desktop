@@ -231,6 +231,10 @@ One entry with five tabs: Clients, Quotes, Invoices, Money and Recurring, so a c
 
 ## Claude and ChatGPT
 
+- **The PA work**: they can read your day (my_day), the priority matrix, who you're waiting on, the two weeks ahead, diary problems, the inbox by group, card spends and receipts, trips and family dates.
+- **Prepared for you to confirm**: they can prepare a task, a meeting moved, a reply, today's summary or the weekly agenda, or a chase. Each waits on Overview under Waiting for you to confirm: Confirm adds the task or moves the meeting (in Google too), with Undo, or opens the mail in Mail for you to send; Decline lets it go. They never send, approve, pay, book or delete.
+- **Routines by name**: ask for "do the morning sweep", "write today's summary", "write the weekly agenda", "reconcile this week", "plan this trip" or "sort the inbox", and they follow the steps for it, ending in things for you to confirm.
+
 Claude Desktop and ChatGPT reach Clerkwell through its connector. They act for you but only ever draft or suggest: they never delete, send, approve or pay. What they change shows in the app at once, is listed under their name in Settings, and writing they replace can be put back.
 
 - **Connect Claude Desktop** and **Connect ChatGPT**: set up from Settings, Claude and ChatGPT. ChatGPT goes through OpenAI's secure tunnel.
@@ -336,5 +340,4 @@ The shortcuts that work from any program can be changed in Settings.
 
 The steps in the plan not yet done, one pull request each:
 
-- **Step 17**: connector tools and routines for anything not yet covered.
 - **Step 18**: showcase pack: a short screen recording, a one-page PDF mapping each duty to a tool, and the application note.

@@ -53,6 +53,24 @@ public static class DemoLoader
         services.Settings.Cards = DemoData.CardSetup;
         services.Settings.Trips = demo.Trips;
         services.Settings.Family = demo.Family;
+        // Two things Claude prepared, waiting on Overview for Confirm or Decline.
+        var now = DateTimeOffset.UtcNow;
+        services.Store.SetSetting("assistant-proposals", new List<Clerkwell.Core.Assistants.AssistantProposal>
+        {
+            new()
+            {
+                Id = "demo-proposal-1", Kind = Clerkwell.Core.Assistants.ProposalKind.Task, From = "Claude", Created = now.AddMinutes(-20),
+                Title = "Add the task: Book a charge for Alex's drive to York Friday @Alex", TaskLine = "Book a charge for Alex's drive to York Friday @Alex",
+                Why = "The trip planner shows his electric drive has no charge planned",
+            },
+            new()
+            {
+                Id = "demo-proposal-2", Kind = Clerkwell.Core.Assistants.ProposalKind.Chase, From = "Claude", Created = now.AddMinutes(-15),
+                Title = "Chase Sam Mercer: Receipts for this week", To = "sam@mercerstudio.example", Subject = "Receipts for this week",
+                Body = "Hi Sam,\n\nCould you send me the receipts for the LNER ticket and the Travis Perkins order? Photos are fine.\n\nThanks,\nEddie",
+                Why = "Two card spends are past their 24 hours",
+            },
+        });
         foreach (var project in demo.Projects)
             services.Projects.Add(project);
         foreach (var task in demo.Tasks)

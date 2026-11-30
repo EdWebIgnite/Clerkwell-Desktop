@@ -35,3 +35,4 @@ Things done in Clerkwell that may be worth carrying back to Webignite. Each line
 | A daily summary and a weekly agenda drafted from what is in the app | `Core/Overview/Briefs.cs`, `BriefDrafts` | Webignite could draft a week's update for its partner the same way. |
 | A travel planner with gaps and a travel document | `Core/Travel/Trips.cs`, `TripsViewModel`, `Clerkwell.Tools/TravelPdfMaker.cs` | Clerkwell only; Webignite doesn't plan travel. |
 | Family dates with reminders | `Core/Family/FamilyDates.cs`, `FamilyViewModel` | Clerkwell only. |
+| Prepared actions from Claude and ChatGPT confirmed or declined in the app, and routines by name | `Core/Assistants/Proposals.cs`, `AssistantProposals`, `Connector/PaTools.cs`, `Instructions.cs` | Webignite's assistants write straight to drafts; a Confirm step for tasks and calendar moves would suit it too. |

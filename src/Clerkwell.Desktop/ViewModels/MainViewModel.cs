@@ -76,6 +76,7 @@ public partial class MainViewModel : ViewModelBase
                 "notes" => [Page.Notes],
                 "calendar" => [Page.Calendar, Page.Overview, Page.Home],
                 "time" => [Page.Time, Page.Overview],
+                "proposals" => [Page.Overview],
                 _ => [],
             });
         }

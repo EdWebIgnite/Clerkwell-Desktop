@@ -1,0 +1,233 @@
+using System.Globalization;
+using Clerkwell.Core;
+using Clerkwell.Core.Alerts;
+using Clerkwell.Core.Assistants;
+using Clerkwell.Core.Calendar;
+using Clerkwell.Core.Documents;
+using Clerkwell.Core.Family;
+using Clerkwell.Core.Finance;
+using Clerkwell.Core.Mail;
+using Clerkwell.Core.Overview;
+using Clerkwell.Core.People;
+using Clerkwell.Core.Projects;
+using Clerkwell.Core.Travel;
+using Clerkwell.Data;
+
+namespace Clerkwell.Services;
+
+/// <summary>
+/// The assistant's view of the PA work for Claude and ChatGPT: read the day, the matrix, who is waited on, the two
+/// weeks ahead, diary problems, the inbox by group, card spends and receipts, trips, family dates and the sweep;
+/// and prepare what the person then confirms or declines in Clerkwell (a task, a meeting moved, a reply, a summary,
+/// a chase). Nothing here sends, books, pays, approves or deletes; a prepared action only waits.
+/// </summary>
+public sealed class AssistantPa(LocalStore store, TimeProvider? clock = null)
+{
+    private readonly TimeProvider clock = clock ?? TimeProvider.System;
+    private DateOnly Today => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
+    private DateTimeOffset Now => clock.GetLocalNow();
+
+    /// <summary>Which assistant is asking: Claude or ChatGPT.</summary>
+    public string Who { get; set; } = "Claude";
+
+    private T Setting<T>(string name) where T : new() => store.GetSetting<T>(name) ?? new T();
+    private List<T> List<T>(string name) => store.GetSetting<List<T>>(name) ?? [];
+    private DiarySettings Diaries => Setting<DiarySettings>("diaries");
+    private IReadOnlyList<ProjectTask> Tasks => [.. new ProjectService(store, () => Actors.Claude, clock).EveryTask()];
+    private string? PersonName(string? id) => id is null ? null : Setting<TeamSettings>("team").People.FirstOrDefault(p => p.Id == id)?.Name;
+    private string? CompanyName(string? id) => WhoFor.Of(Setting<CompanySettings>("companies"), id)?.Name;
+    private static string D(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private static string? T(TimeOnly? time) => time?.ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    public sealed record Meeting(string Id, string Date, string? Start, string? End, string Title, string? Diary, string? Where, string? JoinLink, IReadOnlyList<string> Problems);
+    public sealed record TaskLine(string Id, string Title, string? Due, string? For, string? Company, string Priority, bool Urgent, string? WaitingFor);
+    public sealed record Day(string Date, IReadOnlyList<Meeting> Meetings, IReadOnlyList<TaskLine> Due, IReadOnlyList<TaskLine> Overdue, IReadOnlyList<string> WaitingOn, IReadOnlyList<string> Sweep);
+
+    private TaskLine Line(ProjectTask t) =>
+        new(t.Id, t.Title, t.Due is { } d ? D(d) : null, PersonName(t.For), CompanyName(t.CompanyId), t.Priority.ToString(), t.Urgent, t.WaitingFor);
+
+    private List<Meeting> Meetings(DateOnly from, DateOnly to)
+    {
+        var events = store.ListEvents(from, to);
+        var flags = Core.Calendar.Diaries.Check(events, Diaries, from, to);
+        return [.. events.OrderBy(e => e.Date).ThenBy(e => e.Start ?? TimeOnly.MinValue).Select(e => new Meeting(e.Id, D(e.Date), T(e.Start), T(e.End), e.Title, e.Calendar, e.Location, e.JoinLink,
+            [.. flags.Where(f => f.Events.Any(x => x.Id == e.Id)).Select(f => f.Text)]))];
+    }
+
+    /// <summary>Today: meetings with their problems, tasks due and overdue, who is waited on, and what the sweep found.</summary>
+    public Day MyDay()
+    {
+        var today = Today;
+        var tasks = Tasks.Where(t => !t.Done).ToList();
+        return new Day(D(today), Meetings(today, today),
+            [.. tasks.Where(t => t.Due == today).Select(Line)], [.. tasks.Where(t => t.Due < today).OrderBy(t => t.Due).Select(Line)],
+            [.. tasks.Where(Waiting.IsWaiting).Select(t => $"{t.WaitingFor}: {t.Title} ({Waiting.Line(t, today)})")],
+            [.. Setting<SweepResult>("sweep").Alerts.Select(a => $"{a.Title}: {a.Text}")]);
+    }
+
+    public sealed record Box(string Name, string Hint, IReadOnlyList<TaskLine> Tasks);
+
+    /// <summary>The priority matrix of open tasks: Do now, Plan it, Quick or hand over, Later.</summary>
+    public IReadOnlyList<Box> PriorityMatrix()
+    {
+        var open = Tasks.Where(t => !t.Done).ToList();
+        return [.. Matrix.Boxes.Select(b => new Box(Matrix.Title(b), Matrix.Hint(b), [.. open.Where(t => Matrix.BoxOf(t, Today) == b).Take(25).Select(Line)]))];
+    }
+
+    /// <summary>Tasks waiting on someone outside, longest first, with whether a chase is due.</summary>
+    public IReadOnlyList<object> WaitingOn() =>
+        [.. Tasks.Where(Waiting.IsWaiting).OrderByDescending(t => Waiting.DaysWaiting(t, Today))
+            .Select(t => new { t.Id, t.Title, Who = t.WaitingFor, Since = t.WaitingSince is { } s ? D(s) : null, Days = Waiting.DaysWaiting(t, Today), ChaseDue = Waiting.DueANudge(t, Today) })];
+
+    /// <summary>The next fourteen days: meetings, tasks due, how busy each day is, and clashes.</summary>
+    public IReadOnlyList<object> TwoWeeks()
+    {
+        var today = Today;
+        var meetings = Meetings(today, today.AddDays(13));
+        var tasks = Tasks.Where(t => !t.Done && t.Due is { } d && d >= today && d < today.AddDays(14)).ToList();
+        return [.. Enumerable.Range(0, 14).Select(i => today.AddDays(i)).Select(day => (object)new
+        {
+            Date = D(day),
+            Meetings = meetings.Where(m => m.Date == D(day)).ToList(),
+            Due = tasks.Where(t => t.Due == day).Select(Line).ToList(),
+        })];
+    }
+
+    /// <summary>What needs fixing in the diaries over the days asked (default 14).</summary>
+    public IReadOnlyList<object> DiaryFlags(int days = 14) =>
+        [.. Core.Calendar.Diaries.Check(store.ListEvents(Today, Today.AddDays(days)), Diaries, Today, Today.AddDays(days))
+            .Select(f => new { Date = D(f.Date), Kind = f.Kind.ToString(), f.Text, Meetings = f.Events.Select(e => new { e.Id, e.Title, Start = T(e.Start) }) })];
+
+    private List<MailSummary> Inbox()
+    {
+        var inbox = new List<MailSummary>();
+        foreach (var account in store.ListMailAccounts())
+            if (store.ListMailFolders(account.Id).FirstOrDefault(f => f.Role == FolderRole.Inbox) is { } folder)
+                inbox.AddRange(store.ListMailSummaries(account.Id, folder.Path, 200));
+        return inbox;
+    }
+
+    /// <summary>The inbox by triage group, unanswered first, with each mail's id for read_mail or a reply.</summary>
+    public IReadOnlyList<object> Triage(int each = 15)
+    {
+        var learned = Setting<TriageLearning>("triage-learned");
+        var inbox = Inbox().Where(m => !m.Answered).OrderByDescending(m => m.Date).ToList();
+        return [.. Core.Mail.Triage.Groups.Select(g => (object)new
+        {
+            Group = g.Name,
+            Mail = inbox.Where(m => (Core.Mail.Triage.Current(m) ?? Core.Mail.Triage.Suggest(m, learned, [])) == g.Group).Take(each)
+                .Select(m => new { Account = m.AccountId, m.Folder, m.Uid, From = m.From?.Name ?? m.From?.Address, m.Subject, Date = m.Date.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), Sorted = Core.Mail.Triage.Current(m) is not null }),
+        })];
+    }
+
+    /// <summary>Card spends: receipts still to get in, spends that look like the other company's, and budgets this month.</summary>
+    public object Spends()
+    {
+        var cards = Setting<CardSettings>("cards");
+        var entries = store.ListEntries(Today.AddDays(-60), Today);
+        return new
+        {
+            Receipts = Cards.ReceiptsDue(cards, entries, Now).Take(30).Select(r => new { r.Entry.Id, Date = D(r.Entry.Date), r.Entry.Party, Amount = Money.Show(r.Entry.Amount), Card = r.Card?.Name, Clock = Cards.Clock(r) }),
+            WrongCompany = Cards.WrongCompanies(entries.Where(e => e.Date > Today.AddDays(-31)), entries, Setting<CompanySettings>("companies")).Select(w => new { w.Entry.Id, w.Entry.Party, Amount = Money.Show(w.Entry.Amount), w.Why }),
+            Budgets = Cards.Budgets(cards, entries, Today).Select(b => new { b.Title, Spent = Money.Show(b.Spent), Monthly = Money.Show(b.Budget.Monthly), b.Over }),
+        };
+    }
+
+    /// <summary>Trips from today on, each leg in order, with what is still missing.</summary>
+    public IReadOnlyList<object> Trips() =>
+        [.. List<Trip>("trips").Where(t => t.Ends >= Today).OrderBy(t => t.Starts).Select(t => (object)new
+        {
+            t.Id, t.Name, For = PersonName(t.For), Starts = D(t.Starts), Ends = D(t.Ends),
+            Legs = Core.Travel.Trips.InOrder(t).Select(l => new { Date = D(l.Date), Line = Core.Travel.Trips.Line(l) }),
+            Gaps = Core.Travel.Trips.Gaps(t).Select(g => new { Date = D(g.Date), g.Text }),
+        })];
+
+    /// <summary>The family's next eight weeks and the reminders due.</summary>
+    public object Family()
+    {
+        var dates = List<FamilyDate>("family");
+        return new
+        {
+            Reminders = FamilyDates.Due(dates, Today).Select(r => new { r.Title, r.Text }),
+            Coming = FamilyDates.Between(dates, Today, Today.AddDays(56)).Select(o => new { Date = D(o.On), o.Date.Title, o.Date.Who, Kind = o.Date.Kind.ToString(), Time = T(o.Date.Time) }),
+        };
+    }
+
+    /// <summary>The facts the summary and agenda are written from.</summary>
+    private BriefFacts Facts()
+    {
+        var decision = Core.Mail.Triage.Keyword(TriageGroup.Decision);
+        return new BriefFacts
+        {
+            Today = Today, Tasks = Tasks, Todos = store.ListTasks(), Events = store.ListEvents(Today.AddDays(-7), Today.AddDays(8)), Diaries = Diaries,
+            Documents = store.List(), Entries = store.ListEntries(Today.AddDays(-60), Today), Cards = Setting<CardSettings>("cards"),
+            Decisions = [.. Inbox().Where(m => MailCategories.Has(m, decision) && !m.Answered)], Alerts = Setting<SweepResult>("sweep").Alerts,
+            Companies = Setting<CompanySettings>("companies"),
+        };
+    }
+
+    // Prepared actions
+
+    public sealed record Prepared(string Id, string Kind, string Title, string Message);
+
+    private Prepared Keep(AssistantProposal proposal)
+    {
+        if (Proposals.Check(proposal) is { } problem)
+            throw new ArgumentException(problem);
+        store.SetSetting("assistant-proposals", Proposals.With(List<AssistantProposal>("assistant-proposals"), proposal));
+        AssistantSignal.Touch(store, "proposals", clock);
+        return new Prepared(proposal.Id, proposal.Kind.ToString(), proposal.Title,
+            "It waits in Clerkwell, on Overview under Waiting for you to confirm, for Eddie to Confirm or Decline. Nothing has happened yet.");
+    }
+
+    private AssistantProposal New(ProposalKind kind, string title, string? why) =>
+        new() { Id = AssistantProposal.NewId(), Kind = kind, From = Who, Title = title.Trim(), Why = string.IsNullOrWhiteSpace(why) ? null : why.Trim(), Created = clock.GetUtcNow() };
+
+    /// <summary>A task to add, as the add box reads it ("Book Sam's train Friday @Sam #York").</summary>
+    public Prepared ProposeTask(string line, string? why) => Keep(New(ProposalKind.Task, "Add the task: " + line.Trim(), why) with { TaskLine = line.Trim() });
+
+    /// <summary>A meeting to move to another day or time.</summary>
+    public Prepared ProposeMove(string meeting, string date, string start, string? end, string? why)
+    {
+        var found = store.ListEvents(Today.AddDays(-1), Today.AddDays(60)).FirstOrDefault(e => e.Id == meeting.Trim())
+            ?? throw new ArgumentException("No meeting has that id. Use my_day, two_weeks or diary_flags to find it.");
+        if (!DateOnly.TryParseExact(date.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+            throw new ArgumentException("Give the date as yyyy-MM-dd.");
+        TimeOnly? Time(string? text, string what) => string.IsNullOrWhiteSpace(text) ? null
+            : TimeOnly.TryParseExact(text.Trim(), "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var t) ? t : throw new ArgumentException($"Give the {what} as HH:mm.");
+        var from = Time(start, "start")!.Value;
+        var to = Time(end, "end") ?? (found.End is { } e && found.Start is { } s ? from.Add(e - s) : from.AddHours(1));
+        return Keep(New(ProposalKind.MoveMeeting, $"Move {found.Title} to {day.ToString("ddd d MMM", CultureInfo.InvariantCulture)} at {T(from)}", why)
+            with { EventId = found.Id, NewDate = day, NewStart = from, NewEnd = to });
+    }
+
+    /// <summary>A reply to a mail in the inbox, to open in Mail on Confirm.</summary>
+    public Prepared DraftReply(string account, string folder, uint uid, string body, string? why)
+    {
+        var mail = store.ListMailSummaries(account, folder, 500).FirstOrDefault(m => m.Uid == uid)
+            ?? throw new ArgumentException("That mail isn't there. Use triage or search_mail to find it.");
+        var subject = mail.Subject.StartsWith("Re:", StringComparison.OrdinalIgnoreCase) ? mail.Subject : "Re: " + mail.Subject;
+        return Keep(New(ProposalKind.Reply, $"Reply to {mail.From?.Name ?? mail.From?.Address}: {mail.Subject}", why)
+            with { To = mail.From?.Address, Subject = subject, Body = body, ReplyToAccount = account, ReplyToFolder = folder, ReplyToUid = uid });
+    }
+
+    /// <summary>Today's summary, written from what is in Clerkwell, to open in Mail on Confirm. Words of the assistant's own go first.</summary>
+    public Prepared DraftSummary(string? opening, bool weekly)
+    {
+        var facts = Facts();
+        var me = Setting<TeamSettings>("team").Me?.Name ?? "Your assistant";
+        var call = Today.AddDays(((int)DayOfWeek.Monday - (int)Today.DayOfWeek + 7) % 7);
+        var (subject, body) = weekly ? Briefs.Weekly(facts, me, call) : Briefs.Daily(facts, me);
+        if (!string.IsNullOrWhiteSpace(opening))
+            body = body.Replace("Hi,\n\n", "Hi,\n\n" + opening.Trim() + "\n\n", StringComparison.Ordinal);
+        return Keep(New(ProposalKind.Summary, (weekly ? "The weekly agenda: " : "Today's summary: ") + subject, null) with { Subject = subject, Body = body });
+    }
+
+    /// <summary>A chase: a short mail to someone being waited on, or for a receipt.</summary>
+    public Prepared DraftChase(string to, string subject, string body, string? why) =>
+        Keep(New(ProposalKind.Chase, $"Chase {to}: {subject}", why) with { To = to.Trim(), Subject = subject.Trim(), Body = body });
+
+    /// <summary>What still waits for the person, so the same thing isn't prepared twice.</summary>
+    public IReadOnlyList<object> StillWaiting() =>
+        [.. List<AssistantProposal>("assistant-proposals").Select(p => new { p.Id, Kind = p.Kind.ToString(), p.Title, p.From, Created = p.Created.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) })];
+}
