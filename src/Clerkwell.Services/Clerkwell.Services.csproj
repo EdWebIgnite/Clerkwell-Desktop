@@ -3,6 +3,8 @@
     <RootNamespace>Clerkwell.Services</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
     <ProjectReference Include="..\Clerkwell.Core\Clerkwell.Core.csproj" />
     <ProjectReference Include="..\Clerkwell.Data\Clerkwell.Data.csproj" />
     <ProjectReference Include="..\Clerkwell.Xero\Clerkwell.Xero.csproj" />
